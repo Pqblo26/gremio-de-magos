@@ -94,7 +94,9 @@ export class Battle {
       const vinculos = DATA.vinculos.filter((v) => (v.a === a.carta.base && bases.includes(v.b)) || (v.b === a.carta.base && bases.includes(v.a)));
       const fueraDeRol = a.carta.rol !== a.slot.rol;
       const mult = (fueraDeRol ? 0.9 : 1) * (1 + 0.06 * vinculos.length) * (1 + 0.08 * nivel);
-      const s = a.carta.stats;
+      // extra: puntos ganados entrenando o con comidas (modo historia).
+      const extra = this.mods?.[lado]?.[id]?.extra || {};
+      const s = Object.fromEntries(Object.entries(a.carta.stats).map(([k, v]) => [k, v + (extra[k] || 0)]));
       const hx = lado === 'L' ? a.slot.x : 1 - a.slot.x;
       const casa = { x: CAMPO.x + hx * CAMPO.w, y: CAMPO.y + a.slot.y * CAMPO.h };
       const u = {
@@ -103,7 +105,7 @@ export class Battle {
         vidaMax: Math.round(s.vida * mult * VIDA_MULT), vida: Math.round(s.vida * mult * VIDA_MULT),
         manaMax: Math.round(s.mana), mana: Math.round(s.mana * 0.6),
         poder: s.poder * mult, defensa: s.defensa * mult, velocidad: s.velocidad * (fueraDeRol ? 0.95 : 1), control: s.control,
-        alcance: a.carta.alcance, media: media(s), nivel,
+        alcance: a.carta.alcance, media: Math.min(99, Math.round(media(s) * (1 + 0.08 * nivel))), nivel,
         cds: [0, 0, 0], atkT: this.rnd(), aturdido: 0, lento: 0, debil: 0, defBuff: 0, velBuff: 0,
         provocadoPor: null, provocadoT: 0, oculto: false, cargas: 0, cargaT: 0,
         orden: null, dueloCd: 3, decisionT: this.rnd() * 0.3, objetivo: null, ko: false,

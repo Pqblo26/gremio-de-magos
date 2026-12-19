@@ -22,21 +22,22 @@ export class TitleScene extends Phaser.Scene {
 
     // El grupo de la portada.
     ['stark_inicio', 'frieren_inicio', 'fern_inicio'].forEach((id, i) => {
-      this.add.image(520 + i * 120, 520 - (i === 1 ? 14 : 0), texturaDe(this, id)).setScale(9);
+      this.add.image(520 + i * 120, 590 - (i === 1 ? 14 : 0), texturaDe(this, id)).setScale(9);
     });
 
     texto(this, 640, 96, 'Gremio de magos', 72, HEX.oro, { stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
-    texto(this, 640, 160, 'Prototipo · versión 0.2', 20, HEX.tenue).setOrigin(0.5);
+    texto(this, 640, 160, 'Prototipo · versión 0.3', 20, HEX.tenue).setOrigin(0.5);
 
     const modos = [
+      ['Historia: tu gremio', 'Funda un gremio, recluta aventureros del carruaje y compite en la liga de 30 jornadas.', () => this.scene.start('Historia')],
       ['Examen de magos', 'Forma un grupo y supera cinco pruebas. Ficha, entrena y copia hechizos.', () => this.scene.start('Examen')],
       ['Batalla rápida', 'Un combate 5 contra 5 con tu gremio contra el Halcón Gris.', () => this.scene.start('Menu')],
     ];
     modos.forEach(([t, d, fn], i) => {
-      const y = 250 + i * 96;
-      const b = boton(this, 640, y, 520, 76, '', fn, { fill: i === 0 ? 0x3a3218 : COL.panel2 });
-      b.add(texto(this, -240, -26, t, 26, HEX.oro));
-      b.add(texto(this, -240, 6, d, 14, HEX.tenue, { wordWrap: { width: 480 } }));
+      const y = 236 + i * 90;
+      const b = boton(this, 640, y, 560, 76, '', fn, { fill: i === 0 ? 0x3a3218 : COL.panel2 });
+      b.add(texto(this, -260, -28, t, 24, HEX.oro));
+      b.add(texto(this, -260, 4, d, 14, HEX.tenue, { wordWrap: { width: 520 } }));
     });
     texto(this, 640, 700, 'Juego de fans sin ánimo de lucro, en desarrollo.', 13, HEX.tenue).setOrigin(0.5, 1);
   }

@@ -2,7 +2,9 @@
 
 Juego de navegador en pixel art inspirado en el mundo de Frieren: gestionas un gremio de magos que crece de aldea a capital, fichas personajes y compites en batallas 5 contra 5 en tiempo real.
 
-Estado: **versión 0.2**. Batalla 5v5 en PC, 45 personajes (30 de la obra) y dos modos:
+Estado: **versión 0.3**. Batalla 5v5 en PC, 45 personajes y tres modos:
+
+- **Historia**: fundas tu gremio, recibes aventureros del carruaje de viajeros (cada 6 h o cada 3 jornadas), entrenas en cada jornada, compras comidas en la despensa y juegas la Liga de la Asociación (16 gremios, 30 jornadas). Cada batalla se puede jugar, ver simulada o resolver al instante.
 
 - **Examen de magos**: eliges inicial, haces un draft de 4 compañeros y superas cinco pruebas seguidas (la última, contra la escolta de Serie). Entre pruebas eliges recompensa: fichar, entrenar o copiar un hechizo del rival. Tienes una vida extra.
 - **Batalla rápida**: tu gremio contra el Halcón Gris.

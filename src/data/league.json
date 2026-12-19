@@ -1,0 +1,27 @@
+{
+  "_nota": "Liga de la Asociación de Magos. 15 gremios rivales; 'nivel' sube sus estadísticas un 8 % por nivel y 'rarezas' decide de qué cartas se forman.",
+  "gremios": [
+    { "nombre": "Halcón Gris", "color": "#8a8f9c", "rarezas": ["bronce", "plata", "oro"], "nivel": 1, "fijo": "halcon_gris" },
+    { "nombre": "Hermandad del Roble", "color": "#6a8a4a", "rarezas": ["bronce", "plata"], "nivel": 0 },
+    { "nombre": "Círculo de Ceniza", "color": "#8a5a4a", "rarezas": ["bronce", "plata"], "nivel": 0 },
+    { "nombre": "Torre de Cristal", "color": "#7ab0d8", "rarezas": ["plata", "oro"], "nivel": 1 },
+    { "nombre": "Orden del Lirio", "color": "#e8e0f0", "rarezas": ["plata"], "nivel": 0 },
+    { "nombre": "Búho Blanco", "color": "#d8d8d0", "rarezas": ["bronce", "plata"], "nivel": 1 },
+    { "nombre": "Compañía del Paso Norte", "color": "#5a7a9a", "rarezas": ["plata", "oro"], "nivel": 1 },
+    { "nombre": "Faroles de Äußerst", "color": "#e8b050", "rarezas": ["plata", "oro"], "nivel": 2 },
+    { "nombre": "Círculo de la Escarcha", "color": "#a8d8f0", "rarezas": ["bronce", "plata"], "nivel": 0 },
+    { "nombre": "Guardia de Granat", "color": "#a83a3a", "rarezas": ["plata", "oro"], "nivel": 1 },
+    { "nombre": "Martillos de Hierro", "color": "#7a6a5a", "rarezas": ["bronce", "plata"], "nivel": 1 },
+    { "nombre": "Velo de Bruma", "color": "#9a8ab0", "rarezas": ["bronce", "plata"], "nivel": 0 },
+    { "nombre": "Llama Eterna", "color": "#e86a3a", "rarezas": ["oro", "leyenda"], "nivel": 1 },
+    { "nombre": "Sendero del Sur", "color": "#c8a870", "rarezas": ["bronce"], "nivel": 1 },
+    { "nombre": "Cuervos de Medianoche", "color": "#3a3a5a", "rarezas": ["plata", "oro"], "nivel": 2 }
+  ],
+  "comidas": [
+    { "id": "estofado", "nombre": "Estofado de Stark", "stat": "vida", "valor": 6, "precio": 200, "desc": "+6 de vida" },
+    { "id": "crepes", "nombre": "Crepes de Fern", "stat": "velocidad", "valor": 4, "precio": 200, "desc": "+4 de velocidad" },
+    { "id": "te", "nombre": "Té de hierbas del norte", "stat": "control", "valor": 3, "precio": 220, "desc": "+3 de control de maná" },
+    { "id": "pan", "nombre": "Pan de miel enano", "stat": "defensa", "valor": 3, "precio": 220, "desc": "+3 de defensa" },
+    { "id": "grimorio", "nombre": "Grimorio de fundamentos", "stat": "poder", "valor": 3, "precio": 300, "desc": "+3 de poder mágico" }
+  ]
+}

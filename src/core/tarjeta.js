@@ -12,8 +12,10 @@ export const RAREZA = {
 };
 
 /** Media de una carta teniendo en cuenta su nivel en la run (+8 % por nivel). */
-export function mediaCon(id, nivel = 0) {
-  return Math.min(99, Math.round(media(DATA.personajes[id].stats) * (1 + 0.08 * nivel)));
+export function mediaCon(id, nivel = 0, extra = null) {
+  const base = DATA.personajes[id].stats;
+  const s = extra ? Object.fromEntries(Object.entries(base).map(([k, v]) => [k, v + (extra[k] || 0)])) : base;
+  return Math.min(99, Math.round(media(s) * (1 + 0.08 * nivel)));
 }
 
 /**
@@ -36,7 +38,7 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const lineas = [
     texto(scene, tx, -h / 2 + 8 * k, carta.nombre + (nivel ? `  nv ${nivel}` : ''), 19, HEX.oro),
     texto(scene, tx, -h / 2 + 31 * k, carta.variante, 12, HEX.tenue),
-    texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel)} · ${ROL[carta.rol]}`, 14),
+    texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel, opts.extra)} · ${ROL[carta.rol]}`, 14),
     texto(scene, tx, -h / 2 + 70 * k, `${esc.nombre} · ${rar.nombre}`, 13, esc.color),
   ];
   c.add([r, franja, img, ...lineas]);

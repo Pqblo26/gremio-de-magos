@@ -1,0 +1,480 @@
+// Modo Historia, parte 1: tu gremio, la plantilla, el carruaje de viajeros, la despensa,
+// el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
+// La aldea que crece llegará en la parte 2.
+import Phaser from 'phaser';
+import { DATA } from '../core/data.js';
+import { texto, boton, COL, HEX } from '../core/ui.js';
+import { tarjeta, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
+
+const CLAVE = 'gremio_historia';
+const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
+const MAX_PLANTEL = 16;
+const HORAS_CARRUAJE = 6;
+const MAX_CARRUAJES = 2;
+const NOMBRES = ['Gremio de la Aldea', 'Gremio del Alba', 'Gremio de la Flor Azul', 'Gremio del Viejo Puente', 'Gremio de Mil Años', 'Gremio del Campo de Flores'];
+const PRECIO_DESPIDO = { bronce: 50, plata: 120, oro: 300, leyenda: 800 };
+const STATS = { poder: 'Poder', defensa: 'Defensa', velocidad: 'Velocidad', control: 'Control', vida: 'Vida' };
+
+const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
+const cargar = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
+const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function pool(rarezas, excluirBases = []) {
+  return Object.entries(DATA.personajes)
+    .filter(([id, c]) => !INICIALES.includes(id) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
+    .map(([id]) => id);
+}
+
+/** Rareza al azar para el carruaje. */
+function rarezaCarruaje() {
+  const r = Math.random();
+  return r < 0.02 ? 'leyenda' : r < 0.12 ? 'oro' : r < 0.45 ? 'plata' : 'bronce';
+}
+
+/** Calendario de ida y vuelta por el método del círculo: 30 jornadas de 8 partidos. */
+function calendario(n = 16) {
+  const eq = [...Array(n).keys()];
+  const ida = [];
+  for (let r = 0; r < n - 1; r++) {
+    const j = [];
+    for (let i = 0; i < n / 2; i++) {
+      const a = eq[i], b = eq[n - 1 - i];
+      j.push(r % 2 ? [b, a] : [a, b]);
+    }
+    ida.push(j);
+    eq.splice(1, 0, eq.pop());
+  }
+  return [...ida, ...ida.map((j) => j.map(([a, b]) => [b, a]))];
+}
+
+const filaVacia = () => ({ pj: 0, g: 0, e: 0, p: 0, kf: 0, kc: 0, pts: 0 });
+
+export class HistoriaScene extends Phaser.Scene {
+  constructor() { super('Historia'); }
+
+  create(data) {
+    this.e = cargar();
+    this.g = this.add.graphics();
+    this.g.fillGradientStyle(0x151b33, 0x151b33, 0x22304e, 0x22304e, 1).fillRect(0, 0, 1280, 720);
+    this.capa = this.add.container(0, 0);
+    this.tab = 'sede';
+    this.aviso = null;
+    if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
+    if (this.e) this.actualizarCarruajes();
+    this.mostrar();
+  }
+
+  add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
+
+  mostrar() {
+    this.capa.removeAll(true);
+    if (!this.e) return this.pantallaNueva();
+    if (this.e.finTemporada) return this.pantallaFinTemporada();
+    this.barraSuperior();
+    this.menuLateral();
+    ({ sede: () => this.pSede(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), despensa: () => this.pDespensa() })[this.tab]();
+    if (this.aviso) {
+      this.add2(this.add.rectangle(750, 690, 1000, 40, 0x2a3a2a, 0.95).setStrokeStyle(2, COL.vida));
+      this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
+    }
+  }
+
+  // ===== Partida nueva =====
+  pantallaNueva(paso = 'inicial') {
+    this.capa.removeAll(true);
+    this.nombre = this.nombre || NOMBRES[0];
+    this.add2(texto(this, 40, 22, 'Nuevo gremio', 36, HEX.oro));
+    this.add2(texto(this, 40, 70, 'Tu aldea quedó arrasada por los demonios. Fundas un gremio para reconstruirla y competir en la Liga de la Asociación.', 17, HEX.tenue));
+    this.add2(boton(this, 1180, 40, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+    this.add2(texto(this, 40, 120, 'Nombre:', 20));
+    this.add2(texto(this, 130, 120, this.nombre, 20, HEX.oro));
+    this.add2(boton(this, 520, 132, 160, 36, 'Cambiar nombre', () => {
+      this.nombre = NOMBRES[(NOMBRES.indexOf(this.nombre) + 1) % NOMBRES.length];
+      this.pantallaNueva();
+    }, { size: 14 }));
+    this.add2(texto(this, 40, 176, 'Elige tu inicial. Empieza flojo y crece contigo.', 20, HEX.oro));
+    INICIALES.forEach((id, i) => {
+      this.add2(tarjeta(this, 240 + i * 400, 340, 360, 200, id, { escala: 7, detalle: resumenHabilidades(id), onClick: () => this.fundar(id) }));
+    });
+    this.add2(texto(this, 640, 480, 'Después llegan 3 carruajes de bienvenida: 9 aventureros para empezar.', 18).setOrigin(0.5));
+  }
+
+  fundar(inicial) {
+    const bases = [DATA.personajes[inicial].base];
+    const plantel = [inicial];
+    // 3 carruajes de bienvenida: 9 aventureros de rango bajo, con al menos 3 vanguardias y 2 retaguardias.
+    const pedir = ['vanguardia', 'vanguardia', 'vanguardia', 'media', 'media', 'media', 'retaguardia', 'retaguardia', 'media'];
+    for (const rol of pedir) {
+      const rz = Math.random() < 0.3 ? ['plata'] : ['bronce'];
+      const op = barajar(pool(rz, bases).filter((id) => DATA.personajes[id].rol === rol));
+      const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
+      if (!id) continue;
+      plantel.push(id);
+      bases.push(DATA.personajes[id].base);
+    }
+    const gremios = DATA.liga.gremios.map((g) => this.crearRival(g));
+    this.e = {
+      version: 1, nombre: this.nombre, inicial, temporada: 1, jornada: 0, oro: 500,
+      plantel, titulares: [], formacion: '2-2-1', mods: {},
+      gremios, calendario: calendario(), tabla: Array.from({ length: 16 }, filaVacia),
+      carruajes: { listos: 0, ultimo: Date.now() }, oferta: null, entrenado: false, ultimos: [], enJuego: false,
+    };
+    this.alinearAuto();
+    guardar(this.e);
+    this.tab = 'sede';
+    this.aviso = `¡${this.nombre} fundado! Han llegado 9 aventureros en los carruajes de bienvenida.`;
+    this.mostrar();
+  }
+
+  crearRival(g) {
+    if (g.fijo) {
+      const f = DATA.equipos.rivales[g.fijo];
+      return { nombre: g.nombre, color: g.color, titulares: f.titulares, banquillo: f.banquillo || [], formacion: f.formacion, mods: Object.fromEntries(f.titulares.map((id) => [id, { nivel: g.nivel }])) };
+    }
+    const usadas = [];
+    const roles = ['vanguardia', 'vanguardia', 'media', 'media', 'retaguardia'];
+    const tit = roles.map((rol) => {
+      const op = barajar(pool(g.rarezas, usadas).filter((id) => DATA.personajes[id].rol === rol));
+      const id = op[0] || barajar(pool(g.rarezas, usadas))[0] || barajar(pool(['bronce', 'plata'], usadas))[0];
+      usadas.push(DATA.personajes[id].base);
+      return id;
+    });
+    return { nombre: g.nombre, color: g.color, titulares: tit, banquillo: [], formacion: barajar(Object.keys(DATA.formaciones))[0], mods: Object.fromEntries(tit.map((id) => [id, { nivel: g.nivel }])) };
+  }
+
+  /** Alineación automática: la mejor media por rol para la formación actual. */
+  alinearAuto() {
+    const e = this.e;
+    const slots = DATA.formaciones[e.formacion];
+    const libres = [...e.plantel].sort((a, b) => this.mediaDe(b) - this.mediaDe(a));
+    e.titulares = slots.map((s) => {
+      let i = libres.findIndex((id) => DATA.personajes[id].rol === s.rol);
+      if (i < 0) i = 0;
+      return libres.splice(i, 1)[0];
+    }).filter(Boolean);
+  }
+
+  mediaDe(id) { const m = this.e.mods[id]; return mediaCon(id, m?.nivel, m?.extra); }
+  mediaEquipo(ids, mods) { return ids.reduce((s, id) => s + mediaCon(id, mods[id]?.nivel, mods[id]?.extra), 0) / Math.max(1, ids.length); }
+
+  // ===== Marco =====
+  barraSuperior() {
+    const e = this.e;
+    this.add2(this.add.rectangle(640, 34, 1280, 68, COL.panel, 0.95));
+    this.add2(texto(this, 24, 16, e.nombre, 28, HEX.oro, { fontFamily: '"Cinzel", Georgia, serif' }));
+    this.add2(texto(this, 560, 22, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 20));
+    this.add2(texto(this, 900, 22, `Oro: ${e.oro}`, 20, HEX.oro));
+    this.add2(boton(this, 1190, 34, 140, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+  }
+
+  menuLateral() {
+    const c = this.e.carruajes.listos;
+    const tabs = [['sede', 'Sede'], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['despensa', 'Despensa']];
+    tabs.forEach(([id, t], i) => {
+      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2 });
+      if (id === this.tab) b.setBorde(COL.oro);
+      this.add2(b);
+    });
+  }
+
+  rivalDeJornada() {
+    const e = this.e;
+    const j = e.calendario[e.jornada];
+    const par = j.find(([a, b]) => a === 0 || b === 0);
+    const otro = par[0] === 0 ? par[1] : par[0];
+    return { idx: otro, g: e.gremios[otro - 1], local: par[0] === 0 };
+  }
+
+  // ===== Sede =====
+  pSede() {
+    const e = this.e;
+    const x = 250;
+    this.add2(texto(this, x, 90, 'Sede del gremio', 30, HEX.oro));
+    const pos = this.clasificacion().findIndex((f) => f.i === 0) + 1;
+    const medL = Math.round(this.mediaEquipo(e.titulares, e.mods));
+    this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}/${MAX_PLANTEL}`, 18));
+
+    // Próxima batalla
+    const { g, local } = this.rivalDeJornada();
+    const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
+    this.add2(this.add.rectangle(x + 250, 290, 500, 220, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.add2(texto(this, x + 20, 194, 'Próxima batalla', 20, HEX.oro));
+    this.add2(texto(this, x + 20, 226, `${local ? 'En casa' : 'Fuera'} contra ${g.nombre}`, 22, '#ff9c9c'));
+    this.add2(texto(this, x + 20, 258, `Media rival ${medR} · formación ${g.formacion}`, 16, HEX.tenue));
+    this.add2(boton(this, x + 90, 330, 150, 50, 'Jugar', () => this.jugar(false), { fill: 0x3a3218, size: 20 }).setActivo(e.titulares.length === 5));
+    this.add2(boton(this, x + 250, 330, 150, 50, 'Ver simulación', () => this.jugar(true), { size: 15 }).setActivo(e.titulares.length === 5));
+    this.add2(boton(this, x + 410, 330, 150, 50, 'Resultado rápido', () => this.rapido(), { size: 15 }).setActivo(e.titulares.length === 5));
+
+    // Entrenamiento
+    const ex = x + 540;
+    this.add2(this.add.rectangle(ex + 230, 290, 460, 220, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.add2(texto(this, ex + 20, 194, 'Entrenamiento de la jornada', 20, HEX.oro));
+    if (e.entrenado) {
+      this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
+    } else {
+      this.add2(texto(this, ex + 20, 226, 'Elige un foco: tus 5 titulares ganan +1 en esa estadística.', 15, HEX.tenue, { wordWrap: { width: 420 } }));
+      const focos = [['poder', 'Puntería de Zoltraak'], ['defensa', 'Aguantar la barrera'], ['control', 'Meditar ocultando maná'], ['velocidad', 'Esquivar como Stark']];
+      focos.forEach(([st, t], i) => {
+        this.add2(boton(this, ex + 120 + (i % 2) * 220, 290 + Math.floor(i / 2) * 56, 210, 46, `${t}\n+1 ${STATS[st]}`, () => {
+          for (const id of e.titulares) {
+            const m = (e.mods[id] = e.mods[id] || {});
+            m.extra = { ...m.extra, [st]: (m.extra?.[st] || 0) + 1 };
+          }
+          e.entrenado = true;
+          guardar(e);
+          this.aviso = `Entrenamiento hecho: +1 de ${STATS[st].toLowerCase()} para tus titulares.`;
+          this.mostrar();
+        }, { size: 13 }));
+      });
+    }
+
+    // Últimos resultados
+    this.add2(texto(this, x, 420, 'Últimos resultados', 20, HEX.oro));
+    (e.ultimos.length ? e.ultimos : ['Todavía no habéis jugado ninguna batalla.']).slice(0, 5).forEach((t, i) => {
+      this.add2(texto(this, x, 452 + i * 28, t, 16, HEX.tinta));
+    });
+    this.add2(texto(this, x + 540, 420, 'Carruaje de viajeros', 20, HEX.oro));
+    this.add2(texto(this, x + 540, 452, this.textoCarruaje(), 16, HEX.tinta, { wordWrap: { width: 460 } }));
+  }
+
+  // ===== Alineación =====
+  pAlineacion() {
+    const e = this.e;
+    const x = 250;
+    this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 30, HEX.oro));
+    this.add2(texto(this, x, 132, 'Clic en una carta para ponerla o quitarla de titular.', 15, HEX.tenue));
+    Object.keys(DATA.formaciones).forEach((f, i) => {
+      const b = boton(this, x + 470 + i * 104, 118, 96, 38, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 15 });
+      if (f === e.formacion) b.setBorde(COL.oro);
+      this.add2(b);
+    });
+    this.add2(boton(this, x + 930, 118, 140, 38, 'Automática', () => { this.alinearAuto(); guardar(e); this.mostrar(); }, { size: 15 }));
+    const orden = [...e.plantel].sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
+    orden.forEach((id, i) => {
+      const col = i % 4, fila = Math.floor(i / 4);
+      const pos = e.titulares.indexOf(id);
+      this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
+        escala: 3, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra,
+        onClick: () => {
+          if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
+          guardar(e); this.mostrar();
+        },
+      }));
+    });
+  }
+
+  // ===== Liga =====
+  clasificacion() {
+    return this.e.tabla.map((f, i) => ({ ...f, i })).sort((a, b) => b.pts - a.pts || (b.kf - b.kc) - (a.kf - a.kc) || b.kf - a.kf);
+  }
+
+  nombreGremio(i) { return i === 0 ? this.e.nombre : this.e.gremios[i - 1].nombre; }
+
+  pLiga() {
+    const x = 250;
+    this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
+    const cols = [['Pos', 0], ['Gremio', 50], ['PJ', 420], ['G', 470], ['E', 515], ['P', 560], ['KO', 610], ['Dif', 680], ['Pts', 740]];
+    cols.forEach(([t, dx]) => this.add2(texto(this, x + dx, 140, t, 15, HEX.tenue)));
+    this.clasificacion().forEach((f, k) => {
+      const y = 166 + k * 30;
+      const yo = f.i === 0;
+      if (yo) this.add2(this.add.rectangle(x + 385, y + 10, 790, 28, 0x3a3218, 0.9));
+      const col = k < 1 ? HEX.oro : k >= 13 ? HEX.mal : HEX.tinta;
+      const vals = [`${k + 1}`, this.nombreGremio(f.i), f.pj, f.g, f.e, f.p, `${f.kf}-${f.kc}`, f.kf - f.kc, f.pts];
+      vals.forEach((v, j) => this.add2(texto(this, x + cols[j][1], y, String(v), 15, j === 0 ? col : yo ? HEX.oro : HEX.tinta)));
+    });
+    this.add2(texto(this, x + 820, 160, 'El primero gana la liga.\nLos tres últimos pierden\nla mitad del premio.', 14, HEX.tenue));
+  }
+
+  // ===== Carruaje =====
+  actualizarCarruajes() {
+    const c = this.e.carruajes;
+    const ms = HORAS_CARRUAJE * 3600 * 1000;
+    const n = Math.floor((Date.now() - c.ultimo) / ms);
+    if (n > 0) {
+      c.listos = Math.min(MAX_CARRUAJES, c.listos + n);
+      c.ultimo += n * ms;
+      if (c.listos >= MAX_CARRUAJES) c.ultimo = Date.now();
+      guardar(this.e);
+    }
+  }
+
+  textoCarruaje() {
+    const c = this.e.carruajes;
+    if (c.listos) return `¡Hay ${c.listos} carruaje${c.listos > 1 ? 's' : ''} esperando en la posada!`;
+    const falta = HORAS_CARRUAJE * 3600 * 1000 - (Date.now() - c.ultimo);
+    const min = Math.max(1, Math.ceil(falta / 60000)), h = Math.floor(min / 60), m = min % 60;
+    return `El próximo llega en ${h} h ${m} min, o tras 3 jornadas jugadas. Se guardan hasta ${MAX_CARRUAJES}.`;
+  }
+
+  pCarruaje() {
+    const e = this.e;
+    const x = 250;
+    this.add2(texto(this, x, 90, 'Carruaje de viajeros', 30, HEX.oro));
+    this.add2(texto(this, x, 136, this.textoCarruaje(), 17, HEX.tinta));
+    if (!e.oferta) {
+      this.add2(boton(this, x + 160, 210, 300, 60, 'Recibir el carruaje', () => {
+        e.carruajes.listos--;
+        const bases = e.plantel.map((id) => DATA.personajes[id].base);
+        e.oferta = [];
+        for (let k = 0; k < 3; k++) {
+          const op = barajar(pool([rarezaCarruaje()], bases));
+          const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
+          if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
+        }
+        guardar(e); this.mostrar();
+      }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0));
+      this.add2(texto(this, x, 270, 'Cada carruaje trae 3 aventureros. Puedes aceptarlos en el gremio o despedirlos a cambio de oro.\nNo llegan personajes que ya tengas.', 15, HEX.tenue));
+      return;
+    }
+    const lleno = e.plantel.length >= MAX_PLANTEL;
+    e.oferta.forEach((id, i) => {
+      const cx = x + 170 + i * 340;
+      this.add2(tarjeta(this, cx, 330, 320, 200, id, { escala: 6, detalle: resumenHabilidades(id) }));
+      const rar = DATA.personajes[id].rareza;
+      this.add2(boton(this, cx - 80, 460, 150, 46, 'Aceptar', () => {
+        e.plantel.push(id); e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
+        this.aviso = `${DATA.personajes[id].nombre} se une al gremio.`;
+        guardar(e); this.mostrar();
+      }, { fill: 0x2a3a2a, size: 17 }).setActivo(!lleno));
+      this.add2(boton(this, cx + 80, 460, 150, 46, `Despedir (+${PRECIO_DESPIDO[rar]})`, () => {
+        e.oro += PRECIO_DESPIDO[rar]; e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
+        guardar(e); this.mostrar();
+      }, { size: 14 }));
+    });
+    if (lleno) this.add2(texto(this, x, 520, `Tu plantilla está llena (${MAX_PLANTEL}). Despide a alguien para hacer sitio.`, 15, HEX.mal));
+  }
+
+  // ===== Despensa =====
+  pDespensa() {
+    const e = this.e;
+    const x = 250;
+    this.add2(texto(this, x, 90, 'Despensa', 30, HEX.oro));
+    if (this.comida) {
+      const c = this.comida;
+      this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre.toLowerCase()}? (${c.desc})`, 17));
+      this.add2(boton(this, x + 900, 136, 140, 36, 'Cancelar', () => { this.comida = null; this.mostrar(); }, { size: 14 }));
+      e.plantel.forEach((id, i) => {
+        const col = i % 4, fila = Math.floor(i / 4);
+        this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
+          escala: 3, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra,
+          onClick: () => {
+            e.oro -= c.precio;
+            const m = (e.mods[id] = e.mods[id] || {});
+            m.extra = { ...m.extra, [c.stat]: (m.extra?.[c.stat] || 0) + c.valor };
+            this.aviso = `${DATA.personajes[id].nombre}: ${c.desc}.`;
+            this.comida = null;
+            guardar(e); this.mostrar();
+          },
+        }));
+      });
+      return;
+    }
+    this.add2(texto(this, x, 136, 'Comidas y pociones que mejoran para siempre una estadística.', 17, HEX.tenue));
+    DATA.liga.comidas.forEach((c, i) => {
+      const y = 200 + i * 80;
+      this.add2(this.add.rectangle(x + 380, y + 20, 760, 68, COL.panel2, 0.95).setStrokeStyle(2, COL.borde));
+      this.add2(texto(this, x + 20, y, c.nombre, 20, HEX.oro));
+      this.add2(texto(this, x + 20, y + 28, c.desc, 15, HEX.tenue));
+      this.add2(boton(this, x + 660, y + 20, 160, 44, `Comprar (${c.precio})`, () => { this.comida = c; this.mostrar(); }, { size: 15 }).setActivo(e.oro >= c.precio));
+    });
+  }
+
+  // ===== Jornada =====
+  jugar(simular) {
+    const e = this.e;
+    const { g } = this.rivalDeJornada();
+    e.enJuego = true;
+    guardar(e);
+    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
+    this.scene.start('Battle', {
+      modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
+      banquillo, mods: e.mods, rival: g,
+    });
+  }
+
+  /** Resultado de una batalla sin jugarla, según la media de cada grupo. */
+  resultadoRapido(medA, medB) {
+    const p = 1 / (1 + Math.exp(-(medA - medB) / 3.5));
+    const r = Math.random();
+    const ganador = Math.abs(r - p) < 0.06 ? 'empate' : r < p ? 'L' : 'R';
+    const base = 18 + Math.floor(Math.random() * 10);
+    const dif = ganador === 'empate' ? 0 : 1 + Math.floor(Math.random() * 6);
+    const kosL = ganador === 'R' ? base - dif : base, kosR = ganador === 'L' ? base - dif : base;
+    return { ganador, stats: { L: { kos: Math.max(0, kosL) }, R: { kos: Math.max(0, kosR) } } };
+  }
+
+  rapido() {
+    const e = this.e;
+    const { g } = this.rivalDeJornada();
+    const r = this.resultadoRapido(this.mediaEquipo(e.titulares, e.mods), this.mediaEquipo(g.titulares, g.mods));
+    e.enJuego = true;
+    this.cerrarJornada(r.ganador, r.stats);
+    this.mostrar();
+  }
+
+  apuntar(i, j, kosI, kosJ) {
+    const t = this.e.tabla;
+    const a = t[i], b = t[j];
+    a.pj++; b.pj++;
+    a.kf += kosI; a.kc += kosJ; b.kf += kosJ; b.kc += kosI;
+    if (kosI === kosJ) { a.e++; b.e++; a.pts++; b.pts++; } else if (kosI > kosJ) { a.g++; b.p++; a.pts += 3; } else { b.g++; a.p++; b.pts += 3; }
+  }
+
+  cerrarJornada(resultado, stats) {
+    const e = this.e;
+    e.enJuego = false;
+    const { idx, g } = this.rivalDeJornada();
+    // En la tabla, el ganador siempre tiene más KOs; si la batalla se ganó por sello con menos KOs, se ajusta.
+    let kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
+    if (resultado === 'L' && kl <= kr) kl = kr + 1;
+    if (resultado === 'R' && kr <= kl) kr = kl + 1;
+    if (resultado === 'empate') kr = kl;
+    this.apuntar(0, idx, kl, kr);
+    const oro = resultado === 'L' ? 300 : resultado === 'empate' ? 150 : 80;
+    e.oro += oro;
+    const txt = resultado === 'L' ? 'Victoria' : resultado === 'empate' ? 'Empate' : 'Derrota';
+    e.ultimos.unshift(`J${e.jornada + 1}: ${txt} contra ${g.nombre} (${kl}-${kr} en KOs) · +${oro} oro`);
+    e.ultimos = e.ultimos.slice(0, 8);
+    // El resto de batallas de la jornada se resuelven por media.
+    for (const [a, b] of e.calendario[e.jornada]) {
+      if (a === 0 || b === 0) continue;
+      const ga = e.gremios[a - 1], gb = e.gremios[b - 1];
+      const r = this.resultadoRapido(this.mediaEquipo(ga.titulares, ga.mods), this.mediaEquipo(gb.titulares, gb.mods));
+      this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos);
+    }
+    e.jornada++;
+    e.entrenado = false;
+    if (e.jornada % 3 === 0) e.carruajes.listos = Math.min(MAX_CARRUAJES, e.carruajes.listos + 1);
+    this.aviso = `${txt} contra ${g.nombre}. +${oro} oro.`;
+    if (e.jornada >= 30) e.finTemporada = true;
+    guardar(e);
+  }
+
+  // ===== Fin de temporada =====
+  pantallaFinTemporada() {
+    const e = this.e;
+    const cl = this.clasificacion();
+    const pos = cl.findIndex((f) => f.i === 0) + 1;
+    const premio = Math.round((16 - pos + 1) * 150 * (pos >= 14 ? 0.5 : 1));
+    this.add2(texto(this, 640, 90, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta).setOrigin(0.5));
+    this.add2(texto(this, 640, 150, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro`, 22).setOrigin(0.5));
+    cl.slice(0, 5).forEach((f, k) => this.add2(texto(this, 640, 210 + k * 30, `${k + 1}. ${this.nombreGremio(f.i)}  ·  ${f.pts} pts`, 18, f.i === 0 ? HEX.oro : HEX.tinta).setOrigin(0.5)));
+    this.add2(texto(this, 640, 390, 'Pasa un año. Los rivales se refuerzan y empieza una nueva temporada.', 17, HEX.tenue).setOrigin(0.5));
+    this.add2(boton(this, 640, 470, 300, 60, 'Nueva temporada', () => {
+      e.oro += premio;
+      e.temporada++;
+      e.jornada = 0;
+      e.tabla = Array.from({ length: 16 }, filaVacia);
+      e.calendario = calendario();
+      e.finTemporada = false;
+      e.ultimos = [];
+      // Los rivales suben un nivel cada temporada (hasta 4).
+      for (const g of e.gremios) for (const id of g.titulares) g.mods[id] = { nivel: Math.min(4, (g.mods[id]?.nivel || 0) + 1) };
+      guardar(e);
+      this.tab = 'sede';
+      this.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio} oro de premio.`;
+      this.mostrar();
+    }, { fill: 0x3a3218, size: 22 }));
+  }
+}

@@ -5,6 +5,7 @@ import { BattleScene } from './scenes/BattleScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { ExamenScene } from './scenes/ExamenScene.js';
+import { HistoriaScene } from './scenes/HistoriaScene.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -17,7 +18,7 @@ const game = new Phaser.Game({
   antialias: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, MenuScene, ExamenScene, BattleScene, ResultScene],
+  scene: [BootScene, TitleScene, MenuScene, ExamenScene, HistoriaScene, BattleScene, ResultScene],
 });
 
 // Acceso para pruebas automáticas y depuración desde la consola.
