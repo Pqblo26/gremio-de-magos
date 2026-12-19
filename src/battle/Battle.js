@@ -62,7 +62,10 @@ export class Battle {
   // ===== Montaje =====
   crearEquipo(lado, eq) {
     const slots = DATA.formaciones[eq.formacion] || DATA.formaciones['2-2-1'];
-    const cartas = eq.cartas.map((id) => ({ id, carta: DATA.personajes[id] }));
+    // mods: mejoras de la run ({ id: { nivel, habilidades } }); cada nivel suma un 8 %.
+    this.mods = this.mods || {};
+    this.mods[lado] = eq.mods || {};
+    const cartas = eq.cartas.map((id) => ({ id, carta: this.cartaDe(lado, id) }));
     const libres = [...cartas];
     const asignados = slots.map((slot) => {
       let i = libres.findIndex((c) => c.carta.rol === slot.rol);
@@ -77,13 +80,20 @@ export class Battle {
     this.relevos[lado] = Math.min(3, this.banquillo[lado].length);
   }
 
+  cartaDe(lado, id) {
+    const base = DATA.personajes[id];
+    const mod = this.mods?.[lado]?.[id];
+    return mod?.habilidades ? { ...base, habilidades: mod.habilidades } : base;
+  }
+
   crearUnidad(lado, id, slot, bases) {
-    const carta = DATA.personajes[id];
+    const carta = this.cartaDe(lado, id);
+    const nivel = this.mods?.[lado]?.[id]?.nivel || 0;
     {
       const a = { id, carta, slot };
       const vinculos = DATA.vinculos.filter((v) => (v.a === a.carta.base && bases.includes(v.b)) || (v.b === a.carta.base && bases.includes(v.a)));
       const fueraDeRol = a.carta.rol !== a.slot.rol;
-      const mult = (fueraDeRol ? 0.9 : 1) * (1 + 0.06 * vinculos.length);
+      const mult = (fueraDeRol ? 0.9 : 1) * (1 + 0.06 * vinculos.length) * (1 + 0.08 * nivel);
       const s = a.carta.stats;
       const hx = lado === 'L' ? a.slot.x : 1 - a.slot.x;
       const casa = { x: CAMPO.x + hx * CAMPO.w, y: CAMPO.y + a.slot.y * CAMPO.h };
@@ -93,7 +103,7 @@ export class Battle {
         vidaMax: Math.round(s.vida * mult * VIDA_MULT), vida: Math.round(s.vida * mult * VIDA_MULT),
         manaMax: Math.round(s.mana), mana: Math.round(s.mana * 0.6),
         poder: s.poder * mult, defensa: s.defensa * mult, velocidad: s.velocidad * (fueraDeRol ? 0.95 : 1), control: s.control,
-        alcance: a.carta.alcance, media: media(s),
+        alcance: a.carta.alcance, media: media(s), nivel,
         cds: [0, 0, 0], atkT: this.rnd(), aturdido: 0, lento: 0, debil: 0, defBuff: 0, velBuff: 0,
         provocadoPor: null, provocadoT: 0, oculto: false, cargas: 0, cargaT: 0,
         orden: null, dueloCd: 3, decisionT: this.rnd() * 0.3, objetivo: null, ko: false,
@@ -221,7 +231,10 @@ export class Battle {
         const f = { x: u.x + Math.cos(ang) * h.alcance, y: u.y + Math.sin(ang) * h.alcance };
         this.fx.push({ tipo: 'rayo', x1: u.x, y1: u.y, x2: f.x, y2: f.y, ancho: h.ancho, color, t: 0.35, t0: 0.35 });
         for (const e of this.enemigos(u.equipo)) {
-          if (distSegmento(e, u, f) < h.ancho / 2 + RADIO_UNIDAD) this.danar(u, e, h.dmg * m);
+          if (distSegmento(e, u, f) < h.ancho / 2 + RADIO_UNIDAD) {
+            this.danar(u, e, h.dmg * m, { perfora: h.perfora });
+            if (h.aturde) e.aturdido = Math.max(e.aturdido, h.aturde);
+          }
         }
         const s = this.selloRival(u.equipo);
         if (distSegmento(s, u, f) < h.ancho / 2 + 26) this.danarSello(u, s, h.dmg * m);
@@ -236,7 +249,7 @@ export class Battle {
           this.proyectiles.push({
             x: u.x, y: u.y, vx: Math.cos(a) * h.vel, vy: Math.sin(a) * h.vel, equipo: u.equipo, autor: u,
             dmg: h.dmg * m, vida: h.alcance / h.vel + 0.05, radio: n > 6 ? 5 : 7, color,
-            ralentiza: h.ralentiza || 0, drena: h.drena || 0,
+            ralentiza: h.ralentiza || 0, drena: h.drena || 0, aturde: h.aturde || 0, perfora: h.perfora || 0,
           });
         }
         break;
@@ -252,6 +265,17 @@ export class Battle {
         break;
       }
       case 'heal': {
+        if (h.radio) {
+          const v = Math.round(u.poder * h.heal * m);
+          for (const a of this.aliados(u.equipo)) {
+            if (dist(a, u) > h.radio) continue;
+            a.vida = Math.min(a.vidaMax, a.vida + v);
+            this.texto(a.x, a.y - 30, `+${v}`, '#7be3a0');
+            this.fx.push({ tipo: 'cura', x: a.x, y: a.y, t: 0.5 });
+          }
+          this.fx.push({ tipo: 'onda', x: u.x, y: u.y, radio: h.radio, color: '#7be3a0', t: 0.6, t0: 0.6 });
+          break;
+        }
         let obj = destino?.unidad && destino.unidad.equipo === u.equipo && !destino.unidad.ko ? destino.unidad : null;
         if (!obj) obj = this.aliados(u.equipo).filter((a) => dist(a, u) <= h.alcance).sort((a, b) => a.vida / a.vidaMax - b.vida / b.vidaMax)[0];
         if (!obj) obj = u;
@@ -316,7 +340,8 @@ export class Battle {
   danar(autor, obj, multDmg, opts = {}) {
     if (obj.ko) return 0;
     const debil = autor.debil > 0 ? 0.7 : 1;
-    const def = obj.defensa * (obj.defBuff > 0 ? 1.4 : 1);
+    // perfora: fracción de la defensa que se ignora (p. ej. el corte de Übel).
+    const def = obj.defensa * (obj.defBuff > 0 ? 1.4 : 1) * (1 - (opts.perfora || 0));
     const esc = multEscuela(autor.carta.escuela, obj.carta.escuela);
     let n = autor.poder * multDmg * debil * esc * reduccion(def) * (0.92 + this.rnd() * 0.16);
     n = Math.max(1, Math.round(n));
@@ -579,8 +604,9 @@ export class Battle {
       if (p.muerto) continue;
       for (const e of this.enemigos(p.equipo)) {
         if (dist(p, e) < RADIO_UNIDAD + p.radio) {
-          this.danar(p.autor, e, p.dmg, { drena: p.drena });
+          this.danar(p.autor, e, p.dmg, { drena: p.drena, perfora: p.perfora });
           if (p.ralentiza) e.lento = Math.max(e.lento, p.ralentiza);
+          if (p.aturde) e.aturdido = Math.max(e.aturdido, p.aturde);
           p.muerto = true;
           break;
         }

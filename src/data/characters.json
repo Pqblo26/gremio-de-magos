@@ -1,65 +1,1578 @@
 {
   "_nota": "Cada carta: base (personaje, para vínculos y sprite), variante, rareza (bronce, plata, oro, leyenda), origen (obra, original, variante), rol (vanguardia, media, retaguardia), escuela, estadísticas: vida, mana, poder, defensa, velocidad (px/s), control (ocultar maná y regenerarlo). 'aspecto' es solo para el placeholder.",
-  "frieren_inicio": { "base": "frieren", "nombre": "Frieren", "variante": "Inicio", "rareza": "plata", "origen": "obra", "especie": "elfo", "rol": "media", "escuela": "ofensiva",
-    "stats": { "vida": 92, "mana": 110, "poder": 33, "defensa": 20, "velocidad": 70, "control": 48 }, "alcance": 240, "basico": "bolt",
-    "habilidades": ["zoltraak", "defensa", "lluvia_zoltraak"], "firma": "zoltraak_mil",
-    "aspecto": { "plantilla": "elfo", "H": "#eef0f6", "S": "#f6d9c4", "E": "#2f8a5a", "R": "#f4f1e8", "A": "#d9a441", "B": "#4a3b2a" } },
-  "fern_inicio": { "base": "fern", "nombre": "Fern", "variante": "Inicio", "rareza": "plata", "origen": "obra", "especie": "humano", "rol": "media", "escuela": "ofensiva",
-    "stats": { "vida": 84, "mana": 95, "poder": 30, "defensa": 17, "velocidad": 86, "control": 36 }, "alcance": 250, "basico": "bolt",
-    "habilidades": ["zoltraak_rapido", "rafaga", "defensa"], "firma": "lluvia_incesante",
-    "aspecto": { "plantilla": "humano", "H": "#7a55a6", "S": "#f6d9c4", "E": "#4b2a6b", "R": "#24203a", "A": "#eef0f6", "B": "#1a1626" } },
-  "stark_inicio": { "base": "stark", "nombre": "Stark", "variante": "Inicio", "rareza": "plata", "origen": "obra", "especie": "humano", "rol": "vanguardia", "escuela": "fisica",
-    "stats": { "vida": 150, "mana": 60, "poder": 35, "defensa": 34, "velocidad": 74, "control": 10 }, "alcance": 46, "basico": "melee",
-    "habilidades": ["tajo", "provocar", "golpe_relampago"], "firma": "carga_heroica",
-    "aspecto": { "plantilla": "humano", "H": "#c8473b", "S": "#f0c9a8", "E": "#2a2a2a", "R": "#3f5a7a", "A": "#c9b27a", "B": "#3a2a1a" } },
-
-  "bram":  { "base": "bram", "nombre": "Bram", "variante": "Caballero de frontera", "rareza": "bronce", "origen": "original", "especie": "humano", "rol": "vanguardia", "escuela": "fisica",
-    "stats": { "vida": 140, "mana": 50, "poder": 28, "defensa": 36, "velocidad": 64, "control": 8 }, "alcance": 46, "basico": "melee",
-    "habilidades": ["golpe_escudo", "provocar", "tajo"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#5a4632", "S": "#e9c3a0", "E": "#1e1e1e", "R": "#8a96a8", "A": "#c94c3c", "B": "#3c3c44" } },
-  "gorm":  { "base": "gorm", "nombre": "Gorm", "variante": "Mercenario enano", "rareza": "plata", "origen": "original", "especie": "enano", "rol": "vanguardia", "escuela": "fisica",
-    "stats": { "vida": 160, "mana": 45, "poder": 33, "defensa": 38, "velocidad": 58, "control": 12 }, "alcance": 46, "basico": "melee",
-    "habilidades": ["tajo", "grito_guerra", "golpe_escudo"], "firma": null,
-    "aspecto": { "plantilla": "enano", "H": "#d18a3a", "S": "#e9b892", "E": "#1e1e1e", "R": "#6b4a2b", "A": "#b0b6c0", "B": "#2e2418" } },
-  "ylva":  { "base": "ylva", "nombre": "Ylva", "variante": "Maga de hielo del norte", "rareza": "plata", "origen": "original", "especie": "humano", "rol": "media", "escuela": "elemental",
-    "stats": { "vida": 80, "mana": 100, "poder": 30, "defensa": 18, "velocidad": 70, "control": 30 }, "alcance": 240, "basico": "bolt",
-    "habilidades": ["lanza_hielo", "ventisca", "defensa"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#cfe6f5", "S": "#f3dccb", "E": "#3b6ea8", "R": "#3a6a9a", "A": "#e8f4ff", "B": "#22344a" } },
-  "brann": { "base": "brann", "nombre": "Brann", "variante": "Piromante errante", "rareza": "bronce", "origen": "original", "especie": "humano", "rol": "media", "escuela": "elemental",
-    "stats": { "vida": 78, "mana": 90, "poder": 31, "defensa": 15, "velocidad": 72, "control": 20 }, "alcance": 230, "basico": "bolt",
-    "habilidades": ["bola_fuego", "chispa", "defensa"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#2a2020", "S": "#d9a57c", "E": "#a03020", "R": "#8a2a1e", "A": "#f0a030", "B": "#2a1610" } },
-  "lise":  { "base": "lise", "nombre": "Lise", "variante": "Sacerdotisa novata", "rareza": "bronce", "origen": "original", "especie": "humano", "rol": "retaguardia", "escuela": "sacerdotal",
-    "stats": { "vida": 82, "mana": 110, "poder": 24, "defensa": 20, "velocidad": 68, "control": 26 }, "alcance": 210, "basico": "bolt",
-    "habilidades": ["curacion", "bendicion", "defensa"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#e8c46a", "S": "#f6d9c4", "E": "#3a5a8a", "R": "#f4f1e8", "A": "#5a7ac0", "B": "#5a4a3a" } },
-  "mirelle": { "base": "mirelle", "nombre": "Mirelle", "variante": "Ilusionista de feria", "rareza": "plata", "origen": "original", "especie": "humano", "rol": "media", "escuela": "ilusion",
-    "stats": { "vida": 76, "mana": 100, "poder": 27, "defensa": 16, "velocidad": 82, "control": 40 }, "alcance": 230, "basico": "bolt",
-    "habilidades": ["espejismo", "doble_ilusorio", "chispa"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#d86aa0", "S": "#f6dcd0", "E": "#6a2a6a", "R": "#4a2a6a", "A": "#f2c94c", "B": "#2a1a3a" } },
-  "osric": { "base": "osric", "nombre": "Osric", "variante": "Hechicero de maldiciones", "rareza": "bronce", "origen": "original", "especie": "humano", "rol": "media", "escuela": "maldicion",
-    "stats": { "vida": 82, "mana": 95, "poder": 29, "defensa": 17, "velocidad": 66, "control": 34 }, "alcance": 230, "basico": "bolt",
-    "habilidades": ["debilitar", "drenaje", "defensa"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#3a3a4a", "S": "#d8c8c0", "E": "#7a2aa0", "R": "#2a2236", "A": "#7a4aa0", "B": "#141018" } },
-
-  "kael":   { "base": "kael", "nombre": "Kael", "variante": "Capitán del Halcón Gris", "rareza": "oro", "origen": "original", "especie": "humano", "rol": "media", "escuela": "elemental",
-    "stats": { "vida": 95, "mana": 110, "poder": 34, "defensa": 22, "velocidad": 76, "control": 32 }, "alcance": 240, "basico": "bolt",
-    "habilidades": ["rayo_cadena", "chispa", "defensa"], "firma": "tormenta",
-    "aspecto": { "plantilla": "humano", "H": "#8a8f9c", "S": "#e9c3a0", "E": "#1e3a6a", "R": "#4a5a6a", "A": "#e8e070", "B": "#22262e" } },
-  "sorrel": { "base": "sorrel", "nombre": "Sorrel", "variante": "Maga del rayo", "rareza": "plata", "origen": "original", "especie": "elfo", "rol": "media", "escuela": "elemental",
-    "stats": { "vida": 80, "mana": 100, "poder": 31, "defensa": 17, "velocidad": 80, "control": 38 }, "alcance": 240, "basico": "bolt",
-    "habilidades": ["chispa", "rayo_cadena", "defensa"], "firma": null,
-    "aspecto": { "plantilla": "elfo", "H": "#e8d48a", "S": "#f6dccb", "E": "#2a6a5a", "R": "#2e4a3a", "A": "#e8e070", "B": "#1a2a20" } },
-  "edda":   { "base": "edda", "nombre": "Edda", "variante": "Sacerdotisa de guerra", "rareza": "plata", "origen": "original", "especie": "humano", "rol": "retaguardia", "escuela": "sacerdotal",
-    "stats": { "vida": 90, "mana": 105, "poder": 25, "defensa": 24, "velocidad": 66, "control": 24 }, "alcance": 210, "basico": "bolt",
-    "habilidades": ["curacion", "bendicion", "defensa"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#a05a3a", "S": "#f0c9a8", "E": "#2a2a2a", "R": "#e8e4d8", "A": "#a03030", "B": "#4a3a2a" } },
-  "hugo":   { "base": "hugo", "nombre": "Hugo", "variante": "Guerrero del hacha", "rareza": "bronce", "origen": "original", "especie": "humano", "rol": "vanguardia", "escuela": "fisica",
-    "stats": { "vida": 145, "mana": 45, "poder": 32, "defensa": 32, "velocidad": 68, "control": 8 }, "alcance": 46, "basico": "melee",
-    "habilidades": ["tajo", "golpe_escudo", "provocar"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#a05a3a", "S": "#e9b892", "E": "#1e1e1e", "R": "#6a5030", "A": "#9aa0aa", "B": "#2a2018" } },
-  "varn":   { "base": "varn", "nombre": "Varn", "variante": "Brujo del pantano", "rareza": "bronce", "origen": "original", "especie": "humano", "rol": "vanguardia", "escuela": "maldicion",
-    "stats": { "vida": 120, "mana": 80, "poder": 29, "defensa": 26, "velocidad": 66, "control": 22 }, "alcance": 46, "basico": "melee",
-    "habilidades": ["drenaje", "debilitar", "golpe_escudo"], "firma": null,
-    "aspecto": { "plantilla": "humano", "H": "#2a3a2a", "S": "#c8c0a8", "E": "#6aa040", "R": "#2a3a2a", "A": "#6aa040", "B": "#141a14" } }
+  "frieren_inicio": {
+    "base": "frieren",
+    "nombre": "Frieren",
+    "variante": "Inicio",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "elfo",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 92,
+      "mana": 110,
+      "poder": 33,
+      "defensa": 20,
+      "velocidad": 70,
+      "control": 48
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak",
+      "defensa",
+      "lluvia_zoltraak"
+    ],
+    "firma": "zoltraak_mil",
+    "aspecto": {
+      "plantilla": "elfo",
+      "H": "#eef0f6",
+      "S": "#f6d9c4",
+      "E": "#2f8a5a",
+      "R": "#f4f1e8",
+      "A": "#d9a441",
+      "B": "#4a3b2a"
+    }
+  },
+  "fern_inicio": {
+    "base": "fern",
+    "nombre": "Fern",
+    "variante": "Inicio",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 84,
+      "mana": 95,
+      "poder": 30,
+      "defensa": 17,
+      "velocidad": 86,
+      "control": 36
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak_rapido",
+      "rafaga",
+      "defensa"
+    ],
+    "firma": "lluvia_incesante",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#7a55a6",
+      "S": "#f6d9c4",
+      "E": "#4b2a6b",
+      "R": "#24203a",
+      "A": "#eef0f6",
+      "B": "#1a1626"
+    }
+  },
+  "stark_inicio": {
+    "base": "stark",
+    "nombre": "Stark",
+    "variante": "Inicio",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 150,
+      "mana": 60,
+      "poder": 35,
+      "defensa": 34,
+      "velocidad": 74,
+      "control": 10
+    },
+    "alcance": 46,
+    "basico": "melee",
+    "habilidades": [
+      "tajo",
+      "provocar",
+      "golpe_relampago"
+    ],
+    "firma": "carga_heroica",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#c8473b",
+      "S": "#f0c9a8",
+      "E": "#2a2a2a",
+      "R": "#3f5a7a",
+      "A": "#c9b27a",
+      "B": "#3a2a1a"
+    }
+  },
+  "bram": {
+    "base": "bram",
+    "nombre": "Bram",
+    "variante": "Caballero de frontera",
+    "rareza": "bronce",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 140,
+      "mana": 50,
+      "poder": 28,
+      "defensa": 36,
+      "velocidad": 64,
+      "control": 8
+    },
+    "alcance": 46,
+    "basico": "melee",
+    "habilidades": [
+      "golpe_escudo",
+      "provocar",
+      "tajo"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#5a4632",
+      "S": "#e9c3a0",
+      "E": "#1e1e1e",
+      "R": "#8a96a8",
+      "A": "#c94c3c",
+      "B": "#3c3c44"
+    }
+  },
+  "gorm": {
+    "base": "gorm",
+    "nombre": "Gorm",
+    "variante": "Mercenario enano",
+    "rareza": "plata",
+    "origen": "original",
+    "especie": "enano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 160,
+      "mana": 45,
+      "poder": 33,
+      "defensa": 38,
+      "velocidad": 58,
+      "control": 12
+    },
+    "alcance": 46,
+    "basico": "melee",
+    "habilidades": [
+      "tajo",
+      "grito_guerra",
+      "golpe_escudo"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "enano",
+      "H": "#d18a3a",
+      "S": "#e9b892",
+      "E": "#1e1e1e",
+      "R": "#6b4a2b",
+      "A": "#b0b6c0",
+      "B": "#2e2418"
+    }
+  },
+  "ylva": {
+    "base": "ylva",
+    "nombre": "Ylva",
+    "variante": "Maga de hielo del norte",
+    "rareza": "plata",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 80,
+      "mana": 100,
+      "poder": 30,
+      "defensa": 18,
+      "velocidad": 70,
+      "control": 30
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "lanza_hielo",
+      "ventisca",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#cfe6f5",
+      "S": "#f3dccb",
+      "E": "#3b6ea8",
+      "R": "#3a6a9a",
+      "A": "#e8f4ff",
+      "B": "#22344a"
+    }
+  },
+  "brann": {
+    "base": "brann",
+    "nombre": "Brann",
+    "variante": "Piromante errante",
+    "rareza": "bronce",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 78,
+      "mana": 90,
+      "poder": 31,
+      "defensa": 15,
+      "velocidad": 72,
+      "control": 20
+    },
+    "alcance": 230,
+    "basico": "bolt",
+    "habilidades": [
+      "bola_fuego",
+      "chispa",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#2a2020",
+      "S": "#d9a57c",
+      "E": "#a03020",
+      "R": "#8a2a1e",
+      "A": "#f0a030",
+      "B": "#2a1610"
+    }
+  },
+  "lise": {
+    "base": "lise",
+    "nombre": "Lise",
+    "variante": "Sacerdotisa novata",
+    "rareza": "bronce",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "sacerdotal",
+    "stats": {
+      "vida": 82,
+      "mana": 110,
+      "poder": 24,
+      "defensa": 20,
+      "velocidad": 68,
+      "control": 26
+    },
+    "alcance": 210,
+    "basico": "bolt",
+    "habilidades": [
+      "curacion",
+      "bendicion",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#e8c46a",
+      "S": "#f6d9c4",
+      "E": "#3a5a8a",
+      "R": "#f4f1e8",
+      "A": "#5a7ac0",
+      "B": "#5a4a3a"
+    }
+  },
+  "mirelle": {
+    "base": "mirelle",
+    "nombre": "Mirelle",
+    "variante": "Ilusionista de feria",
+    "rareza": "plata",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ilusion",
+    "stats": {
+      "vida": 76,
+      "mana": 100,
+      "poder": 27,
+      "defensa": 16,
+      "velocidad": 82,
+      "control": 40
+    },
+    "alcance": 230,
+    "basico": "bolt",
+    "habilidades": [
+      "espejismo",
+      "doble_ilusorio",
+      "chispa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#d86aa0",
+      "S": "#f6dcd0",
+      "E": "#6a2a6a",
+      "R": "#4a2a6a",
+      "A": "#f2c94c",
+      "B": "#2a1a3a"
+    }
+  },
+  "osric": {
+    "base": "osric",
+    "nombre": "Osric",
+    "variante": "Hechicero de maldiciones",
+    "rareza": "bronce",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 82,
+      "mana": 95,
+      "poder": 29,
+      "defensa": 17,
+      "velocidad": 66,
+      "control": 34
+    },
+    "alcance": 230,
+    "basico": "bolt",
+    "habilidades": [
+      "debilitar",
+      "drenaje",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#3a3a4a",
+      "S": "#d8c8c0",
+      "E": "#7a2aa0",
+      "R": "#2a2236",
+      "A": "#7a4aa0",
+      "B": "#141018"
+    }
+  },
+  "kael": {
+    "base": "kael",
+    "nombre": "Kael",
+    "variante": "Capitán del Halcón Gris",
+    "rareza": "oro",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 95,
+      "mana": 110,
+      "poder": 34,
+      "defensa": 22,
+      "velocidad": 76,
+      "control": 32
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "rayo_cadena",
+      "chispa",
+      "defensa"
+    ],
+    "firma": "tormenta",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#8a8f9c",
+      "S": "#e9c3a0",
+      "E": "#1e3a6a",
+      "R": "#4a5a6a",
+      "A": "#e8e070",
+      "B": "#22262e"
+    }
+  },
+  "sorrel": {
+    "base": "sorrel",
+    "nombre": "Sorrel",
+    "variante": "Maga del rayo",
+    "rareza": "plata",
+    "origen": "original",
+    "especie": "elfo",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 80,
+      "mana": 100,
+      "poder": 31,
+      "defensa": 17,
+      "velocidad": 80,
+      "control": 38
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "chispa",
+      "rayo_cadena",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "elfo",
+      "H": "#e8d48a",
+      "S": "#f6dccb",
+      "E": "#2a6a5a",
+      "R": "#2e4a3a",
+      "A": "#e8e070",
+      "B": "#1a2a20"
+    }
+  },
+  "edda": {
+    "base": "edda",
+    "nombre": "Edda",
+    "variante": "Sacerdotisa de guerra",
+    "rareza": "plata",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "sacerdotal",
+    "stats": {
+      "vida": 90,
+      "mana": 105,
+      "poder": 25,
+      "defensa": 24,
+      "velocidad": 66,
+      "control": 24
+    },
+    "alcance": 210,
+    "basico": "bolt",
+    "habilidades": [
+      "curacion",
+      "bendicion",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#a05a3a",
+      "S": "#f0c9a8",
+      "E": "#2a2a2a",
+      "R": "#e8e4d8",
+      "A": "#a03030",
+      "B": "#4a3a2a"
+    }
+  },
+  "hugo": {
+    "base": "hugo",
+    "nombre": "Hugo",
+    "variante": "Guerrero del hacha",
+    "rareza": "bronce",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 145,
+      "mana": 45,
+      "poder": 32,
+      "defensa": 32,
+      "velocidad": 68,
+      "control": 8
+    },
+    "alcance": 46,
+    "basico": "melee",
+    "habilidades": [
+      "tajo",
+      "golpe_escudo",
+      "provocar"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#a05a3a",
+      "S": "#e9b892",
+      "E": "#1e1e1e",
+      "R": "#6a5030",
+      "A": "#9aa0aa",
+      "B": "#2a2018"
+    }
+  },
+  "varn": {
+    "base": "varn",
+    "nombre": "Varn",
+    "variante": "Brujo del pantano",
+    "rareza": "bronce",
+    "origen": "original",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 120,
+      "mana": 80,
+      "poder": 29,
+      "defensa": 26,
+      "velocidad": 66,
+      "control": 22
+    },
+    "alcance": 46,
+    "basico": "melee",
+    "habilidades": [
+      "drenaje",
+      "debilitar",
+      "golpe_escudo"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#2a3a2a",
+      "S": "#c8c0a8",
+      "E": "#6aa040",
+      "R": "#2a3a2a",
+      "A": "#6aa040",
+      "B": "#141a14"
+    }
+  },
+  "frieren": {
+    "base": "frieren",
+    "nombre": "Frieren",
+    "variante": "Maga de la expedición",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "elfo",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 98,
+      "mana": 130,
+      "poder": 38,
+      "defensa": 20,
+      "velocidad": 72,
+      "control": 44
+    },
+    "alcance": 270,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak",
+      "lluvia_zoltraak",
+      "defensa"
+    ],
+    "firma": "zoltraak_mil",
+    "aspecto": {
+      "plantilla": "elfo",
+      "H": "#e8ecf2",
+      "S": "#f3dcc8",
+      "E": "#3f7a5a",
+      "R": "#f2f2f2",
+      "A": "#c9a24a",
+      "B": "#5a3a2a"
+    }
+  },
+  "fern": {
+    "base": "fern",
+    "nombre": "Fern",
+    "variante": "Maga de primera",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 96,
+      "mana": 120,
+      "poder": 37,
+      "defensa": 21,
+      "velocidad": 90,
+      "control": 42
+    },
+    "alcance": 260,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak_rapido",
+      "rafaga",
+      "defensa"
+    ],
+    "firma": "lluvia_incesante",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#7a55a6",
+      "S": "#f6d9c4",
+      "E": "#4b2a6b",
+      "R": "#24203a",
+      "A": "#eef0f6",
+      "B": "#1a1626"
+    }
+  },
+  "stark": {
+    "base": "stark",
+    "nombre": "Stark",
+    "variante": "Guerrero del norte",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 150,
+      "mana": 60,
+      "poder": 38,
+      "defensa": 34,
+      "velocidad": 80,
+      "control": 24
+    },
+    "alcance": 62,
+    "basico": "melee",
+    "habilidades": [
+      "tajo",
+      "golpe_relampago",
+      "provocar"
+    ],
+    "firma": "carga_heroica",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#b8402e",
+      "S": "#f6d9c4",
+      "E": "#6a3a1e",
+      "R": "#3c4a6a",
+      "A": "#c9a24a",
+      "B": "#2a2018"
+    }
+  },
+  "himmel": {
+    "base": "himmel",
+    "nombre": "Himmel",
+    "variante": "El héroe",
+    "rareza": "leyenda",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 160,
+      "mana": 70,
+      "poder": 42,
+      "defensa": 34,
+      "velocidad": 88,
+      "control": 30
+    },
+    "alcance": 64,
+    "basico": "melee",
+    "habilidades": [
+      "tajo",
+      "golpe_escudo",
+      "grito_guerra"
+    ],
+    "firma": "espada_heroe",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#8fc0e8",
+      "S": "#f6d9c4",
+      "E": "#2a5aa8",
+      "R": "#e9eef6",
+      "A": "#3a72c8",
+      "B": "#2a2a3a"
+    }
+  },
+  "heiter": {
+    "base": "heiter",
+    "nombre": "Heiter",
+    "variante": "Sacerdote del grupo del héroe",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "sacerdotal",
+    "stats": {
+      "vida": 110,
+      "mana": 120,
+      "poder": 30,
+      "defensa": 24,
+      "velocidad": 66,
+      "control": 40
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "curacion",
+      "bendicion",
+      "plegaria"
+    ],
+    "firma": "luz_divina",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#7a5a3a",
+      "S": "#f6d9c4",
+      "E": "#3a5a8a",
+      "R": "#f0ece0",
+      "A": "#c9a24a",
+      "B": "#3a3030"
+    }
+  },
+  "eisen": {
+    "base": "eisen",
+    "nombre": "Eisen",
+    "variante": "Guerrero enano",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "enano",
+    "rol": "vanguardia",
+    "escuela": "defensiva",
+    "stats": {
+      "vida": 175,
+      "mana": 50,
+      "poder": 38,
+      "defensa": 42,
+      "velocidad": 62,
+      "control": 22
+    },
+    "alcance": 58,
+    "basico": "melee",
+    "habilidades": [
+      "golpe_escudo",
+      "provocar",
+      "tajo"
+    ],
+    "firma": "terremoto",
+    "aspecto": {
+      "plantilla": "enano",
+      "H": "#9a9aa0",
+      "S": "#d8b494",
+      "E": "#2a2a2a",
+      "R": "#6a5a40",
+      "A": "#c0c0c8",
+      "B": "#3a2a1a"
+    }
+  },
+  "sein": {
+    "base": "sein",
+    "nombre": "Sein",
+    "variante": "Sacerdote errante",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "sacerdotal",
+    "stats": {
+      "vida": 100,
+      "mana": 105,
+      "poder": 26,
+      "defensa": 22,
+      "velocidad": 70,
+      "control": 36
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "curacion",
+      "plegaria",
+      "bendicion"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#4a3a2a",
+      "S": "#f6d9c4",
+      "E": "#2a3a2a",
+      "R": "#2e3a5a",
+      "A": "#d8d0b8",
+      "B": "#20202a"
+    }
+  },
+  "ubel": {
+    "base": "ubel",
+    "nombre": "Übel",
+    "variante": "Maga de primera clase",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 92,
+      "mana": 110,
+      "poder": 40,
+      "defensa": 18,
+      "velocidad": 84,
+      "control": 40
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "reelseiden",
+      "paso_veloz",
+      "zoltraak_rapido"
+    ],
+    "firma": "corte_absoluto",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#2a3a4a",
+      "S": "#f6d9c4",
+      "E": "#4a6a8a",
+      "R": "#2a3040",
+      "A": "#c0c8d8",
+      "B": "#1a1a24"
+    }
+  },
+  "land": {
+    "base": "land",
+    "nombre": "Land",
+    "variante": "Mago de las ilusiones",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ilusion",
+    "stats": {
+      "vida": 88,
+      "mana": 110,
+      "poder": 32,
+      "defensa": 20,
+      "velocidad": 78,
+      "control": 42
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "doble_ilusorio",
+      "espejismo",
+      "defensa"
+    ],
+    "firma": "ejercito_clones",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#6a6a7a",
+      "S": "#f6d9c4",
+      "E": "#3a3a5a",
+      "R": "#5a6a7a",
+      "A": "#e0e0e0",
+      "B": "#2a2a3a"
+    }
+  },
+  "wirbel": {
+    "base": "wirbel",
+    "nombre": "Wirbel",
+    "variante": "Capitán de las tropas del norte",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "defensiva",
+    "stats": {
+      "vida": 110,
+      "mana": 105,
+      "poder": 34,
+      "defensa": 28,
+      "velocidad": 78,
+      "control": 44
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "atadura",
+      "zoltraak",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#3a3a3a",
+      "S": "#f6d9c4",
+      "E": "#2a2a2a",
+      "R": "#2a4a3a",
+      "A": "#c8c0a0",
+      "B": "#1a1a1a"
+    }
+  },
+  "denken": {
+    "base": "denken",
+    "nombre": "Denken",
+    "variante": "Mago de la corte",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 96,
+      "mana": 125,
+      "poder": 37,
+      "defensa": 22,
+      "velocidad": 62,
+      "control": 42
+    },
+    "alcance": 260,
+    "basico": "bolt",
+    "habilidades": [
+      "torbellino",
+      "bola_fuego",
+      "defensa"
+    ],
+    "firma": "tornado_waldgose",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#d8d8d8",
+      "S": "#e8c8a8",
+      "E": "#3a3a3a",
+      "R": "#5a2a2a",
+      "A": "#c9a24a",
+      "B": "#2a1a1a"
+    }
+  },
+  "lawine": {
+    "base": "lawine",
+    "nombre": "Lawine",
+    "variante": "Maga del hielo",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 86,
+      "mana": 105,
+      "poder": 32,
+      "defensa": 18,
+      "velocidad": 80,
+      "control": 34
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "lanza_hielo",
+      "ventisca",
+      "defensa"
+    ],
+    "firma": "lluvia_flechas_hielo",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#d07090",
+      "S": "#f6d9c4",
+      "E": "#3a6a9a",
+      "R": "#d8e8f0",
+      "A": "#7ab0d8",
+      "B": "#2a3040"
+    }
+  },
+  "kanne": {
+    "base": "kanne",
+    "nombre": "Kanne",
+    "variante": "Maga del agua",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 86,
+      "mana": 105,
+      "poder": 31,
+      "defensa": 18,
+      "velocidad": 80,
+      "control": 34
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "torrente",
+      "lanza_hielo",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#4a8ac8",
+      "S": "#f6d9c4",
+      "E": "#2a4a8a",
+      "R": "#e8d8b0",
+      "A": "#4a8ac8",
+      "B": "#2a3040"
+    }
+  },
+  "methode": {
+    "base": "methode",
+    "nombre": "Methode",
+    "variante": "Maga versátil",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "defensiva",
+    "stats": {
+      "vida": 100,
+      "mana": 115,
+      "poder": 30,
+      "defensa": 26,
+      "velocidad": 68,
+      "control": 40
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "atadura",
+      "curacion",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#c8a8d8",
+      "S": "#f6d9c4",
+      "E": "#5a3a6a",
+      "R": "#4a4a6a",
+      "A": "#e0d0f0",
+      "B": "#2a2030"
+    }
+  },
+  "genau": {
+    "base": "genau",
+    "nombre": "Genau",
+    "variante": "Examinador de primera",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 96,
+      "mana": 105,
+      "poder": 34,
+      "defensa": 24,
+      "velocidad": 74,
+      "control": 36
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak",
+      "rafaga",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#2a2a2a",
+      "S": "#f6d9c4",
+      "E": "#3a3a3a",
+      "R": "#2a3a4a",
+      "A": "#c0c0c0",
+      "B": "#1a1a1a"
+    }
+  },
+  "richter": {
+    "base": "richter",
+    "nombre": "Richter",
+    "variante": "Mago de la tierra",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 130,
+      "mana": 90,
+      "poder": 32,
+      "defensa": 32,
+      "velocidad": 64,
+      "control": 32
+    },
+    "alcance": 200,
+    "basico": "bolt",
+    "habilidades": [
+      "pilar_tierra",
+      "piedra_hechizo",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#8a6a4a",
+      "S": "#f6d9c4",
+      "E": "#3a2a1a",
+      "R": "#6a5a3a",
+      "A": "#c8b088",
+      "B": "#2a2018"
+    }
+  },
+  "laufen": {
+    "base": "laufen",
+    "nombre": "Laufen",
+    "variante": "Maga de la velocidad",
+    "rareza": "bronce",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 104,
+      "mana": 80,
+      "poder": 28,
+      "defensa": 20,
+      "velocidad": 104,
+      "control": 28
+    },
+    "alcance": 60,
+    "basico": "melee",
+    "habilidades": [
+      "paso_veloz",
+      "tajo",
+      "grito_guerra"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#e8c060",
+      "S": "#f6d9c4",
+      "E": "#6a4a2a",
+      "R": "#a84a3a",
+      "A": "#f0e0b0",
+      "B": "#2a2018"
+    }
+  },
+  "ehre": {
+    "base": "ehre",
+    "nombre": "Ehre",
+    "variante": "Maga aspirante",
+    "rareza": "bronce",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 84,
+      "mana": 95,
+      "poder": 29,
+      "defensa": 17,
+      "velocidad": 76,
+      "control": 32
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "piedra_hechizo",
+      "zoltraak_rapido",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#6a4a8a",
+      "S": "#f6d9c4",
+      "E": "#3a2a5a",
+      "R": "#5a3a6a",
+      "A": "#e0c8f0",
+      "B": "#2a1a2a"
+    }
+  },
+  "lernen": {
+    "base": "lernen",
+    "nombre": "Lernen",
+    "variante": "Mago de primera veterano",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "defensiva",
+    "stats": {
+      "vida": 100,
+      "mana": 110,
+      "poder": 31,
+      "defensa": 26,
+      "velocidad": 60,
+      "control": 42
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "muro_defensivo",
+      "atadura",
+      "zoltraak"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#e0e0e0",
+      "S": "#e8c8a8",
+      "E": "#3a3a3a",
+      "R": "#3a4a6a",
+      "A": "#c9a24a",
+      "B": "#2a2a2a"
+    }
+  },
+  "sense": {
+    "base": "sense",
+    "nombre": "Sense",
+    "variante": "Examinadora de primera",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "defensiva",
+    "stats": {
+      "vida": 110,
+      "mana": 115,
+      "poder": 32,
+      "defensa": 32,
+      "velocidad": 60,
+      "control": 46
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "muro_defensivo",
+      "atadura",
+      "curacion"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#d8d0c0",
+      "S": "#f6d9c4",
+      "E": "#5a4a3a",
+      "R": "#e8e0d0",
+      "A": "#a88a5a",
+      "B": "#3a3a3a"
+    }
+  },
+  "edel": {
+    "base": "edel",
+    "nombre": "Edel",
+    "variante": "Maga de la mente",
+    "rareza": "bronce",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "retaguardia",
+    "escuela": "ilusion",
+    "stats": {
+      "vida": 80,
+      "mana": 100,
+      "poder": 28,
+      "defensa": 18,
+      "velocidad": 70,
+      "control": 40
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "lectura_mente",
+      "espejismo",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#f0c8d8",
+      "S": "#f6d9c4",
+      "E": "#6a3a5a",
+      "R": "#e8d8e8",
+      "A": "#c888a8",
+      "B": "#2a2030"
+    }
+  },
+  "kraft": {
+    "base": "kraft",
+    "nombre": "Kraft",
+    "variante": "Monje elfo",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "elfo",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 165,
+      "mana": 60,
+      "poder": 40,
+      "defensa": 36,
+      "velocidad": 76,
+      "control": 26
+    },
+    "alcance": 62,
+    "basico": "melee",
+    "habilidades": [
+      "golpe_monje",
+      "provocar",
+      "grito_guerra"
+    ],
+    "firma": "furia_monje",
+    "aspecto": {
+      "plantilla": "elfo",
+      "H": "#e8d8a0",
+      "S": "#d8b494",
+      "E": "#3a3a3a",
+      "R": "#e0d0b0",
+      "A": "#c9a24a",
+      "B": "#3a2a1a"
+    }
+  },
+  "serie": {
+    "base": "serie",
+    "nombre": "Serie",
+    "variante": "Maga primordial",
+    "rareza": "leyenda",
+    "origen": "obra",
+    "especie": "elfo",
+    "rol": "media",
+    "escuela": "ofensiva",
+    "stats": {
+      "vida": 105,
+      "mana": 150,
+      "poder": 46,
+      "defensa": 26,
+      "velocidad": 74,
+      "control": 50
+    },
+    "alcance": 280,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak",
+      "lluvia_zoltraak",
+      "muro_defensivo"
+    ],
+    "firma": "magia_primordial",
+    "aspecto": {
+      "plantilla": "elfo",
+      "H": "#f0e0a0",
+      "S": "#f3dcc8",
+      "E": "#7a5a2a",
+      "R": "#f0ece0",
+      "A": "#c9a24a",
+      "B": "#e0d8c8"
+    }
+  },
+  "flamme": {
+    "base": "flamme",
+    "nombre": "Flamme",
+    "variante": "Gran maga humana",
+    "rareza": "leyenda",
+    "origen": "obra",
+    "especie": "humano",
+    "rol": "media",
+    "escuela": "elemental",
+    "stats": {
+      "vida": 100,
+      "mana": 140,
+      "poder": 44,
+      "defensa": 24,
+      "velocidad": 72,
+      "control": 50
+    },
+    "alcance": 270,
+    "basico": "bolt",
+    "habilidades": [
+      "bola_fuego",
+      "zoltraak",
+      "muro_defensivo"
+    ],
+    "firma": "fuego_flamme",
+    "aspecto": {
+      "plantilla": "humano",
+      "H": "#c84a2a",
+      "S": "#f6d9c4",
+      "E": "#6a2a1a",
+      "R": "#3a2a2a",
+      "A": "#e8a040",
+      "B": "#2a1a1a"
+    }
+  },
+  "aura": {
+    "base": "aura",
+    "nombre": "Aura",
+    "variante": "La guillotina",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "demonio",
+    "rol": "media",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 100,
+      "mana": 140,
+      "poder": 38,
+      "defensa": 22,
+      "velocidad": 70,
+      "control": 44
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "debilitar",
+      "drenaje",
+      "defensa"
+    ],
+    "firma": "balanza",
+    "aspecto": {
+      "plantilla": "demonio",
+      "H": "#e8c8e8",
+      "S": "#f0dce8",
+      "E": "#8a2a6a",
+      "R": "#3a1a3a",
+      "A": "#c9a24a",
+      "B": "#1a1018"
+    }
+  },
+  "lugner": {
+    "base": "lugner",
+    "nombre": "Lügner",
+    "variante": "Demonio de la sangre",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "demonio",
+    "rol": "media",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 96,
+      "mana": 110,
+      "poder": 34,
+      "defensa": 20,
+      "velocidad": 76,
+      "control": 36
+    },
+    "alcance": 240,
+    "basico": "bolt",
+    "habilidades": [
+      "sangre_cortante",
+      "drenaje",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "demonio",
+      "H": "#3a3a4a",
+      "S": "#e8dce0",
+      "E": "#8a1a1a",
+      "R": "#2a2a3a",
+      "A": "#a81a2a",
+      "B": "#1a1a1a"
+    }
+  },
+  "linie": {
+    "base": "linie",
+    "nombre": "Linie",
+    "variante": "Demonio imitadora",
+    "rareza": "plata",
+    "origen": "obra",
+    "especie": "demonio",
+    "rol": "vanguardia",
+    "escuela": "fisica",
+    "stats": {
+      "vida": 120,
+      "mana": 70,
+      "poder": 34,
+      "defensa": 26,
+      "velocidad": 92,
+      "control": 28
+    },
+    "alcance": 62,
+    "basico": "melee",
+    "habilidades": [
+      "copia_tecnica",
+      "tajo",
+      "paso_veloz"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "demonio",
+      "H": "#e8b8c8",
+      "S": "#f0dce0",
+      "E": "#8a2a4a",
+      "R": "#6a2a4a",
+      "A": "#e8b8c8",
+      "B": "#2a1a2a"
+    }
+  },
+  "draht": {
+    "base": "draht",
+    "nombre": "Draht",
+    "variante": "Demonio de los hilos",
+    "rareza": "bronce",
+    "origen": "obra",
+    "especie": "demonio",
+    "rol": "media",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 88,
+      "mana": 95,
+      "poder": 30,
+      "defensa": 18,
+      "velocidad": 82,
+      "control": 34
+    },
+    "alcance": 250,
+    "basico": "bolt",
+    "habilidades": [
+      "hilos",
+      "chispa",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "demonio",
+      "H": "#8a8a9a",
+      "S": "#e8dce0",
+      "E": "#4a1a3a",
+      "R": "#3a3a4a",
+      "A": "#c0c0d0",
+      "B": "#1a1a1a"
+    }
+  },
+  "qual": {
+    "base": "qual",
+    "nombre": "Qual",
+    "variante": "El demonio del Zoltraak",
+    "rareza": "oro",
+    "origen": "obra",
+    "especie": "demonio",
+    "rol": "media",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 98,
+      "mana": 120,
+      "poder": 39,
+      "defensa": 22,
+      "velocidad": 66,
+      "control": 40
+    },
+    "alcance": 270,
+    "basico": "bolt",
+    "habilidades": [
+      "zoltraak_original",
+      "debilitar",
+      "defensa"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "demonio",
+      "H": "#5a3a2a",
+      "S": "#d8c8b8",
+      "E": "#8a1a1a",
+      "R": "#2a2a2a",
+      "A": "#a88a5a",
+      "B": "#1a1a1a"
+    }
+  },
+  "macht": {
+    "base": "macht",
+    "nombre": "Macht",
+    "variante": "El demonio del oro",
+    "rareza": "leyenda",
+    "origen": "obra",
+    "especie": "demonio",
+    "rol": "retaguardia",
+    "escuela": "maldicion",
+    "stats": {
+      "vida": 115,
+      "mana": 140,
+      "poder": 42,
+      "defensa": 30,
+      "velocidad": 62,
+      "control": 50
+    },
+    "alcance": 260,
+    "basico": "bolt",
+    "habilidades": [
+      "maldicion_oro",
+      "drenaje",
+      "muro_defensivo"
+    ],
+    "firma": null,
+    "aspecto": {
+      "plantilla": "demonio",
+      "H": "#d8d8d8",
+      "S": "#e0d0c0",
+      "E": "#c9a24a",
+      "R": "#3a3a3a",
+      "A": "#e8c040",
+      "B": "#2a2a2a"
+    }
+  }
 }

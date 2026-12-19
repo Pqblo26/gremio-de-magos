@@ -196,7 +196,7 @@ export class MenuScene extends Phaser.Scene {
     const panel = this.add.rectangle(640, 360, 860, 560, COL.panel, 1).setStrokeStyle(3, COL.oro);
     const lineas = [
       'Gana quien rompa el sello (el cristal) del rival o deje fuera de combate a todo su grupo.',
-      'Si se acaba el tiempo (4 min), gana quien tenga el sello más entero.',
+      'Si se acaba el tiempo (3 min), gana quien tenga el sello más entero (desempate: KOs). Cada aliado caído deja tu sello más expuesto.',
       '',
       'Clic en un aliado: seleccionarlo.  Arrastrar desde él: dibujar su camino.',
       'Clic en el suelo: moverlo allí.  Clic en un enemigo: presionarlo (los cercanos ayudan).',

@@ -1,0 +1,11 @@
+{
+  "_nota": "Modo Examen de magos: draft de equipo y cinco pruebas seguidas. 'rarezas' es el pool del rival; 'nivel' sube sus stats un 8 % por nivel.",
+  "pruebas": [
+    { "nombre": "Primera prueba", "desc": "Atrapar el pájaro de Stille en el bosque. Otros grupos de aspirantes no te lo pondrán fácil.", "rarezas": ["bronce"], "nivel": 0 },
+    { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 1 },
+    { "nombre": "Tercera prueba", "desc": "Combate entre los grupos que han llegado hasta aquí.", "rarezas": ["plata"], "nivel": 1 },
+    { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 2 },
+    { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 2 }
+  ],
+  "gremiosRivales": ["Hermandad del Roble", "Círculo de Ceniza", "Torre de Cristal", "Orden del Lirio", "Gremio del Búho Blanco", "Compañía del Paso Norte", "Los Faroles de Äußerst", "Círculo de la Escarcha"]
+}

@@ -1,0 +1,389 @@
+// Modo Examen de magos: elegir inicial, draft de 4 compañeros y cinco pruebas seguidas.
+// Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
+// Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
+import Phaser from 'phaser';
+import { DATA } from '../core/data.js';
+import { texto, boton, COL, HEX } from '../core/ui.js';
+import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
+import { texturaDe } from '../core/sprites.js';
+
+const CLAVE = 'gremio_examen';
+const CLAVE_RECORD = 'gremio_examen_record';
+const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
+const MAX_PLANTEL = 8;
+const ROLES = ['vanguardia', 'media', 'retaguardia'];
+
+const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
+const cargar = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
+const azar = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/** Cartas que pueden salir (ni iniciales ni personajes cuya base ya tengas). */
+function pool(rarezas, excluirBases = []) {
+  return Object.entries(DATA.personajes)
+    .filter(([id, c]) => !INICIALES.includes(id) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
+    .map(([id]) => id);
+}
+
+export class ExamenScene extends Phaser.Scene {
+  constructor() { super('Examen'); }
+
+  create(data) {
+    this.e = cargar();
+    this.fondo();
+    if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
+    if (!this.e || this.e.fase === 'combate') this.e = null;
+    this.mostrar();
+  }
+
+  fondo() {
+    const g = this.add.graphics();
+    g.fillGradientStyle(0x10203a, 0x10203a, 0x23405a, 0x23405a, 1).fillRect(0, 0, 1280, 720);
+    g.fillStyle(0x16304a, 1);
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 53) % 1280, h = 120 + ((i * 37) % 90);
+      g.fillTriangle(x - 40, 720, x + 40, 720, x, 720 - h);
+    }
+    this.capa = this.add.container(0, 0);
+  }
+
+  limpiar() { this.capa.removeAll(true); }
+  add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
+
+  mostrar() {
+    this.limpiar();
+    const f = this.e?.fase || 'inicio';
+    ({
+      inicio: () => this.pantallaInicio(),
+      draft: () => this.pantallaDraft(),
+      hub: () => this.pantallaHub(),
+      recompensa: () => this.pantallaRecompensa(),
+      fichar: () => this.pantallaFichar(),
+      copiar: () => this.pantallaCopiar(),
+      copiarUnidad: () => this.pantallaCopiarUnidad(),
+      fin: () => this.pantallaFin(),
+    })[f]();
+  }
+
+  cabecera(titulo, sub) {
+    this.add2(texto(this, 40, 22, titulo, 36, HEX.oro));
+    if (sub) this.add2(texto(this, 40, 68, sub, 17, HEX.tenue, { wordWrap: { width: 1200 } }));
+    this.add2(boton(this, 1180, 40, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+  }
+
+  // ===== Inicio: elegir inicial =====
+  pantallaInicio() {
+    this.cabecera('Examen de magos', 'Cinco pruebas seguidas. Si pierdes dos veces, se acaba el examen. Elige con quién te presentas.');
+    let rec = null;
+    try { rec = JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { /* nada */ }
+    if (rec) this.add2(texto(this, 40, 96, `Tu mejor resultado: ${rec.pruebas} de 5 pruebas superadas`, 15, HEX.hielo));
+    INICIALES.forEach((id, i) => {
+      const c = tarjeta(this, 240 + i * 400, 330, 360, 200, id, {
+        escala: 7, onClick: () => this.empezar(id),
+        detalle: resumenHabilidades(id),
+      });
+      this.add2(c);
+    });
+    this.add2(texto(this, 640, 470, 'Después elegirás 4 compañeros entre los aspirantes que se presentan.', 18).setOrigin(0.5));
+  }
+
+  empezar(inicial) {
+    this.e = {
+      fase: 'draft', inicial, plantel: [inicial], titulares: [inicial], formacion: '2-2-1', mods: {},
+      ronda: 0, vidas: 1, draft: 0, ofertas: null, rivales: [], ultimoRival: null, aviso: null,
+    };
+    this.nuevasOfertasDraft();
+    guardar(this.e);
+    this.mostrar();
+  }
+
+  bases() { return this.e.plantel.map((id) => DATA.personajes[id].base); }
+
+  /** Draft: una carta de cada rol para poder equilibrar el grupo. */
+  nuevasOfertasDraft() {
+    const rarezas = this.e.draft === 3 ? ['plata'] : ['bronce', 'plata'];
+    const usadas = [...this.bases()];
+    this.e.ofertas = ROLES.map((rol) => {
+      const op = barajar(pool(rarezas, usadas).filter((id) => DATA.personajes[id].rol === rol));
+      const id = op[0] || azar(pool(['bronce', 'plata'], usadas));
+      usadas.push(DATA.personajes[id].base);
+      return id;
+    });
+  }
+
+  // ===== Draft =====
+  pantallaDraft() {
+    const e = this.e;
+    this.cabecera(`Forma tu grupo (${e.draft + 1}/4)`, 'Elige un compañero. Cada vez te ofrecen una vanguardia, una media y una retaguardia.');
+    e.ofertas.forEach((id, i) => {
+      this.add2(tarjeta(this, 240 + i * 400, 300, 360, 190, id, {
+        escala: 6, detalle: resumenHabilidades(id),
+        onClick: () => {
+          e.plantel.push(id);
+          if (e.titulares.length < 5) e.titulares.push(id);
+          e.draft++;
+          if (e.draft >= 4) { e.fase = 'hub'; this.prepararRival(); } else this.nuevasOfertasDraft();
+          guardar(e);
+          this.mostrar();
+        },
+      }));
+    });
+    this.dibujarPlantelMini(40, 450);
+  }
+
+  dibujarPlantelMini(x, y) {
+    this.add2(texto(this, x, y, 'Tu grupo', 20, HEX.oro));
+    this.e.plantel.forEach((id, i) => {
+      const col = i % 4, fila = Math.floor(i / 4);
+      this.add2(tarjeta(this, x + 145 + col * 300, y + 76 + fila * 92, 290, 84, id, { escala: 3, nivel: this.e.mods[id]?.nivel }));
+    });
+  }
+
+  // ===== Rival de la prueba =====
+  prepararRival() {
+    const e = this.e;
+    const p = DATA.examen.pruebas[e.ronda];
+    if (p.fijo) {
+      e.ultimoRival = { ...p.fijo, mods: this.modsNivel(p.fijo.titulares, p.nivel) };
+      return;
+    }
+    const usadas = [];
+    const roles = ['vanguardia', 'vanguardia', 'media', 'media', 'retaguardia'];
+    const tit = roles.map((rol) => {
+      const op = barajar(pool(p.rarezas, usadas).filter((id) => DATA.personajes[id].rol === rol));
+      const id = op[0] || azar(pool(p.rarezas, usadas)) || azar(pool(['bronce', 'plata', 'oro'], usadas));
+      usadas.push(DATA.personajes[id].base);
+      return id;
+    });
+    e.ultimoRival = {
+      nombre: azar(DATA.examen.gremiosRivales), titulares: tit,
+      formacion: azar(Object.keys(DATA.formaciones)), mods: this.modsNivel(tit, p.nivel),
+    };
+  }
+
+  modsNivel(ids, nivel) {
+    return Object.fromEntries(ids.map((id) => [id, { nivel }]));
+  }
+
+  // ===== Hub antes de cada prueba =====
+  pantallaHub() {
+    const e = this.e;
+    const p = DATA.examen.pruebas[e.ronda];
+    this.cabecera(`${p.nombre} (${e.ronda + 1}/5)`, p.desc);
+
+    // Recorrido de pruebas
+    DATA.examen.pruebas.forEach((pr, i) => {
+      const x = 80 + i * 120, y = 128;
+      const hecho = i < e.ronda, actual = i === e.ronda;
+      this.add2(this.add.circle(x, y, 16, hecho ? COL.vida : actual ? COL.oro : 0x2a3358).setStrokeStyle(2, 0xffffff, 0.4));
+      if (i < 4) this.add2(this.add.rectangle(x + 60, y, 88, 4, hecho ? COL.vida : 0x2a3358));
+      this.add2(texto(this, x, y + 22, String(i + 1), 13, HEX.tenue).setOrigin(0.5, 0));
+    });
+    this.add2(texto(this, 660, 118, `Vidas extra: ${e.vidas}`, 18, e.vidas ? HEX.vida : HEX.mal));
+    if (e.aviso) this.add2(texto(this, 840, 118, e.aviso, 15, HEX.hielo, { wordWrap: { width: 400 } }));
+
+    // Plantel: clic para alternar titular
+    this.add2(texto(this, 40, 172, `Titulares (${e.titulares.length}/5): clic para alternar`, 18, HEX.oro));
+    e.plantel.forEach((id, i) => {
+      const col = i % 2, fila = Math.floor(i / 2);
+      const pos = e.titulares.indexOf(id);
+      this.add2(tarjeta(this, 40 + 160 + col * 340, 250 + fila * 106, 320, 96, id, {
+        escala: 4, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel,
+        onClick: () => {
+          if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
+          guardar(e); this.mostrar();
+        },
+      }));
+    });
+
+    // Panel derecho: formación y rival
+    const px = 740;
+    this.add2(this.add.rectangle(px + 250, 420, 500, 560, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.add2(texto(this, px + 20, 156, 'Formación', 20, HEX.oro));
+    Object.keys(DATA.formaciones).forEach((f, i) => {
+      const b = boton(this, px + 75 + i * 116, 204, 104, 40, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 16 });
+      if (f === e.formacion) b.setBorde(COL.oro);
+      this.add2(b);
+    });
+    const r = e.ultimoRival;
+    const medR = Math.round(r.titulares.reduce((s, id) => s + mediaCon(id, r.mods[id]?.nivel), 0) / 5);
+    const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, e.mods[id]?.nivel), 0) / Math.max(1, e.titulares.length));
+    this.add2(texto(this, px + 20, 244, `Rival: ${r.nombre}`, 20, '#ff9c9c'));
+    this.add2(texto(this, px + 20, 272, `Media rival ${medR} · tu media ${medL} · formación ${r.formacion}`, 15, HEX.tenue));
+    r.titulares.forEach((id, i) => {
+      const y = 316 + i * 52;
+      const c = DATA.personajes[id];
+      this.add2(this.add.image(px + 44, y, texturaDe(this, id)).setScale(3));
+      this.add2(texto(this, px + 76, y - 18, `${c.nombre}  ·  ${ROL[c.rol]}  ·  media ${mediaCon(id, r.mods[id]?.nivel)}`, 15));
+      this.add2(texto(this, px + 76, y + 2, resumenHabilidades(id), 12, HEX.tenue, { wordWrap: { width: 400 } }));
+    });
+
+    const listo = e.titulares.length === 5;
+    this.add2(boton(this, px + 140, 620, 230, 56, '¡A la prueba!', () => this.combatir(false), { fill: 0x3a3218, size: 22 }).setActivo(listo));
+    this.add2(boton(this, px + 380, 620, 200, 56, 'Abandonar', () => { this.e.fase = 'fin'; this.e.abandono = true; this.terminar(); }, { size: 16 }));
+  }
+
+  combatir(simular) {
+    const e = this.e;
+    e.fase = 'combate';
+    e.aviso = null;
+    guardar(e);
+    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
+    this.scene.start('Battle', {
+      modo: 'examen', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: e.formacion,
+      banquillo, mods: e.mods, rival: e.ultimoRival,
+    });
+  }
+
+  procesarResultado(res) {
+    const e = this.e;
+    if (res === 'L') {
+      e.ronda++;
+      if (e.ronda >= DATA.examen.pruebas.length) { e.fase = 'fin'; e.ganado = true; this.terminar(false); return; }
+      e.fase = 'recompensa';
+    } else if (res === 'empate') {
+      e.fase = 'hub';
+      e.aviso = 'Empate: repites la prueba sin perder vida.';
+    } else if (e.vidas > 0) {
+      e.vidas--;
+      e.fase = 'hub';
+      e.aviso = 'Has caído, pero te dan otra oportunidad. ¡La próxima es la última!';
+    } else {
+      e.fase = 'fin';
+      this.terminar(false);
+      return;
+    }
+    guardar(e);
+  }
+
+  terminar(mostrar = true) {
+    const e = this.e;
+    let rec = null;
+    try { rec = JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { /* nada */ }
+    if (!rec || e.ronda > rec.pruebas) {
+      try { localStorage.setItem(CLAVE_RECORD, JSON.stringify({ pruebas: e.ronda, inicial: e.inicial })); } catch { /* nada */ }
+    }
+    guardar(e);
+    if (mostrar) this.mostrar();
+  }
+
+  // ===== Recompensas =====
+  pantallaRecompensa() {
+    const e = this.e;
+    this.cabecera('¡Prueba superada!', 'Elige una recompensa antes de la siguiente prueba.');
+    const lleno = e.plantel.length >= MAX_PLANTEL;
+    const opciones = [
+      ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = this.ofertasFichaje(); }, !lleno],
+      ['Entrenar', 'Tus 5 titulares suben un nivel (+8 % a todas sus estadísticas).', () => {
+        for (const id of e.titulares) e.mods[id] = { ...e.mods[id], nivel: (e.mods[id]?.nivel || 0) + 1 };
+        this.siguiente('Tus titulares han subido de nivel.');
+      }, true],
+      ['Copiar hechizo', 'Como Frieren: aprende uno de los hechizos del grupo que acabas de vencer y dáselo a uno de los tuyos.', () => { e.fase = 'copiar'; e.ofertas = this.ofertasCopia(); }, true],
+    ];
+    opciones.forEach(([t, d, fn, ok], i) => {
+      const x = 240 + i * 400;
+      const b = boton(this, x, 300, 360, 220, '', () => { fn(); guardar(e); this.mostrar(); }, { fill: COL.panel2 });
+      b.add(texto(this, 0, -70, t, 30, HEX.oro).setOrigin(0.5));
+      b.add(texto(this, 0, -20, d, 16, HEX.tinta, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+      b.setActivo(ok);
+      this.add2(b);
+    });
+    this.dibujarPlantelMini(40, 450);
+  }
+
+  siguiente(aviso) {
+    const e = this.e;
+    e.fase = 'hub';
+    e.aviso = aviso;
+    this.prepararRival();
+  }
+
+  ofertasFichaje() {
+    const r = this.e.ronda; // 1..4 tras ganar
+    const rarezas = r <= 1 ? ['bronce', 'plata'] : r === 2 ? ['plata', 'oro'] : ['plata', 'oro', 'leyenda'];
+    const op = barajar(pool(rarezas, this.bases()));
+    // Leyendas: como mucho una, y no siempre.
+    const sinLeyenda = op.filter((id) => DATA.personajes[id].rareza !== 'leyenda');
+    const leyendas = op.filter((id) => DATA.personajes[id].rareza === 'leyenda');
+    const salida = sinLeyenda.slice(0, 3);
+    if (leyendas.length && Math.random() < 0.35) salida[2] = leyendas[0];
+    return salida;
+  }
+
+  pantallaFichar() {
+    const e = this.e;
+    this.cabecera('Fichar', 'Elige quién se une a tu grupo.');
+    e.ofertas.forEach((id, i) => {
+      this.add2(tarjeta(this, 240 + i * 400, 300, 360, 190, id, {
+        escala: 6, detalle: resumenHabilidades(id),
+        onClick: () => {
+          e.plantel.push(id);
+          this.siguiente(`${DATA.personajes[id].nombre} se une al grupo. Ponlo de titular si quieres.`);
+          guardar(e); this.mostrar();
+        },
+      }));
+    });
+    this.add2(boton(this, 640, 480, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
+  }
+
+  ofertasCopia() {
+    const r = this.e.ultimoRival;
+    const hs = [...new Set(r.titulares.flatMap((id) => DATA.personajes[id].habilidades))];
+    return barajar(hs).slice(0, 3);
+  }
+
+  pantallaCopiar() {
+    const e = this.e;
+    this.cabecera('Copiar hechizo', 'Elige el hechizo que quieres aprender.');
+    e.ofertas.forEach((hid, i) => {
+      const h = DATA.habilidades[hid];
+      const x = 240 + i * 400;
+      const b = boton(this, x, 300, 360, 180, '', () => { e.hechizo = hid; e.fase = 'copiarUnidad'; guardar(e); this.mostrar(); });
+      b.add(texto(this, 0, -60, h.nombre, 24, HEX.oro).setOrigin(0.5));
+      b.add(texto(this, 0, -28, `${h.coste} maná · recarga ${h.cd} s`, 14, HEX.tenue).setOrigin(0.5));
+      b.add(texto(this, 0, -4, h.desc, 15, HEX.tinta, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+      this.add2(b);
+    });
+    this.add2(boton(this, 640, 440, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
+  }
+
+  pantallaCopiarUnidad() {
+    const e = this.e;
+    const h = DATA.habilidades[e.hechizo];
+    this.cabecera(`Enseñar ${h.nombre}`, 'Elige a quién y qué hechizo suyo olvida a cambio.');
+    e.plantel.forEach((id, i) => {
+      const col = i % 2, fila = Math.floor(i / 2);
+      const x = 40 + col * 620, y = 120 + fila * 140;
+      const habs = e.mods[id]?.habilidades || DATA.personajes[id].habilidades;
+      this.add2(tarjeta(this, x + 150, y + 50, 290, 100, id, { escala: 4, nivel: e.mods[id]?.nivel }));
+      habs.forEach((hid, k) => {
+        const yaLo = habs.includes(e.hechizo);
+        const b = boton(this, x + 390, y + 16 + k * 34, 190, 30, `Olvidar ${DATA.habilidades[hid].nombre}`, () => {
+          const nuevas = [...habs];
+          nuevas[k] = e.hechizo;
+          e.mods[id] = { ...e.mods[id], habilidades: nuevas };
+          e.hechizo = null;
+          this.siguiente(`${DATA.personajes[id].nombre} ha aprendido ${h.nombre}.`);
+          guardar(e); this.mostrar();
+        }, { size: 12 });
+        b.setActivo(!yaLo);
+        this.add2(b);
+      });
+    });
+    this.add2(boton(this, 1120, 690, 200, 40, 'Volver', () => { e.fase = 'copiar'; guardar(e); this.mostrar(); }, { size: 16 }));
+  }
+
+  // ===== Fin =====
+  pantallaFin() {
+    const e = this.e;
+    const titulo = e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
+    this.add2(texto(this, 640, 130, titulo, 48, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
+    this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5`, 24).setOrigin(0.5));
+    e.plantel.forEach((id, i) => {
+      const col = i % 4, fila = Math.floor(i / 4);
+      this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, nivel: e.mods[id]?.nivel }));
+    });
+    this.add2(boton(this, 520, 560, 240, 56, 'Nuevo examen', () => { localStorage.removeItem(CLAVE); this.e = null; this.mostrar(); }, { fill: 0x3a3218, size: 20 }));
+    this.add2(boton(this, 780, 560, 240, 56, 'Menú principal', () => { localStorage.removeItem(CLAVE); this.scene.start('Title'); }, { size: 20 }));
+  }
+}

@@ -5,6 +5,7 @@ import escuelas from '../data/schools.json';
 import formaciones from '../data/formations.json';
 import vinculos from '../data/bonds.json';
 import equipos from '../data/teams.json';
+import examen from '../data/exam.json';
 import sprites from '../data/sprites.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
@@ -16,6 +17,7 @@ export const DATA = {
   formaciones: sinNotas(formaciones),
   vinculos: vinculos.vinculos,
   equipos,
+  examen,
   sprites,
 };
 

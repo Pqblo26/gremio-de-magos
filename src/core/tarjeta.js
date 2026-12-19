@@ -1,0 +1,60 @@
+// Tarjeta de personaje reutilizable (menús del examen y del gremio).
+import { DATA, media } from './data.js';
+import { texturaDe } from './sprites.js';
+import { texto, COL, HEX } from './ui.js';
+
+export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
+export const RAREZA = {
+  bronce: { nombre: 'Bronce', color: '#c08a5a', col: 0xc08a5a },
+  plata: { nombre: 'Plata', color: '#c8d0e0', col: 0xc8d0e0 },
+  oro: { nombre: 'Oro', color: '#e8bd5e', col: 0xe8bd5e },
+  leyenda: { nombre: 'Leyenda', color: '#d48af0', col: 0xd48af0 },
+};
+
+/** Media de una carta teniendo en cuenta su nivel en la run (+8 % por nivel). */
+export function mediaCon(id, nivel = 0) {
+  return Math.min(99, Math.round(media(DATA.personajes[id].stats) * (1 + 0.08 * nivel)));
+}
+
+/**
+ * Dibuja una tarjeta. opts: marcada, numero, nivel, escala, onClick, detalle (texto extra abajo).
+ * Devuelve el contenedor; quien llama decide dónde añadirlo.
+ */
+export function tarjeta(scene, x, y, w, h, id, opts = {}) {
+  const carta = DATA.personajes[id];
+  const rar = RAREZA[carta.rareza] || RAREZA.bronce;
+  const c = scene.add.container(x, y);
+  const borde = opts.marcada ? COL.oro : COL.borde;
+  const r = scene.add.rectangle(0, 0, w, h, COL.panel2, 0.95).setStrokeStyle(3, borde);
+  const franja = scene.add.rectangle(-w / 2 + 3, 0, 6, h - 6, rar.col).setOrigin(0, 0.5);
+  const escala = opts.escala || 4;
+  const img = scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)).setScale(escala);
+  const tx = -w / 2 + 32 + 12 * escala;
+  const esc = DATA.escuelas.escuelas[carta.escuela];
+  const nivel = opts.nivel || 0;
+  const k = Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
+  const lineas = [
+    texto(scene, tx, -h / 2 + 8 * k, carta.nombre + (nivel ? `  nv ${nivel}` : ''), 19, HEX.oro),
+    texto(scene, tx, -h / 2 + 31 * k, carta.variante, 12, HEX.tenue),
+    texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel)} · ${ROL[carta.rol]}`, 14),
+    texto(scene, tx, -h / 2 + 70 * k, `${esc.nombre} · ${rar.nombre}`, 13, esc.color),
+  ];
+  c.add([r, franja, img, ...lineas]);
+  if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
+  if (opts.detalle) c.add(texto(scene, -w / 2 + 14, h / 2 - 8, opts.detalle, 12, HEX.tenue, { wordWrap: { width: w - 24 } }).setOrigin(0, 1));
+  if (opts.onClick) {
+    r.setInteractive({ useHandCursor: true });
+    r.on('pointerover', () => r.setStrokeStyle(3, COL.oro));
+    r.on('pointerout', () => r.setStrokeStyle(3, borde));
+    r.on('pointerdown', opts.onClick);
+  }
+  return c;
+}
+
+/** Texto corto con las habilidades de una carta (para tarjetas grandes). */
+export function resumenHabilidades(id, habilidades) {
+  const carta = DATA.personajes[id];
+  const hs = (habilidades || carta.habilidades).map((h) => DATA.habilidades[h].nombre).join(', ');
+  const f = carta.firma ? ` · Firma: ${DATA.habilidades[carta.firma].nombre}` : '';
+  return hs + f;
+}

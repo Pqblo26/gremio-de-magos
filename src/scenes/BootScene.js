@@ -11,8 +11,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create() {
-    try { await document.fonts.load('16px "Pixelify Sans"'); } catch { /* sin fuente, seguimos */ }
+    try {
+      await Promise.all(['700 16px "Nunito"', '800 16px "Nunito"', '700 32px "Cinzel"'].map((f) => document.fonts.load(f)));
+    } catch { /* sin fuente, seguimos */ }
     document.getElementById('loading')?.remove();
-    this.scene.start('Menu');
+    this.scene.start('Title');
   }
 }

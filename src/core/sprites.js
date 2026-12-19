@@ -13,8 +13,9 @@ export function cargarSprites(scene) {
 /** Clave de textura para una carta (crea el placeholder si hace falta). */
 export function texturaDe(scene, id) {
   const carta = DATA.personajes[id];
-  if (scene.textures.exists(`png_${id}`)) return `png_${id}`;
-  if (carta && scene.textures.exists(`png_${carta.base}`)) return `png_${carta.base}`;
+  for (const k of [`png_${id}`, carta && `png_${carta.base}`]) {
+    if (k && scene.textures.exists(k)) { scene.textures.get(k).setFilter(1); return k; }
+  }
   const key = `ph_${id}`;
   if (!scene.textures.exists(key)) crearPlaceholder(scene, key, carta?.aspecto);
   return key;

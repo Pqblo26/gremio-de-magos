@@ -35,7 +35,9 @@ const ENANO = [
   '..BBB..BBB..',
   '..BBB..BBB..',
 ];
-const PLANTILLAS = { humano: HUMANO, elfo: ELFO, enano: ENANO };
+// Demonio: como un humano pero con cuernos (color K).
+const DEMONIO = HUMANO.map((r, i) => (i === 0 ? '.K.HHHHHH.K.' : i === 1 ? '.KHHHHHHHHK.' : r));
+const PLANTILLAS = { humano: HUMANO, elfo: ELFO, enano: ENANO, demonio: DEMONIO };
 
 export const SPRITE_W = 12;
 export const SPRITE_H = 14;
@@ -47,7 +49,7 @@ export function crearPlaceholder(scene, key, aspecto) {
   const ctx = tex.getContext();
   grid.forEach((fila, y) => {
     [...fila].forEach((ch, x) => {
-      const color = aspecto?.[ch];
+      const color = aspecto?.[ch] || (ch === 'K' ? '#d9cfb8' : null);
       if (color) {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, 1, 1);
@@ -55,6 +57,7 @@ export function crearPlaceholder(scene, key, aspecto) {
     });
   });
   tex.refresh();
+  tex.setFilter(1); // NEAREST: píxeles nítidos
 }
 
 /** Cristal del sello (placeholder). */
@@ -68,4 +71,5 @@ export function crearSello(scene, key, color) {
     ctx.fillRect(x, y, 1, 1);
   }));
   tex.refresh();
+  tex.setFilter(1);
 }

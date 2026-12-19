@@ -2,13 +2,14 @@
 
 Juego de navegador en pixel art inspirado en el mundo de Frieren: gestionas un gremio de magos que crece de aldea a capital, fichas personajes y compites en batallas 5 contra 5 en tiempo real.
 
-Estado: **Fase 1**, prototipo de la batalla 5v5 en PC.
+Estado: **versión 0.2**. Batalla 5v5 en PC, 45 personajes (30 de la obra) y dos modos:
 
-## Cómo se juega (prototipo)
+- **Examen de magos**: eliges inicial, haces un draft de 4 compañeros y superas cinco pruebas seguidas (la última, contra la escolta de Serie). Entre pruebas eliges recompensa: fichar, entrenar o copiar un hechizo del rival. Tienes una vida extra.
+- **Batalla rápida**: tu gremio contra el Halcón Gris.
 
-1. Elige a tu maga o guerrero inicial (Frieren, Fern o Stark).
-2. Escoge 5 titulares y una formación.
-3. En la batalla gana quien rompa el sello rival o, al acabar los 3 minutos, quien tenga el sello más entero (desempate: KOs).
+## Cómo se juega
+
+En la batalla gana quien rompa el sello rival o, al acabar los 3 minutos, quien tenga el sello más entero (desempate: KOs). Cada aliado fuera de combate deja tu sello más expuesto.
 
 Controles:
 

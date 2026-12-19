@@ -32,6 +32,10 @@ export class ResultScene extends Phaser.Scene {
     const s = Math.round(d.tiempo);
     texto(this, 640, 480, `Duración: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, 16, HEX.tenue).setOrigin(0.5);
 
+    if (d.cfg.modo === 'examen') {
+      boton(this, 640, 570, 300, 56, 'Continuar el examen', () => this.scene.start('Examen', { resultado: gana }), { size: 22, fill: 0x3a3218 });
+      return;
+    }
     boton(this, 500, 570, 240, 56, 'Revancha', () => this.scene.start('Battle', d.cfg), { size: 22, fill: 0x3a3218 });
     boton(this, 780, 570, 240, 56, 'Cambiar alineación', () => this.scene.start('Menu'), { size: 20 });
   }

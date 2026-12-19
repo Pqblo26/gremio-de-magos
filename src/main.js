@@ -3,6 +3,8 @@ import { BootScene } from './scenes/BootScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
+import { TitleScene } from './scenes/TitleScene.js';
+import { ExamenScene } from './scenes/ExamenScene.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -10,10 +12,14 @@ const game = new Phaser.Game({
   width: 1280,
   height: 720,
   backgroundColor: '#111527',
-  pixelArt: true,
+  // Sin pixelArt global: así el texto se suaviza. Los sprites pixelados usan filtro NEAREST.
+  pixelArt: false,
+  antialias: true,
+  roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, MenuScene, BattleScene, ResultScene],
+  scene: [BootScene, TitleScene, MenuScene, ExamenScene, BattleScene, ResultScene],
 });
 
 // Acceso para pruebas automáticas y depuración desde la consola.
 window.__gremio = game;
+import('./core/data.js').then((m) => { window.__DATA = m.DATA; });
