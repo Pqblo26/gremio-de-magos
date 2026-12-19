@@ -1,0 +1,35 @@
+{
+  "_nota": "Plantilla inicial del jugador (sin el inicial, que se elige) y gremios rivales.",
+  "plantillaInicial": [
+    "bram",
+    "gorm",
+    "ylva",
+    "brann",
+    "lise",
+    "mirelle",
+    "osric"
+  ],
+  "rivales": {
+    "halcon_gris": {
+      "nombre": "Halcón Gris",
+      "colores": [
+        "#8a8f9c",
+        "#e8e070"
+      ],
+      "formacion": "2-2-1",
+      "capitan": "kael",
+      "titulares": [
+        "hugo",
+        "varn",
+        "kael",
+        "sorrel",
+        "edda"
+      ],
+      "banquillo": [
+        "osric",
+        "brann",
+        "gorm"
+      ]
+    }
+  }
+}

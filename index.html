@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gremio de magos</title>
+<meta name="claude:search" content="Prototipo jugable de un juego de batallas mágicas 5 contra 5 en tiempo real con estética pixel art. Eliges maga inicial, alineación y formación, y luego diriges a tu equipo dibujando caminos, lanzando hechizos y respondiendo duelos de técnicas para romper el sello rival. Recuerda a un juego de gestión de equipos tipo roguelike con combates en vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#0e1124;overflow:hidden}
+  #game{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#e8bd5e;font:24px "Pixelify Sans",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div id="loading">Cargando el gremio...</div>
+<div id="game"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

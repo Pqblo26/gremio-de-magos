@@ -1,0 +1,7 @@
+{
+  "_nota": "Posiciones para el equipo de la izquierda (x, y de 0 a 1 dentro del campo). El rival usa el espejo. Cada hueco tiene un rol; un personaje fuera de su rol pierde un 10 % en sus estadísticas.",
+  "2-2-1": [ { "rol": "vanguardia", "x": 0.36, "y": 0.32 }, { "rol": "vanguardia", "x": 0.36, "y": 0.68 }, { "rol": "media", "x": 0.24, "y": 0.25 }, { "rol": "media", "x": 0.24, "y": 0.75 }, { "rol": "retaguardia", "x": 0.13, "y": 0.5 } ],
+  "1-3-1": [ { "rol": "vanguardia", "x": 0.38, "y": 0.5 }, { "rol": "media", "x": 0.26, "y": 0.2 }, { "rol": "media", "x": 0.26, "y": 0.5 }, { "rol": "media", "x": 0.26, "y": 0.8 }, { "rol": "retaguardia", "x": 0.13, "y": 0.5 } ],
+  "3-1-1": [ { "rol": "vanguardia", "x": 0.37, "y": 0.22 }, { "rol": "vanguardia", "x": 0.4, "y": 0.5 }, { "rol": "vanguardia", "x": 0.37, "y": 0.78 }, { "rol": "media", "x": 0.24, "y": 0.5 }, { "rol": "retaguardia", "x": 0.13, "y": 0.5 } ],
+  "1-2-2": [ { "rol": "vanguardia", "x": 0.37, "y": 0.5 }, { "rol": "media", "x": 0.26, "y": 0.3 }, { "rol": "media", "x": 0.26, "y": 0.7 }, { "rol": "retaguardia", "x": 0.13, "y": 0.32 }, { "rol": "retaguardia", "x": 0.13, "y": 0.68 } ]
+}

@@ -1,0 +1,13 @@
+{
+  "_nota": "Vínculos: si los dos están en el campo, ambos ganan un 6 % en todas sus estadísticas. Se apilan.",
+  "vinculos": [
+    { "a": "frieren", "b": "fern",  "nombre": "Maestra y alumna" },
+    { "a": "fern",    "b": "stark", "nombre": "Compañeros de viaje" },
+    { "a": "frieren", "b": "stark", "nombre": "Compañeros de viaje" },
+    { "a": "bram",    "b": "gorm",  "nombre": "Veteranos de la frontera" },
+    { "a": "lise",    "b": "bram",  "nombre": "Protegida y escolta" },
+    { "a": "ylva",    "b": "brann", "nombre": "Fuego y hielo" },
+    { "a": "kael",    "b": "sorrel","nombre": "Fundadores del Halcón Gris" },
+    { "a": "edda",    "b": "hugo",  "nombre": "Hermanos" }
+  ]
+}

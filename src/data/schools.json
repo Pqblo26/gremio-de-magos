@@ -1,0 +1,14 @@
+{
+  "_nota": "Escuelas de magia (los 'tipos'). 'fuerte' = hace +45 % de daño a esas escuelas. Si la escuela del defensor es fuerte contra la del atacante, el atacante hace -25 %.",
+  "multFuerte": 1.45,
+  "multDebil": 0.75,
+  "escuelas": {
+    "ofensiva":   { "nombre": "Ofensiva",   "color": "#9fc4ff", "fuerte": ["maldicion", "ilusion"] },
+    "defensiva":  { "nombre": "Defensiva",  "color": "#bfe8ff", "fuerte": ["ofensiva", "elemental"] },
+    "elemental":  { "nombre": "Elemental",  "color": "#ff9d5c", "fuerte": ["fisica", "maldicion"] },
+    "maldicion":  { "nombre": "Maldición",  "color": "#b67ae0", "fuerte": ["defensiva", "fisica"] },
+    "sacerdotal": { "nombre": "Sacerdotal", "color": "#f6e27a", "fuerte": ["maldicion", "ilusion"] },
+    "ilusion":    { "nombre": "Ilusión",    "color": "#f2a6c8", "fuerte": ["defensiva", "elemental"] },
+    "fisica":     { "nombre": "Física",     "color": "#d9a066", "fuerte": ["ilusion", "sacerdotal"] }
+  }
+}
