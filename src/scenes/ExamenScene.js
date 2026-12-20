@@ -2,6 +2,7 @@
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import Phaser from 'phaser';
+import { consejo } from '../core/consejos.js';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
@@ -65,6 +66,7 @@ export class ExamenScene extends Phaser.Scene {
       copiarUnidad: () => this.pantallaCopiarUnidad(),
       fin: () => this.pantallaFin(),
     })[f]();
+    if (f === 'hub') { const k = consejo(this, 'examen', this.e.plantel[0], 138); if (k) this.add2(k); }
   }
 
   cabecera(titulo, sub) {

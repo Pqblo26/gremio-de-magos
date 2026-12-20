@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
+import { consejo } from '../core/consejos.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
@@ -50,6 +51,7 @@ export class ViajeScene extends Phaser.Scene {
       this.add2(panel(this, 640, 690, 1200, 46, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 640, 690, e.aviso, 15, HEX.vida, { align: 'center', wordWrap: { width: 1170 } }).setOrigin(0.5));
     }
+    if (e.fase === 'mapa') { const k = consejo(this, 'viaje', e.grupo[0]?.id, 138); if (k) this.add2(k); }
   }
 
   cabecera(titulo, sub) {

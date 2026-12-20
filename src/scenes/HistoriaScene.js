@@ -18,6 +18,7 @@ import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } fro
 import { texturaDe, escalar, ilustracionDe } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
+import { consejo } from '../core/consejos.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -114,6 +115,8 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
     }
+    const k = consejo(this, this.tab, this.e.inicial);
+    if (k) this.add2(k);
   }
 
   // ===== Partida nueva =====
