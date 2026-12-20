@@ -6,7 +6,8 @@ import { consejo } from '../core/consejos.js';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
-import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
+import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
+import { abrirFicha } from '../core/ficha.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica } from '../core/sonido.js';
 import { texturaClaro } from '../core/dibujoArena.js';
@@ -82,13 +83,9 @@ export class ExamenScene extends Phaser.Scene {
     try { rec = JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { /* nada */ }
     if (rec) this.add2(texto(this, 40, 96, `Tu mejor resultado: ${rec.pruebas} de 5 pruebas superadas`, 15, HEX.hielo));
     INICIALES.forEach((id, i) => {
-      const c = tarjeta(this, 240 + i * 400, 330, 360, 200, id, {
-        escala: 7, onClick: () => this.empezar(id),
-        detalle: resumenHabilidades(id),
-      });
-      this.add2(c);
+      this.add2(vitrina(this, 240 + i * 400, id, { cy: 440, onClick: () => this.empezar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
     });
-    this.add2(texto(this, 640, 470, 'Después elegirás 4 compañeros entre los aspirantes que se presentan.', 18).setOrigin(0.5));
+    this.add2(texto(this, 640, 672, 'Después elegirás 4 compañeros entre los aspirantes que se presentan. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
   }
 
   empezar(inicial) {

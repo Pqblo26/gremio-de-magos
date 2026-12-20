@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
-import { tarjeta, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
+import { tarjeta, vitrina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
   ingresosJornada, bonoSello, bonoCoste, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
@@ -138,18 +138,7 @@ export class HistoriaScene extends Phaser.Scene {
     }, { size: 14 }));
     this.add2(texto(this, 640, 236, 'Elige tu inicial. Empieza flojo y crece contigo.', 22, HEX.oro, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
     INICIALES.forEach((id, i) => {
-      const c = DATA.personajes[id];
-      const cx = 240 + i * 400;
-      this.add2(panel(this, cx, 450, 360, 380, COL.panel, RAREZA[c.rareza]?.col ?? COL.borde, 0.95));
-      this.add2(this.add.ellipse(cx, 438, 120, 18, 0x000000, 0.35));
-      const img = escalar(this.add.image(cx, 440, texturaDe(this, id)).setOrigin(0.5, 1), 11);
-      this.add2(img);
-      this.animSede.push(this.tweens.add({ targets: img, y: 434, duration: 1000 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
-      this.add2(texto(this, cx, 452, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));
-      this.add2(texto(this, cx, 486, `Media ${mediaCon(id)} · ${c.rol[0].toUpperCase()}${c.rol.slice(1)}`, 16, HEX.tinta).setOrigin(0.5, 0));
-      this.add2(texto(this, cx, 510, resumenHabilidades(id), 13, HEX.tenue, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
-      this.add2(boton(this, cx, 598, 200, 46, `Elegir a ${c.nombre}`, () => this.fundar(id), { fill: 0x3a3218, size: 17 }));
-      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { tiene: true }));
+      this.add2(vitrina(this, 240 + i * 400, id, { onClick: () => this.fundar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
     });
     this.add2(texto(this, 640, 672, 'Después llegan 3 carruajes de bienvenida: 9 aventureros para empezar. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
   }

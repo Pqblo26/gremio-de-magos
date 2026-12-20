@@ -1,7 +1,7 @@
 // Tarjeta de personaje reutilizable (menús del examen y del gremio).
 import { DATA, media } from './data.js';
 import { texturaDe, escalar } from './sprites.js';
-import { texto, COL, HEX, marco } from './ui.js';
+import { texto, COL, HEX, marco, boton, panel } from './ui.js';
 
 export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
 export const RAREZA = {
@@ -94,4 +94,27 @@ export function resumenHabilidades(id, habilidades) {
   const hs = (habilidades || carta.habilidades).map((h) => DATA.habilidades[h].nombre).join(', ');
   const f = carta.firma ? ` · Firma: ${DATA.habilidades[carta.firma].nombre}` : '';
   return hs + f;
+}
+
+/**
+ * Vitrina para elegir inicial: panel alto con el personaje grande (que respira), nombre, media,
+ * habilidades, una nota opcional y un botón. Devuelve un contenedor con coordenadas absolutas.
+ * opts: cy (centro vertical, 450), nota, textoBoton, onClick, onFicha.
+ */
+export function vitrina(scene, cx, id, opts = {}) {
+  const c = DATA.personajes[id];
+  const cy = opts.cy ?? 450;
+  const k = scene.add.container(0, 0);
+  k.add(panel(scene, cx, cy, 360, 380, COL.panel, (RAREZA[c.rareza] || RAREZA.bronce).col, 0.95));
+  k.add(scene.add.ellipse(cx, cy - 12, 120, 18, 0x000000, 0.35));
+  const img = escalar(scene.add.image(cx, cy - 10, texturaDe(scene, id)).setOrigin(0.5, 1), 11);
+  k.add(img);
+  const tw = scene.tweens.add({ targets: img, y: cy - 16, duration: 1000 + (cx % 7) * 40, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  img.once('destroy', () => tw.remove());
+  k.add(texto(scene, cx, cy + 2, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));
+  k.add(texto(scene, cx, cy + 36, `Media ${mediaCon(id)} · ${ROL[c.rol]}`, 16, HEX.tinta).setOrigin(0.5, 0));
+  k.add(texto(scene, cx, cy + 60, resumenHabilidades(id) + (opts.nota ? `\n${opts.nota}` : ''), 13, HEX.tenue, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+  if (opts.onClick) k.add(boton(scene, cx, cy + 148, 200, 46, opts.textoBoton || `Elegir a ${c.nombre}`, opts.onClick, { fill: 0x3a3218, size: 17 }));
+  if (opts.onFicha) img.setInteractive({ useHandCursor: true }).on('pointerdown', opts.onFicha);
+  return k;
 }

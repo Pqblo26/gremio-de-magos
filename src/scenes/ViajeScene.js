@@ -6,7 +6,8 @@ import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
-import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
+import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
+import { abrirFicha } from '../core/ficha.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica, sfx } from '../core/sonido.js';
 import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoArena.js';
@@ -67,13 +68,14 @@ export class ViajeScene extends Phaser.Scene {
     INICIALES.forEach((id, i) => {
       const esp = especie(id);
       const nota = esp === 'elfo' ? 'Elfa: puede tomarse su tiempo.' : 'Humano: el reloj corre en su contra.';
-      this.add2(tarjeta(this, 240 + i * 400, 300, 360, 200, id, {
-        escala: 6, detalle: `${resumenHabilidades(id)}\n${nota}`,
+      this.add2(vitrina(this, 240 + i * 400, id, {
+        cy: 430, nota,
         onClick: () => { this.e = viajeNuevo(id); this.e.ofertas = ofertasPorRol(this.e, ['bronce', 'plata']); guardar(this.e); this.mostrar(); },
+        onFicha: () => abrirFicha(this, id, { tiene: true }),
       }));
     });
-    this.add2(texto(this, 640, 450, 'Después eliges 4 compañeros para el camino.', 18).setOrigin(0.5));
-    if (rec) this.add2(texto(this, 640, 490, `Tu mejor viaje: llegaste a Aureole en ${rec.anos} años con ${rec.recuerdos} recuerdos.`, 16, HEX.oro).setOrigin(0.5));
+    this.add2(texto(this, 640, 652, 'Después eliges 4 compañeros para el camino. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    if (rec) this.add2(texto(this, 640, 684, `Tu mejor viaje: llegaste a Aureole en ${rec.anos} años con ${rec.recuerdos} recuerdos.`, 16, HEX.oro).setOrigin(0.5));
   }
 
   // ===== Draft inicial y reclutas gratis =====
