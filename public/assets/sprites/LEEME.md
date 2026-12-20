@@ -9,5 +9,5 @@ La clave es el campo `base` del personaje en `src/data/characters.json`, así qu
 las variantes de Frieren usan `frieren.png` salvo que pongas una propia
 (por ejemplo `"frieren_navidad": "assets/sprites/frieren_navidad.png"`, que tiene prioridad).
 
-Tamaño recomendado: 24x28 px o múltiplos. El juego lo escala sin difuminar (pixel art).
+Tamaño: 64x64 px (lo que exporta PixelLab). El juego lo escala sin difuminar (pixel art).
 Se dibuja mirando a la derecha; el juego lo voltea para el equipo rival.
