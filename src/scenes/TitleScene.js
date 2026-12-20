@@ -28,6 +28,12 @@ export class TitleScene extends Phaser.Scene {
       ['Examen de magos', 'Forma un grupo y supera cinco pruebas. Ficha, entrena y copia hechizos.', () => this.scene.start('Examen')],
       ['Batalla rápida', 'Un combate por turnos 5 contra 5 con tu gremio contra el Halcón Gris.', () => this.scene.start('Menu')],
     ];
+    // Si hay una partida empezada, el botón lo dice
+    const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+    const h = leer('gremio_historia'), v = leer('gremio_viaje'), x = leer('gremio_examen');
+    if (h?.nombre) modos[0][1] = `Continuar: ${h.nombre} · temporada ${h.temporada}, jornada ${Math.min((h.jornada || 0) + 1, 30)}/30.`;
+    if (v?.fase && v.fase !== 'fin') modos[1][1] = `Continuar el viaje: era ${(v.era || 0) + 1}/4, año ${v.anos || 0}.`;
+    if (x?.fase && x.fase !== 'fin' && x.fase !== 'inicio') modos[2][1] = `Continuar el examen: prueba ${Math.min((x.ronda || 0) + 1, 5)}/5.`;
     const iconos = ['liga', 'farolillo', 'rayo', 'espadas'];
     modos.forEach(([t, d, fn], i) => {
       const y = 232 + i * 80;
