@@ -1,5 +1,5 @@
 {
-  "_nota": "Sprites de 64x64 hechos por Pablo con PixelLab. Clave = id base del personaje. PROVISIONALES: se eligió una de las 16 variantes de cada hoja (la definitiva la elige Pablo al final). Variantes usadas: frieren 01, fern 06, aura 02, denken 02, draht 02, edel 11, ehre 02, eisen 05, flamme 05, genau 05, heiter 02, himmel 02, kanne 05, kraft 02, land 02, laufen 02, lawine 02, lernen 02, linie 02, lugner 02, macht 02, methode 02, qual 02, richter 02, sein 02, sense 02, serie 02, stark 06, ubel 02, wirbel 02, scharf 02, heroe_sur 02, demonio_espada 02, yun 02, zorida 02, hermon 02, revolte 02, stoltz 02, solitar 02, grausam 02, einsam 02, granat 02, schlacht 02, milliarde 02, neu 02, kanone 02, rivale 02, tot 02, falsch 02, lange 02. Collabs (provisionales, variante 02): bell, ais, hestia, ryu, grid, jishuka, yura, satoko, shinpei, rein, lily, margaret, mirabelle.",
+  "_nota": "Sprites de 64x64 hechos por Pablo con PixelLab. Clave = id base del personaje. PROVISIONALES: se eligió una de las 16 variantes de cada hoja (la definitiva la elige Pablo al final). Variantes usadas: frieren 01, fern 06, aura 02, denken 02, draht 02, edel 11, ehre 02, eisen 05, flamme 05, genau 05, heiter 02, himmel 02, kanne 05, kraft 02, land 02, laufen 02, lawine 02, lernen 02, linie 02, lugner 02, macht 02, methode 02, qual 02, richter 02, sein 02, sense 02, serie 02, stark 06, ubel 02, wirbel 02, scharf 02, heroe_sur 02, demonio_espada 02, yun 02, zorida 02, hermon 02, revolte 02, stoltz 02, solitar 02, grausam 02, einsam 02, granat 02, schlacht 02, milliarde 02, neu 02, kanone 02, rivale 02, tot 02, falsch 02, lange 02. Collabs (provisionales, variante 02): bell, ais, hestia, ryu, grid, jishuka, yura, satoko, shinpei, rein, lily, margaret, mirabelle. Variantes de Navidad provisionales (20-12): frieren 01, fern 01, stark 13, himmel 01, aura 01 (de arte/variantes/<id>/).",
   "frieren": "assets/sprites/frieren.png",
   "fern": "assets/sprites/fern.png",
   "aura": "assets/sprites/aura.png",
@@ -72,5 +72,10 @@
   "kousuke": "assets/sprites/kousuke.png",
   "ludivine": "assets/sprites/ludivine.png",
   "yukine": "assets/sprites/yukine.png",
-  "nanami": "assets/sprites/nanami.png"
+  "nanami": "assets/sprites/nanami.png",
+  "frieren_navidad": "assets/sprites/frieren_navidad.png",
+  "fern_navidad": "assets/sprites/fern_navidad.png",
+  "stark_navidad": "assets/sprites/stark_navidad.png",
+  "himmel_navidad": "assets/sprites/himmel_navidad.png",
+  "aura_navidad": "assets/sprites/aura_navidad.png"
 }
