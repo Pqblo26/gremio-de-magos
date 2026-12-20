@@ -21,7 +21,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   create(data) {
     this.cfg = { ...data, escena: 'TurnBattle' };
-    musica('combate');
+    musica(data.musica || 'combate');
     const rival = data.rival || DATA.equipos.rivales.halcon_gris;
     this.b = new TurnBattle({
       simular: data.simular,

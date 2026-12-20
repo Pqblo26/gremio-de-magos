@@ -26,18 +26,18 @@ export function abrirOpcionesSonido(scene) {
     c.add(boton(scene, 930, 131, 160, 44, o.mudo ? 'Activar sonido' : 'Silenciar todo', () => { cambiar('mudo', !o.mudo); pintar(); }, { size: 15 }));
     c.add(texto(scene, 270, 196, 'Tu propia música', 20, HEX.oro));
     c.add(texto(scene, 270, 224, 'Puedes poner la canción que quieras en cada parte del juego. El archivo se guarda solo en este navegador: no se sube a ningún sitio ni lo ve nadie más.', 14, HEX.tenue, { wordWrap: { width: 740 }, lineSpacing: 4 }));
-    let y = 290;
+    let y = 284;
     for (const [k, p] of PISTAS.entries()) {
       const [propia, archivo] = info[k];
       const corto = p === 'victoria' || p === 'derrota';
       const estado = propia ? ['Suena tu música', HEX.vida]
         : archivo ? ['Música del juego (archivo)', HEX.oro]
         : corto ? ['Solo el efecto de sonido', HEX.tenue] : ['Música original del juego', HEX.tenue];
-      c.add(texto(scene, 270, y - 10, NOMBRE_PISTA[p], 17));
-      c.add(texto(scene, 270, y + 11, estado[0], 13, estado[1]));
-      c.add(boton(scene, 770, y, 170, 38, 'Cargar archivo…', async () => { const ok = await elegirPropia(p); if (ok) pintar(); }, { size: 14 }));
-      c.add(boton(scene, 935, y, 110, 38, 'Quitar', async () => { await quitarPropia(p); pintar(); }, { size: 14 }).setActivo(propia));
-      y += 46;
+      c.add(texto(scene, 270, y - 11, NOMBRE_PISTA[p], 16));
+      c.add(texto(scene, 270, y + 8, estado[0], 12, estado[1]));
+      c.add(boton(scene, 770, y, 170, 34, 'Cargar archivo…', async () => { const ok = await elegirPropia(p); if (ok) pintar(); }, { size: 14 }));
+      c.add(boton(scene, 935, y, 110, 34, 'Quitar', async () => { await quitarPropia(p); pintar(); }, { size: 14 }).setActivo(propia));
+      y += 40;
     }
     c.add(boton(scene, 640, 660, 200, 44, 'Cerrar', () => c.destroy(), { size: 18, fill: 0x3a3218 }));
   };

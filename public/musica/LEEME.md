@@ -10,6 +10,7 @@ Ejemplo:
   "aldea": "",
   "viaje": "viaje.mp3",
   "combate": "batalla.ogg",
+  "jefe": "jefe.mp3",
   "examen": "examen.mp3",
   "victoria": "victoria.mp3",
   "derrota": ""

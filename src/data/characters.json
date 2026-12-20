@@ -47,7 +47,7 @@
     "stats": {
       "vida": 84,
       "mana": 95,
-      "poder": 30,
+      "poder": 32,
       "defensa": 17,
       "velocidad": 86,
       "control": 36
@@ -80,11 +80,11 @@
     "rol": "vanguardia",
     "escuela": "fisica",
     "stats": {
-      "vida": 150,
+      "vida": 158,
       "mana": 60,
-      "poder": 35,
-      "defensa": 34,
-      "velocidad": 74,
+      "poder": 39,
+      "defensa": 36,
+      "velocidad": 80,
       "control": 10
     },
     "alcance": 46,

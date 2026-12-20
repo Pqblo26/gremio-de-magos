@@ -327,7 +327,7 @@ export class ViajeScene extends Phaser.Scene {
     guardar(e);
     this.scene.start('TurnBattle', {
       modo: 'viaje', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: formacionPara(e.titulares),
-      mods: modsGrupo(e), rival: o.rival,
+      mods: modsGrupo(e), rival: o.rival, musica: o.tipo === 'jefe' ? 'jefe' : 'combate',
     });
   }
 
