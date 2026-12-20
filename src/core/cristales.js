@@ -6,13 +6,14 @@ const CLAVE = 'gremio_cristales';
 export const CRISTALES = {
   nombre: 'Cristales de maná',
   // Lo que se gana en cada modo
-  jornada: { L: 30, empate: 20, R: 10 },
-  finTemporada: (pos) => 100 + Math.max(0, 17 - pos) * 15, // 1.º = 340, 16.º = 115
-  pruebaExamen: 15,
-  examenAprobado: 100,
-  etapaViaje: 8,
-  jefeViaje: 40,
-  viajeCompleto: 150,
+  // Ritmo pensado: una temporada de liga da unas 16 tiradas (variante segura cada 3 temporadas como mucho).
+  jornada: { L: 60, empate: 40, R: 25 },
+  finTemporada: (pos) => 200 + Math.max(0, 17 - pos) * 25, // 1.º = 600, 16.º = 225
+  pruebaExamen: 30,
+  examenAprobado: 200,
+  etapaViaje: 15,
+  jefeViaje: 80,
+  viajeCompleto: 300,
 };
 
 export function cristales() {

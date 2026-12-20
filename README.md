@@ -35,7 +35,7 @@ Controles:
 
 ### Banners y cristales de maná
 
-En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (de momento 3 banners de prueba con 4 variantes cada uno). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. A las 60 tiradas sin variante, la siguiente es segura; una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
+En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (de momento 3 banners de prueba con 4 variantes cada uno). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. A las 50 tiradas sin variante, la siguiente es segura; una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
 
 ## Instalar como aplicación
 
