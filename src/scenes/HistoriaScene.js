@@ -373,7 +373,7 @@ export class HistoriaScene extends Phaser.Scene {
       const col = i % 4, fila = Math.floor(i / 4);
       const pos = e.titulares.indexOf(id);
       this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
-        escala: 3, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra,
+        escala: 3, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
         onClick: () => {
           if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
           guardar(e); this.mostrar();

@@ -31,7 +31,8 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const g = scene.add.graphics();
   const pintar = (col) => { g.clear(); marco(g, -w / 2, -h / 2, w, h, COL.panel2, col, 0.95); };
   pintar(borde);
-  const franja = scene.add.rectangle(-w / 2 + 9, 0, 5, h - 24, rar.col).setOrigin(0, 0.5);
+  const variante = carta.origen && carta.origen !== 'obra';
+  const franja = scene.add.rectangle(-w / 2 + 9, 0, 5, h - 24, variante ? 0xff8ad8 : rar.col).setOrigin(0, 0.5);
   const escala = opts.escala || 4;
   const img = escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
   const tx = -w / 2 + 32 + 12 * escala;
@@ -42,7 +43,7 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
     texto(scene, tx, -h / 2 + 8 * k, carta.nombre + (nivel ? `  nv ${nivel}` : ''), 19, HEX.oro),
     texto(scene, tx, -h / 2 + 31 * k, carta.variante, 12, HEX.tenue),
     texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel, opts.extra)} · ${ROL[carta.rol]}`, 14),
-    texto(scene, tx, -h / 2 + 70 * k, `${esc.nombre} · ${rar.nombre}`, 13, esc.color),
+    texto(scene, tx, -h / 2 + 70 * k, `${esc.nombre} · ${variante ? 'Variante' : rar.nombre}${opts.extra && opts.despertar ? ` · Despertar ${opts.despertar}` : ''}`, 13, esc.color),
   ];
   c.add([g, r, franja, img, ...lineas]);
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));

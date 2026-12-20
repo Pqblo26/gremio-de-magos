@@ -135,6 +135,13 @@ const DIBUJOS = {
     p.r(1, 10, 14, 1, K);
     for (const cx of [4, 11]) { p.caja(cx - 2, 11, 4, 4, C.madera); p.r(cx - 1, 12, 2, 2, C.maderaO); }
   },
+  coleccion(p) {
+    // Tres cartas en abanico
+    p.caja(1, 4, 7, 10, C.azul).r(2, 5, 5, 8, C.azulO).r(3, 7, 3, 3, C.cian);
+    p.caja(8, 4, 7, 10, C.rojo).r(9, 5, 5, 8, C.rojoO).r(10, 7, 3, 3, C.rosa);
+    p.caja(4, 1, 8, 12, C.crema).r(5, 2, 6, 10, C.oro).r(6, 3, 4, 8, C.crema);
+    p.r(7, 5, 2, 3, C.oroO).r(6, 6, 4, 1, C.oroO);
+  },
   despensa(p) {
     // Poción
     p.caja(6, 1, 4, 2, C.madera);
