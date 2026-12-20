@@ -27,3 +27,11 @@ export function texturaSello(scene, lado) {
   if (!scene.textures.exists(key)) crearSello(scene, key, lado === 'L' ? '#6f9cff' : '#ee6b6b');
   return key;
 }
+
+// Los placeholders miden 14 px de alto y los PNG de PixelLab 64 (el personaje ocupa unos 60).
+// escalar() aplica la escala pensada para el placeholder y la corrige si la textura es un PNG.
+export const ALTO_PH = 14;
+export const ALTO_PNG = 60;
+export function esPng(key) { return typeof key === 'string' && key.startsWith('png_'); }
+export function escalaDe(key, escalaPH) { return esPng(key) ? (escalaPH * ALTO_PH) / ALTO_PNG : escalaPH; }
+export function escalar(img, escalaPH) { return img.setScale(escalaDe(img.texture.key, escalaPH)); }

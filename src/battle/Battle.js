@@ -52,6 +52,12 @@ export class Battle {
       L: { sello: true, equipo: 'L', x: CAMPO.x + 46, y: cy, vida: SELLO_VIDA, max: SELLO_VIDA, defensa: 20 },
       R: { sello: true, equipo: 'R', x: CAMPO.x + CAMPO.w - 46, y: cy, vida: SELLO_VIDA, max: SELLO_VIDA, defensa: 20 },
     };
+    // Bonos de equipo (modo historia): sello = multiplicador de vida del sello, coste = de maná de los hechizos.
+    this.bonus = { L: cfg.L.bonus || {}, R: cfg.R.bonus || {} };
+    for (const lado of ['L', 'R']) {
+      const m = this.bonus[lado].sello || 1;
+      this.sellos[lado].vida = this.sellos[lado].max = Math.round(SELLO_VIDA * m);
+    }
     this.banquillo = { L: [], R: [] };
     this.relevos = { L: 0, R: 0 };
     this.pendientes = [];
@@ -182,18 +188,20 @@ export class Battle {
   puedeLanzar(u, i) {
     const id = u.carta.habilidades[i];
     const h = DATA.habilidades[id];
-    return !!h && !u.ko && u.aturdido <= 0 && u.cds[i] <= 0 && u.mana >= h.coste;
+    return !!h && !u.ko && u.aturdido <= 0 && u.cds[i] <= 0 && u.mana >= this.coste(u, h);
   }
 
   /** Lanza la habilidad i hacia destino {x, y, unidad?}. Devuelve true si se lanzó. */
   lanzar(u, i, destino) {
     if (!this.puedeLanzar(u, i)) return false;
     const h = DATA.habilidades[u.carta.habilidades[i]];
-    u.mana -= h.coste;
+    u.mana -= this.coste(u, h);
     u.cds[i] = h.cd;
     this.aplicar(u, h, destino);
     return true;
   }
+
+  coste(u, h) { return h.coste * (this.bonus[u.equipo].coste || 1); }
 
   puedeFirma(u) {
     return !u.ko && u.carta.firma && this.resonancia[u.equipo] >= RESONANCIA_MAX && u.aturdido <= 0;
@@ -321,7 +329,7 @@ export class Battle {
         } else {
           const s = this.selloRival(u.equipo);
           if (dist(s, u) < h.alcance + 40) this.danarSello(u, s, h.dmg * m);
-          else { u.mana += h.coste; this.texto(u.x, u.y - 30, 'Sin objetivo', '#aaa'); }
+          else { u.mana += this.coste(u, h); this.texto(u.x, u.y - 30, 'Sin objetivo', '#aaa'); }
         }
         break;
       }

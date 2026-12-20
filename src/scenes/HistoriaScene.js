@@ -387,7 +387,7 @@ export class HistoriaScene extends Phaser.Scene {
     e.enJuego = true;
     guardar(e);
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
-    this.scene.start('Battle', {
+    this.scene.start('TurnBattle', {
       modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
       banquillo, mods: e.mods, rival: g,
     });

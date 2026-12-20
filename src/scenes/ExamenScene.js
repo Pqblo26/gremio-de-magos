@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { texto, boton, COL, HEX } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
-import { texturaDe } from '../core/sprites.js';
+import { texturaDe, escalar } from '../core/sprites.js';
 
 const CLAVE = 'gremio_examen';
 const CLAVE_RECORD = 'gremio_examen_record';
@@ -213,7 +213,7 @@ export class ExamenScene extends Phaser.Scene {
     r.titulares.forEach((id, i) => {
       const y = 316 + i * 52;
       const c = DATA.personajes[id];
-      this.add2(this.add.image(px + 44, y, texturaDe(this, id)).setScale(3));
+      this.add2(escalar(this.add.image(px + 44, y, texturaDe(this, id)), 3));
       this.add2(texto(this, px + 76, y - 18, `${c.nombre}  ·  ${ROL[c.rol]}  ·  media ${mediaCon(id, r.mods[id]?.nivel)}`, 15));
       this.add2(texto(this, px + 76, y + 2, resumenHabilidades(id), 12, HEX.tenue, { wordWrap: { width: 400 } }));
     });

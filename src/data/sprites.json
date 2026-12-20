@@ -1,1 +1,5 @@
-{}
+{
+  "_nota": "Sprites de 64x64 hechos con PixelLab (mirando a la derecha). Clave = id base del personaje. Provisionales hasta elegir la definitiva de cada hoja.",
+  "frieren": "assets/sprites/frieren.png",
+  "fern": "assets/sprites/fern.png"
+}

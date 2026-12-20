@@ -1,7 +1,7 @@
 // Menú del prototipo: elegir inicial, elegir alineación y formación, y lanzar la batalla.
 import Phaser from 'phaser';
 import { DATA, media } from '../core/data.js';
-import { texturaDe } from '../core/sprites.js';
+import { texturaDe, escalar } from '../core/sprites.js';
 import { texto, boton, COL, HEX } from '../core/ui.js';
 
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -51,7 +51,7 @@ export class MenuScene extends Phaser.Scene {
     const c = this.add.container(x, y);
     const r = this.add.rectangle(0, 0, w, h, COL.panel2, 0.95).setStrokeStyle(3, opciones.marcada ? COL.oro : COL.borde);
     const escala = opciones.escala || 4;
-    const img = this.add.image(-w / 2 + 14 + 6 * escala, 0, texturaDe(this, id)).setScale(escala);
+    const img = escalar(this.add.image(-w / 2 + 14 + 6 * escala, 0, texturaDe(this, id)), escala);
     const tx = -w / 2 + 28 + 12 * escala;
     const esc = DATA.escuelas.escuelas[carta.escuela];
     const lineas = [
@@ -168,7 +168,7 @@ export class MenuScene extends Phaser.Scene {
       const sx = x + s.x * 2 * w * 0.95, sy = y + s.y * h;
       g.fillStyle(fuera ? COL.mal : COL.azul, 0.35).fillCircle(sx, sy, 20);
       if (id) {
-        this.capa.add(this.add.image(sx, sy, texturaDe(this, id)).setScale(2.2));
+        this.capa.add(escalar(this.add.image(sx, sy, texturaDe(this, id)), 2.2));
         if (fuera) this.capa.add(texto(this, sx, sy + 22, 'fuera de rol', 11, HEX.mal).setOrigin(0.5, 0));
       }
     });
@@ -187,7 +187,7 @@ export class MenuScene extends Phaser.Scene {
     guardar(this.estado);
     const plantel = [this.estado.inicial, ...DATA.equipos.plantillaInicial];
     const banquillo = plantel.filter((id) => !this.estado.titulares.includes(id)).slice(0, 3);
-    this.scene.start('Battle', { simular, titulares: [...this.estado.titulares], formacion: this.estado.formacion, banquillo });
+    this.scene.start('TurnBattle', { simular, titulares: [...this.estado.titulares], formacion: this.estado.formacion, banquillo });
   }
 
   ayuda() {
@@ -195,20 +195,18 @@ export class MenuScene extends Phaser.Scene {
     const fondo = this.add.rectangle(640, 360, 1280, 720, 0x000000, 0.7).setInteractive();
     const panel = this.add.rectangle(640, 360, 860, 560, COL.panel, 1).setStrokeStyle(3, COL.oro);
     const lineas = [
-      'Gana quien rompa el sello (el cristal) del rival o deje fuera de combate a todo su grupo.',
-      'Si se acaba el tiempo (3 min), gana quien tenga el sello más entero (desempate: KOs). Cada aliado caído deja tu sello más expuesto.',
+      'Combate por turnos. Gana quien rompa el sello (el cristal) del rival o deje fuera de combate a todo su grupo.',
+      'El sello solo se puede atacar cuando ha caído toda la vanguardia rival. Si pasan 30 rondas, gana quien esté más entero.',
       '',
-      'Clic en un aliado: seleccionarlo.  Arrastrar desde él: dibujar su camino.',
-      'Clic en el suelo: moverlo allí.  Clic en un enemigo: presionarlo (los cercanos ayudan).',
-      'Clic en el sello rival: ir a atacarlo.',
-      '1, 2, 3: hechizos del seleccionado (luego clic para apuntar).',
-      'H: ocultar maná. Los rivales no lo ven, carga cargas y su siguiente hechizo pega +50 % por carga.',
-      'R: técnica firma cuando la Resonancia está llena (sube ganando duelos y con KO).',
-      'Espacio: pausa táctica.  Tab: cambiar de personaje.',
+      'Cada ronda eliges qué hace cada uno de tus cinco magos y después actúan todos por orden de velocidad.',
+      'Atacar: los de cuerpo a cuerpo solo llegan a la primera fila; los magos, a cualquiera.',
+      'Hechizos: gastan maná y tienen recarga en rondas. Las escuelas de magia tienen ventajas entre sí.',
+      'Ocultar maná: recuperas maná más rápido y tu siguiente hechizo pega +50 % por cada ronda oculto.',
+      'Defender: recibes mucho menos daño esa ronda.',
+      'Firma: técnica especial cuando la Resonancia del gremio está llena (una por ronda).',
       '',
-      'Duelos: cuando dos personajes chocan, eliges técnica. Dos triángulos:',
-      'Zoltraak > Análisis > Barrera > Zoltraak  ·  Liberar maná > Ilusión > Cuerpo a cuerpo > Liberar.',
-      'Entre triángulos distintos gana el más fuerte. Cada compañero cerca suma +22 %.',
+      'Teclado: flechas para moverte, Intro para elegir, Esc para volver. También puedes usar el ratón.',
+      'Turno automático: la IA elige por los que te queden.',
     ];
     const t = texto(this, 240, 120, lineas.join('\n'), 17, HEX.tinta, { lineSpacing: 6, wordWrap: { width: 800 } });
     const cerrar = boton(this, 640, 600, 200, 48, 'Entendido', () => c.destroy());

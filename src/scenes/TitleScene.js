@@ -1,7 +1,7 @@
 // Pantalla de título: elegir modo.
 import Phaser from 'phaser';
 import { texto, boton, COL, HEX } from '../core/ui.js';
-import { texturaDe } from '../core/sprites.js';
+import { texturaDe, escalar } from '../core/sprites.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -22,16 +22,16 @@ export class TitleScene extends Phaser.Scene {
 
     // El grupo de la portada.
     ['stark_inicio', 'frieren_inicio', 'fern_inicio'].forEach((id, i) => {
-      this.add.image(520 + i * 120, 590 - (i === 1 ? 14 : 0), texturaDe(this, id)).setScale(9);
+      escalar(this.add.image(520 + i * 120, 590 - (i === 1 ? 14 : 0), texturaDe(this, id)), 9);
     });
 
     texto(this, 640, 96, 'Gremio de magos', 72, HEX.oro, { stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
-    texto(this, 640, 160, 'Prototipo · versión 0.3', 20, HEX.tenue).setOrigin(0.5);
+    texto(this, 640, 160, 'Prototipo · versión 0.4', 20, HEX.tenue).setOrigin(0.5);
 
     const modos = [
       ['Historia: tu gremio', 'Funda un gremio, recluta aventureros del carruaje y compite en la liga de 30 jornadas.', () => this.scene.start('Historia')],
       ['Examen de magos', 'Forma un grupo y supera cinco pruebas. Ficha, entrena y copia hechizos.', () => this.scene.start('Examen')],
-      ['Batalla rápida', 'Un combate 5 contra 5 con tu gremio contra el Halcón Gris.', () => this.scene.start('Menu')],
+      ['Batalla rápida', 'Un combate por turnos 5 contra 5 con tu gremio contra el Halcón Gris.', () => this.scene.start('Menu')],
     ];
     modos.forEach(([t, d, fn], i) => {
       const y = 236 + i * 90;

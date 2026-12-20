@@ -1,0 +1,19 @@
+{
+  "_nota": "La aldea (el 'estadio'): 6 fases y 6 edificios. Una fase sube cuando hay habitantes suficientes y la suma de niveles de edificios llega al mínimo. Cada edificio puede llegar como mucho al número de la fase actual.",
+  "fases": [
+    { "nombre": "Ruinas", "habitantes": 0, "niveles": 0 },
+    { "nombre": "Aldea", "habitantes": 300, "niveles": 3 },
+    { "nombre": "Pueblo", "habitantes": 1500, "niveles": 8 },
+    { "nombre": "Villa", "habitantes": 6000, "niveles": 14 },
+    { "nombre": "Ciudad", "habitantes": 20000, "niveles": 21 },
+    { "nombre": "Capital", "habitantes": 60000, "niveles": 29 }
+  ],
+  "edificios": [
+    { "id": "plaza", "nombre": "Plaza y mercado", "coste": 300, "desc": "Atrae habitantes y visitantes: más oro y habitantes en cada jornada." },
+    { "id": "posada", "nombre": "Posada", "coste": 350, "desc": "Los carruajes traen aventureros de más rango." },
+    { "id": "entreno", "nombre": "Campo de entrenamiento", "coste": 300, "desc": "El entrenamiento de cada jornada da más puntos." },
+    { "id": "iglesia", "nombre": "Iglesia", "coste": 320, "desc": "Las comidas y pociones de la despensa salen más baratas." },
+    { "id": "murallas", "nombre": "Murallas y barrera", "coste": 380, "desc": "Tu sello aguanta más en las batallas en casa." },
+    { "id": "biblioteca", "nombre": "Biblioteca de grimorios", "coste": 400, "desc": "Tus magos gastan menos maná en cada hechizo." }
+  ]
+}

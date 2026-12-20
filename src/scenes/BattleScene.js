@@ -1,7 +1,7 @@
 // Escena de batalla: dibuja el modelo Battle y traduce ratón y teclado en órdenes.
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { texturaDe, texturaSello } from '../core/sprites.js';
+import { texturaDe, texturaSello, escalar } from '../core/sprites.js';
 import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
@@ -16,7 +16,7 @@ export class BattleScene extends Phaser.Scene {
     const rival = data.rival || DATA.equipos.rivales.halcon_gris;
     this.battle = new Battle({
       simular: data.simular,
-      L: { nombre: data.nombre || 'Tu gremio', cartas: data.titulares, formacion: data.formacion, banquillo: data.banquillo || [], mods: data.mods },
+      L: { nombre: data.nombre || 'Tu gremio', cartas: data.titulares, formacion: data.formacion, banquillo: data.banquillo || [], mods: data.mods, bonus: data.bonus },
       R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, banquillo: rival.banquillo || [], mods: rival.mods },
     });
     window.__battle = this.battle;
@@ -35,7 +35,7 @@ export class BattleScene extends Phaser.Scene {
     this.g = this.add.graphics(); // capa dinámica bajo los personajes
     this.sprites = new Map();
     for (const u of this.battle.unidades) {
-      const img = this.add.image(u.x, u.y, texturaDe(this, u.id)).setScale(ESCALA).setOrigin(0.5, 0.8);
+      const img = escalar(this.add.image(u.x, u.y, texturaDe(this, u.id)), ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R');
       this.sprites.set(u, img);
     }
     this.gTop = this.add.graphics(); // capa dinámica sobre los personajes
@@ -181,7 +181,7 @@ export class BattleScene extends Phaser.Scene {
       this.botonesHab.forEach((b) => { b.label.setText(''); b.cd.clear(); });
       return;
     }
-    this.pRetrato.setVisible(true).setTexture(texturaDe(this, u.id));
+    escalar(this.pRetrato.setVisible(true).setTexture(texturaDe(this, u.id)), 3.2);
     const esc = DATA.escuelas.escuelas[u.carta.escuela];
     this.pNombre.setText(`${u.carta.nombre} · media ${u.media}${u.nivel ? ` · nv ${u.nivel}` : ''}`);
     this.pInfo.setText(`${esc.nombre} · ${u.rol}${u.fueraDeRol ? ' (fuera de rol)' : ''}${u.oculto ? ` · oculto ${u.cargas} cargas` : ''}`);
@@ -190,12 +190,12 @@ export class BattleScene extends Phaser.Scene {
     this.botonesHab.forEach((bt, i) => {
       const id = u.carta.habilidades[i];
       const h = DATA.habilidades[id];
-      bt.label.setText(`${i + 1}. ${h.nombre}\n${h.coste} maná · ${h.cd} s`);
+      bt.label.setText(`${i + 1}. ${h.nombre}\n${Math.round(this.battle.coste(u, h))} maná · ${h.cd} s`);
       bt.setActivo(!u.ko && !this.cfg.simular);
       bt.cd.clear();
       const frac = u.cds[i] / h.cd;
       if (frac > 0) bt.cd.fillStyle(0x000000, 0.55).fillRect(bt.x - 88, bt.y - 36, 176 * frac, 72);
-      else if (u.mana < h.coste) bt.cd.fillStyle(0x203060, 0.5).fillRect(bt.x - 88, bt.y - 36, 176, 72);
+      else if (u.mana < this.battle.coste(u, h)) bt.cd.fillStyle(0x203060, 0.5).fillRect(bt.x - 88, bt.y - 36, 176, 72);
       if (this.apuntando?.i === i) bt.setBorde(COL.oro); else bt.setBorde(COL.borde);
     });
     this.bOcultar.label.setText(u.oculto ? `Oculto ×${1 + 0.5 * u.cargas} (H)` : 'Ocultar (H)');
@@ -438,7 +438,7 @@ export class BattleScene extends Phaser.Scene {
     }
     // Sombras, órdenes y selección
     for (const u of b.unidades) {
-      if (!this.sprites.has(u)) this.sprites.set(u, this.add.image(u.x, u.y, texturaDe(this, u.id)).setScale(ESCALA).setOrigin(0.5, 0.8));
+      if (!this.sprites.has(u)) this.sprites.set(u, escalar(this.add.image(u.x, u.y, texturaDe(this, u.id)), ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R'));
       const img = this.sprites.get(u);
       if (u.ko) { img.setVisible(false); continue; }
       g.fillStyle(0x000000, 0.3).fillEllipse(u.x, u.y + 6, 30, 10);

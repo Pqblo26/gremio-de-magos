@@ -1,6 +1,6 @@
 // Tarjeta de personaje reutilizable (menús del examen y del gremio).
 import { DATA, media } from './data.js';
-import { texturaDe } from './sprites.js';
+import { texturaDe, escalar } from './sprites.js';
 import { texto, COL, HEX } from './ui.js';
 
 export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
@@ -30,7 +30,7 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const r = scene.add.rectangle(0, 0, w, h, COL.panel2, 0.95).setStrokeStyle(3, borde);
   const franja = scene.add.rectangle(-w / 2 + 3, 0, 6, h - 6, rar.col).setOrigin(0, 0.5);
   const escala = opts.escala || 4;
-  const img = scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)).setScale(escala);
+  const img = escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
   const tx = -w / 2 + 32 + 12 * escala;
   const esc = DATA.escuelas.escuelas[carta.escuela];
   const nivel = opts.nivel || 0;

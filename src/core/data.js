@@ -7,6 +7,7 @@ import vinculos from '../data/bonds.json';
 import equipos from '../data/teams.json';
 import examen from '../data/exam.json';
 import liga from '../data/league.json';
+import aldea from '../data/village.json';
 import sprites from '../data/sprites.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
@@ -20,6 +21,7 @@ export const DATA = {
   equipos,
   examen,
   liga,
+  aldea,
   sprites,
 };
 
