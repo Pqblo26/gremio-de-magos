@@ -16,6 +16,7 @@ import { texturaSala, texturaCarruaje } from '../core/dibujoArena.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { texturaDe, escalar, ilustracionDe } from '../core/sprites.js';
+import { abrirFicha } from '../core/ficha.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -93,7 +94,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (this.e.finTemporada) return this.pantallaFinTemporada();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), despensa: () => this.pDespensa() })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa() })[this.tab]();
     if (this.aviso) {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
@@ -214,7 +215,7 @@ export class HistoriaScene extends Phaser.Scene {
 
   menuLateral() {
     const c = this.e.carruajes.listos;
-    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['despensa', 'Despensa']];
+    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa']];
     tabs.forEach(([id, t], i) => {
       const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
       if (id === this.tab) b.setBorde(COL.oro);
@@ -538,6 +539,9 @@ export class HistoriaScene extends Phaser.Scene {
       if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(3, 180 / img.height)); }
       this.add2(img);
       this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      const zona = this.add.rectangle(cx, cy - 90, 200, 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
+      this.add2(zona);
       const tieneTxt = e.plantel.includes(id) ? ` · Despertar ${e.mods[id]?.despertar || 0}/${GACHA.despertarMax}` : '';
       this.add2(texto(this, cx, cy + 4, carta.nombre, 17, HEX.oro, { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5, 0));
       this.add2(texto(this, cx, cy + 26, `Media ${mediaCon(id, 0, e.mods[id]?.extra)} · ${DATA.escuelas.escuelas[carta.escuela].nombre}${tieneTxt}`, 12, HEX.tinta, { stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0));
@@ -610,6 +614,43 @@ export class HistoriaScene extends Phaser.Scene {
     });
     const yb = porFila === 1 ? 560 : 250 + Math.ceil(premios.length / porFila) * 245 - 90;
     this.add2(boton(this, 750, Math.min(668, yb), 260, 50, 'Continuar', () => { this.premiosGacha = null; this.mostrar(); }, { size: 18, fill: 0x3a3218 }));
+  }
+
+  // ===== Colección =====
+  pColeccion() {
+    const e = this.e;
+    const x = 250;
+    const filtro = this.filtroCol || 'todos';
+    const todas = Object.entries(DATA.personajes).filter(([id]) => !INICIALES.includes(id));
+    const lista = todas.filter(([, c]) => filtro === 'todos' || (filtro === 'obra' ? c.origen === 'obra' : c.origen !== 'obra'));
+    const tiene = (id) => e.plantel.includes(id) || (DATA.personajes[id].origen === 'obra' && e.plantel.some((p) => DATA.personajes[p].origen === 'obra' && DATA.personajes[p].base === DATA.personajes[id].base));
+    const n = todas.filter(([id]) => tiene(id)).length;
+    this.add2(texto(this, x, 84, 'Colección', 30, HEX.oro));
+    this.add2(texto(this, x + 190, 96, `Tienes ${n} de ${todas.length}. Haz clic en un personaje para ver su ficha.`, 15, HEX.tenue));
+    [['todos', 'Todos'], ['obra', 'De la obra'], ['variantes', 'Variantes']].forEach(([id, t], i) => {
+      const b = boton(this, x + 70 + i * 150, 148, 140, 36, t, () => { this.filtroCol = id; this.mostrar(); }, { size: 14, fill: id === filtro ? 0x3a3218 : COL.panel2 });
+      if (id === filtro) b.setBorde(COL.oro);
+      this.add2(b);
+    });
+    const porFila = 12, tw = 80, th = 92;
+    lista.forEach(([id, c], i) => {
+      const cx = x + 40 + (i % porFila) * (tw + 4), cy = 230 + Math.floor(i / porFila) * (th + 4);
+      const si = tiene(id);
+      const rar = RAREZA[c.rareza] || RAREZA.bronce;
+      const g = this.add.graphics();
+      g.fillStyle(0x0a0c18, 1).fillRect(cx - tw / 2, cy - th / 2, tw, th);
+      g.fillStyle(si ? (c.origen === 'obra' ? rar.col : 0xff8ad8) : 0x34407a, 1).fillRect(cx - tw / 2 + 2, cy - th / 2 + 2, tw - 4, th - 4);
+      g.fillStyle(si ? COL.panel2 : 0x141831, 1).fillRect(cx - tw / 2 + 5, cy - th / 2 + 5, tw - 10, th - 10);
+      this.add2(g);
+      const img = escalar(this.add.image(cx, cy + 14, texturaDe(this, id)).setOrigin(0.5, 1), 4.2);
+      if (!si) img.setTint(0x000000).setTintMode(Phaser.TintModes.FILL).setAlpha(0.55);
+      this.add2(img);
+      this.add2(texto(this, cx, cy + 18, c.nombre, 11, si ? HEX.tinta : HEX.tenue, { align: 'center', wordWrap: { width: tw - 8 } }).setOrigin(0.5, 0));
+      if (c.origen !== 'obra') this.add2(this.add.rectangle(cx + tw / 2 - 10, cy - th / 2 + 10, 8, 8, 0xff8ad8));
+      const zona = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });
+      this.add2(zona);
+    });
   }
 
   // ===== Despensa =====
