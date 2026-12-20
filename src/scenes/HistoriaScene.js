@@ -57,7 +57,17 @@ function calendario(n = 16) {
     ida.push(j);
     eq.splice(1, 0, eq.pop());
   }
+  // En la ida, tu gremio empieza contra los rivales más flojos y acaba contra los más fuertes.
+  const rivalDe = (j) => { const [a, b] = j.find(([x, y]) => x === 0 || y === 0); return a === 0 ? b : a; };
+  ida.sort((p, q) => fuerzaGremio(rivalDe(p)) - fuerzaGremio(rivalDe(q)));
   return [...ida, ...ida.map((j) => j.map(([a, b]) => [b, a]))];
+}
+
+function fuerzaGremio(i) {
+  const g = DATA.liga.gremios[i - 1];
+  if (!g) return 0;
+  const R = { bronce: 0, plata: 1, oro: 2, leyenda: 3 };
+  return g.nivel * 2 + g.rarezas.reduce((s, r) => s + R[r], 0) / g.rarezas.length + Math.random() * 0.5;
 }
 
 const tonoOscuro = (c) => mezclaCol(c, 0x0b0e1c, 0.55);
