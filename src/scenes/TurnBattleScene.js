@@ -2,6 +2,7 @@
 // Cada ronda eliges la acción de tus cinco magos; luego todo se resuelve por velocidad
 // y la escena lo anima: pasos al frente, rayos, proyectiles, números de daño y KO.
 import Phaser from 'phaser';
+import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { DATA } from '../core/data.js';
 import { texturaDe, texturaSello, escalar, esPng } from '../core/sprites.js';
 import { texto, boton, barra, COL, HEX, marco } from '../core/ui.js';
@@ -175,10 +176,13 @@ export class TurnBattleScene extends Phaser.Scene {
     this.hud = this.add.graphics().setDepth(20);
     this.hud.fillStyle(0x0d1124, 0.85).fillRect(0, 0, 1280, 60);
     this.hud.lineStyle(2, COL.borde, 1).lineBetween(0, 60, 1280, 60);
-    texto(this, 24, 6, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
-    texto(this, 1256, 6, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
-    texto(this, 24, 36, 'Resonancia', 12, HEX.tenue).setDepth(21);
-    texto(this, 1256, 36, 'Resonancia', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
+    const propio = this.cfg.modo === 'historia';
+    this.add.image(28, 30, escudo(this, b.equipos.L.nombre, COLOR_PROPIO, { propio })).setScale(2.6).setDepth(21);
+    this.add.image(1252, 30, escudo(this, b.equipos.R.nombre, this.cfg.rival?.color || '#8a8f9c')).setScale(2.6).setDepth(21);
+    texto(this, 58, 6, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
+    texto(this, 1222, 6, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
+    texto(this, 58, 36, 'Resonancia', 12, HEX.tenue).setDepth(21);
+    texto(this, 1222, 36, 'Resonancia', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
     this.tRonda = texto(this, 640, 4, '', 26, HEX.oro).setOrigin(0.5, 0).setDepth(21);
     this.tLog = texto(this, 640, 66, '', 16, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(21);
     this.hudDin = this.add.graphics().setDepth(21);
@@ -189,8 +193,9 @@ export class TurnBattleScene extends Phaser.Scene {
   refrescarHUD() {
     const b = this.b, g = this.hudDin;
     g.clear();
-    barra(g, 108, 40, 220, 8, b.resonancia.L / 100, b.resonancia.L >= 100 ? COL.oro : 0xb59a5a);
-    barra(g, 952, 40, 220, 8, b.resonancia.R / 100, b.resonancia.R >= 100 ? COL.oro : 0xb59a5a);
+    g.fillStyle(0x3a4270, 1).fillRect(139, 39, 222, 10).fillRect(919, 39, 222, 10);
+    barra(g, 140, 40, 220, 8, b.resonancia.L / 100, b.resonancia.L >= 100 ? COL.oro : 0xb59a5a, 0x1a1f38);
+    barra(g, 920, 40, 220, 8, b.resonancia.R / 100, b.resonancia.R >= 100 ? COL.oro : 0xb59a5a, 0x1a1f38);
     this.tRonda.setText(`Ronda ${Math.min(this.rondaActual || b.ronda, MAX_RONDAS)} / ${MAX_RONDAS}`);
     // Orden previsto: por velocidad
     for (const o of this.ordenIconos) o.destroy();

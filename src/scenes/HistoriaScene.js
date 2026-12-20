@@ -3,7 +3,7 @@
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
-import { texto, boton, COL, HEX, panel } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
@@ -318,7 +318,7 @@ export class HistoriaScene extends Phaser.Scene {
     // Últimos resultados, con una ficha de color por resultado
     this.add2(panel(this, x + 250, 496, 500, 128, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, x + 20, 442, 'Últimos resultados', 18, HEX.oro));
-    if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Todavía no habéis jugado ninguna batalla.', 15, HEX.tenue));
+    if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Aún no habéis jugado ninguna batalla esta temporada.', 15, HEX.tenue));
     e.ultimos.slice(0, 3).forEach((t, i) => {
       const y = 482 + i * 26;
       const tipo = /Victoria/.test(t) ? ['V', COL.vida] : /Empate/.test(t) ? ['E', COL.oro] : ['D', COL.mal];
@@ -889,12 +889,46 @@ export class HistoriaScene extends Phaser.Scene {
     const cl = this.clasificacion();
     const pos = cl.findIndex((f) => f.i === 0) + 1;
     const premio = Math.round((16 - pos + 1) * 150 * (pos >= 14 ? 0.5 : 1));
-    this.add2(texto(this, 640, 90, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta).setOrigin(0.5));
+    this.add2(texto(this, 640, 62, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 6 }).setOrigin(0.5));
     const premioCr = CRISTALES.finTemporada(pos);
-    this.add2(texto(this, 640, 150, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro y ${premioCr} cristales`, 22).setOrigin(0.5));
-    cl.slice(0, 5).forEach((f, k) => this.add2(texto(this, 640, 210 + k * 30, `${k + 1}. ${this.nombreGremio(f.i)}  ·  ${f.pts} pts`, 18, f.i === 0 ? HEX.oro : HEX.tinta).setOrigin(0.5)));
-    this.add2(texto(this, 640, 390, 'Pasa un año. Los rivales se refuerzan y empieza una nueva temporada.', 17, HEX.tenue).setOrigin(0.5));
-    this.add2(boton(this, 640, 470, 300, 60, 'Nueva temporada', () => {
+    this.add2(texto(this, 640, 116, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro y ${premioCr} cristales`, 20, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    // Podio con los escudos de los tres primeros
+    const colorDe = (i) => (i === 0 ? COLOR_PROPIO : this.e.gremios[i - 1].color);
+    [[1, 470, 104, 0xc8d0e0], [0, 640, 140, 0xe8bd5e], [2, 810, 80, 0xc08a5a]].forEach(([k, cx, alto, col]) => {
+      const f = cl[k];
+      const top = 450 - alto;
+      const gg = this.add2(this.add.graphics());
+      marco(gg, cx - 78, top, 156, alto + 2, 0x3a3f5a, col);
+      this.add2(texto(this, cx, top + 14, `${k + 1}.º`, 26, HEX.tinta).setOrigin(0.5, 0));
+      const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0 })).setOrigin(0.5, 1).setScale(5));
+      if (k === 0) this.animSede.push(this.tweens.add({ targets: esc, y: top - 14, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
+      this.add2(texto(this, cx, top - 130, this.nombreGremio(f.i), 15, f.i === 0 ? HEX.oro : HEX.tinta, { align: 'center', wordWrap: { width: 160 }, stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 1));
+      this.add2(texto(this, cx, top + 46, `${f.pts} pts`, 15, HEX.tenue).setOrigin(0.5, 0));
+    });
+    // Del 4.º al 8.º, y tu puesto si quedaste más abajo
+    this.add2(panel(this, 1000, 240, 250, 210, COL.panel, COL.borde, 0.92, 0));
+    const resto = cl.map((f, k) => [f, k]).slice(3, 8);
+    if (pos > 8) resto.push([cl[pos - 1], pos - 1]);
+    resto.forEach(([f, k], j) => {
+      const y = 256 + j * 30;
+      this.add2(this.add.image(1024, y + 10, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0 })).setScale(1.3));
+      this.add2(texto(this, 1044, y, `${k + 1}. ${this.nombreGremio(f.i)}`, 14, f.i === 0 ? HEX.oro : HEX.tinta, { fixedWidth: 190 }));
+    });
+    this.add2(texto(this, 640, 476, 'Pasa un año. Los rivales se refuerzan y empieza una nueva temporada.', 16, HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    if (pos === 1) {
+      this.animSede.push(this.time.addEvent({ delay: 120, loop: true, callback: () => {
+        const c = this.add2(this.add.rectangle(Phaser.Math.Between(60, 1220), -10, 6, 6, Phaser.Utils.Array.GetRandom([0xe8bd5e, 0x9fd0f0, 0xf2e8d0])));
+        this.tweens.add({ targets: c, y: Phaser.Math.Between(420, 700), angle: 180, alpha: 0, duration: Phaser.Math.Between(1500, 2600), onComplete: () => c.destroy() });
+      } }));
+    }
+    // Tu equipo en el suelo: si habéis quedado en el podio, lo celebran
+    e.titulares.forEach((id, i) => {
+      const cx = 640 + (i - (e.titulares.length - 1) / 2) * 150;
+      this.add2(this.add.ellipse(cx, 690, 60, 10, 0x000000, 0.35));
+      const img = this.add2(escalar(this.add.image(cx, 690, texturaDe(this, id)).setOrigin(0.5, 1), 5));
+      if (pos <= 3) this.animSede.push(this.tweens.add({ targets: img, y: 670, duration: 260, yoyo: true, repeat: -1, repeatDelay: 500 + i * 80, delay: i * 110, ease: 'Quad.Out' }));
+    });
+    this.add2(boton(this, 640, 540, 300, 56, 'Nueva temporada', () => {
       e.oro += premio;
       ganarCristales(premioCr);
       e.temporada++;
