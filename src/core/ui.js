@@ -58,13 +58,20 @@ export function boton(scene, x, y, w, h, label, onClick, opts = {}) {
   const r = scene.add.rectangle(0, 0, w, h, 0x000000, 0.001);
   const g = scene.add.graphics();
   const t = texto(scene, 0, 0, label, size, color, { align: 'center', wordWrap: { width: w - 12 } }).setOrigin(0.5);
+  // Icono de pixel art opcional a la izquierda (clave de textura de core/iconos.js)
+  let ico = null;
+  if (opts.icono) {
+    const esc = opts.escalaIcono || 2;
+    ico = scene.add.image(-w / 2 + 12 + 8 * esc, 0, opts.icono).setScale(esc);
+    t.setOrigin(0, 0.5).setX(-w / 2 + 24 + 16 * esc);
+  }
   let encima = false;
   const pintar = () => {
     const b = encima && c.activo ? COL.oro : (c.borde ?? stroke);
     g.clear();
     marco(g, -w / 2, -h / 2, w, h, encima && c.activo ? tono(fill, 0.08) : fill, b);
   };
-  c.add([g, r, t]);
+  c.add(ico ? [g, r, ico, t] : [g, r, t]);
   c.setSize(w, h);
   r.setInteractive({ useHandCursor: true });
   c.activo = true;

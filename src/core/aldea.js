@@ -77,7 +77,7 @@ export function probCarruaje(a) {
 /** Texto del efecto de un edificio con un nivel dado. */
 export function efecto(id, n) {
   switch (id) {
-    case 'plaza': return `+${40 * n} habitantes y +${20 * n} oro por jornada`;
+    case 'plaza': return `+${40 * n} habitantes, +${20 * n} oro/jornada`;
     case 'posada': {
       const p = probCarruaje({ edificios: { posada: n } });
       return `Carruaje: oro ${Math.round(p.oro * 100)} %, leyenda ${(p.leyenda * 100).toFixed(1).replace('.', ',')} %`;

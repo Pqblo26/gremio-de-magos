@@ -68,8 +68,13 @@ export function dibujarAldea(g, x0, y0, w, h, aldea, nombre = '') {
   for (let y = 56; y < H; y++) px(Math.floor(W / 2 - 2 + Math.sin(y / 5)), y, 4, 1, 0x9a8460);
 
   const objetos = []; // { y, dibujar }
-  const casa = (gx, gy, tam, techo) => objetos.push({ y: gy, f: () => {
+  const chimeneas = []; // para el humo animado (coordenadas de rejilla)
+  const casa = (gx, gy, tam, techo) => {
+    const conChimenea = fase >= 1 && (gx + gy) % 3 === 0;
+    if (conChimenea) chimeneas.push([gx + 4 + tam - 2, gy - (3 + Math.floor(tam / 2)) - 5 - (fase >= 4 && tam >= 2 ? 6 : 0)]);
+    objetos.push({ y: gy, f: () => {
     const cw = 5 + tam, ch = 3 + Math.floor(tam / 2);
+    if (conChimenea) px(gx + cw - 2, gy - ch - 4 - (fase >= 4 && tam >= 2 ? 6 : 0), 1, 2, 0x5a4a4a);
     const pared = fase >= 3 ? 0xd8d0c0 : 0xc8a878;
     px(gx, gy - ch, cw, ch, pared);
     px(gx - 1, gy - ch - 2, cw + 2, 2, techo);
@@ -78,6 +83,7 @@ export function dibujarAldea(g, x0, y0, w, h, aldea, nombre = '') {
     if (cw > 5) px(gx + 1, gy - ch + 1, 1, 1, 0xf0e090);
     if (fase >= 4 && tam >= 2) { px(gx, gy - ch - 6, cw, 3, pared); px(gx - 1, gy - ch - 8, cw + 2, 2, techo); px(gx + 1, gy - ch - 5, 1, 1, 0xf0e090); }
   } });
+  };
   const ruina = (gx, gy) => objetos.push({ y: gy, f: () => {
     px(gx, gy - 2, 3, 2, 0x7a7680); px(gx + 3, gy - 4, 2, 4, 0x8a8690); px(gx + 5, gy - 1, 2, 1, 0x6a6670);
     px(gx + 1, gy - 3, 1, 1, 0x9a96a0);
@@ -178,6 +184,83 @@ export function dibujarAldea(g, x0, y0, w, h, aldea, nombre = '') {
     for (let k = 0; k < W; k += 11) px(k, H - 2, 3, 2, 0x7a7680);
   }
   void nombre;
+  return { chimeneas, W, H };
+}
+
+const PIELES = [0xf0c8a0, 0xd8a878, 0xa87850, 0xf8dcc0];
+const ROPA = [0x8a3c3c, 0x3c5a8a, 0x6a8a3c, 0x8a7a3c, 0x6a3c8a, 0x3c8a7a, 0xc08a5a, 0xd8d0c0];
+const PELO = [0x3a2a1a, 0x8a5a2a, 0xe8d8a0, 0x2a2a2a, 0xc0c0c8, 0xa04a2a];
+
+/**
+ * Da vida a la aldea dibujada: aldeanos que pasean por las calles y humo en las chimeneas.
+ * Devuelve el reloj que lo mueve (hay que quitarlo al salir de la pestaña).
+ */
+export function animarAldea(scene, agregar, x0, y0, aldea, info) {
+  const { W, H, chimeneas } = info;
+  const fase = aldea.fase;
+  const r = Math.random;
+  const yCalle = 60, xCalle = Math.floor(W / 2);
+  // Puntos por los que se camina: la calle principal y la calle de la plaza
+  const destino = () => (r() < 0.5
+    ? [xCalle - 1 + Math.floor(r() * 3), yCalle + Math.floor(r() * (H - yCalle - 6))]
+    : [10 + Math.floor(r() * (W - 44)), yCalle + Math.floor(r() * 3)]);
+  const n = fase === 0 ? 1 : Math.min(16, 2 + fase * 2 + Math.floor(aldea.habitantes / 8000));
+  const gente = [];
+  for (let i = 0; i < n; i++) {
+    const g = scene.add.graphics();
+    const pelo = PELO[i % PELO.length], piel = PIELES[i % PIELES.length], ropa = ROPA[(i * 3) % ROPA.length];
+    const pintar = (paso) => {
+      g.clear();
+      g.fillStyle(0x000000, 0.25).fillRect(-P / 2, -P / 2, 3 * P, P);
+      g.fillStyle(pelo, 1).fillRect(0, -5 * P, 2 * P, P);
+      g.fillStyle(piel, 1).fillRect(0, -4 * P, 2 * P, P);
+      g.fillStyle(ropa, 1).fillRect(0, -3 * P, 2 * P, 2 * P);
+      g.fillStyle(0x3a2a20, 1);
+      if (paso) g.fillRect(0, -P, P, P); else g.fillRect(P, -P, P, P);
+    };
+    const [sx, sy] = fase === 0 ? [xCalle, yCalle + 4] : destino();
+    const p = { g, pintar, x: sx, y: sy, dest: destino(), espera: Math.floor(r() * 40), paso: 0, t: 0 };
+    pintar(0);
+    agregar(g);
+    gente.push(p);
+  }
+  const humo = [];
+  let tick = 0;
+  const colocar = (o, gx, gy) => o.setPosition(x0 + Math.round(gx) * P, y0 + Math.round(gy) * P);
+  gente.forEach((p) => colocar(p.g, p.x, p.y));
+  return scene.time.addEvent({ delay: 60, loop: true, callback: () => {
+    tick++;
+    for (const p of gente) {
+      if (!p.g.active) continue;
+      if (p.espera > 0) { p.espera--; continue; }
+      // Camina primero en horizontal y luego en vertical, como por las calles
+      const dx = p.dest[0] - p.x, dy = p.dest[1] - p.y;
+      if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3) { p.dest = destino(); p.espera = 20 + Math.floor(r() * 60); p.pintar(0); continue; }
+      const v = 0.18;
+      if (Math.abs(dx) >= 0.3) p.x += Math.sign(dx) * Math.min(v, Math.abs(dx)); else p.y += Math.sign(dy) * Math.min(v, Math.abs(dy));
+      if (++p.t % 4 === 0) { p.paso ^= 1; p.pintar(p.paso); }
+      colocar(p.g, p.x, p.y);
+      p.g.setDepth(p.y);
+    }
+    // Humo: una bocanada nueva cada poco en una chimenea al azar
+    if (chimeneas.length && tick % 7 === 0 && humo.length < 14) {
+      const [cx, cy] = chimeneas[Math.floor(r() * chimeneas.length)];
+      const g = scene.add.graphics();
+      g.fillStyle(0xd8d8e0, 1).fillRect(0, 0, P, P);
+      agregar(g);
+      humo.push({ g, x: cx, y: cy, vida: 0 });
+    }
+    for (let i = humo.length - 1; i >= 0; i--) {
+      const h = humo[i];
+      if (!h.g.active) { humo.splice(i, 1); continue; }
+      h.vida++;
+      if (h.vida % 3 === 0) { h.y -= 1; if (r() < 0.4) h.x += 1; }
+      h.g.setAlpha(Math.max(0, 0.7 - h.vida / 30));
+      colocar(h.g, h.x, h.y);
+      if (h.vida > 20 && h.g.width !== 2) { h.g.clear().fillStyle(0xd8d8e0, 1).fillRect(0, 0, 2 * P, P); }
+      if (h.vida >= 21) { h.g.destroy(); humo.splice(i, 1); }
+    }
+  } });
 }
 
 function mezcla(a, b, t) {

@@ -1,0 +1,169 @@
+// Iconos de 16 × 16 en pixel art para menús, edificios y recursos.
+// Se pintan una vez en un lienzo y se muestran ampliados (×2 o ×3) con filtro NEAREST.
+
+const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
+
+const K = 0x1c1426; // contorno
+const C = {
+  crema: 0xf2e8d0, rojo: 0xc0443c, rojoO: 0x8a2c2c, madera: 0x8a5a34, maderaO: 0x5a3a20,
+  oro: 0xf0d070, oroO: 0xc09030, verde: 0x5aa04a, verdeO: 0x3a7034, piedra: 0xb8b8c8, piedraO: 0x7a7a8c,
+  azul: 0x5a7ad0, azulO: 0x3a4a90, cian: 0x8ad0f0, lila: 0x9a6ad0, lilaO: 0x6a4a9a, naranja: 0xe08a3a,
+  blanco: 0xf8f8ff, paja: 0xd8c088, pajaO: 0xa88a50, rosa: 0xe07a9a,
+};
+
+function lienzo(scene, clave, dibujar) {
+  const k = `ico_${clave}`;
+  if (scene.textures.exists(k)) return k;
+  const tex = scene.textures.createCanvas(k, 16, 16);
+  const ctx = tex.getContext();
+  const p = {
+    r(x, y, w, h, c) { ctx.fillStyle = hex(c); ctx.fillRect(x, y, w, h); return p; },
+    px(x, y, c) { return p.r(x, y, 1, 1, c); },
+    // Caja con contorno oscuro de 1 px alrededor
+    caja(x, y, w, h, c) { p.r(x - 1, y - 1, w + 2, h + 2, K); return p.r(x, y, w, h, c); },
+  };
+  dibujar(p);
+  tex.refresh();
+  tex.setFilter(1);
+  return k;
+}
+
+const DIBUJOS = {
+  // ===== Edificios de la aldea =====
+  plaza(p) {
+    // Puesto de mercado con toldo a rayas
+    p.caja(1, 2, 14, 3, C.crema);
+    for (let x = 1; x < 15; x += 2) p.r(x, 2, 1, 3, C.rojo);
+    p.r(1, 4, 14, 1, C.rojoO);
+    p.r(2, 5, 1, 5, K).r(13, 5, 1, 5, K);
+    p.r(3, 8, 3, 2, C.naranja).r(4, 7, 1, 1, C.naranja).r(9, 8, 3, 2, C.verde).r(10, 7, 1, 1, C.verde);
+    p.caja(1, 10, 14, 4, C.madera);
+    p.r(1, 10, 14, 1, C.oro).r(1, 13, 14, 1, C.maderaO);
+    p.r(2, 14, 1, 1, K).r(13, 14, 1, 1, K);
+  },
+  posada(p) {
+    // Casa con tejado rojo, ventanas encendidas y cartel con jarra
+    for (let i = 0; i < 5; i++) p.r(7 - i - 1, 1 + i, 4 + i * 2, 1, K);
+    for (let i = 0; i < 5; i++) p.r(7 - i, 1 + i, 2 + i * 2, 1, i === 4 ? C.rojoO : C.rojo);
+    p.caja(3, 6, 10, 9, C.crema);
+    p.r(4, 8, 2, 2, C.oro).r(10, 8, 2, 2, C.oro);
+    p.r(7, 11, 2, 4, C.maderaO);
+    p.r(1, 7, 1, 1, K).caja(0, 8, 3, 3, C.madera).r(1, 9, 1, 1, C.oro);
+  },
+  entreno(p) {
+    // Muñeco de entrenamiento de paja con diana
+    p.caja(7, 4, 2, 10, C.maderaO);
+    p.caja(2, 7, 12, 2, C.madera);
+    p.caja(5, 1, 6, 4, C.paja);
+    p.r(6, 2, 1, 1, K).r(9, 2, 1, 1, K).r(5, 4, 6, 1, C.pajaO);
+    p.caja(5, 8, 6, 5, C.paja);
+    p.r(6, 9, 4, 3, C.rojo).r(7, 10, 2, 1, C.crema);
+    p.caja(4, 14, 8, 1, C.maderaO);
+  },
+  iglesia(p) {
+    // Nave con campanario y aguja azul
+    p.caja(1, 9, 14, 6, C.crema);
+    p.r(1, 9, 14, 1, C.azulO);
+    p.caja(6, 4, 4, 9, C.crema);
+    p.r(6, 3, 4, 1, K).r(7, 2, 2, 1, K).r(6, 4, 4, 1, C.azul);
+    p.r(7, 3, 2, 1, C.azul);
+    p.r(7, 0, 2, 2, C.oro);
+    p.r(7, 6, 2, 2, C.oro);
+    p.r(7, 12, 2, 3, C.maderaO);
+    p.r(3, 11, 1, 2, C.cian).r(12, 11, 1, 2, C.cian);
+  },
+  murallas(p) {
+    // Muralla almenada bajo una cúpula de barrera mágica
+    for (let x = 0; x < 16; x++) {
+      const d = Math.abs(x - 7.5) / 8;
+      const y = Math.round(9 - Math.sqrt(Math.max(0, 1 - d * d)) * 8.5);
+      for (let yy = y + 2; yy < 9; yy++) if ((x + yy) % 2 === 0) p.px(x, yy, 0x3a5a8a);
+      p.px(x, Math.max(0, y), C.cian).px(x, Math.max(0, y) + 1, C.azul);
+    }
+    p.caja(1, 9, 14, 6, C.piedra);
+    for (let x = 1; x < 15; x += 3) p.r(x - 1, 7, 3, 2, K).r(x, 8, 1, 1, C.piedra);
+    p.r(1, 11, 14, 1, C.piedraO).r(4, 9, 1, 2, C.piedraO).r(11, 9, 1, 2, C.piedraO).r(7, 12, 1, 3, C.piedraO);
+    p.caja(6, 12, 4, 3, C.maderaO);
+    p.r(6, 11, 4, 1, K);
+  },
+  biblioteca(p) {
+    // Grimorio abierto con un destello de magia
+    p.caja(1, 6, 6, 7, C.crema).caja(9, 6, 6, 7, C.crema);
+    p.r(7, 6, 2, 8, K);
+    p.r(0, 13, 16, 2, C.lilaO).r(1, 13, 14, 1, C.lila);
+    for (let y = 8; y < 12; y += 2) p.r(2, y, 4, 1, C.piedraO).r(10, y, 4, 1, C.piedraO);
+    p.r(7, 1, 2, 1, C.oro).r(8, 0, 1, 3, C.oro).r(4, 3, 1, 1, C.cian).r(12, 2, 1, 1, C.cian).r(11, 4, 1, 1, C.oro);
+  },
+
+  // ===== Pestañas del menú del gremio =====
+  sede(p) {
+    // Estandarte del gremio
+    p.r(2, 0, 1, 16, K).r(1, 0, 3, 1, C.oro);
+    p.caja(4, 2, 10, 9, C.azul);
+    p.r(4, 11, 4, 2, K).r(10, 11, 4, 2, K).r(4, 11, 3, 1, C.azul).r(11, 11, 3, 1, C.azul);
+    p.r(4, 2, 10, 1, C.oro);
+    p.r(8, 5, 2, 4, C.oro).r(7, 6, 4, 2, C.oro);
+  },
+  aldea(p) {
+    // Casita con tejado
+    for (let i = 0; i < 5; i++) p.r(7 - i - 1, 2 + i, 4 + i * 2, 1, K);
+    for (let i = 0; i < 5; i++) p.r(7 - i, 2 + i, 2 + i * 2, 1, C.verdeO);
+    p.caja(3, 7, 10, 7, C.paja);
+    p.r(5, 9, 2, 2, C.oro).r(9, 10, 2, 4, C.maderaO);
+    p.r(11, 1, 2, 4, K).r(11, 1, 1, 3, C.piedraO);
+  },
+  alineacion(p) {
+    // Formación: cinco fichas en el campo
+    p.caja(1, 1, 14, 14, C.verdeO);
+    p.r(1, 8, 14, 1, C.verde);
+    const f = [[3, 3], [11, 3], [7, 6], [3, 11], [11, 11]];
+    for (const [x, y] of f) p.r(x - 1, y - 1, 4, 4, K).r(x, y, 2, 2, C.oro).r(x, y, 1, 1, C.blanco);
+  },
+  liga(p) {
+    // Copa
+    p.caja(3, 1, 10, 6, C.oro);
+    p.r(4, 2, 2, 4, C.blanco).r(11, 2, 1, 5, C.oroO);
+    p.r(1, 2, 1, 4, K).r(14, 2, 1, 4, K).r(2, 2, 1, 1, K).r(13, 2, 1, 1, K).r(2, 5, 1, 1, K).r(13, 5, 1, 1, K);
+    p.r(4, 7, 8, 1, K).r(5, 7, 6, 1, C.oroO);
+    p.caja(7, 8, 2, 3, C.oroO);
+    p.caja(4, 12, 8, 2, C.madera).r(6, 12, 4, 1, C.oro);
+  },
+  carruaje(p) {
+    // Carruaje con ruedas
+    p.caja(2, 3, 12, 7, C.rojo);
+    p.r(2, 3, 12, 1, C.oro).r(4, 5, 3, 3, C.cian).r(9, 5, 3, 3, C.cian);
+    p.r(1, 10, 14, 1, K);
+    for (const cx of [4, 11]) { p.caja(cx - 2, 11, 4, 4, C.madera); p.r(cx - 1, 12, 2, 2, C.maderaO); }
+  },
+  despensa(p) {
+    // Poción
+    p.caja(6, 1, 4, 2, C.madera);
+    p.caja(6, 3, 4, 3, C.blanco);
+    p.r(3, 6, 10, 9, K).r(2, 7, 12, 7, K);
+    p.r(4, 7, 8, 7, C.rosa).r(3, 8, 10, 5, C.rosa);
+    p.r(4, 7, 8, 2, C.blanco).r(4, 9, 2, 2, C.blanco);
+    p.r(9, 11, 2, 2, 0xb04a70);
+  },
+
+  // ===== Recursos =====
+  oro(p) {
+    p.r(4, 2, 8, 12, K).r(2, 4, 12, 8, K).r(3, 3, 10, 10, K);
+    p.r(4, 3, 8, 10, C.oro).r(3, 4, 10, 8, C.oro);
+    p.r(4, 4, 2, 2, C.blanco).r(11, 6, 1, 5, C.oroO).r(5, 12, 6, 1, C.oroO);
+    p.r(7, 5, 2, 6, C.oroO);
+  },
+  habitantes(p) {
+    // Dos aldeanos
+    p.caja(2, 3, 4, 4, 0xf0c8a0).caja(1, 8, 6, 6, C.azul);
+    p.caja(10, 2, 4, 4, 0xd8a878).caja(9, 7, 6, 7, C.rojo);
+    p.r(2, 3, 4, 1, C.maderaO).r(10, 2, 4, 1, K);
+  },
+};
+
+export const ICONOS = Object.keys(DIBUJOS);
+
+/** Crea (una vez) la textura del icono y devuelve su clave, o null si no existe. */
+export function icono(scene, id) {
+  const d = DIBUJOS[id];
+  return d ? lienzo(scene, id, d) : null;
+}
