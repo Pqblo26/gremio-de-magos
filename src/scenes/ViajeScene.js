@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
+import { icono } from '../core/iconos.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
@@ -16,7 +17,7 @@ import {
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE_VIAJE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
 const cargar = () => { try { return JSON.parse(localStorage.getItem(CLAVE_VIAJE)); } catch { return null; } };
-const ICONO = { combate: '⚔', atajo: '⚡', pueblo: '⌂', ruinas: '❖', entrenar: '✦', festival: '♪', jefe: '☠' };
+const ICONO = { combate: 'espadas', atajo: 'rayo', pueblo: 'aldea', ruinas: 'ruinas', entrenar: 'entreno', festival: 'farolillo', jefe: 'calavera' };
 
 export class ViajeScene extends Phaser.Scene {
   constructor() { super('Viaje'); }
@@ -192,7 +193,8 @@ export class ViajeScene extends Phaser.Scene {
     const pintar = (col) => { g.clear(); marco(g, -180, -110, 360, 220, jefe ? 0x3a1e28 : COL.panel2, col, 0.95); };
     pintar(bordeBase);
     c.add([g, r]);
-    c.add(texto(this, -164, -98, `${ICONO[o.tipo]}  ${jefe ? ERAS[e.era].jefe.nombre : T.nombre}`, 21, jefe ? HEX.mal : HEX.oro));
+    c.add(this.add.image(-146, -84, icono(this, ICONO[o.tipo])).setScale(2));
+    c.add(texto(this, -124, -98, jefe ? ERAS[e.era].jefe.nombre : T.nombre, 21, jefe ? HEX.mal : HEX.oro));
     c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : 'Sin perder tiempo', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
     c.add(texto(this, -164, -64, jefe ? ERAS[e.era].jefe.desc : T.desc, 14, HEX.tenue, { wordWrap: { width: 328 }, lineSpacing: 3 }));
     if (o.rival) {

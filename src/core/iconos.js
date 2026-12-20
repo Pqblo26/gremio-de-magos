@@ -145,6 +145,49 @@ const DIBUJOS = {
     p.r(9, 11, 2, 2, 0xb04a70);
   },
 
+  // ===== Paradas del Viaje =====
+  espadas(p) {
+    // Dos espadas cruzadas
+    for (let i = 0; i < 10; i++) {
+      p.r(1 + i, 1 + i, 3, 2, K).r(12 - i, 1 + i, 3, 2, K);
+    }
+    for (let i = 0; i < 10; i++) { p.px(2 + i, 2 + i, C.blanco).px(13 - i, 2 + i, C.piedra); }
+    p.r(9, 9, 5, 3, K).r(2, 9, 5, 3, K).r(10, 10, 3, 1, C.oro).r(3, 10, 3, 1, C.oro);
+    p.r(12, 12, 3, 3, K).r(1, 12, 3, 3, K).r(13, 13, 1, 1, C.madera).r(2, 13, 1, 1, C.madera);
+  },
+  rayo(p) {
+    const forma = [[8, 0, 5], [7, 1, 5], [6, 2, 5], [5, 3, 5], [4, 4, 5], [3, 5, 9], [5, 6, 7], [6, 7, 5], [5, 8, 5], [4, 9, 5], [3, 10, 4], [3, 11, 3], [2, 12, 3], [2, 13, 2], [1, 14, 2]];
+    for (const [x, y, w] of forma) p.r(x - 1, y, w + 2, 1, K);
+    for (const [x, y, w] of forma) p.r(x, y, Math.max(1, w - 1), 1, y < 6 ? C.oro : C.oroO);
+    p.r(8, 1, 2, 1, C.blanco);
+  },
+  ruinas(p) {
+    // Columna rota y piedras
+    p.caja(3, 4, 4, 10, C.piedra).r(4, 4, 1, 10, C.blanco).r(6, 4, 1, 10, C.piedraO);
+    p.r(2, 3, 2, 1, K).r(3, 2, 2, 1, K).r(5, 3, 2, 1, K);
+    p.caja(2, 13, 6, 1, C.piedraO);
+    p.caja(10, 9, 4, 3, C.piedra).r(10, 9, 4, 1, C.blanco);
+    p.caja(9, 13, 6, 1, C.piedraO).caja(12, 6, 2, 2, C.piedra);
+    p.r(1, 10, 1, 1, C.verde).r(8, 12, 1, 1, C.verde).r(14, 8, 1, 1, C.verde);
+  },
+  farolillo(p) {
+    // Farolillo del festival
+    p.r(7, 0, 2, 2, K);
+    p.caja(4, 3, 8, 9, C.rojo);
+    p.r(4, 3, 8, 1, C.oro).r(4, 11, 8, 1, C.oro);
+    p.r(6, 5, 4, 5, C.naranja).r(7, 6, 2, 3, C.oro);
+    p.r(5, 4, 1, 7, C.rojoO).r(10, 4, 1, 7, C.rojoO);
+    p.r(7, 13, 2, 2, K).r(7, 14, 1, 1, C.oro);
+  },
+  calavera(p) {
+    p.caja(3, 2, 10, 8, C.crema);
+    p.caja(5, 10, 6, 3, C.crema);
+    p.r(5, 5, 2, 3, K).r(9, 5, 2, 3, K).r(7, 8, 2, 1, K);
+    p.r(6, 11, 1, 2, K).r(8, 11, 1, 2, K);
+    p.r(4, 3, 3, 1, C.blanco).r(12, 3, 1, 6, C.pajaO);
+    p.r(1, 14, 2, 1, C.rojo).r(13, 14, 2, 1, C.rojo);
+  },
+
   // ===== Recursos =====
   oro(p) {
     p.r(4, 2, 8, 12, K).r(2, 4, 12, 8, K).r(3, 3, 10, 10, K);

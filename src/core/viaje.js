@@ -54,8 +54,16 @@ export const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1;
 export const especie = (id) => DATA.personajes[id].especie || 'humano';
 
 export function edadInicial(id) {
-  const fija = { fern_inicio: 15, stark_inicio: 17, frieren_inicio: 1000 };
+  // Edades aproximadas de la obra para que los veteranos lo sean (el resto, al azar según la especie)
+  const fija = {
+    fern_inicio: 15, stark_inicio: 17, frieren_inicio: 1000, fern: 17, stark: 18, frieren: 1000,
+    himmel: 22, heiter: 30, sein: 26, stoltz: 22, heroe_sur: 32, flamme: 45,
+    denken: 62, lernen: 58, genau: 40, richter: 38, wirbel: 30, ubel: 22, land: 21, scharf: 30, methode: 24,
+    kanne: 16, lawine: 16, ehre: 17, laufen: 18, edel: 16,
+  };
   if (fija[id]) return fija[id];
+  const base = DATA.personajes[id]?.base;
+  if (fija[base]) return fija[base];
   return { humano: entre(16, 30), enano: entre(140, 200), elfo: entre(300, 1200), demonio: entre(200, 700) }[especie(id)] ?? entre(16, 30);
 }
 
