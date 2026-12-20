@@ -39,12 +39,31 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const esc = DATA.escuelas.escuelas[carta.escuela];
   const nivel = opts.nivel || 0;
   const k = Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
-  const lineas = [
-    texto(scene, tx, -h / 2 + 8 * k, carta.nombre + (nivel ? `  nv ${nivel}` : ''), 19, HEX.oro),
-    texto(scene, tx, -h / 2 + 31 * k, carta.variante, 12, HEX.tenue),
-    texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel, opts.extra)} · ${ROL[carta.rol]}`, 14),
-    texto(scene, tx, -h / 2 + 70 * k, `${esc.nombre} · ${variante ? 'Variante' : rar.nombre}${opts.extra && opts.despertar ? ` · Despertar ${opts.despertar}` : ''}`, 13, esc.color),
-  ];
+  const nombre = carta.nombre + (nivel ? `  nv ${nivel}` : '');
+  const linea3 = `${esc.nombre} · ${variante ? 'Variante' : rar.nombre}${opts.extra && opts.despertar ? ` · Despertar ${opts.despertar}` : ''}`;
+  const lineas = opts.compacta
+    ? [
+      texto(scene, tx, -h / 2 + 6, nombre, 16, HEX.oro),
+      texto(scene, tx, -h / 2 + 25, `Media ${mediaCon(id, nivel, opts.extra)} · ${ROL[carta.rol]}`, 13),
+      texto(scene, tx, -h / 2 + 40, linea3, 12, esc.color),
+    ]
+    : [
+      texto(scene, tx, -h / 2 + 8 * k, nombre, 19, HEX.oro),
+      texto(scene, tx, -h / 2 + 31 * k, carta.variante, 12, HEX.tenue),
+      texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel, opts.extra)} · ${ROL[carta.rol]}`, 14),
+      texto(scene, tx, -h / 2 + 70 * k, linea3, 13, esc.color),
+    ];
+  // Que nada se salga de la tarjeta: el nombre se encoge y el resto se recorta con «…».
+  const ancho = w / 2 - 10 - tx - (opts.numero ? 20 : 0);
+  lineas.forEach((t, i) => {
+    if (i === 0) {
+      let sz = parseInt(t.style.fontSize, 10);
+      while (t.width > ancho && sz > 12) t.setFontSize(--sz);
+    } else {
+      let s = t.text;
+      while (t.width > ancho + (opts.numero ? 20 : 0) && s.length > 4) { s = s.slice(0, -1); t.setText(`${s.trimEnd()}…`); }
+    }
+  });
   c.add([g, r, franja, img, ...lineas]);
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
   if (opts.detalle) c.add(texto(scene, -w / 2 + 14, h / 2 - 8, opts.detalle, 12, HEX.tenue, { wordWrap: { width: w - 24 } }).setOrigin(0, 1));

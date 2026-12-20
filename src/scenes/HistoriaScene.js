@@ -26,6 +26,7 @@ const HORAS_CARRUAJE = 6;
 const MAX_CARRUAJES = 2;
 const NOMBRES = ['Gremio de la Aldea', 'Gremio del Alba', 'Gremio de la Flor Azul', 'Gremio del Viejo Puente', 'Gremio de Mil Años', 'Gremio del Campo de Flores'];
 const PRECIO_DESPIDO = { bronce: 50, plata: 120, oro: 300, leyenda: 800 };
+const ROLES = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
 const STATS = { poder: 'Poder', defensa: 'Defensa', velocidad: 'Velocidad', control: 'Control', vida: 'Vida' };
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -422,17 +423,52 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 30, HEX.oro));
     this.add2(texto(this, x, 132, 'Clic en una carta para ponerla o quitarla de titular. Clic derecho: ver su ficha.', 15, HEX.tenue));
     Object.keys(DATA.formaciones).forEach((f, i) => {
-      const b = boton(this, x + 470 + i * 104, 118, 96, 38, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 15 });
+      const b = boton(this, x + 470 + i * 104, 110, 96, 38, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 15 });
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    this.add2(boton(this, x + 930, 118, 140, 38, 'Automática', () => { this.alinearAuto(); guardar(e); this.mostrar(); }, { size: 15 }));
+    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); guardar(e); this.mostrar(); }, { size: 15 }));
+
+    // Tablero: la formación vista desde arriba, la vanguardia delante
+    const bx = x - 6, by = 166, bw = 366, bh = 506;
+    this.add2(panel(this, bx, by, bw, bh, 0x1c2a3a, COL.borde, 0.95, 0));
+    const tab = this.add2(this.add.graphics());
+    tab.lineStyle(2, 0x3a5070, 0.8);
+    [['Vanguardia', 0.22], ['Media', 0.52], ['Retaguardia', 0.8]].forEach(([t, f]) => {
+      const yy = by + bh * f;
+      tab.lineBetween(bx + 14, yy + 34, bx + bw - 14, yy + 34);
+      this.add2(texto(this, bx + 16, yy - 48, t, 12, '#6a86aa'));
+    });
+    tab.strokeCircle(bx + bw / 2, by + bh - 44, 26);
+    this.add2(texto(this, bx + bw / 2, by + bh - 44, 'Tu sello', 12, '#6a86aa').setOrigin(0.5));
+    const slots = DATA.formaciones[e.formacion];
+    slots.forEach((sl, i) => {
+      const sx = bx + 30 + sl.y * (bw - 60);
+      const sy = by + 50 + ((0.42 - sl.x) / 0.32) * (bh - 170);
+      const id = e.titulares[i];
+      this.add2(this.add.ellipse(sx, sy + 34, 54, 10, 0x000000, 0.4));
+      if (!id) {
+        this.add2(this.add.circle(sx, sy + 6, 24, 0x000000, 0.25).setStrokeStyle(2, 0x6a86aa));
+        this.add2(texto(this, sx, sy + 6, '?', 20, '#6a86aa').setOrigin(0.5));
+        this.add2(texto(this, sx, sy + 40, ROLES[sl.rol], 12, HEX.tenue).setOrigin(0.5, 0));
+        return;
+      }
+      const c = DATA.personajes[id];
+      const img = escalar(this.add.image(sx, sy + 36, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
+      this.add2(img);
+      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
+      const fuera = c.rol !== sl.rol;
+      this.add2(texto(this, sx, sy + 38, c.nombre, 13, fuera ? HEX.mal : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 3 }).setOrigin(0.5, 0));
+      this.add2(texto(this, sx, sy + 55, fuera ? `Fuera de rol (${ROLES[sl.rol]}) −10 %` : `${i + 1} · ${ROLES[sl.rol]}`, 11, fuera ? HEX.mal : HEX.tenue).setOrigin(0.5, 0));
+    });
+
+    // Plantilla en dos columnas
     const orden = [...e.plantel].sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
     orden.forEach((id, i) => {
-      const col = i % 4, fila = Math.floor(i / 4);
+      const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
-      this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
-        escala: 3, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
+      this.add2(tarjeta(this, x + 535 + col * 318, 198 + fila * 62, 310, 60, id, {
+        escala: 2.2, compacta: true, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
         onClick: () => {
           if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
           guardar(e); this.mostrar();
@@ -508,6 +544,12 @@ export class HistoriaScene extends Phaser.Scene {
         guardar(e); this.animCarruaje = true; this.mostrar();
       }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0));
       this.add2(texto(this, x, 270, 'Cada carruaje trae 3 aventureros. Puedes aceptarlos en el gremio o despedirlos a cambio de oro.\nNo llegan personajes que ya tengas.', 15, HEX.tenue));
+      // El carruaje aparcado en la puerta si hay alguno esperando; si no, su silueta en camino.
+      const listo = e.carruajes.listos > 0;
+      const coche = this.add2(this.add.image(x + 520, 640, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
+      if (!listo) coche.setTint(0x0b0e1c).setAlpha(0.55);
+      else this.animSede.push(this.tweens.add({ targets: coche, y: 637, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
+      this.add2(texto(this, x + 520, 652, listo ? `¡${e.carruajes.listos} esperando en la posada!` : 'En camino…', 16, listo ? HEX.oro : HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 0));
       return;
     }
     if (this.animCarruaje) { this.animCarruaje = false; return this.animarCarruaje(x); }
@@ -749,8 +791,10 @@ export class HistoriaScene extends Phaser.Scene {
     DATA.liga.comidas.forEach((c, i) => {
       const y = 200 + i * 80;
       this.add2(panel(this, x + 380, y + 20, 760, 68, COL.panel2, COL.borde, 0.95));
-      this.add2(texto(this, x + 20, y, c.nombre, 20, HEX.oro));
-      this.add2(texto(this, x + 20, y + 28, c.desc, 15, HEX.tenue));
+      const ic = icono(this, c.id);
+      if (ic) this.add2(this.add.image(x + 46, y + 20, ic).setScale(3));
+      this.add2(texto(this, x + 86, y, c.nombre, 20, HEX.oro));
+      this.add2(texto(this, x + 86, y + 28, c.desc, 15, HEX.tenue));
       const precio = this.precioComida(c);
       this.add2(boton(this, x + 660, y + 20, 160, 44, `Comprar (${precio})`, () => { this.comida = c; this.mostrar(); }, { size: 15 }).setActivo(e.oro >= precio));
     });

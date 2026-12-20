@@ -218,6 +218,41 @@ const DIBUJOS = {
     p.r(5, 5, 6, 6, C.oroO).r(6, 6, 4, 4, C.oro).r(7, 7, 2, 2, C.blanco);
     p.r(1, 1, 1, 1, C.cian).r(14, 13, 1, 1, C.cian).r(13, 2, 1, 1, C.blanco);
   },
+  // ===== Despensa =====
+  estofado(p) {
+    // Cuenco humeante con carne y verdura
+    p.r(4, 1, 1, 2, C.piedra).r(7, 0, 1, 3, C.piedra).r(10, 1, 1, 2, C.piedra);
+    p.r(1, 6, 14, 1, K).r(1, 7, 14, 4, K).r(2, 11, 12, 2, K).r(4, 13, 8, 2, K);
+    p.r(2, 6, 12, 2, C.naranja).r(4, 6, 2, 1, C.rojoO).r(9, 6, 2, 1, C.verde).r(7, 7, 2, 1, C.rojoO);
+    p.r(2, 8, 12, 3, C.madera).r(3, 11, 10, 2, C.madera).r(5, 13, 6, 1, C.maderaO).r(3, 8, 10, 1, C.paja);
+  },
+  crepes(p) {
+    // Crepes doblados con nata y fresa
+    p.r(1, 9, 14, 5, K).r(2, 14, 12, 1, K);
+    p.r(2, 10, 12, 4, C.blanco).r(3, 13, 10, 1, C.piedra);
+    p.r(2, 4, 12, 6, K).r(3, 5, 10, 5, C.paja).r(3, 5, 10, 1, 0xf0dca0).r(4, 8, 8, 1, C.pajaO);
+    p.r(6, 2, 4, 3, K).r(7, 3, 2, 2, C.blanco).r(7, 1, 2, 2, C.rojo).r(8, 1, 1, 1, C.verde);
+  },
+  te(p) {
+    // Taza con vapor
+    p.r(5, 0, 1, 2, C.piedra).r(8, 1, 1, 2, C.piedra);
+    p.r(1, 4, 11, 1, K).r(1, 5, 11, 7, K).r(2, 12, 9, 2, K).r(11, 6, 4, 5, K);
+    p.r(2, 5, 9, 2, C.verdeO).r(2, 7, 9, 5, C.crema).r(3, 12, 7, 1, C.crema).r(12, 7, 2, 3, C.crema).r(13, 8, 1, 1, K);
+    p.r(4, 8, 3, 2, C.verde).r(0, 14, 15, 1, K).r(1, 13, 13, 1, C.piedraO);
+  },
+  pan(p) {
+    // Hogaza con miel
+    p.r(2, 5, 12, 1, K).r(1, 6, 14, 7, K).r(2, 13, 12, 1, K);
+    p.r(3, 6, 10, 1, C.naranja).r(2, 7, 12, 6, C.madera).r(3, 7, 10, 2, C.naranja);
+    p.r(4, 8, 1, 3, C.maderaO).r(7, 8, 1, 3, C.maderaO).r(10, 8, 1, 3, C.maderaO);
+    p.r(5, 2, 6, 3, K).r(6, 3, 4, 2, C.oro).r(7, 5, 2, 2, C.oro).r(6, 3, 1, 1, C.blanco);
+  },
+  grimorio(p) {
+    // Libro de magia con runa
+    p.caja(2, 2, 12, 12, C.lila).r(3, 3, 10, 10, C.lilaO).r(2, 2, 2, 12, C.lilaO);
+    p.r(13, 3, 1, 10, C.crema);
+    p.r(6, 5, 4, 1, C.oro).r(5, 6, 1, 4, C.oro).r(10, 6, 1, 4, C.oro).r(6, 10, 4, 1, C.oro).r(7, 7, 2, 2, C.cian);
+  },
   habitantes(p) {
     // Dos aldeanos
     p.caja(2, 3, 4, 4, 0xf0c8a0).caja(1, 8, 6, 6, C.azul);
