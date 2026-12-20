@@ -495,6 +495,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.scene.start('TurnBattle', {
       modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
       banquillo, mods: e.mods, rival: g, bonus: { sello: bonoSello(e.aldea, local), coste: bonoCoste(e.aldea) },
+      arena: { fase: local ? e.aldea.fase : 3 },
     });
   }
 

@@ -59,8 +59,11 @@ const PIELES = [0xf0c8a0, 0xd8a878, 0xa87850, 0xf8dcc0];
  * Crea (una vez) la textura de la arena de la liga y devuelve su clave.
  * colores: { L: 0x..., R: 0x... } para los estandartes de cada gremio.
  */
-export function texturaArena(scene, { L = 0x4d6fd0, R = 0xc0504f, semilla = 7 } = {}) {
-  const key = `arena_${L}_${R}_${semilla}`;
+export function texturaArena(scene, { L = 0x4d6fd0, R = 0xc0504f, semilla = 7, fase = 3 } = {}) {
+  // fase: 0 Ruinas … 5 Capital. En casa la arena crece con la aldea (gradas, muro y adornos).
+  const key = `arena_${L}_${R}_${semilla}_${fase}`;
+  const vacio = [0.85, 0.62, 0.42, 0.24, 0.12, 0.05][fase] ?? 0.24;
+  const madera = fase <= 1, noble = fase >= 4;
   if (scene.textures.exists(key)) return key;
   const W = 320, H = 130;
   const tex = scene.textures.createCanvas(key, W, H);
@@ -78,12 +81,13 @@ export function texturaArena(scene, { L = 0x4d6fd0, R = 0xc0504f, semilla = 7 } 
   }
 
   // --- Gradas con público ---
-  p.r(0, 24, W, 18, 0x1e1a2a);
-  for (let fila = 0; fila < 3; fila++) {
+  p.r(0, 24, W, 18, madera ? 0x2a2018 : 0x1e1a2a);
+  if (madera) for (let x = 0; x < W; x += 9) p.r(x, 24, 1, 18, 0x1e160f);
+  for (let fila = madera ? 1 : 0; fila < 3; fila++) {
     const y = 26 + fila * 5;
     p.r(0, y + 4, W, 1, 0x2c2539);
     for (let x = 1 + (fila % 2) * 2; x < W - 2; x += 4) {
-      if (rnd() < 0.12) continue; // asiento vacío
+      if (rnd() < vacio) continue; // asiento vacío
       const cuerpo = rnd() < 0.18 ? (x < W / 2 ? L : R) : PUBLICO[Math.floor(rnd() * PUBLICO.length)];
       const sube = rnd() < 0.15 ? 1 : 0; // alguno se levanta
       p.r(x, y + 2 - sube, 3, 2, mezcla(cuerpo, 0x1e1a2a, 0.35 - fila * 0.1));
@@ -92,32 +96,43 @@ export function texturaArena(scene, { L = 0x4d6fd0, R = 0xc0504f, semilla = 7 } 
     }
   }
   // Palcos con toldos de cada gremio
-  for (const [x, c] of [[70, L], [228, R]]) {
+  for (const [x, c] of fase >= 2 ? [[70, L], [228, R]] : []) {
     p.r(x, 22, 22, 3, c).r(x, 25, 22, 1, mezcla(c, 0x000000, 0.4));
     for (let k = 0; k < 22; k += 4) p.r(x + k, 22, 2, 3, mezcla(c, 0xffffff, 0.35));
   }
 
   // --- Muro de sillares ---
   const MY = 41, MH = 17;
-  p.r(0, MY, W, MH, 0x4a4356);
+  const PIEDRA = noble ? [0x8a8296, 0x847c90, 0x908aa0] : [0x564e63, 0x50485c, 0x5a5268];
+  p.r(0, MY, W, MH, noble ? 0x7a7286 : 0x4a4356);
   for (let fy = 0; fy < 3; fy++) {
     const off = fy % 2 ? 10 : 0;
     for (let fx = -off; fx < W; fx += 20) {
-      const tono = [0x564e63, 0x50485c, 0x5a5268][Math.floor(rnd() * 3)];
+      const tono = PIEDRA[Math.floor(rnd() * 3)];
       p.r(fx + 1, MY + 1 + fy * 5, 18, 4, tono);
       p.r(fx + 1, MY + 1 + fy * 5, 18, 1, mezcla(tono, 0xffffff, 0.12)); // brillo superior
       if (rnd() < 0.2) p.r(fx + 4 + Math.floor(rnd() * 10), MY + 2 + fy * 5, 2, 1, 0x3e3748); // grieta
     }
   }
-  p.r(0, MY, W, 1, 0x6a6278); // remate
+  p.r(0, MY, W, 1, noble ? 0xe8bd5e : 0x6a6278); // remate
   p.r(0, MY + MH - 1, W, 2, 0x2c2735); // sombra al pie
+  if (madera) {
+    // Empalizada de troncos: la arena de una aldea recién fundada
+    p.r(0, MY - 2, W, MH + 2, 0x3a2a1e);
+    for (let x = 0; x < W; x += 5) {
+      const alto = MH + 2 + Math.floor(rnd() * 3);
+      p.r(x, MY + MH - alto, 4, alto, rnd() < 0.5 ? 0x7a5a3a : 0x6e4e32).r(x, MY + MH - alto, 4, 1, 0x9a7a52).r(x + 3, MY + MH - alto, 1, alto, 0x4a3420);
+      p.px(x + 1, MY + MH - alto - 1, 0x6e4e32);
+    }
+    p.r(0, MY + 4, W, 1, 0x4a3420).r(0, MY + 11, W, 1, 0x4a3420);
+  }
   // Hiedra que cuelga
-  for (const x of [12, 106, 196, 300]) {
+  for (const x of fase <= 3 && !madera ? [12, 106, 196, 300] : []) {
     for (let k = 0; k < 6 + Math.floor(rnd() * 6); k++) p.px(x + Math.floor(rnd() * 5) - 2, MY + k, rnd() < 0.5 ? 0x3a6a3a : 0x4a7a40);
   }
 
   // Estandartes
-  for (const [x, c] of [[34, L], [82, L], [232, R], [280, R]]) {
+  for (const [x, c] of [[34, L], [82, L], [232, R], [280, R], ...(noble ? [[110, L], [208, R]] : [])]) {
     p.r(x - 7, MY - 1, 14, 1, 0x2a2430);
     p.r(x - 5, MY, 10, 14, c);
     p.r(x - 5, MY, 1, 14, mezcla(c, 0xffffff, 0.25)).r(x + 4, MY, 1, 14, mezcla(c, 0x000000, 0.3));
@@ -128,12 +143,13 @@ export function texturaArena(scene, { L = 0x4d6fd0, R = 0xc0504f, semilla = 7 } 
 
   // Puerta central con rastrillo
   const GX = 150;
-  p.r(GX - 1, MY - 4, 22, MH + 4, 0x3a3346);
-  p.r(GX + 2, MY - 6, 16, 2, 0x3a3346).r(GX + 5, MY - 7, 10, 1, 0x3a3346);
+  const MARCO = madera ? 0x4a3420 : 0x3a3346, REJA = madera ? 0x5a4028 : 0x2e2838;
+  p.r(GX - 1, MY - 4, 22, MH + 4, MARCO);
+  p.r(GX + 2, MY - 6, 16, 2, MARCO).r(GX + 5, MY - 7, 10, 1, MARCO);
   p.r(GX + 1, MY - 3, 18, MH + 3, 0x14111a);
   p.r(GX + 3, MY - 5, 14, 2, 0x14111a).r(GX + 6, MY - 6, 8, 1, 0x14111a);
-  for (let k = GX + 3; k < GX + 19; k += 3) p.r(k, MY - 4, 1, MH + 2, 0x2e2838);
-  for (let k = MY - 1; k < MY + MH; k += 3) p.r(GX + 1, k, 18, 1, 0x2e2838);
+  for (let k = GX + 3; k < GX + 19; k += 3) p.r(k, MY - 4, 1, MH + 2, REJA);
+  for (let k = MY - 1; k < MY + MH; k += 3) p.r(GX + 1, k, 18, 1, REJA);
   p.r(GX + 8, MY - 9, 4, 3, 0xe8bd5e).px(GX + 9, MY - 8, 0x8a6a2a); // escudo de la Asociación
 
   // Antorchas (la llama va aparte y se anima); halo pintado en el muro

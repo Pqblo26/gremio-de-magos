@@ -36,7 +36,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.acciones = new Map();
     this.vis = new Map(); // vida mostrada (se anima golpe a golpe)
 
-    this.dibujarEscenario(rival.color);
+    this.dibujarEscenario(rival.color, data.arena);
     this.crearUnidades();
     this.crearHUD();
     this.crearPanel();
@@ -65,10 +65,10 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   // ===================== Escenario =====================
-  dibujarEscenario(colorRival) {
+  dibujarEscenario(colorRival, arena = {}) {
     // Arena en pixel art: lienzo de 320×130 ampliado ×4 (ver core/dibujoArena.js)
     const R = typeof colorRival === 'string' ? parseInt(colorRival.replace('#', ''), 16) : 0xc0504f;
-    this.add.image(0, 0, texturaArena(this, { R })).setOrigin(0).setScale(4).setDepth(0);
+    this.add.image(0, 0, texturaArena(this, { R, fase: arena.fase ?? 3 })).setOrigin(0).setScale(4).setDepth(0);
     const llamas = texturasLlama(this);
     for (const [k, x] of ARENA_ANTORCHAS.entries()) {
       const img = this.add.image(x * 4, 181, llamas[k % 2]).setOrigin(0.5, 1).setScale(4).setDepth(1);
