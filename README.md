@@ -29,6 +29,14 @@ Controles:
 - `Espacio` pausa táctica, `Tab` cambia de aliado, `Esc` cancela.
 - En los duelos, elige técnica con `1`–`6`.
 
+## Sonido
+
+Los efectos se generan en el navegador. La música tiene tres niveles, de más a menos prioridad:
+
+1. La que cada jugador carga en **Sonido** (pantalla de título). Se guarda solo en su navegador.
+2. Los archivos de `public/musica/` que aparezcan en `public/musica/pistas.json` (ver `public/musica/LEEME.md`).
+3. La música original generada por el juego.
+
 ## Desarrollo
 
 ```bash

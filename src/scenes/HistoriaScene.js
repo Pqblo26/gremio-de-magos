@@ -10,6 +10,7 @@ import {
   ingresosJornada, bonoSello, bonoCoste, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
 } from '../core/aldea.js';
 import { dibujarAldea } from '../core/dibujoAldea.js';
+import { musica, sfx } from '../core/sonido.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -74,6 +75,7 @@ export class HistoriaScene extends Phaser.Scene {
   add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
 
   mostrar() {
+    musica(this.e && this.tab === 'aldea' ? 'aldea' : 'gremio');
     this.capa.removeAll(true);
     if (!this.e) return this.pantallaNueva();
     if (this.e.finTemporada) return this.pantallaFinTemporada();
@@ -294,9 +296,10 @@ export class HistoriaScene extends Phaser.Scene {
         e.oro -= coste;
         a.edificios[b.id]++;
         const nueva = comprobarFase(a);
+        sfx(nueva ? 'victoria' : 'construir');
         this.aviso = nueva ? `¡${b.nombre} al nivel ${a.edificios[b.id]}! Tu aldea ya es ${nueva === 'Pueblo' ? 'un' : 'una'} ${nueva}.` : `${b.nombre}: ahora ${efecto(b.id, a.edificios[b.id]).toLowerCase()}.`;
         guardar(e); this.mostrar();
-      }, { size: 12, fill: max ? COL.panel2 : 0x2a3a2a }).setActivo(puedeMejorar(a, b.id, e.oro));
+      }, { size: 12, fill: max ? COL.panel2 : 0x2a3a2a, sonido: 'moneda' }).setActivo(puedeMejorar(a, b.id, e.oro));
       this.add2(bt);
       if (n && !max) this.add2(texto(this, bx + 12, y + 56, `→ ${efecto(b.id, n + 1)}`, 12, '#9aa2c8'));
     });

@@ -6,6 +6,7 @@ import { DATA } from '../core/data.js';
 import { texto, boton, COL, HEX } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
+import { musica } from '../core/sonido.js';
 
 const CLAVE = 'gremio_examen';
 const CLAVE_RECORD = 'gremio_examen_record';
@@ -29,6 +30,7 @@ export class ExamenScene extends Phaser.Scene {
   constructor() { super('Examen'); }
 
   create(data) {
+    musica('gremio');
     this.e = cargar();
     this.fondo();
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);

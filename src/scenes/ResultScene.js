@@ -1,6 +1,7 @@
 // Resultado de la batalla.
 import Phaser from 'phaser';
 import { texto, boton, HEX, COL } from '../core/ui.js';
+import { musica, sfx } from '../core/sonido.js';
 
 const MOTIVO = { sello: 'sello roto', ko: 'todo el grupo fuera de combate', tiempo: 'fin del tiempo' };
 
@@ -12,6 +13,7 @@ export class ResultScene extends Phaser.Scene {
     const g = this.add.graphics();
     g.fillGradientStyle(0x141a38, 0x141a38, 0x25305f, 0x25305f, 1).fillRect(0, 0, 1280, 720);
     const gana = d.fin.ganador;
+    musica(gana === 'R' ? 'derrota' : 'victoria');
     const titulo = gana === 'empate' ? 'Empate' : gana === 'L' ? '¡Victoria!' : 'Derrota';
     texto(this, 640, 120, titulo, 64, gana === 'R' ? HEX.mal : HEX.oro).setOrigin(0.5);
     texto(this, 640, 190, `Por ${d.rondas !== undefined && d.fin.motivo === 'tiempo' ? 'fin de las rondas' : MOTIVO[d.fin.motivo] || d.fin.motivo}`, 22, HEX.tenue).setOrigin(0.5);

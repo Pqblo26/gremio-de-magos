@@ -2,11 +2,14 @@
 import Phaser from 'phaser';
 import { texto, boton, COL, HEX } from '../core/ui.js';
 import { texturaDe, escalar } from '../core/sprites.js';
+import { musica } from '../core/sonido.js';
+import { abrirOpcionesSonido } from '../core/opcionesSonido.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
+    musica('titulo');
     const g = this.add.graphics();
     g.fillGradientStyle(0x141a38, 0x141a38, 0x2b3870, 0x2b3870, 1).fillRect(0, 0, 1280, 720);
     g.fillStyle(0xffffff, 0.55);
@@ -39,6 +42,7 @@ export class TitleScene extends Phaser.Scene {
       b.add(texto(this, -260, -28, t, 24, HEX.oro));
       b.add(texto(this, -260, 4, d, 14, HEX.tenue, { wordWrap: { width: 520 } }));
     });
+    boton(this, 1180, 40, 150, 40, 'Sonido', () => abrirOpcionesSonido(this), { size: 16 });
     texto(this, 640, 700, 'Juego de fans sin ánimo de lucro, en desarrollo.', 13, HEX.tenue).setOrigin(0.5, 1);
   }
 }

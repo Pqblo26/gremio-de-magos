@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { DATA, media } from '../core/data.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { texto, boton, COL, HEX } from '../core/ui.js';
+import { musica } from '../core/sonido.js';
 
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 const TEXTO_INICIAL = {
@@ -23,6 +24,7 @@ export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create(data) {
+    musica('gremio');
     const previo = cargar();
     this.estado = previo && !data?.reiniciar ? previo : { inicial: null, titulares: [], formacion: '2-2-1' };
     this.fondo();

@@ -7,6 +7,7 @@ import { texturaDe, texturaSello, escalar, esPng } from '../core/sprites.js';
 import { texto, boton, barra, COL, HEX } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
+import { musica, sfx } from '../core/sonido.js';
 
 const SUELO = 300; // línea media de los pies en el escenario
 const COLUMNAS = { L: [470, 330, 190], R: [810, 950, 1090] }; // x por fila (vanguardia, media, retaguardia)
@@ -19,6 +20,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   create(data) {
     this.cfg = { ...data, escena: 'TurnBattle' };
+    musica('combate');
     const rival = data.rival || DATA.equipos.rivales.halcon_gris;
     this.b = new TurnBattle({
       simular: data.simular,
@@ -357,6 +359,7 @@ export class TurnBattleScene extends Phaser.Scene {
     if (this.modo === 'objetivo') { this.elegirObjetivo(this.objetivos[this.cursorObj]); return; }
     const it = this.items?.[this.cursor];
     if (!it || it.ok === false) return;
+    sfx(it.label?.startsWith('«') ? 'atras' : 'ok');
     it.run();
   }
 
@@ -375,6 +378,7 @@ export class TurnBattleScene extends Phaser.Scene {
         this.cursor = (this.cursor + d + this.items.length) % this.items.length;
         if (this.items[this.cursor].ok !== false) break;
       }
+      sfx('menu');
       this.pintarLista();
     } else if (k === 'Enter' || k === ' ') this.confirmar();
     else if (k === 'Escape' || k === 'Backspace') this.volver();
@@ -504,6 +508,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   moverObjetivo(d) {
     this.cursorObj = (this.cursorObj + d + this.objetivos.length) % this.objetivos.length;
+    sfx('menu');
     this.pintarObjetivos();
   }
 
@@ -515,6 +520,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   elegirObjetivo(o) {
     if (!o) return;
+    sfx('ok');
     this.fijar({ ...this.accPendiente, objetivo: o });
   }
 
@@ -596,15 +602,17 @@ export class TurnBattleScene extends Phaser.Scene {
     if (e.tipo === 'aturdido') { this.log(`${nombre} está aturdido y pierde el turno`, col); await this.flotar(v.x, v.y - v.img.displayHeight, '✦ Aturdido ✦', '#f6e27a'); return; }
     if (e.tipo === 'ocultar') {
       this.log(`${nombre} oculta su maná`, col);
+      sfx('ocultar');
       this.burbuja(v, 0x8a6fd0);
       await this.tw({ targets: v.img, alpha: 0.55, duration: 400 });
       this.refrescarUnidades();
       return;
     }
-    if (e.tipo === 'defender') { this.log(`${nombre} se pone en guardia`, col); this.burbuja(v, 0x6f9cff); await this.flotar(v.x, v.y - v.img.displayHeight, 'Defensa', HEX.hielo); return; }
+    if (e.tipo === 'defender') { this.log(`${nombre} se pone en guardia`, col); sfx('escudo'); this.burbuja(v, 0x6f9cff); await this.flotar(v.x, v.y - v.img.displayHeight, 'Defensa', HEX.hielo); return; }
     if (e.tipo === 'liberar') {
       this.log(`¡${nombre} libera el maná oculto! ×${e.m}`, HEX.oro);
       v.img.setAlpha(1);
+      sfx('magia');
       this.destello(v.x, v.y - 50, 0xe8bd5e, 90);
       await this.esperar(300);
       return;
@@ -635,28 +643,35 @@ export class TurnBattleScene extends Phaser.Scene {
     } else if (estilo === 'proyectil' || estilo === 'bolt') {
       for (const gp of e.golpes) {
         const d = this.vistaDe(gp.u);
+        sfx(estilo === 'bolt' ? 'rayo' : 'magia');
         await this.proyectil(v.x + 30 * dir, v.y - 55, d.x, d.y - 45, color, estilo === 'bolt' ? 8 : 6);
         await this.golpe(gp, color);
       }
     } else if (estilo === 'beam') {
       const ultimo = e.golpes.length ? this.vistaDe(e.golpes[e.golpes.length - 1].u) : destino;
+      sfx('rayo');
       if (ultimo) await this.rayo(v.x + 30 * dir, v.y - 55, ultimo.x, ultimo.y - 45, color);
       await this.golpes(e, color);
     } else if (estilo === 'area') {
+      sfx('explosion');
       if (destino) await this.explosion(destino.x, destino.y - 30, (e.radio || 120) * 0.6, color);
       await this.golpes(e, color, 60);
     } else if (estilo === 'heal') {
+      sfx('cura');
       for (const gp of e.golpes) this.chispas(this.vistaDe(gp.u), 0x5fcf8a);
       await this.esperar(300);
       await this.golpes(e, color, 80);
     } else if (estilo === 'barrier') {
+      sfx('escudo');
       for (const gp of e.golpes) this.cupula(this.vistaDe(gp.u));
       await this.esperar(350);
       await this.golpes(e, color, 60);
     } else if (estilo === 'buff') {
+      sfx('cura');
       for (const gp of e.golpes) this.chispas(this.vistaDe(gp.u), 0xe8bd5e);
       await this.golpes(e, color, 50);
     } else if (estilo === 'taunt') {
+      sfx('fuerte');
       this.onda(v.x, v.y - 50, 0xee6b6b);
       await this.golpes(e, color);
     } else await this.golpes(e, color);
@@ -693,6 +708,7 @@ export class TurnBattleScene extends Phaser.Scene {
     } else if (gp.n !== undefined) {
       this.vis.set(o, Math.max(0, this.vis.get(o) - gp.n));
       const fuerte = gp.esc > 1, flojo = gp.esc < 1;
+      sfx(gp.sello ? 'sello' : fuerte || gp.n >= 40 ? 'fuerte' : 'golpe');
       this.destello(v.x, v.y - alto * 0.5, color, 40);
       v.img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
       this.time.delayedCall(90 / this.vel, () => { v.img.clearTint(); v.img.setTintMode(Phaser.TintModes.MULTIPLY); if (v.caido) v.img.setTint(0x777788); });
@@ -716,6 +732,7 @@ export class TurnBattleScene extends Phaser.Scene {
     if (!v) return;
     this.log(`¡${o.carta.nombre} queda fuera de combate!`, HEX.mal);
     v.caido = true;
+    sfx('ko');
     v.resp.stop();
     v.img.setTint(0x777788);
     v.aura.setFillStyle(0, 0);
@@ -827,6 +844,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   /** Corte de cámara para las técnicas firma: banda, retrato grande y nombre. */
   async cutIn(u, nombre) {
+    sfx('firma');
     const lado = u.equipo === 'L' ? 1 : -1;
     const velo = this.add.rectangle(640, 300, 1280, 600, 0x000000, 0).setDepth(50);
     const banda = this.add.rectangle(640, 280, 1280, 150, u.equipo === 'L' ? 0x223a7a : 0x7a2230, 0.95).setDepth(51).setScale(1, 0);
@@ -858,10 +876,13 @@ export class TurnBattleScene extends Phaser.Scene {
       const perdedor = f.ganador === 'L' ? 'R' : 'L';
       const vs = this.vistaSello[perdedor];
       this.cameras.main.shake(400, 0.01);
+      sfx('roto');
       this.destello(vs.x, vs.y, 0xffffff, 140);
       await this.tw({ targets: vs.img, scale: 0, alpha: 0, angle: 90, duration: 500 });
     }
     const titulo = f.ganador === 'empate' ? 'Empate' : f.ganador === 'L' ? '¡Victoria!' : 'Derrota';
+    musica(null);
+    sfx(f.ganador === 'R' ? 'derrota' : 'victoria');
     await this.cartel(`${titulo}\n${f.motivo === 'sello' ? 'Sello roto' : f.motivo === 'ko' ? 'Todos fuera de combate' : 'Fin de las rondas'}`, 1200, f.ganador === 'R' ? HEX.mal : HEX.oro);
     const b = this.b;
     this.scene.start('Result', {

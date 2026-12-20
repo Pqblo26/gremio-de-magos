@@ -1,4 +1,5 @@
 // Utilidades de interfaz compartidas por las escenas.
+import { sfx } from './sonido.js';
 // Texto normal en Nunito (redondeada y muy legible); títulos grandes en Cinzel.
 export const FUENTE = '"Nunito", "Segoe UI", system-ui, sans-serif';
 export const FUENTE_TITULO = '"Cinzel", Georgia, serif';
@@ -38,7 +39,7 @@ export function boton(scene, x, y, w, h, label, onClick, opts = {}) {
   c.activo = true;
   r.on('pointerover', () => c.activo && r.setStrokeStyle(2, COL.oro));
   r.on('pointerout', () => r.setStrokeStyle(2, c.borde ?? stroke));
-  r.on('pointerdown', () => { if (c.activo) onClick(); });
+  r.on('pointerdown', () => { if (c.activo) { if (opts.sonido !== false) sfx(opts.sonido || 'ok'); onClick(); } });
   c.rect = r;
   c.label = t;
   c.setActivo = (v) => { c.activo = v; c.setAlpha(v ? 1 : 0.45); return c; };

@@ -5,14 +5,19 @@ import { texturaDe, texturaSello, escalar } from '../core/sprites.js';
 import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
+import { musica, sfx } from '../core/sonido.js';
 
 const ESCALA = 3;
+
+const SONIDO_FX = { rayo: 'rayo', explosion: 'explosion', estela: 'magia', tajo: 'golpe', impacto: 'fuerte', bloqueo: 'escudo', cura: 'cura', ko: 'ko', firma: 'firma' };
 
 export class BattleScene extends Phaser.Scene {
   constructor() { super('Battle'); }
 
   create(data) {
     this.cfg = data;
+    musica(data.simular ? null : 'examen');
+    this.ultSonido = {};
     const rival = data.rival || DATA.equipos.rivales.halcon_gris;
     this.battle = new Battle({
       simular: data.simular,
@@ -407,6 +412,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.finT === 0) {
         const g = b.fin.ganador;
         this.mostrarAnuncio(g === 'empate' ? 'Empate' : g === 'L' ? '¡Victoria!' : 'Derrota');
+        if (!this.cfg.simular) { musica(null); sfx(g === 'R' ? 'derrota' : 'victoria'); }
       }
       this.finT += delta / 1000;
       if (this.finT > 2.2) {
@@ -494,7 +500,14 @@ export class BattleScene extends Phaser.Scene {
 
   mostrarFx() {
     const b = this.battle, gt = this.gTop;
+    const ahora = this.time.now;
     for (const f of b.fx) {
+      if (!f.sonado && !this.cfg.simular) {
+        f.sonado = true;
+        const nom = SONIDO_FX[f.tipo];
+        // Sin saturar: cada tipo de sonido como mucho cada 90 ms
+        if (nom && ahora - (this.ultSonido[nom] || 0) > 90) { this.ultSonido[nom] = ahora; sfx(nom); }
+      }
       const a = f.t0 ? f.t / f.t0 : Math.min(1, f.t * 3);
       switch (f.tipo) {
         case 'rayo': {
