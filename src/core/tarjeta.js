@@ -66,7 +66,16 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   });
   c.add([g, r, franja, img, ...lineas]);
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
-  if (opts.detalle) c.add(texto(scene, -w / 2 + 14, h / 2 - 8, opts.detalle, 12, HEX.tenue, { wordWrap: { width: w - 24 } }).setOrigin(0, 1));
+  if (opts.detalle) {
+    const d = texto(scene, -w / 2 + 16, h / 2 - 12, opts.detalle, 12, HEX.tenue, { wordWrap: { width: w - 30 } }).setOrigin(0, 1);
+    c.add(d);
+    if (h >= 150) {
+      // Tarjeta grande: el personaje sube y una línea separa el texto de abajo
+      img.y = Math.min(0, -h / 2 + 12 + 7 * escala);
+      c.add(scene.add.rectangle(-w / 2 + 16, h / 2 - 18 - d.height, w - 32, 2, COL.borde).setOrigin(0, 0.5));
+      franja.setSize(5, h / 2 - 24 - d.height + h / 2 - 12).setY(-h / 2 + 12).setOrigin(0, 0);
+    }
+  }
   if (opts.onClick) {
     r.setInteractive({ useHandCursor: true });
     r.on('pointerover', () => pintar(COL.oro));
