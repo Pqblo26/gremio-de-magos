@@ -277,19 +277,6 @@
     "firma": true,
     "desc": "Técnica firma de Stark: embestida que arrasa y aturde."
   },
-  "tormenta": {
-    "nombre": "Tormenta del halcón",
-    "tipo": "area",
-    "coste": 0,
-    "cd": 0,
-    "alcance": 500,
-    "radio": 160,
-    "dmg": 2.6,
-    "retardo": 0.8,
-    "objetivo": "punto",
-    "firma": true,
-    "desc": "Técnica firma del capitán rival."
-  },
   "reelseiden": {
     "nombre": "Reelseiden",
     "tipo": "beam",
@@ -626,5 +613,17 @@
     "objetivo": "punto",
     "firma": true,
     "desc": "Técnica firma de Kraft: una lluvia de golpes."
+  },
+  "prevision": {
+    "nombre": "Previsión del futuro",
+    "tipo": "dash",
+    "coste": 0,
+    "cd": 0,
+    "alcance": 460,
+    "dmg": 3.6,
+    "aturde": 1.4,
+    "objetivo": "punto",
+    "firma": true,
+    "desc": "Técnica firma del Héroe del Sur: ve el futuro y corta antes de que el rival se mueva."
   }
 }

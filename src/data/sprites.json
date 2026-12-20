@@ -1,5 +1,5 @@
 {
-  "_nota": "Sprites de 64x64 hechos por Pablo con PixelLab. Clave = id base del personaje. PROVISIONALES: se eligió una de las 16 variantes de cada hoja (la definitiva la elige Pablo al final). Variantes usadas: frieren 01, fern 06, aura 02, denken 02, draht 02, edel 11, ehre 02, eisen 05, flamme 05, genau 05, heiter 02, himmel 02, kanne 05, kraft 02, land 02, laufen 02, lawine 02, lernen 02, linie 02, lugner 02, macht 02, methode 02, qual 02, richter 02, sein 02, sense 02, serie 02, stark 06, ubel 02, wirbel 02.",
+  "_nota": "Sprites de 64x64 hechos por Pablo con PixelLab. Clave = id base del personaje. PROVISIONALES: se eligió una de las 16 variantes de cada hoja (la definitiva la elige Pablo al final). Variantes usadas: frieren 01, fern 06, aura 02, denken 02, draht 02, edel 11, ehre 02, eisen 05, flamme 05, genau 05, heiter 02, himmel 02, kanne 05, kraft 02, land 02, laufen 02, lawine 02, lernen 02, linie 02, lugner 02, macht 02, methode 02, qual 02, richter 02, sein 02, sense 02, serie 02, stark 06, ubel 02, wirbel 02, scharf 02, heroe_sur 02, demonio_espada 02, yun 02, zorida 02, hermon 02, revolte 02, stoltz 02.",
   "frieren": "assets/sprites/frieren.png",
   "fern": "assets/sprites/fern.png",
   "aura": "assets/sprites/aura.png",
@@ -29,5 +29,13 @@
   "serie": "assets/sprites/serie.png",
   "stark": "assets/sprites/stark.png",
   "ubel": "assets/sprites/ubel.png",
-  "wirbel": "assets/sprites/wirbel.png"
+  "wirbel": "assets/sprites/wirbel.png",
+  "scharf": "assets/sprites/scharf.png",
+  "heroe_sur": "assets/sprites/heroe_sur.png",
+  "demonio_espada": "assets/sprites/demonio_espada.png",
+  "yun": "assets/sprites/yun.png",
+  "zorida": "assets/sprites/zorida.png",
+  "hermon": "assets/sprites/hermon.png",
+  "revolte": "assets/sprites/revolte.png",
+  "stoltz": "assets/sprites/stoltz.png"
 }

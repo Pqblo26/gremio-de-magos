@@ -1,13 +1,13 @@
 {
-  "_nota": "Plantilla inicial del jugador (sin el inicial, que se elige) y gremios rivales.",
+  "_nota": "Plantilla inicial de la batalla rápida (sin el inicial, que se elige) y gremios rivales fijos. Solo personajes de la obra.",
   "plantillaInicial": [
-    "bram",
-    "gorm",
-    "ylva",
-    "brann",
-    "lise",
-    "mirelle",
-    "osric"
+    "yun",
+    "stoltz",
+    "scharf",
+    "ehre",
+    "hermon",
+    "sein",
+    "laufen"
   ],
   "rivales": {
     "halcon_gris": {
@@ -17,18 +17,18 @@
         "#e8e070"
       ],
       "formacion": "2-2-1",
-      "capitan": "kael",
+      "capitan": "genau",
       "titulares": [
-        "hugo",
-        "varn",
-        "kael",
-        "sorrel",
-        "edda"
+        "laufen",
+        "yun",
+        "genau",
+        "scharf",
+        "hermon"
       ],
       "banquillo": [
-        "osric",
-        "brann",
-        "gorm"
+        "ehre",
+        "edel",
+        "stoltz"
       ]
     }
   }

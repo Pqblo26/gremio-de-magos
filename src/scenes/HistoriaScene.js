@@ -2,7 +2,7 @@
 // el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
-import { DATA } from '../core/data.js';
+import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
@@ -29,7 +29,7 @@ const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0;
 
 function pool(rarezas, excluirBases = []) {
   return Object.entries(DATA.personajes)
-    .filter(([id, c]) => !INICIALES.includes(id) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
+    .filter(([id, c]) => !INICIALES.includes(id) && esDeLaObra(c) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
     .map(([id]) => id);
 }
 
@@ -69,6 +69,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.capa = this.add.container(0, 0);
     this.tab = 'sede';
     this.aviso = null;
+    if (this.e) this.migrarCartas();
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
     if (this.e) this.actualizarCarruajes();
     this.mostrar();
@@ -136,6 +137,27 @@ export class HistoriaScene extends Phaser.Scene {
     this.tab = 'sede';
     this.aviso = `¡${this.nombre} fundado! Han llegado 9 aventureros en los carruajes de bienvenida.`;
     this.mostrar();
+  }
+
+  /** Partidas guardadas con cartas que ya no existen: se quitan y se rellena la plantilla. */
+  migrarCartas() {
+    const e = this.e;
+    if (!usaCartasRetiradas(e)) return;
+    const vale = (id) => !!DATA.personajes[id];
+    e.plantel = e.plantel.filter(vale);
+    e.titulares = e.titulares.filter(vale);
+    for (const id of Object.keys(e.mods)) if (!vale(id)) delete e.mods[id];
+    const bases = e.plantel.map((id) => DATA.personajes[id].base);
+    while (e.plantel.length < 10) {
+      const id = barajar(pool(['bronce', 'plata'], bases))[0];
+      if (!id) break;
+      e.plantel.push(id); bases.push(DATA.personajes[id].base);
+    }
+    e.gremios = e.gremios.map((g, i) => (g.titulares.every(vale) && (g.banquillo || []).every(vale) ? g : this.crearRival(DATA.liga.gremios[i])));
+    if (Array.isArray(e.oferta) && !e.oferta.every(vale)) e.oferta = null;
+    this.alinearAuto();
+    guardar(e);
+    this.aviso = 'Los aventureros inventados se han ido del gremio: en su lugar han llegado personajes de la obra.';
   }
 
   crearRival(g) {

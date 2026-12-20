@@ -25,6 +25,18 @@ export const DATA = {
   sprites,
 };
 
+/** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */
+export const esDeLaObra = (c) => (c.origen || 'obra') === 'obra';
+
+/** Ids de cartas que ya no existen (los originales retirados el 20-12). Una partida que las use se arregla o se descarta. */
+export const usaCartasRetiradas = (obj) => {
+  if (!obj) return false;
+  const txt = JSON.stringify(obj);
+  return [...txt.matchAll(/"([a-z_]+)"/g)].some(([, id]) => RETIRADAS.has(id));
+};
+const RETIRADAS = new Set(['bram', 'gorm', 'ylva', 'brann', 'lise', 'mirelle', 'osric', 'kael', 'sorrel', 'edda', 'hugo', 'varn']);
+export const existeCarta = (id) => !!DATA.personajes[id];
+
 /** Media (valoración global) de una carta, de 0 a 99. */
 export function media(stats) {
   const s = stats.poder + stats.defensa + stats.control + stats.velocidad / 2 + stats.vida / 3;

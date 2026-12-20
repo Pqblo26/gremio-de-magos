@@ -1,7 +1,7 @@
 // Lógica del modo Viaje: un viaje al norte a lo largo de cuatro eras.
 // El tiempo es el recurso: cada parada cuesta años, los humanos envejecen (rinden menos y acaban
 // retirándose) y cada retirado deja un recuerdo que fortalece al grupo para siempre.
-import { DATA } from './data.js';
+import { DATA, esDeLaObra } from './data.js';
 
 export const CLAVE_VIAJE = 'gremio_viaje';
 export const CLAVE_RECORD_VIAJE = 'gremio_viaje_record';
@@ -80,7 +80,7 @@ export function etapaVital(m) {
 /** Pool de reclutas: ni iniciales ni personajes cuya base ya está en el grupo. */
 export function pool(rarezas, excluirBases = [], sinDemonios = false) {
   return Object.entries(DATA.personajes)
-    .filter(([id, c]) => !INICIALES.includes(id) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base)
+    .filter(([id, c]) => !INICIALES.includes(id) && esDeLaObra(c) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base)
       && !(sinDemonios && c.especie === 'demonio'))
     .map(([id]) => id);
 }

@@ -1,13 +1,110 @@
 {
   "_nota": "Vínculos: si los dos están en el campo, ambos ganan un 6 % en todas sus estadísticas. Se apilan.",
   "vinculos": [
-    { "a": "frieren", "b": "fern",  "nombre": "Maestra y alumna" },
-    { "a": "fern",    "b": "stark", "nombre": "Compañeros de viaje" },
-    { "a": "frieren", "b": "stark", "nombre": "Compañeros de viaje" },
-    { "a": "bram",    "b": "gorm",  "nombre": "Veteranos de la frontera" },
-    { "a": "lise",    "b": "bram",  "nombre": "Protegida y escolta" },
-    { "a": "ylva",    "b": "brann", "nombre": "Fuego y hielo" },
-    { "a": "kael",    "b": "sorrel","nombre": "Fundadores del Halcón Gris" },
-    { "a": "edda",    "b": "hugo",  "nombre": "Hermanos" }
+    {
+      "a": "frieren",
+      "b": "fern",
+      "nombre": "Maestra y alumna"
+    },
+    {
+      "a": "fern",
+      "b": "stark",
+      "nombre": "Compañeros de viaje"
+    },
+    {
+      "a": "frieren",
+      "b": "stark",
+      "nombre": "Compañeros de viaje"
+    },
+    {
+      "a": "stark",
+      "b": "stoltz",
+      "nombre": "Hermanos"
+    },
+    {
+      "a": "eisen",
+      "b": "stark",
+      "nombre": "Maestro y discípulo"
+    },
+    {
+      "a": "himmel",
+      "b": "frieren",
+      "nombre": "El grupo del héroe"
+    },
+    {
+      "a": "himmel",
+      "b": "heiter",
+      "nombre": "El grupo del héroe"
+    },
+    {
+      "a": "himmel",
+      "b": "eisen",
+      "nombre": "El grupo del héroe"
+    },
+    {
+      "a": "heiter",
+      "b": "fern",
+      "nombre": "Tutor y pupila"
+    },
+    {
+      "a": "flamme",
+      "b": "frieren",
+      "nombre": "Maestra y alumna"
+    },
+    {
+      "a": "serie",
+      "b": "flamme",
+      "nombre": "Maestra y alumna"
+    },
+    {
+      "a": "aura",
+      "b": "lugner",
+      "nombre": "El ejército de Aura"
+    },
+    {
+      "a": "aura",
+      "b": "linie",
+      "nombre": "El ejército de Aura"
+    },
+    {
+      "a": "aura",
+      "b": "draht",
+      "nombre": "El ejército de Aura"
+    },
+    {
+      "a": "lawine",
+      "b": "kanne",
+      "nombre": "Amigas inseparables"
+    },
+    {
+      "a": "ubel",
+      "b": "land",
+      "nombre": "Compañeros del examen"
+    },
+    {
+      "a": "denken",
+      "b": "laufen",
+      "nombre": "Compañeros del examen"
+    },
+    {
+      "a": "wirbel",
+      "b": "ehre",
+      "nombre": "Compañeros del examen"
+    },
+    {
+      "a": "sein",
+      "b": "stark",
+      "nombre": "Compañeros de viaje"
+    },
+    {
+      "a": "kraft",
+      "b": "sein",
+      "nombre": "Compañeros de viaje"
+    },
+    {
+      "a": "heroe_sur",
+      "b": "frieren",
+      "nombre": "Viejos conocidos"
+    }
   ]
 }

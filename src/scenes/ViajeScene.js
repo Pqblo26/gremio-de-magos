@@ -1,7 +1,7 @@
 // Modo Viaje: del sur a Aureole en cuatro eras. Cada parada cuesta años; los humanos envejecen,
 // rinden menos y se retiran dejando un recuerdo. Los combates son por turnos (TurnBattle).
 import Phaser from 'phaser';
-import { DATA } from '../core/data.js';
+import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
@@ -26,6 +26,7 @@ export class ViajeScene extends Phaser.Scene {
     this.add.rectangle(0, 0, 1280, 720, 0x080a18, 0.55).setOrigin(0);
     this.capa = this.add.container(0, 0);
     this.e = cargar();
+    if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE_VIAJE); this.e = null; }
     if (this.e && data?.resultado && this.e.fase === 'combate') this.procesarResultado(data.resultado);
     if (this.e?.fase === 'combate') this.e.fase = 'mapa'; // se cerró el juego en mitad de un combate
     this.mostrar();

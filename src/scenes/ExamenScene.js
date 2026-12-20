@@ -2,7 +2,7 @@
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import Phaser from 'phaser';
-import { DATA } from '../core/data.js';
+import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
@@ -24,7 +24,7 @@ const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0;
 /** Cartas que pueden salir (ni iniciales ni personajes cuya base ya tengas). */
 function pool(rarezas, excluirBases = []) {
   return Object.entries(DATA.personajes)
-    .filter(([id, c]) => !INICIALES.includes(id) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
+    .filter(([id, c]) => !INICIALES.includes(id) && esDeLaObra(c) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
     .map(([id]) => id);
 }
 
@@ -34,6 +34,7 @@ export class ExamenScene extends Phaser.Scene {
   create(data) {
     musica('gremio');
     this.e = cargar();
+    if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
     this.fondo();
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
     if (!this.e || this.e.fase === 'combate') this.e = null;
