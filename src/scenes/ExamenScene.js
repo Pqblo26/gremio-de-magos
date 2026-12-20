@@ -231,7 +231,7 @@ export class ExamenScene extends Phaser.Scene {
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
     this.scene.start('Battle', {
       modo: 'examen', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: e.formacion,
-      banquillo, mods: e.mods, rival: e.ultimoRival,
+      banquillo, mods: e.mods, rival: e.ultimoRival, escenario: ['bosque', 'mazmorra', 'plaza', 'torre', 'santuario'][e.ronda] || 'bosque',
     });
   }
 

@@ -569,3 +569,84 @@ export function texturaCarruaje(scene) {
   return key;
 }
 function tono2(c, t) { return mezcla(c, t > 0 ? 0xffffff : 0x000000, Math.abs(t)); }
+
+const PALETAS_SALA = {
+  mazmorra: { fuera: 0x121018, muro: 0x2e2c3a, muro2: 0x3a3848, losa: [0x4a4858, 0x45434f, 0x504e5e], junta: 0x302e3a, detalle: [0x3e6a3a, 0x4a7a40], runa: 0x8a7ac8, alfombra: null },
+  plaza: { fuera: 0x1a2a1e, muro: 0x6a5a48, muro2: 0x7a6a56, losa: [0x9a8a70, 0x8e7e66, 0xa4947a], junta: 0x6e604e, detalle: [0x5a8a46, 0x6e9a52], runa: 0xc8a85a, alfombra: null },
+  torre: { fuera: 0x0e1020, muro: 0x2a2f4a, muro2: 0x363c5a, losa: [0x4a5070, 0x444a68, 0x525878], junta: 0x30364e, detalle: [0x6a5aa0, 0x7a6ab0], runa: 0x9fd0f0, alfombra: 0x6a2a3a },
+  santuario: { fuera: 0x10141e, muro: 0xb8b0a0, muro2: 0xd0c8b8, losa: [0xe0dace, 0xd6d0c2, 0xeae4d8], junta: 0xb8b0a0, detalle: [0xe8bd5e, 0xf4d890], runa: 0xe8bd5e, alfombra: 0x3a5a9a },
+};
+
+/** Sala de piedra vista desde arriba (mazmorra, plaza en ruinas, torre o santuario). 320×180 ×4. */
+export function texturaSalaCombate(scene, campo, tipo = 'mazmorra', semilla = 31) {
+  const key = `salacomb_${tipo}_${semilla}`;
+  if (scene.textures.exists(key)) return key;
+  const C = PALETAS_SALA[tipo] || PALETAS_SALA.mazmorra;
+  const W = 320, H = 180;
+  const tex = scene.textures.createCanvas(key, W, H);
+  const p = pintor(tex.getContext());
+  const rnd = rng(semilla);
+  const x0 = Math.round(campo.x / 4), y0 = Math.round(campo.y / 4), w = Math.round(campo.w / 4), h = Math.round(campo.h / 4);
+  const cx = x0 + w / 2, cy = y0 + h / 2;
+  p.r(0, 0, W, H, C.fuera);
+  // Muro grueso alrededor con sillares
+  p.r(x0 - 8, y0 - 8, w + 16, h + 16, C.muro);
+  for (let y = y0 - 8; y < y0 + h + 8; y += 4) {
+    const off = ((y - y0) / 4) % 2 ? 4 : 0;
+    for (let x = x0 - 8 + off; x < x0 + w + 8; x += 8) {
+      if (x > x0 - 1 && x < x0 + w && y > y0 - 1 && y < y0 + h) continue;
+      p.r(x, y, 7, 3, rnd() < 0.5 ? C.muro2 : C.muro).r(x, y, 7, 1, mezcla(C.muro2, 0xffffff, 0.1));
+    }
+  }
+  // Suelo de losas grandes
+  for (let y = y0; y < y0 + h; y += 10) {
+    const off = ((y - y0) / 10) % 2 ? 7 : 0;
+    for (let x = x0 - off; x < x0 + w; x += 14) {
+      const col = C.losa[Math.floor(rnd() * C.losa.length)];
+      const xa = Math.max(x0, x), xb = Math.min(x0 + w, x + 14);
+      p.r(xa, y, xb - xa, 10, col);
+      p.r(xa, y, xb - xa, 1, C.junta).r(xa, y, 1, 10, C.junta);
+      p.r(xa + 1, y + 1, xb - xa - 2, 1, mezcla(col, 0xffffff, 0.08));
+      if (rnd() < 0.12) p.r(xa + 3 + Math.floor(rnd() * 6), y + 3 + Math.floor(rnd() * 4), 3, 1, C.junta); // grieta
+    }
+  }
+  // Sombra del muro sobre el suelo
+  p.r(x0, y0, w, 2, mezcla(C.losa[0], 0x000000, 0.35)).r(x0, y0, 2, h, mezcla(C.losa[0], 0x000000, 0.25));
+  // Alfombra central (torre y santuario)
+  if (C.alfombra) {
+    p.r(x0 + 30, cy - 9, w - 60, 18, C.alfombra).r(x0 + 30, cy - 9, w - 60, 1, 0xe8bd5e).r(x0 + 30, cy + 8, w - 60, 1, 0xe8bd5e);
+    for (let x = x0 + 34; x < x0 + w - 34; x += 6) p.px(x, cy, mezcla(C.alfombra, 0xffffff, 0.25));
+  }
+  // Musgo, hierbajos o brillos
+  for (let i = 0; i < 160; i++) {
+    const x = x0 + Math.floor(rnd() * w), y = y0 + Math.floor(rnd() * h);
+    if (C.alfombra && Math.abs(y - cy) < 10) continue;
+    p.px(x, y, C.detalle[Math.floor(rnd() * 2)]);
+    if (rnd() < 0.3) p.px(x + 1, y, C.detalle[0]);
+  }
+  // Pilares en las esquinas y a los lados
+  for (const [px0, py0] of [[x0 + 6, y0 + 6], [x0 + w - 14, y0 + 6], [x0 + 6, y0 + h - 14], [x0 + w - 14, y0 + h - 14], [cx - 4, y0 + 4], [cx - 4, y0 + h - 12]]) {
+    p.r(px0 + 1, py0 + 7, 8, 2, mezcla(C.fuera, C.losa[0], 0.4));
+    p.r(px0, py0, 8, 8, C.muro).r(px0 + 1, py0 + 1, 6, 6, C.muro2).r(px0 + 1, py0 + 1, 6, 1, mezcla(C.muro2, 0xffffff, 0.2));
+  }
+  // Círculo rúnico central y círculos de los sellos
+  for (const [r, a] of [[28, 1], [27, 0.6], [22, 1]]) p.elipse(cx, cy, r, r, mezcla(C.losa[0], C.runa, a * 0.8), 220);
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2;
+    p.r(Math.round(cx + Math.cos(ang) * 25) - 1, Math.round(cy + Math.sin(ang) * 25) - 1, 2, 2, C.runa);
+  }
+  for (const [sx, c] of [[x0 + 11.5, 0x6f9cff], [x0 + w - 11.5, 0xee6b6b]]) {
+    for (let y = -17; y <= 17; y++) for (let x = -17; x <= 17; x++) {
+      if (x * x + y * y <= 17 * 17 && (x + y) % 2 === 0) p.px(Math.round(sx + x), Math.round(cy + y), mezcla(C.losa[0], c, 0.25));
+    }
+    p.elipse(sx, cy, 17.5, 17.5, c, 200).elipse(sx, cy, 14, 14, mezcla(c, C.losa[0], 0.4), 160);
+  }
+  // Antorchas en el muro (mazmorra y torre) o braseros dorados (santuario)
+  for (const [tx, ty] of [[x0 - 4, y0 + 15], [x0 - 4, y0 + h - 15], [x0 + w + 3, y0 + 15], [x0 + w + 3, y0 + h - 15]]) {
+    p.r(tx - 1, ty - 1, 3, 3, 0x2a2018).px(tx, ty - 2, 0xffb040).px(tx, ty - 3, 0xfff0a0);
+    for (let k = 1; k < 6; k++) if ((tx + ty + k) % 2 === 0) p.px(tx + (tx < x0 ? k : -k), ty, mezcla(C.losa[0], 0xffa040, 0.3 - k * 0.05));
+  }
+  tex.refresh();
+  tex.setFilter(1);
+  return key;
+}

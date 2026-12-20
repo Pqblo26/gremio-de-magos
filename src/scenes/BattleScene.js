@@ -6,7 +6,7 @@ import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES, panel } from '../co
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaClaro } from '../core/dibujoArena.js';
+import { texturaClaro, texturaSalaCombate } from '../core/dibujoArena.js';
 
 const ESCALA = 3;
 
@@ -60,7 +60,9 @@ export class BattleScene extends Phaser.Scene {
   // ===== Campo =====
   dibujarCampo() {
     // Claro del bosque en pixel art (ver core/dibujoArena.js), como en la primera prueba del examen.
-    this.add.image(0, 0, texturaClaro(this, CAMPO)).setOrigin(0).setScale(4).setDepth(0);
+    const esc = this.cfg.escenario || 'bosque';
+    const key = esc === 'bosque' ? texturaClaro(this, CAMPO) : texturaSalaCombate(this, CAMPO, esc);
+    this.add.image(0, 0, key).setOrigin(0).setScale(4).setDepth(0);
   }
 
   // ===== HUD superior =====
@@ -70,7 +72,7 @@ export class BattleScene extends Phaser.Scene {
     this.tNombreL = texto(this, 40, 10, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
     this.tNombreR = texto(this, 1240, 10, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
     this.tReloj = texto(this, 640, 8, '3:00', 30, HEX.oro).setOrigin(0.5, 0).setDepth(21);
-    this.tAyuda = texto(this, 640, 80, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R firma · Espacio pausa', 13, HEX.tenue).setOrigin(0.5).setDepth(21);
+    this.tAyuda = texto(this, 640, 80, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R firma · Espacio pausa', 13, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(21);
     texto(this, 40, 38, 'Sello', 12, HEX.tenue).setDepth(21);
     texto(this, 40, 58, 'Resonancia', 12, HEX.tenue).setDepth(21);
     texto(this, 1240, 38, 'Sello', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
