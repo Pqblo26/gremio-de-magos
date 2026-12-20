@@ -17,6 +17,7 @@ import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/c
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { texturaDe, escalar, ilustracionDe } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
+import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -100,6 +101,8 @@ export class HistoriaScene extends Phaser.Scene {
   mostrar() {
     musica(this.e && this.tab === 'aldea' ? 'aldea' : 'gremio');
     if (this.relojAldea) { this.relojAldea.remove(); this.relojAldea = null; }
+    (this.animSede || []).forEach((t) => t.remove());
+    this.animSede = [];
     this.capa.removeAll(true);
     if (!this.e) return this.pantallaNueva();
     if (this.e.finTemporada) return this.pantallaFinTemporada();
@@ -114,22 +117,37 @@ export class HistoriaScene extends Phaser.Scene {
 
   // ===== Partida nueva =====
   pantallaNueva(paso = 'inicial') {
+    (this.animSede || []).forEach((t) => t.remove());
+    this.animSede = [];
     this.capa.removeAll(true);
     this.nombre = this.nombre || NOMBRES[0];
-    this.add2(texto(this, 40, 22, 'Nuevo gremio', 36, HEX.oro));
-    this.add2(texto(this, 40, 70, 'Tu aldea quedó arrasada por los demonios. Fundas un gremio para reconstruirla y competir en la Liga de la Asociación.', 17, HEX.tenue));
-    this.add2(boton(this, 1180, 40, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
-    this.add2(texto(this, 40, 120, 'Nombre:', 20));
-    this.add2(texto(this, 130, 120, this.nombre, 20, HEX.oro));
-    this.add2(boton(this, 520, 132, 160, 36, 'Cambiar nombre', () => {
+    this.add2(panel(this, 20, 12, 1240, 200, COL.panel, COL.borde, 0.92, 0));
+    this.add2(this.add.image(100, 112, escudo(this, this.nombre, COLOR_PROPIO, { propio: true })).setScale(6));
+    this.add2(texto(this, 180, 30, 'Nuevo gremio', 36, HEX.oro));
+    this.add2(texto(this, 180, 80, 'Tu aldea quedó arrasada por los demonios. Fundas un gremio para reconstruirla\ny competir en la Liga de la Asociación.', 17, HEX.tenue));
+    this.add2(boton(this, 1180, 50, 130, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+    this.add2(texto(this, 180, 140, 'Nombre:', 20));
+    this.add2(texto(this, 270, 140, this.nombre, 20, HEX.oro));
+    this.add2(boton(this, 640, 152, 170, 36, 'Cambiar nombre', () => {
       this.nombre = NOMBRES[(NOMBRES.indexOf(this.nombre) + 1) % NOMBRES.length];
       this.pantallaNueva();
     }, { size: 14 }));
-    this.add2(texto(this, 40, 176, 'Elige tu inicial. Empieza flojo y crece contigo.', 20, HEX.oro));
+    this.add2(texto(this, 640, 236, 'Elige tu inicial. Empieza flojo y crece contigo.', 22, HEX.oro, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
     INICIALES.forEach((id, i) => {
-      this.add2(tarjeta(this, 240 + i * 400, 340, 360, 200, id, { escala: 7, detalle: resumenHabilidades(id), onClick: () => this.fundar(id) }));
+      const c = DATA.personajes[id];
+      const cx = 240 + i * 400;
+      this.add2(panel(this, cx, 450, 360, 380, COL.panel, RAREZA[c.rareza]?.col ?? COL.borde, 0.95));
+      this.add2(this.add.ellipse(cx, 438, 120, 18, 0x000000, 0.35));
+      const img = escalar(this.add.image(cx, 440, texturaDe(this, id)).setOrigin(0.5, 1), 11);
+      this.add2(img);
+      this.animSede.push(this.tweens.add({ targets: img, y: 434, duration: 1000 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
+      this.add2(texto(this, cx, 452, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));
+      this.add2(texto(this, cx, 486, `Media ${mediaCon(id)} · ${c.rol[0].toUpperCase()}${c.rol.slice(1)}`, 16, HEX.tinta).setOrigin(0.5, 0));
+      this.add2(texto(this, cx, 510, resumenHabilidades(id), 13, HEX.tenue, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+      this.add2(boton(this, cx, 598, 200, 46, `Elegir a ${c.nombre}`, () => this.fundar(id), { fill: 0x3a3218, size: 17 }));
+      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { tiene: true }));
     });
-    this.add2(texto(this, 640, 480, 'Después llegan 3 carruajes de bienvenida: 9 aventureros para empezar.', 18).setOrigin(0.5));
+    this.add2(texto(this, 640, 672, 'Después llegan 3 carruajes de bienvenida: 9 aventureros para empezar. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
   }
 
   fundar(inicial) {
@@ -251,21 +269,30 @@ export class HistoriaScene extends Phaser.Scene {
     const medL = Math.round(this.mediaEquipo(e.titulares, e.mods));
     this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}/${MAX_PLANTEL}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
 
-    // Próxima batalla
+    // Próxima batalla: escudo contra escudo
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
-    this.add2(panel(this, x + 250, 290, 500, 220, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, x + 20, 194, 'Próxima batalla', 20, HEX.oro));
-    this.add2(texto(this, x + 20, 226, `${local ? 'En casa' : 'Fuera'} contra ${g.nombre}`, 22, '#ff9c9c'));
-    this.add2(texto(this, x + 20, 258, `Media rival ${medR} · formación ${g.formacion}${local && nivel(e.aldea, 'murallas') ? ` · tus murallas: sello +${8 * nivel(e.aldea, 'murallas')} %` : ''}`, 16, HEX.tenue));
-    this.add2(boton(this, x + 90, 330, 150, 50, 'Jugar', () => this.jugar(false), { fill: 0x3a3218, size: 20 }).setActivo(e.titulares.length === 5));
-    this.add2(boton(this, x + 250, 330, 150, 50, 'Ver simulación', () => this.jugar(true), { size: 15 }).setActivo(e.titulares.length === 5));
-    this.add2(boton(this, x + 410, 330, 150, 50, 'Resultado rápido', () => this.rapido(), { size: 15 }).setActivo(e.titulares.length === 5));
+    this.add2(panel(this, x + 250, 300, 500, 240, COL.panel, COL.borde, 0.92));
+    this.add2(texto(this, x + 20, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
+    const lado = (cx, nombre, color, propio, media) => {
+      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio })).setScale(4));
+      this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 190 } }).setOrigin(0.5, 0));
+      this.add2(texto(this, cx, 330, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
+    };
+    lado(x + 110, e.nombre, COLOR_PROPIO, true, medL);
+    lado(x + 390, g.nombre, g.color, false, medR);
+    this.add2(texto(this, x + 250, 236, 'VS', 34, HEX.tinta).setOrigin(0.5));
+    this.add2(texto(this, x + 250, 272, local ? 'En casa' : 'Fuera', 15, local ? HEX.vida : HEX.hielo).setOrigin(0.5));
+    this.add2(texto(this, x + 250, 292, `Formación ${g.formacion}`, 13, HEX.tenue).setOrigin(0.5));
+    if (local && nivel(e.aldea, 'murallas')) this.add2(texto(this, x + 250, 310, `Murallas: sello +${8 * nivel(e.aldea, 'murallas')} %`, 13, HEX.vida).setOrigin(0.5));
+    this.add2(boton(this, x + 90, 384, 150, 46, 'Jugar', () => this.jugar(false), { fill: 0x3a3218, size: 20 }).setActivo(e.titulares.length === 5));
+    this.add2(boton(this, x + 250, 384, 150, 46, 'Ver simulación', () => this.jugar(true), { size: 15 }).setActivo(e.titulares.length === 5));
+    this.add2(boton(this, x + 410, 384, 150, 46, 'Resultado rápido', () => this.rapido(), { size: 15 }).setActivo(e.titulares.length === 5));
 
     // Entrenamiento
     const ex = x + 540;
-    this.add2(panel(this, ex + 230, 290, 460, 220, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, ex + 20, 194, 'Entrenamiento de la jornada', 20, HEX.oro));
+    this.add2(panel(this, ex + 230, 300, 460, 240, COL.panel, COL.borde, 0.92));
+    this.add2(texto(this, ex + 20, 192, 'Entrenamiento de la jornada', 20, HEX.oro));
     if (e.entrenado) {
       this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
     } else {
@@ -273,7 +300,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, ex + 20, 226, `Elige un foco: tus 5 titulares ganan +${pts} en esa estadística.`, 15, HEX.tenue, { wordWrap: { width: 420 } }));
       const focos = [['poder', 'Puntería de Zoltraak'], ['defensa', 'Aguantar la barrera'], ['control', 'Meditar ocultando maná'], ['velocidad', 'Esquivar como Stark']];
       focos.forEach(([st, t], i) => {
-        this.add2(boton(this, ex + 120 + (i % 2) * 220, 290 + Math.floor(i / 2) * 56, 210, 46, `${t}\n+${pts} ${STATS[st]}`, () => {
+        this.add2(boton(this, ex + 120 + (i % 2) * 220, 300 + Math.floor(i / 2) * 58, 210, 48, `${t}\n+${pts} ${STATS[st]}`, () => {
           for (const id of e.titulares) {
             const m = (e.mods[id] = e.mods[id] || {});
             m.extra = { ...m.extra, [st]: (m.extra?.[st] || 0) + pts };
@@ -287,13 +314,35 @@ export class HistoriaScene extends Phaser.Scene {
       });
     }
 
-    // Últimos resultados
-    this.add2(texto(this, x, 420, 'Últimos resultados', 20, HEX.oro));
-    (e.ultimos.length ? e.ultimos : ['Todavía no habéis jugado ninguna batalla.']).slice(0, 5).forEach((t, i) => {
-      this.add2(texto(this, x, 452 + i * 28, t, 16, HEX.tinta));
+    // Últimos resultados, con una ficha de color por resultado
+    this.add2(panel(this, x + 250, 496, 500, 128, COL.panel, COL.borde, 0.92));
+    this.add2(texto(this, x + 20, 442, 'Últimos resultados', 18, HEX.oro));
+    if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Todavía no habéis jugado ninguna batalla.', 15, HEX.tenue));
+    e.ultimos.slice(0, 3).forEach((t, i) => {
+      const y = 482 + i * 26;
+      const tipo = /Victoria/.test(t) ? ['V', COL.vida] : /Empate/.test(t) ? ['E', COL.oro] : ['D', COL.mal];
+      this.add2(this.add.rectangle(x + 32, y, 20, 20, tipo[1]));
+      this.add2(texto(this, x + 32, y, tipo[0], 13, '#10131f').setOrigin(0.5));
+      this.add2(texto(this, x + 50, y, t.replace(/^(J\d+): (Victoria|Empate|Derrota) /, '$1 · '), 14, HEX.tinta).setOrigin(0, 0.5));
     });
-    this.add2(texto(this, x + 540, 420, 'Carruaje de viajeros', 20, HEX.oro));
-    this.add2(texto(this, x + 540, 452, this.textoCarruaje(), 16, HEX.tinta, { wordWrap: { width: 460 } }));
+    // Carruaje
+    this.add2(panel(this, x + 770, 496, 460, 128, COL.panel, COL.borde, 0.92));
+    this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(3));
+    this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
+    this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
+    if (e.carruajes.listos) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
+
+    // Tus titulares, de pie en la sala
+    const n = e.titulares.length;
+    e.titulares.forEach((id, i) => {
+      const cx = x + 500 + (i - (n - 1) / 2) * 180;
+      this.add2(this.add.ellipse(cx, 640, 70, 12, 0x000000, 0.35));
+      const img = escalar(this.add.image(cx, 642, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
+      this.add2(img);
+      this.animSede.push(this.tweens.add({ targets: img, y: 638, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
+      this.add2(texto(this, cx, 646, DATA.personajes[id].nombre, 14, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 0));
+      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
+    });
   }
 
   precioComida(c) { return Math.round(c.precio * descuentoComida(this.e.aldea)); }
@@ -404,16 +453,20 @@ export class HistoriaScene extends Phaser.Scene {
     const x = 250;
     this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
     const cols = [['Pos', 0], ['Gremio', 50], ['PJ', 420], ['G', 470], ['E', 515], ['P', 560], ['KO', 610], ['Dif', 680], ['Pts', 740]];
+    this.add2(panel(this, x - 14, 130, 818, 522, COL.panel, COL.borde, 0.9, 0));
+    this.add2(panel(this, x + 812, 150, 200, 90, COL.panel, COL.borde, 0.9, 0));
     cols.forEach(([t, dx]) => this.add2(texto(this, x + dx, 140, t, 15, HEX.tenue)));
     this.clasificacion().forEach((f, k) => {
       const y = 166 + k * 30;
       const yo = f.i === 0;
-      if (yo) this.add2(this.add.rectangle(x + 385, y + 10, 790, 28, 0x3a3218, 0.9));
+      if (yo) this.add2(this.add.rectangle(x + 393, y + 10, 790, 28, 0x3a3218, 0.9));
       const col = k < 1 ? HEX.oro : k >= 13 ? HEX.mal : HEX.tinta;
       const vals = [`${k + 1}`, this.nombreGremio(f.i), f.pj, f.g, f.e, f.p, `${f.kf}-${f.kc}`, f.kf - f.kc, f.pts];
-      vals.forEach((v, j) => this.add2(texto(this, x + cols[j][1], y, String(v), 15, j === 0 ? col : yo ? HEX.oro : HEX.tinta)));
+      vals.forEach((v, j) => this.add2(texto(this, x + cols[j][1] + (j === 1 ? 26 : 0), y, String(v), 15, j === 0 ? col : yo ? HEX.oro : HEX.tinta)));
+      const gr = yo ? null : this.e.gremios[f.i - 1];
+      this.add2(this.add.image(x + 60, y + 10, escudo(this, this.nombreGremio(f.i), yo ? COLOR_PROPIO : gr.color, { propio: yo })).setScale(1.4));
     });
-    this.add2(texto(this, x + 820, 160, 'El primero gana la liga.\nLos tres últimos pierden\nla mitad del premio.', 14, HEX.tenue));
+    this.add2(texto(this, x + 830, 166, 'El primero gana la liga.\nLos tres últimos pierden\nla mitad del premio.', 14, HEX.tenue));
   }
 
   // ===== Carruaje =====
