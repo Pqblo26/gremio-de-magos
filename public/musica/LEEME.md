@@ -8,6 +8,7 @@ Ejemplo:
   "titulo": "tema principal.mp3",
   "gremio": "gremio.mp3",
   "aldea": "",
+  "viaje": "viaje.mp3",
   "combate": "batalla.ogg",
   "examen": "examen.mp3",
   "victoria": "victoria.mp3",

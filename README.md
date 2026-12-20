@@ -17,6 +17,10 @@ Cada ronda eliges qué hace cada uno de tus cinco magos (atacar, hechizo, técni
 
 Controles: flechas e `Intro` (o el ratón) para elegir, `Esc` para volver. "Turno automático" deja que la IA elija por los que falten y "Velocidad" acelera las animaciones.
 
+### Viaje al norte
+
+Cuatro eras desde el sur hasta Aureole, con un jefe al final de cada una. En cada parada eliges entre combate, atajo, pueblo, ruinas, entrenar o festival, y cada opción cuesta años. Los humanos envejecen: a partir de los 50 rinden menos y a los 68 se retiran, dejando un recuerdo que fortalece a todo el grupo. Elfos y demonios no envejecen; los enanos, casi. Tienes tres intentos.
+
 ### Examen de magos (tiempo real)
 
 Gana quien rompa el sello rival o, al acabar los 3 minutos, quien tenga el sello más entero (desempate: KOs). Cada aliado fuera de combate deja tu sello más expuesto.

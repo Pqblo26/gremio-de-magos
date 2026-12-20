@@ -45,6 +45,10 @@ export class ResultScene extends Phaser.Scene {
       boton(this, 640, 570, 300, 56, 'Volver al gremio', () => this.scene.start('Historia', { resultado: gana, stats: d.stats }), { size: 22, fill: 0x3a3218 });
       return;
     }
+    if (d.cfg.modo === 'viaje') {
+      boton(this, 640, 570, 300, 56, 'Continuar el viaje', () => this.scene.start('Viaje', { resultado: gana }), { size: 22, fill: 0x3a3218 });
+      return;
+    }
     if (d.cfg.modo === 'examen') {
       boton(this, 640, 570, 300, 56, 'Continuar el examen', () => this.scene.start('Examen', { resultado: gana }), { size: 22, fill: 0x3a3218 });
       return;

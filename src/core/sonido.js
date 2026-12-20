@@ -8,13 +8,13 @@
 // Prioridad: música propia del jugador > archivo de la carpeta > música generada.
 
 const CLAVE = 'gremio_audio';
-const PISTAS = ['titulo', 'gremio', 'aldea', 'combate', 'examen', 'victoria', 'derrota'];
+const PISTAS = ['titulo', 'gremio', 'aldea', 'viaje', 'combate', 'examen', 'victoria', 'derrota'];
 export const NOMBRE_PISTA = {
-  titulo: 'Pantalla de título', gremio: 'Gremio y menús', aldea: 'Aldea', combate: 'Combates por turnos',
+  titulo: 'Pantalla de título', gremio: 'Gremio y menús', aldea: 'Aldea', viaje: 'Viaje al norte', combate: 'Combates por turnos',
   examen: 'Examen de magos', victoria: 'Victoria', derrota: 'Derrota',
 };
 // Si una pista no tiene archivo, qué música generada la sustituye (null = silencio)
-const RESPALDO = { titulo: 'titulo', gremio: 'gremio', aldea: 'gremio', combate: 'combate', examen: 'combate', victoria: null, derrota: null };
+const RESPALDO = { titulo: 'titulo', gremio: 'gremio', aldea: 'gremio', viaje: 'titulo', combate: 'combate', examen: 'combate', victoria: null, derrota: null };
 // Pistas que no se repiten en bucle
 const SIN_BUCLE = new Set(['victoria', 'derrota']);
 
