@@ -19,7 +19,7 @@ export function mediaCon(id, nivel = 0, extra = null) {
 }
 
 /**
- * Dibuja una tarjeta. opts: marcada, numero, nivel, escala, onClick, detalle (texto extra abajo).
+ * Dibuja una tarjeta. opts: marcada, numero, nivel, escala, onClick, onFicha (clic derecho), detalle (texto extra abajo).
  * Devuelve el contenedor; quien llama decide dónde añadirlo.
  */
 export function tarjeta(scene, x, y, w, h, id, opts = {}) {
@@ -51,7 +51,10 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
     r.setInteractive({ useHandCursor: true });
     r.on('pointerover', () => pintar(COL.oro));
     r.on('pointerout', () => pintar(borde));
-    r.on('pointerdown', opts.onClick);
+    r.on('pointerdown', (p) => {
+      if (opts.onFicha && p.rightButtonDown()) opts.onFicha();
+      else opts.onClick(p);
+    });
   }
   return c;
 }

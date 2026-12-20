@@ -71,6 +71,7 @@ export class HistoriaScene extends Phaser.Scene {
   constructor() { super('Historia'); }
 
   create(data) {
+    this.input.mouse?.disableContextMenu();
     this.e = cargar();
     if (this.e) asegurarAldea(this.e);
     this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
@@ -360,7 +361,7 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const x = 250;
     this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 30, HEX.oro));
-    this.add2(texto(this, x, 132, 'Clic en una carta para ponerla o quitarla de titular.', 15, HEX.tenue));
+    this.add2(texto(this, x, 132, 'Clic en una carta para ponerla o quitarla de titular. Clic derecho: ver su ficha.', 15, HEX.tenue));
     Object.keys(DATA.formaciones).forEach((f, i) => {
       const b = boton(this, x + 470 + i * 104, 118, 96, 38, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 15 });
       if (f === e.formacion) b.setBorde(COL.oro);
@@ -377,6 +378,7 @@ export class HistoriaScene extends Phaser.Scene {
           if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
           guardar(e); this.mostrar();
         },
+        onFicha: () => abrirFicha(this, id, { mods: e.mods[id] }),
       }));
     });
   }
