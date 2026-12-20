@@ -130,8 +130,8 @@ export class MenuScene extends Phaser.Scene {
 
   dibujarFormacion(x, y, w, h) {
     const g = this.add.graphics();
-    g.fillStyle(0x2b4a45, 1).fillRect(x, y, w, h);
-    g.lineStyle(2, 0xffffff, 0.3).strokeRect(x, y, w, h).lineBetween(x + w, y, x + w, y + h);
+    g.fillStyle(0x1c2a3a, 1).fillRect(x, y, w, h);
+    g.lineStyle(2, 0x3a5070, 0.9).strokeRect(x, y, w, h).strokeCircle(x + 34, y + h / 2, 22);
     this.capa.add(g);
     const slots = DATA.formaciones[this.estado.formacion];
     const libres = [...this.estado.titulares];

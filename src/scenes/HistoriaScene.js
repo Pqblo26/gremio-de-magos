@@ -441,11 +441,16 @@ export class HistoriaScene extends Phaser.Scene {
     });
     tab.strokeCircle(bx + bw / 2, by + bh - 44, 26);
     this.add2(texto(this, bx + bw / 2, by + bh - 44, 'Tu sello', 12, '#6a86aa').setOrigin(0.5));
+    // Mismo reparto que en la batalla: cada hueco se queda con el primer titular de su rol.
     const slots = DATA.formaciones[e.formacion];
-    slots.forEach((sl, i) => {
+    const libres = [...e.titulares];
+    slots.forEach((sl) => {
       const sx = bx + 30 + sl.y * (bw - 60);
       const sy = by + 50 + ((0.42 - sl.x) / 0.32) * (bh - 170);
-      const id = e.titulares[i];
+      let k = libres.findIndex((t) => DATA.personajes[t].rol === sl.rol);
+      if (k < 0) k = 0;
+      const id = libres.splice(k, 1)[0];
+      const i = e.titulares.indexOf(id);
       this.add2(this.add.ellipse(sx, sy + 34, 54, 10, 0x000000, 0.4));
       if (!id) {
         this.add2(this.add.circle(sx, sy + 6, 24, 0x000000, 0.25).setStrokeStyle(2, 0x6a86aa));
