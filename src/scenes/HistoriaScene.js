@@ -11,7 +11,7 @@ import {
 } from '../core/aldea.js';
 import { dibujarAldea } from '../core/dibujoAldea.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaSala } from '../core/dibujoArena.js';
+import { texturaSala, texturaCarruaje } from '../core/dibujoArena.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -391,11 +391,12 @@ export class HistoriaScene extends Phaser.Scene {
           const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
           if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
         }
-        guardar(e); this.mostrar();
+        guardar(e); this.animCarruaje = true; this.mostrar();
       }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0));
       this.add2(texto(this, x, 270, 'Cada carruaje trae 3 aventureros. Puedes aceptarlos en el gremio o despedirlos a cambio de oro.\nNo llegan personajes que ya tengas.', 15, HEX.tenue));
       return;
     }
+    if (this.animCarruaje) { this.animCarruaje = false; return this.animarCarruaje(x); }
     const lleno = e.plantel.length >= MAX_PLANTEL;
     e.oferta.forEach((id, i) => {
       const cx = x + 170 + i * 340;
@@ -412,6 +413,39 @@ export class HistoriaScene extends Phaser.Scene {
       }, { size: 14 }));
     });
     if (lleno) this.add2(texto(this, x, 520, `Tu plantilla está llena (${MAX_PLANTEL}). Despide a alguien para hacer sitio.`, 15, HEX.mal));
+  }
+
+  /** Llega el carruaje: entra por la izquierda, se abre la puerta y bajan los viajeros uno a uno. */
+  animarCarruaje(x) {
+    const e = this.e;
+    const coche = this.add2(this.add.image(-200, 600, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
+    const polvo = [];
+    sfx('construir');
+    this.tweens.add({ targets: coche, y: 596, yoyo: true, repeat: 5, duration: 110 });
+    const terminar = () => { if (this.finCarruaje) return; this.finCarruaje = true; this.mostrar(); };
+    this.finCarruaje = false;
+    this.tweens.add({
+      targets: coche, x: 560, duration: 1300, ease: 'Quad.Out',
+      onUpdate: () => { if (Math.random() < 0.3) { const d = this.add2(this.add.rectangle(coche.x - 120, 596 + Math.random() * 6, 8, 8, 0xb8a488, 0.7)); polvo.push(d); this.tweens.add({ targets: d, alpha: 0, x: d.x - 40, y: d.y - 20, duration: 600 }); } },
+      onComplete: () => {
+        e.oferta.forEach((id, i) => {
+          this.time.delayedCall(250 + i * 650, () => {
+            if (this.finCarruaje) return;
+            const rar = DATA.personajes[id].rareza;
+            const col = { bronce: 0xc08a5a, plata: 0xc8d0e0, oro: 0xe8bd5e, leyenda: 0xd070f0 }[rar] || 0xffffff;
+            sfx(rar === 'oro' || rar === 'leyenda' ? 'firma' : rar === 'plata' ? 'magia' : 'moneda');
+            const luz = this.add2(this.add.circle(560, 540, 20, col, 0.8));
+            this.tweens.add({ targets: luz, scale: 6, alpha: 0, duration: 500 });
+            const t = this.add2(tarjeta(this, 560, 540, 320, 200, id, { escala: 6, detalle: resumenHabilidades(id) }).setScale(0.15).setAlpha(0));
+            this.tweens.add({ targets: t, x: x + 170 + i * 340, y: 330, scale: 1, alpha: 1, duration: 450, ease: 'Back.Out' });
+            if (rar === 'oro' || rar === 'leyenda') this.cameras.main.flash(200, 255, 230, 160);
+          });
+        });
+        this.time.delayedCall(250 + e.oferta.length * 650 + 700, terminar);
+      },
+    });
+    this.add2(texto(this, 640, 700, 'Haz clic para ver a todos', 13, HEX.tenue).setOrigin(0.5, 1));
+    this.time.delayedCall(300, () => this.input.once('pointerdown', terminar));
   }
 
   // ===== Despensa =====

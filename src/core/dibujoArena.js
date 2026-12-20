@@ -531,3 +531,41 @@ export function texturaMapaViaje(scene, semilla = 21) {
   tex.setFilter(1);
   return key;
 }
+
+/** Carruaje de viajeros con su caballo, mirando a la derecha. 60×32 px. */
+export function texturaCarruaje(scene) {
+  const key = 'carruaje_px';
+  if (scene.textures.exists(key)) return key;
+  const tex = scene.textures.createCanvas(key, 60, 32);
+  const p = pintor(tex.getContext());
+  const MAD = 0x7a4a2a, MAD2 = 0x5a3420, ORO = 0xe8bd5e, NEGRO = 0x1a1420;
+  // Caja del carruaje
+  p.r(4, 6, 30, 18, NEGRO).r(5, 7, 28, 16, MAD).r(5, 7, 28, 2, tono2(MAD, 0.2)).r(5, 21, 28, 2, MAD2);
+  p.r(3, 3, 34, 4, NEGRO).r(4, 4, 32, 2, 0x3a5a8a).r(4, 4, 32, 1, 0x5a7ab0); // techo azul
+  p.r(16, 0, 8, 3, NEGRO).r(17, 1, 6, 2, ORO); // farol / emblema del gremio
+  p.r(8, 10, 8, 7, NEGRO).r(9, 11, 6, 5, 0xf4d890).r(11, 11, 1, 5, MAD2).r(9, 13, 6, 1, MAD2); // ventana iluminada
+  p.r(21, 9, 9, 13, NEGRO).r(22, 10, 7, 11, MAD2).px(27, 15, ORO); // puerta
+  p.r(5, 7, 28, 1, ORO).r(5, 22, 28, 1, ORO);
+  // Ruedas
+  for (const cx of [10, 28]) {
+    for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) {
+      const d = x * x + y * y;
+      if (d <= 25 && d >= 13) p.px(cx + x, 25 + y, NEGRO);
+      else if (d < 13 && (x === 0 || y === 0)) p.px(cx + x, 25 + y, MAD);
+    }
+    p.px(cx, 25, ORO);
+  }
+  // Varas y caballo
+  p.r(34, 18, 8, 1, MAD2);
+  const CAB = 0x8a5a3a, CAB2 = 0x6a4028, CRIN = 0x2a1a12;
+  p.r(40, 13, 13, 8, NEGRO).r(41, 14, 11, 6, CAB).r(41, 18, 11, 2, CAB2); // cuerpo
+  p.r(50, 7, 6, 8, NEGRO).r(51, 8, 4, 6, CAB).r(53, 6, 5, 5, NEGRO).r(54, 7, 3, 3, CAB).px(56, 8, NEGRO); // cuello y cabeza
+  p.r(49, 7, 2, 7, CRIN).r(52, 5, 2, 2, CRIN); // crin
+  p.r(39, 14, 2, 4, CRIN); // cola
+  for (const lx of [42, 45, 48, 51]) p.r(lx, 20, 2, 9, NEGRO).r(lx, 20, 1, 8, CAB2);
+  p.r(44, 14, 4, 4, 0xc04040).r(44, 14, 4, 1, ORO); // manta con los colores del gremio
+  tex.refresh();
+  tex.setFilter(1);
+  return key;
+}
+function tono2(c, t) { return mezcla(c, t > 0 ? 0xffffff : 0x000000, Math.abs(t)); }
