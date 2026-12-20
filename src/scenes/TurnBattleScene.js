@@ -8,7 +8,7 @@ import { texto, boton, barra, COL, HEX, marco } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaArena, texturasLlama, ARENA_ANTORCHAS } from '../core/dibujoArena.js';
+import { texturaArena, texturasLlama, ARENA_ANTORCHAS, texturaCirculoMagico } from '../core/dibujoArena.js';
 
 const SUELO = 300; // línea media de los pies en el escenario
 const COLUMNAS = { L: [470, 330, 190], R: [810, 950, 1090] }; // x por fila (vanguardia, media, retaguardia)
@@ -577,10 +577,14 @@ export class TurnBattleScene extends Phaser.Scene {
     await this.tw({ targets: [v.img, v.sombra], x: `+=${24 * dir}`, duration: 160, ease: 'Quad.Out' });
 
     const estilo = e.estilo;
-    if (estilo === 'golpe' || estilo === 'strike' || estilo === 'dash') {
+    const melee = estilo === 'golpe' || estilo === 'strike' || estilo === 'dash';
+    if (!melee) this.conjurar(v, color, e.firma);
+    if (melee) {
       if (destino) {
         const dx = destino.x - 60 * dir - (v.x + 24 * dir);
+        this.tweens.add({ targets: v.img, angle: 8 * dir, duration: 120 / this.vel });
         await this.tw({ targets: [v.img, v.sombra], x: `+=${dx}`, y: destino.y + 4, duration: estilo === 'dash' ? 160 : 240, ease: 'Quad.In' });
+        this.tweens.add({ targets: v.img, angle: 0, duration: 160 / this.vel });
         if (estilo === 'dash') this.estela(v, color);
         await this.golpes(e, color);
         await this.tw({ targets: v.img, x: v.x, y: v.y + 4, duration: 260, ease: 'Quad.Out' });
@@ -632,6 +636,18 @@ export class TurnBattleScene extends Phaser.Scene {
     await this.esperar(160);
   }
 
+  /** Quien lanza un hechizo: círculo mágico a sus pies, un saltito y un destello de su color. */
+  conjurar(v, color, firma = false) {
+    const circ = this.add.image(v.x, v.y + 2, texturaCirculoMagico(this)).setScale(firma ? 5 : 3.5, firma ? 5 : 3.5).setTint(color)
+      .setDepth(v.img.depth - 0.5).setAlpha(0);
+    this.tweens.add({ targets: circ, alpha: 0.9, duration: 120 / this.vel, yoyo: true, hold: 380 / this.vel, onComplete: () => circ.destroy() });
+    this.tweens.add({ targets: circ, scaleX: circ.scaleX * 1.25, duration: 600 / this.vel });
+    const y0 = v.img.y;
+    this.tweens.add({ targets: v.img, y: y0 - 10, yoyo: true, duration: 140 / this.vel, ease: 'Quad.Out', onComplete: () => v.img.setY(y0) });
+    v.img.setTint(color);
+    this.time.delayedCall(160 / this.vel, () => { if (v.caido) v.img.setTint(0x777788); else v.img.clearTint(); });
+  }
+
   async golpes(e, color, entre = 0) {
     for (const gp of e.golpes) {
       await this.golpe(gp, color);
@@ -662,6 +678,7 @@ export class TurnBattleScene extends Phaser.Scene {
       this.tweens.add({ targets: v.img, x: x0 + 7, yoyo: true, repeat: 2, duration: 40 / this.vel, onComplete: () => v.img.setX(x0) });
       if (gp.n >= 40 || gp.sello) this.cameras.main.shake(120 / this.vel, 0.004);
       this.flotar(v.x, v.y - alto, `${gp.n}`, fuerte ? '#ffd35c' : flojo ? '#b8bfd8' : '#ffffff', fuerte ? 32 : 26);
+      if (!o.sello) { const lado = o.equipo === 'L' ? -1 : 1; this.tweens.add({ targets: v.img, angle: 6 * lado, yoyo: true, duration: 110 / this.vel, onComplete: () => { if (!v.caido) v.img.setAngle(0); } }); }
       if (fuerte) this.flotar(v.x, v.y - alto - 28, '¡Eficaz!', '#ffd35c', 15);
       if (flojo) this.flotar(v.x, v.y - alto - 28, 'Poco eficaz', '#b8bfd8', 14);
       if (gp.absorbido) this.flotar(v.x + 40, v.y - alto + 20, `-${gp.absorbido} escudo`, HEX.hielo, 13);
@@ -825,6 +842,14 @@ export class TurnBattleScene extends Phaser.Scene {
       sfx('roto');
       this.destello(vs.x, vs.y, 0xffffff, 140);
       await this.tw({ targets: vs.img, scale: 0, alpha: 0, angle: 90, duration: 500 });
+    }
+    // Los ganadores lo celebran dando saltitos
+    if (f.ganador === 'L' || f.ganador === 'R') {
+      for (const [u, v] of this.vista) {
+        if (u.equipo !== f.ganador || u.ko) continue;
+        v.resp?.stop();
+        this.tweens.add({ targets: v.img, y: v.img.y - 16, yoyo: true, repeat: 3, duration: 180, ease: 'Quad.Out', delay: (u.uid % 5) * 60 });
+      }
     }
     const titulo = f.ganador === 'empate' ? 'Empate' : f.ganador === 'L' ? '¡Victoria!' : 'Derrota';
     musica(null);

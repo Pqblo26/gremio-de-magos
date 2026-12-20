@@ -666,3 +666,20 @@ export function texturaSalaCombate(scene, campo, tipo = 'mazmorra', semilla = 31
   tex.setFilter(1);
   return key;
 }
+
+/** Círculo mágico blanco (se tiñe con el color del hechizo) para los pies del que lanza. 40×14 px. */
+export function texturaCirculoMagico(scene) {
+  const key = 'circulo_magico_px';
+  if (scene.textures.exists(key)) return key;
+  const tex = scene.textures.createCanvas(key, 40, 14);
+  const p = pintor(tex.getContext());
+  p.elipse(20, 7, 19, 6, 0xffffff, 200).elipse(20, 7, 14, 4, 0xd8d8d8, 160);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    p.px(Math.round(20 + Math.cos(a) * 16.5), Math.round(7 + Math.sin(a) * 5), 0xffffff);
+  }
+  p.r(19, 6, 2, 2, 0xffffff);
+  tex.refresh();
+  tex.setFilter(1);
+  return key;
+}
