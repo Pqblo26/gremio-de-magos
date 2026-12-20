@@ -33,6 +33,10 @@ Controles:
 - `Espacio` pausa táctica, `Tab` cambia de aliado, `Esc` cancela.
 - En los duelos, elige técnica con `1`–`6`.
 
+### Banners y cristales de maná
+
+En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (de momento 3 banners de prueba con 4 variantes cada uno). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. A las 60 tiradas sin variante, la siguiente es segura; una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
+
 ## Instalar como aplicación
 
 Desde la web publicada (GitHub Pages, https), Chrome y Edge muestran un botón de **Instalar** en la barra de direcciones; en el móvil, *Añadir a pantalla de inicio*. Se abre a pantalla completa como una aplicación y, tras la primera visita, funciona sin conexión.

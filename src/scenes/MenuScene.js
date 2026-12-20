@@ -1,8 +1,9 @@
 // Menú del prototipo: elegir inicial, elegir alineación y formación, y lanzar la batalla.
 import Phaser from 'phaser';
 import { DATA, media, usaCartasRetiradas } from '../core/data.js';
+import { tarjeta as tarjetaComun } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
-import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { musica } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
 
@@ -43,28 +44,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   tarjeta(x, y, w, h, id, opciones = {}) {
-    const carta = DATA.personajes[id];
-    const c = this.add.container(x, y);
-    const r = this.add.rectangle(0, 0, w, h, 0x000000, 0.001);
-    const g = this.add.graphics();
-    const pintar = (col) => { g.clear(); marco(g, -w / 2, -h / 2, w, h, COL.panel2, col, 0.95); };
-    pintar(opciones.marcada ? COL.oro : COL.borde);
-    const escala = opciones.escala || 4;
-    const img = escalar(this.add.image(-w / 2 + 14 + 6 * escala, 0, texturaDe(this, id)), escala);
-    const tx = -w / 2 + 28 + 12 * escala;
-    const esc = DATA.escuelas.escuelas[carta.escuela];
-    const lineas = [
-      texto(this, tx, -h / 2 + 10, carta.nombre, 20, HEX.oro),
-      texto(this, tx, -h / 2 + 34, carta.variante, 13, HEX.tenue),
-      texto(this, tx, -h / 2 + 54, `Media ${media(carta.stats)} · ${ROL[carta.rol]}`, 14),
-      texto(this, tx, -h / 2 + 74, esc.nombre, 14, esc.color),
-    ];
-    c.add([g, r, img, ...lineas]);
-    if (opciones.numero) c.add(texto(this, w / 2 - 12, -h / 2 + 8, String(opciones.numero), 18, HEX.oro).setOrigin(1, 0));
-    r.setInteractive({ useHandCursor: true });
-    r.on('pointerover', () => pintar(COL.oro));
-    r.on('pointerout', () => pintar(opciones.marcada ? COL.oro : COL.borde));
-    if (opciones.onClick) r.on('pointerdown', opciones.onClick);
+    const c = tarjetaComun(this, x, y, w, h, id, opciones);
     this.capa.add(c);
     return c;
   }
@@ -76,12 +56,8 @@ export class MenuScene extends Phaser.Scene {
     this.capa.add(texto(this, 640, 112, 'Prototipo de batalla · Elige tu inicial', 22).setOrigin(0.5));
     INICIALES.forEach((id, i) => {
       const x = 260 + i * 380;
-      const c = this.tarjeta(x, 330, 340, 260, id, { escala: 8, onClick: () => this.elegirInicial(id) });
+      const c = this.tarjeta(x, 330, 340, 260, id, { escala: 7, onClick: () => this.elegirInicial(id) });
       c.add(texto(this, 0, 92, TEXTO_INICIAL[id], 15, HEX.tenue, { align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5, 0));
-      // En la tarjeta grande la imagen va arriba y el texto debajo.
-      const [, img, ...ls] = c.list;
-      img.setPosition(-90, -40);
-      ls.slice(0, 4).forEach((t, k) => t.setPosition(10, -100 + k * 26));
     });
     this.capa.add(texto(this, 640, 560, 'Empieza en versión débil (media ~60) y crecerá contigo. Los otros dos se pueden conseguir más adelante.', 16, HEX.tenue).setOrigin(0.5));
   }

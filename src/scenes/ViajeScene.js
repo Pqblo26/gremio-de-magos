@@ -2,6 +2,7 @@
 // rinden menos y se retiran dejando un recuerdo. Los combates son por turnos (TurnBattle).
 import Phaser from 'phaser';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
+import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
@@ -386,10 +387,13 @@ export class ViajeScene extends Phaser.Scene {
       const oro = Math.round((60 + 30 * e.era) * (o.tipo === 'atajo' ? 1.5 : 1) * (jefe ? 2.5 : 1));
       e.oro += oro;
       e.victorias++;
-      frases.push(jefe ? `¡Habéis vencido a ${ERAS[e.era].jefe.nombre}! +${oro} de oro.` : `Victoria. +${oro} de oro.`);
+      const cr = ganarCristales(jefe ? CRISTALES.jefeViaje : CRISTALES.etapaViaje);
+      e.cristales = (e.cristales || 0) + cr;
+      frases.push(jefe ? `¡Habéis vencido a ${ERAS[e.era].jefe.nombre}! +${oro} de oro y +${cr} cristales.` : `Victoria. +${oro} de oro y +${cr} cristales.`);
       frases.push(...subirXp(e, e.titulares, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
       frases.push(...pasarAnos(e, o.anos));
       avanzar(e);
+      if (e.fase === 'fin' && e.ganado) { e.cristales += ganarCristales(CRISTALES.viajeCompleto); frases.push(`Por llegar a Aureole: +${CRISTALES.viajeCompleto} cristales.`); }
     } else {
       e.intentos--;
       frases.push(res === 'empate' ? 'Empate: os retiráis a curaros.' : 'Derrota: os retiráis a curaros.');
@@ -412,7 +416,7 @@ export class ViajeScene extends Phaser.Scene {
     const sub = e.ganado
       ? `${e.anos} años de camino, ${e.victorias} ${e.victorias === 1 ? 'combate ganado' : 'combates ganados'}.`
       : `Llegasteis hasta ${ERAS[Math.min(e.era, ERAS.length - 1)].nombre} tras ${e.anos} años.`;
-    this.add2(texto(this, 640, 150, sub, 20, HEX.tinta).setOrigin(0.5));
+    this.add2(texto(this, 640, 150, sub + (e.cristales ? ` Ganasteis ${e.cristales} cristales de maná para los banners.` : ''), 20, HEX.tinta).setOrigin(0.5));
     this.add2(texto(this, 640, 200, 'Quienes os acompañaron', 20, HEX.oro).setOrigin(0.5));
     const todos = [...e.grupo.map((m) => ({ id: m.id, edad: m.edad, nota: 'Llegó al final' })), ...e.retirados.map((r) => ({ id: r.id, edad: r.edad, nota: `Se retiró en el año ${r.ano}` }))];
     todos.slice(0, 12).forEach((t, i) => {

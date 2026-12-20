@@ -3,6 +3,7 @@
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
+import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
@@ -240,7 +241,8 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     if (res === 'L') {
       e.ronda++;
-      if (e.ronda >= DATA.examen.pruebas.length) { e.fase = 'fin'; e.ganado = true; this.terminar(false); return; }
+      e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
+      if (e.ronda >= DATA.examen.pruebas.length) { e.cristales += ganarCristales(CRISTALES.examenAprobado); e.fase = 'fin'; e.ganado = true; this.terminar(false); return; }
       e.fase = 'recompensa';
     } else if (res === 'empate') {
       e.fase = 'hub';
@@ -379,7 +381,7 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     const titulo = e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
     this.add2(texto(this, 640, 130, titulo, 48, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
-    this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5`, 24).setOrigin(0.5));
+    this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5${e.cristales ? ` · +${e.cristales} cristales de maná para los banners` : ''}`, 24).setOrigin(0.5));
     e.plantel.forEach((id, i) => {
       const col = i % 4, fila = Math.floor(i / 4);
       this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, nivel: e.mods[id]?.nivel }));

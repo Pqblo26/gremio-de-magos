@@ -8,6 +8,19 @@ export function cargarSprites(scene) {
     if (clave.startsWith('_')) continue;
     scene.load.image(`png_${clave}`, ruta);
   }
+  for (const [clave, ruta] of Object.entries(DATA.ilustraciones)) scene.load.image(`ilu_${clave}`, ruta);
+}
+
+/**
+ * Ilustración principal de una carta (la propia, la de su base o null si no hay).
+ * Quien la use debe tener plan B: el sprite de texturaDe().
+ */
+export function ilustracionDe(scene, id) {
+  const carta = DATA.personajes[id];
+  for (const k of [`ilu_${id}`, carta && `ilu_${carta.base}`]) {
+    if (k && scene.textures.exists(k)) return k;
+  }
+  return null;
 }
 
 /** Clave de textura para una carta (crea el placeholder si hace falta). */

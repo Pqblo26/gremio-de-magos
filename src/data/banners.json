@@ -1,0 +1,50 @@
+{
+  "_nota": "Banners promocionales (gacha). PROVISIONAL: temas y personajes de prueba, Pablo decide los definitivos. Cada tirada: 'destacado' = una variante del banner; si no, carta de la obra de oro o plata, o una bolsa de oro. 'garantia' = a las N tiradas sin variante, la siguiente es variante seguro (se cuenta por banner). 'desde' y 'hasta' (AAAA-MM-DD, opcionales) para banners por tiempo limitado, como los de collab.",
+  "coste": 100,
+  "coste10": 900,
+  "prob": {
+    "destacado": 0.05,
+    "oro": 0.1,
+    "plata": 0.25
+  },
+  "garantia": 60,
+  "despertarMax": 5,
+  "banners": [
+    {
+      "id": "invierno",
+      "nombre": "Noche de invierno",
+      "lema": "El primer invierno en el norte, junto a la hoguera.",
+      "color": "#6ab0e8",
+      "personajes": [
+        "frieren_invierno",
+        "fern_invierno",
+        "stark_invierno",
+        "himmel_invierno"
+      ]
+    },
+    {
+      "id": "verano",
+      "nombre": "Festival de verano",
+      "lema": "Fuegos artificiales y flores en la fiesta del pueblo.",
+      "color": "#f0a040",
+      "personajes": [
+        "heiter_verano",
+        "eisen_verano",
+        "ubel_verano",
+        "kanne_verano"
+      ]
+    },
+    {
+      "id": "brujas",
+      "nombre": "Noche de brujas",
+      "lema": "Cuando cae la noche, la magia se vuelve traviesa.",
+      "color": "#9a5ad0",
+      "personajes": [
+        "aura_brujas",
+        "macht_brujas",
+        "serie_brujas",
+        "methode_brujas"
+      ]
+    }
+  ]
+}

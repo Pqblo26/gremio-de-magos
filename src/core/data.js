@@ -9,6 +9,8 @@ import examen from '../data/exam.json';
 import liga from '../data/league.json';
 import aldea from '../data/village.json';
 import sprites from '../data/sprites.json';
+import banners from '../data/banners.json';
+import ilustraciones from '../data/ilustraciones.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
 
@@ -23,6 +25,8 @@ export const DATA = {
   liga,
   aldea,
   sprites,
+  banners,
+  ilustraciones: sinNotas(ilustraciones),
 };
 
 /** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */

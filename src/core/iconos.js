@@ -152,6 +152,22 @@ const DIBUJOS = {
     p.r(4, 4, 2, 2, C.blanco).r(11, 6, 1, 5, C.oroO).r(5, 12, 6, 1, C.oroO);
     p.r(7, 5, 2, 6, C.oroO);
   },
+  cristal(p) {
+    // Cristal de maná
+    const filas = [[6, 2], [5, 4], [4, 6], [3, 8], [3, 8], [4, 6], [5, 4], [6, 2], [7, 0]];
+    filas.forEach(([x, w], i) => { if (w) p.r(x + 1 - 1, 2 + i, w + 2, 1, K); });
+    p.r(7, 1, 2, 1, K).r(7, 11, 2, 1, K);
+    filas.forEach(([x, w], i) => { if (w) p.r(x + 1, 2 + i, w, 1, i < 4 ? C.cian : C.azul); });
+    p.r(5, 4, 1, 3, C.blanco).r(6, 3, 1, 1, C.blanco).r(9, 6, 2, 3, C.azulO);
+    p.r(1, 12, 1, 1, C.cian).r(13, 2, 1, 1, C.cian).r(14, 9, 1, 1, C.blanco).r(2, 4, 1, 1, C.blanco);
+  },
+  banners(p) {
+    // Estrella de los banners
+    p.r(7, 0, 2, 16, K).r(0, 6, 16, 3, K).r(3, 3, 10, 10, K);
+    p.r(7, 1, 2, 14, C.oro).r(1, 7, 14, 1, C.oro).r(4, 4, 8, 8, C.oro);
+    p.r(5, 5, 6, 6, C.oroO).r(6, 6, 4, 4, C.oro).r(7, 7, 2, 2, C.blanco);
+    p.r(1, 1, 1, 1, C.cian).r(14, 13, 1, 1, C.cian).r(13, 2, 1, 1, C.blanco);
+  },
   habitantes(p) {
     // Dos aldeanos
     p.caja(2, 3, 4, 4, 0xf0c8a0).caja(1, 8, 6, 6, C.azul);
