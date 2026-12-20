@@ -1,0 +1,16 @@
+{
+  "name": "Gremio de magos",
+  "short_name": "Gremio",
+  "description": "Juego de fans en pixel art: gestiona un gremio de magos, viaja al norte y supera el examen de magos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0e1124",
+  "theme_color": "#0e1124",
+  "lang": "es",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

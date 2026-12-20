@@ -33,6 +33,10 @@ Controles:
 - `Espacio` pausa táctica, `Tab` cambia de aliado, `Esc` cancela.
 - En los duelos, elige técnica con `1`–`6`.
 
+## Instalar como aplicación
+
+Desde la web publicada (GitHub Pages, https), Chrome y Edge muestran un botón de **Instalar** en la barra de direcciones; en el móvil, *Añadir a pantalla de inicio*. Se abre a pantalla completa como una aplicación y, tras la primera visita, funciona sin conexión.
+
 ## Sonido
 
 Los efectos se generan en el navegador. La música tiene tres niveles, de más a menos prioridad:

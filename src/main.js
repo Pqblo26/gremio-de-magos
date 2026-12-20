@@ -26,3 +26,8 @@ const game = new Phaser.Game({
 // Acceso para pruebas automáticas y depuración desde la consola.
 window.__gremio = game;
 import('./core/data.js').then((m) => { window.__DATA = m.DATA; });
+
+// Instalable como aplicación (PC y móvil) y jugable sin conexión tras la primera visita.
+if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol === 'https:' && window.self === window.top) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
