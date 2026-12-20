@@ -4,6 +4,7 @@ import { DATA, media } from '../core/data.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { texto, boton, COL, HEX } from '../core/ui.js';
 import { musica } from '../core/sonido.js';
+import { texturaSala } from '../core/dibujoArena.js';
 
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 const TEXTO_INICIAL = {
@@ -33,14 +34,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   fondo() {
-    const g = this.add.graphics();
-    g.fillGradientStyle(0x141a38, 0x141a38, 0x25305f, 0x25305f, 1).fillRect(0, 0, 1280, 720);
-    g.fillStyle(0xffffff, 0.5);
-    for (let i = 0; i < 70; i++) g.fillRect((i * 197) % 1280, (i * 71) % 420, 2, 2);
-    g.fillStyle(0x1d2547, 1).beginPath();
-    g.moveTo(0, 600);
-    for (let x = 0; x <= 1280; x += 80) g.lineTo(x, 540 - ((x * 37) % 120));
-    g.lineTo(1280, 720); g.lineTo(0, 720); g.closePath(); g.fillPath();
+    this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
     this.capa = this.add.container(0, 0);
   }
 

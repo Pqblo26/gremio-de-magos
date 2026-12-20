@@ -11,6 +11,7 @@ import {
 } from '../core/aldea.js';
 import { dibujarAldea } from '../core/dibujoAldea.js';
 import { musica, sfx } from '../core/sonido.js';
+import { texturaSala } from '../core/dibujoArena.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -62,8 +63,8 @@ export class HistoriaScene extends Phaser.Scene {
   create(data) {
     this.e = cargar();
     if (this.e) asegurarAldea(this.e);
+    this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
     this.g = this.add.graphics();
-    this.g.fillGradientStyle(0x151b33, 0x151b33, 0x22304e, 0x22304e, 1).fillRect(0, 0, 1280, 720);
     this.capa = this.add.container(0, 0);
     this.tab = 'sede';
     this.aviso = null;

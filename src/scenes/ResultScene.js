@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { texto, boton, HEX, COL } from '../core/ui.js';
 import { musica, sfx } from '../core/sonido.js';
+import { texturaSala } from '../core/dibujoArena.js';
 
 const MOTIVO = { sello: 'sello roto', ko: 'todo el grupo fuera de combate', tiempo: 'fin del tiempo' };
 
@@ -10,8 +11,8 @@ export class ResultScene extends Phaser.Scene {
   constructor() { super('Result'); }
 
   create(d) {
+    this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
     const g = this.add.graphics();
-    g.fillGradientStyle(0x141a38, 0x141a38, 0x25305f, 0x25305f, 1).fillRect(0, 0, 1280, 720);
     const gana = d.fin.ganador;
     musica(gana === 'R' ? 'derrota' : 'victoria');
     const titulo = gana === 'empate' ? 'Empate' : gana === 'L' ? '¡Victoria!' : 'Derrota';

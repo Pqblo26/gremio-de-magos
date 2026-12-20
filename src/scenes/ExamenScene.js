@@ -7,6 +7,8 @@ import { texto, boton, COL, HEX } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica } from '../core/sonido.js';
+import { texturaClaro } from '../core/dibujoArena.js';
+import { CAMPO } from '../battle/Battle.js';
 
 const CLAVE = 'gremio_examen';
 const CLAVE_RECORD = 'gremio_examen_record';
@@ -39,13 +41,9 @@ export class ExamenScene extends Phaser.Scene {
   }
 
   fondo() {
-    const g = this.add.graphics();
-    g.fillGradientStyle(0x10203a, 0x10203a, 0x23405a, 0x23405a, 1).fillRect(0, 0, 1280, 720);
-    g.fillStyle(0x16304a, 1);
-    for (let i = 0; i < 26; i++) {
-      const x = (i * 53) % 1280, h = 120 + ((i * 37) % 90);
-      g.fillTriangle(x - 40, 720, x + 40, 720, x, 720 - h);
-    }
+    // El claro del bosque de la primera prueba, en penumbra para que se lean los paneles
+    this.add.image(0, 0, texturaClaro(this, CAMPO)).setOrigin(0).setScale(4);
+    this.add.rectangle(0, 0, 1280, 720, 0x0a1020, 0.62).setOrigin(0);
     this.capa = this.add.container(0, 0);
   }
 

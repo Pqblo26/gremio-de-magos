@@ -8,6 +8,7 @@ import { texto, boton, barra, COL, HEX } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
+import { texturaArena, texturasLlama, ARENA_ANTORCHAS } from '../core/dibujoArena.js';
 
 const SUELO = 300; // línea media de los pies en el escenario
 const COLUMNAS = { L: [470, 330, 190], R: [810, 950, 1090] }; // x por fila (vanguardia, media, retaguardia)
@@ -35,7 +36,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.acciones = new Map();
     this.vis = new Map(); // vida mostrada (se anima golpe a golpe)
 
-    this.dibujarEscenario();
+    this.dibujarEscenario(rival.color);
     this.crearUnidades();
     this.crearHUD();
     this.crearPanel();
@@ -64,67 +65,15 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   // ===================== Escenario =====================
-  dibujarEscenario() {
-    const g = this.add.graphics().setDepth(0);
-    // Cielo al atardecer
-    g.fillGradientStyle(0x1b1838, 0x1b1838, 0x45324f, 0x45324f, 1).fillRect(0, 0, 1280, 170);
-    for (let i = 0; i < 46; i++) {
-      const x = (i * 281) % 1280, y = (i * 97) % 110;
-      g.fillStyle(0xfff4d0, 0.25 + ((i * 7) % 5) * 0.1).fillRect(x, y, 2, 2);
-    }
-    // Público: siluetas en las gradas
-    g.fillStyle(0x221d2e, 1).fillRect(0, 118, 1280, 52);
-    for (let i = 0; i < 90; i++) {
-      const x = 8 + i * 14.2 + ((i * 37) % 6), y = 128 + ((i * 53) % 3) * 9;
-      const col = [0x3a3148, 0x463a55, 0x2f2a3d, 0x52415e][i % 4];
-      g.fillStyle(col, 1).fillCircle(x, y, 5).fillRect(x - 6, y + 4, 12, 12);
-    }
-    // Muro de la arena con sillares
-    g.fillStyle(0x4a4356, 1).fillRect(0, 160, 1280, 70);
-    g.fillStyle(0x3b3546, 1).fillRect(0, 222, 1280, 10);
-    for (let fy = 0; fy < 3; fy++) {
-      const off = fy % 2 ? 40 : 0;
-      for (let fx = -off; fx < 1280; fx += 80) {
-        g.fillStyle([0x544c61, 0x4f4759, 0x585066][(fx / 80 + fy) & 1 ? 1 : (fy % 3)], 1).fillRect(fx + 2, 162 + fy * 20, 76, 17);
-      }
-    }
-    // Estandartes de cada gremio
-    for (const [x, col] of [[140, 0x4d6fd0], [330, 0x4d6fd0], [950, 0xc0504f], [1140, 0xc0504f]]) {
-      g.fillStyle(0x1e1a26, 1).fillRect(x - 24, 156, 48, 4);
-      g.fillStyle(col, 1).fillRect(x - 20, 160, 40, 56);
-      g.fillTriangle(x - 20, 216, x + 20, 216, x, 232);
-      g.fillStyle(0xe8bd5e, 1).fillRect(x - 20, 166, 40, 3);
-      g.fillStyle(0xe8bd5e, 0.9).fillCircle(x, 190, 7);
-    }
-    // Puerta central
-    g.fillStyle(0x221d2b, 1).fillRect(600, 172, 80, 58);
-    g.fillCircle(640, 174, 40);
-    g.fillStyle(0x2e2738, 1).fillRect(610, 186, 60, 44);
-    // Suelo de arena con perspectiva
-    g.fillGradientStyle(0x6b5d55, 0x6b5d55, 0x8c7a66, 0x8c7a66, 1).fillRect(0, 232, 1280, PANEL_Y - 232);
-    for (let i = 0; i < 9; i++) {
-      const y = 240 + i * i * 3.6;
-      g.lineStyle(1, 0x5c4f49, 0.35).lineBetween(0, y, 1280, y);
-    }
-    for (let i = -8; i <= 8; i++) g.lineStyle(1, 0x5c4f49, 0.22).lineBetween(640 + i * 60, 232, 640 + i * 190, PANEL_Y);
-    // Círculo rúnico aplastado en el centro
-    g.lineStyle(3, 0xe8bd5e, 0.35).strokeEllipse(640, 390, 300, 90);
-    g.lineStyle(2, 0xe8bd5e, 0.25).strokeEllipse(640, 390, 240, 70);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      g.fillStyle(0xe8bd5e, 0.35).fillRect(640 + Math.cos(a) * 135 - 3, 390 + Math.sin(a) * 40 - 2, 6, 4);
-    }
-    // Piedrecitas y flores
-    for (let i = 0; i < 60; i++) {
-      const x = (i * 211) % 1280, y = 250 + ((i * 131) % (PANEL_Y - 260));
-      g.fillStyle([0x5a4c46, 0x9a8a75, 0xf2a6c8, 0x7aa86a][i % 4], 0.6).fillRect(x, y, 3, 2);
-    }
-    // Antorchas con llama animada
-    for (const x of [40, 600, 680, 1240]) {
-      g.fillStyle(0x1e1b26, 1).fillRect(x - 4, 196, 8, 22);
-      const llama = this.add.ellipse(x, 190, 12, 18, 0xffa040).setDepth(1);
-      const brillo = this.add.circle(x, 190, 28, 0xffa040, 0.12).setDepth(1);
-      this.tweens.add({ targets: [llama, brillo], scaleY: 1.25, scaleX: 0.85, yoyo: true, repeat: -1, duration: 220 + (x % 7) * 30 });
+  dibujarEscenario(colorRival) {
+    // Arena en pixel art: lienzo de 320×130 ampliado ×4 (ver core/dibujoArena.js)
+    const R = typeof colorRival === 'string' ? parseInt(colorRival.replace('#', ''), 16) : 0xc0504f;
+    this.add.image(0, 0, texturaArena(this, { R })).setOrigin(0).setScale(4).setDepth(0);
+    const llamas = texturasLlama(this);
+    for (const [k, x] of ARENA_ANTORCHAS.entries()) {
+      const img = this.add.image(x * 4, 181, llamas[k % 2]).setOrigin(0.5, 1).setScale(4).setDepth(1);
+      let f = k % 2;
+      this.time.addEvent({ delay: 170 + k * 23, loop: true, callback: () => { f = 1 - f; img.setTexture(llamas[f]); } });
     }
   }
 

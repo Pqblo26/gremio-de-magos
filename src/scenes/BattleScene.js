@@ -6,6 +6,7 @@ import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES } from '../core/ui.j
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
+import { texturaClaro } from '../core/dibujoArena.js';
 
 const ESCALA = 3;
 
@@ -58,68 +59,8 @@ export class BattleScene extends Phaser.Scene {
 
   // ===== Campo =====
   dibujarCampo() {
-    // Arena de piedra: losas, muro con antorchas y un gran círculo rúnico en el centro.
-    const g = this.add.graphics();
-    g.fillStyle(0x14121c, 1).fillRect(0, 0, 1280, 720);
-    const { x, y, w, h } = CAMPO;
-    const cx = x + w / 2, cy = y + h / 2;
-    // Muro exterior
-    g.fillStyle(0x2c2836, 1).fillRoundedRect(x - 22, y - 22, w + 44, h + 44, 60);
-    g.fillStyle(0x3a3546, 1).fillRoundedRect(x - 14, y - 14, w + 28, h + 28, 54);
-    // Suelo de losas
-    g.fillStyle(0x5b5666, 1).fillRoundedRect(x, y, w, h, 46);
-    const lw = 60, lh = 40;
-    for (let fy = 0; fy < h; fy += lh) {
-      const off = (fy / lh) % 2 ? lw / 2 : 0;
-      for (let fx = -off; fx < w; fx += lw) {
-        const k = ((fx * 7 + fy * 13) >>> 0) % 5;
-        const col = [0x575262, 0x5f5a6b, 0x54505e, 0x625d6e, 0x5a5565][k];
-        const x0 = Math.max(x + 2, x + fx + 2), x1 = Math.min(x + w - 2, x + fx + lw - 2);
-        if (x1 - x0 < 6) continue;
-        // Evita pintar fuera de las esquinas redondeadas.
-        const esq = (px, py) => {
-          const r = 46, dx = Math.max(x + r - px, 0, px - (x + w - r)), dy = Math.max(y + r - py, 0, py - (y + h - r));
-          return dx * dx + dy * dy > r * r;
-        };
-        if (esq(x0, y + fy) || esq(x1, y + fy) || esq(x0, y + fy + lh) || esq(x1, y + fy + lh)) continue;
-        g.fillStyle(col, 1).fillRect(x0, y + fy + 2, x1 - x0, lh - 4);
-      }
-    }
-    // Arena gastada en el centro
-    g.fillStyle(0x6e6573, 0.35).fillEllipse(cx, cy, 520, 300);
-    // Círculo rúnico central
-    g.lineStyle(3, 0xe8bd5e, 0.35).strokeCircle(cx, cy, 110);
-    g.lineStyle(2, 0xe8bd5e, 0.25).strokeCircle(cx, cy, 90);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      g.fillStyle(0xe8bd5e, 0.3).fillRect(cx + Math.cos(a) * 100 - 3, cy + Math.sin(a) * 100 - 3, 6, 6);
-    }
-    g.lineStyle(2, 0xe8bd5e, 0.2);
-    for (let i = 0; i < 6; i++) {
-      const a1 = (i / 6) * Math.PI * 2, a2 = ((i + 2) / 6) * Math.PI * 2;
-      g.lineBetween(cx + Math.cos(a1) * 90, cy + Math.sin(a1) * 90, cx + Math.cos(a2) * 90, cy + Math.sin(a2) * 90);
-    }
-    // Círculos de los sellos
-    for (const [sx, col] of [[x + 46, 0x6f9cff], [x + w - 46, 0xee6b6b]]) {
-      g.fillStyle(col, 0.12).fillCircle(sx, cy, 70);
-      g.lineStyle(2, col, 0.6).strokeCircle(sx, cy, 70);
-      g.lineStyle(1, col, 0.4).strokeCircle(sx, cy, 56);
-    }
-    // Antorchas en el muro
-    // (solo en los muros laterales: arriba está el marcador y abajo el panel)
-    for (const ty of [y + 60, y + h - 60]) {
-      for (const tx of [x - 12, x + w + 12]) {
-        g.fillStyle(0xffa040, 0.12).fillCircle(tx, ty, 26);
-        g.fillStyle(0x1e1b26, 1).fillRect(tx - 5, ty - 5, 10, 10);
-        g.fillStyle(0xffb050, 1).fillRect(tx - 3, ty - 9, 6, 6);
-        g.fillStyle(0xfff0a0, 1).fillRect(tx - 1, ty - 8, 2, 3);
-      }
-    }
-    // Hierbajos entre las losas (Frieren aprobaría las flores)
-    for (let i = 0; i < 40; i++) {
-      const fx = x + 50 + ((i * 233) % (w - 100)), fy = y + 30 + ((i * 151) % (h - 60));
-      g.fillStyle([0x7aa86a, 0xf2a6c8, 0xf6e27a][i % 3], 0.7).fillRect(fx, fy, 3, 3);
-    }
+    // Claro del bosque en pixel art (ver core/dibujoArena.js), como en la primera prueba del examen.
+    this.add.image(0, 0, texturaClaro(this, CAMPO)).setOrigin(0).setScale(4).setDepth(0);
   }
 
   // ===== HUD superior =====

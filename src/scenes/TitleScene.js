@@ -4,24 +4,14 @@ import { texto, boton, COL, HEX } from '../core/ui.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica } from '../core/sonido.js';
 import { abrirOpcionesSonido } from '../core/opcionesSonido.js';
+import { texturaPortada } from '../core/dibujoArena.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
     musica('titulo');
-    const g = this.add.graphics();
-    g.fillGradientStyle(0x141a38, 0x141a38, 0x2b3870, 0x2b3870, 1).fillRect(0, 0, 1280, 720);
-    g.fillStyle(0xffffff, 0.55);
-    for (let i = 0; i < 90; i++) {
-      const h = Math.sin(i * 12.9898) * 43758.5453, r = h - Math.floor(h);
-      const h2 = Math.sin(i * 78.233) * 12345.678, r2 = h2 - Math.floor(h2);
-      g.fillRect(Math.floor(r * 1280), Math.floor(r2 * 460), 2, 2);
-    }
-    g.fillStyle(0x1d2547, 1).beginPath();
-    g.moveTo(0, 620);
-    for (let x = 0; x <= 1280; x += 64) g.lineTo(x, 560 - ((x * 37) % 140));
-    g.lineTo(1280, 720); g.lineTo(0, 720); g.closePath(); g.fillPath();
+    this.add.image(0, 0, texturaPortada(this)).setOrigin(0).setScale(4);
 
     // El grupo de la portada.
     ['stark_inicio', 'frieren_inicio', 'fern_inicio'].forEach((id, i) => {
