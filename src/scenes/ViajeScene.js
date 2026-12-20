@@ -6,7 +6,7 @@ import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaPortada } from '../core/dibujoArena.js';
+import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoArena.js';
 import {
   CLAVE_VIAJE, CLAVE_RECORD_VIAJE, INICIALES, MAX_GRUPO, ETAPAS_POR_ERA, INTENTOS, ERAS, TIPOS,
   viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, subirXp, ofertasGrimorio, precioRecluta,
@@ -37,12 +37,13 @@ export class ViajeScene extends Phaser.Scene {
     this.capa.removeAll(true);
     const e = this.e;
     if (!e) return this.pantallaInicio();
+    if (e.fase === 'mapa' && e.viajando) return this.pantallaMundo(e.viajando);
     ({
-      draft: () => this.pantallaDraft(), mapa: () => this.pantallaMapa(), pueblo: () => this.pantallaPueblo(),
+      draft: () => this.pantallaDraft(), mapa: () => this.pantallaMapa(), mundo: () => this.pantallaMundo(), pueblo: () => this.pantallaPueblo(),
       ruinas: () => this.pantallaRuinas(), reclutar: () => this.pantallaReclutar(), grupo: () => this.pantallaGrupo(),
       fin: () => this.pantallaFin(),
     })[e.fase]?.();
-    if (e.aviso && e.fase !== 'fin') {
+    if (e.aviso && e.fase !== 'fin' && e.fase !== 'mundo') {
       this.add2(panel(this, 640, 690, 1200, 46, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 640, 690, e.aviso, 15, HEX.vida, { align: 'center', wordWrap: { width: 1170 } }).setOrigin(0.5));
     }
@@ -121,6 +122,45 @@ export class ViajeScene extends Phaser.Scene {
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
     this.add2(boton(this, 1150, 418, 220, 40, 'Ordenar el grupo', () => { e.fase = 'grupo'; this.mostrar(); }, { size: 15 }));
+    this.add2(boton(this, 960, 418, 140, 40, 'Mapa', () => { e.fase = 'mundo'; this.mostrar(); }, { size: 15 }));
+  }
+
+  // ===== Mapa del mundo (pixel art) =====
+  pantallaMundo(viaje = null) {
+    const e = this.e;
+    const aqui = e.era * ETAPAS_POR_ERA + e.etapa;
+    this.add2(this.add.image(0, 0, texturaMapaViaje(this)).setOrigin(0).setScale(4));
+    const pos = (i) => [NODOS_VIAJE[i][0] * 4 + 2, NODOS_VIAJE[i][1] * 4 + 2];
+    NODOS_VIAJE.forEach((_, i) => {
+      const [x, y] = pos(i);
+      const jefe = i % ETAPAS_POR_ERA === ETAPAS_POR_ERA - 1;
+      const hecho = i < (viaje ? viaje.a : aqui);
+      const col = hecho ? COL.oro : i === aqui ? 0xffffff : jefe ? 0xb03a3a : 0x3a3048;
+      const n = this.add2(this.add.rectangle(x, y, jefe ? 16 : 12, jefe ? 16 : 12, col).setStrokeStyle(3, 0x1a1420).setAngle(jefe ? 45 : 0));
+      if (i === aqui && !viaje) this.tweens.add({ targets: n, scale: 1.3, yoyo: true, repeat: -1, duration: 500 });
+    });
+    // Nombres de las eras al margen
+    const centros = [157, 115, 75, 27];
+    ERAS.forEach((era, i) => {
+      this.add2(texto(this, 1250, centros[i] * 4 - 10, era.nombre, 15, i === e.era ? HEX.oro : HEX.tinta, { stroke: '#000', strokeThickness: 4, align: 'right' }).setOrigin(1, 0.5));
+      this.add2(texto(this, 1250, centros[i] * 4 + 10, `Jefe: ${era.jefe.nombre}`, 12, i < e.era ? HEX.vida : '#ff9c9c', { stroke: '#000', strokeThickness: 3 }).setOrigin(1, 0.5));
+    });
+    this.add2(texto(this, 30, 24, 'Viaje al norte', 30, HEX.oro, { stroke: '#000', strokeThickness: 5 }));
+    const tAno = this.add2(texto(this, 30, 66, `Año ${e.anos}`, 20, HEX.tinta, { stroke: '#000', strokeThickness: 4 }));
+    // El grupo: el primero de la lista hace de ficha
+    const lider = e.grupo[0]?.id || 'frieren_inicio';
+    const [x0, y0] = pos(viaje ? viaje.de : aqui);
+    const ficha = this.add2(escalar(this.add.image(x0, y0 - 6, texturaDe(this, lider)), 3).setOrigin(0.5, 1));
+    if (viaje) {
+      const [x1, y1] = pos(Math.min(viaje.a, NODOS_VIAJE.length - 1));
+      const seguir = () => { if (!e.viajando) return; e.viajando = null; guardar(e); this.mostrar(); };
+      this.tweens.add({ targets: ficha, x: x1, y: y1 - 6, duration: 1100, ease: 'Sine.InOut', onComplete: () => this.time.delayedCall(450, seguir) });
+      this.add2(texto(this, 640, 700, 'Haz clic para continuar', 14, HEX.tenue, { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1));
+      this.input.once('pointerdown', seguir);
+      void tAno;
+    } else {
+      this.add2(boton(this, 1180, 690, 160, 40, 'Volver', () => { e.fase = 'mapa'; this.mostrar(); }, { size: 16 }));
+    }
   }
 
   recorrido(x, y) {

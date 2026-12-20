@@ -242,11 +242,13 @@ export function precioRecluta(id) {
 }
 
 export function avanzar(e) {
+  const de = e.era * ETAPAS_POR_ERA + e.etapa;
   e.etapa++;
   if (e.etapa >= ETAPAS_POR_ERA) { e.etapa = 0; e.era++; }
   if (e.era >= ERAS.length) { e.fase = 'fin'; e.ganado = true; return; }
   e.opciones = generarOpciones(e);
   e.fase = 'mapa';
+  e.viajando = { de, a: e.era * ETAPAS_POR_ERA + e.etapa };
 }
 
 /** Rellena titulares hasta 5 con los mejores del grupo. */

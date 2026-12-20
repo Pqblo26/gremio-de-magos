@@ -427,3 +427,107 @@ export function texturaSala(scene, semilla = 5) {
   tex.setFilter(1);
   return key;
 }
+
+// ===================== Mapa del viaje al norte =====================
+// 16 paradas (4 eras × 4) de sur (abajo) a norte (arriba), en píxeles del lienzo 320×180.
+export const NODOS_VIAJE = (() => {
+  const n = [];
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15;
+    const y = Math.round(166 - t * 150);
+    const x = Math.round(160 + Math.sin(i * 1.15) * (34 + 20 * Math.sin(i * 0.4)));
+    n.push([x, y]);
+  }
+  return n;
+})();
+
+/** Bandas de cada era (de abajo arriba): límite superior en y del lienzo. */
+const BANDAS_ERA = [134, 96, 54, 0];
+
+export function texturaMapaViaje(scene, semilla = 21) {
+  const key = `mapa_viaje_${semilla}`;
+  if (scene.textures.exists(key)) return key;
+  const W = 320, H = 180;
+  const tex = scene.textures.createCanvas(key, W, H);
+  const p = pintor(tex.getContext());
+  const rnd = rng(semilla);
+  const era = (y) => (y >= BANDAS_ERA[0] ? 0 : y >= BANDAS_ERA[1] ? 1 : y >= BANDAS_ERA[2] ? 2 : 3);
+  // Costa: el continente ocupa el centro con bordes irregulares
+  const costa = (y) => 46 + Math.sin(y * 0.09) * 10 + Math.sin(y * 0.23 + 1) * 5;
+  const costaD = (y) => W - 44 - Math.sin(y * 0.07 + 2) * 12 - Math.sin(y * 0.31) * 4;
+  const tierra = (x, y) => x > costa(y) && x < costaD(y);
+  const SUELO = [[0x6a9a4e, 0x5e8c46], [0x3e6e3e, 0x4a7a44], [0x6a5a4e, 0x5e4e44], [0xd8e0ec, 0xc4d0e0]];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!tierra(x, y)) {
+        const ola = (x * 3 + y * 7) % 23 === 0 || ((x + y * 2) % 31 === 0);
+        const cerca = tierra(x - 3, y) || tierra(x + 3, y) || tierra(x, y - 3) || tierra(x, y + 3);
+        p.px(x, y, cerca ? 0x3a6a9a : ola ? 0x3a5e8e : 0x2a4a7a);
+        continue;
+      }
+      const e = era(y);
+      const borde = !tierra(x - 1, y) || !tierra(x + 1, y);
+      p.px(x, y, borde ? 0xd8c890 : SUELO[e][(x + y) % 2 && rnd() < 0.4 ? 1 : 0]);
+    }
+  }
+  // Cordilleras entre eras, con un paso por donde va el camino
+  const pasoX = (yb) => {
+    let best = NODOS_VIAJE[0];
+    for (const nd of NODOS_VIAJE) if (Math.abs(nd[1] - yb) < Math.abs(best[1] - yb)) best = nd;
+    return best[0];
+  };
+  for (const yb of BANDAS_ERA.slice(0, 3)) {
+    const px0 = pasoX(yb);
+    for (let x = Math.ceil(costa(yb)) + 2; x < costaD(yb) - 2; x += 6) {
+      if (Math.abs(x - px0) < 12) continue;
+      const h = 4 + Math.floor(rnd() * 4);
+      for (let k = 0; k < h; k++) p.r(x - k / 1.6 + 3, yb - h + k + 2, k * 1.25 + 1, 1, k < 2 ? 0xf0f4f8 : 0x7a7080);
+      p.r(x + 2, yb - h + 3, 1, h - 1, 0x5a5060);
+    }
+  }
+  // Bosques (era 1), lagos y ríos (era 0 y 1), árboles muertos y cráteres (era 2), nieve y pinos (era 3)
+  for (let i = 0; i < 900; i++) {
+    const x = Math.floor(rnd() * W), y = Math.floor(rnd() * H);
+    if (!tierra(x, y) || !tierra(x + 3, y) || !tierra(x - 3, y)) continue;
+    const cerca = NODOS_VIAJE.some(([nx, ny]) => Math.abs(nx - x) < 6 && Math.abs(ny - y) < 6);
+    if (cerca) continue;
+    const e = era(y);
+    if (e === 0 && rnd() < 0.25) { p.px(x, y, 0x3e6e3e).px(x, y - 1, 0x4e8a4a); }
+    else if (e === 1 && rnd() < 0.7) { p.r(x - 1, y - 1, 3, 2, 0x2e5a32).px(x, y - 2, 0x3e7040).px(x, y + 1, 0x4a3a2a); }
+    else if (e === 2 && rnd() < 0.25) { p.px(x, y, 0x3a2e2a).px(x, y - 1, 0x3a2e2a).px(x - 1, y - 2, 0x3a2e2a).px(x + 1, y - 2, 0x3a2e2a); }
+    else if (e === 2 && rnd() < 0.08) { p.r(x - 1, y, 3, 1, 0x8a3a2a).px(x, y - 1, 0xc0502a); }
+    else if (e === 3 && rnd() < 0.3) { p.px(x, y - 2, 0x2e5a4a).r(x - 1, y - 1, 3, 1, 0x2e5a4a).px(x, y, 0x5a4a3a); }
+  }
+  // Un río que baja del norte y un lago en el sur
+  let rx = 120;
+  for (let y = 60; y < 175; y++) {
+    rx += Math.sin(y * 0.15) * 0.8;
+    if (tierra(Math.round(rx), y)) p.r(Math.round(rx), y, 2, 1, 0x4a7ab0);
+  }
+  for (let yy = -4; yy <= 4; yy++) for (let xx = -9; xx <= 9; xx++) if ((xx / 9) ** 2 + (yy / 4) ** 2 <= 1) p.px(214 + xx, 150 + yy, (xx + yy) % 3 ? 0x3a6aa0 : 0x4a7ab0);
+  // Camino punteado entre las paradas
+  for (let i = 0; i < NODOS_VIAJE.length - 1; i++) {
+    const [x0, y0] = NODOS_VIAJE[i], [x1, y1] = NODOS_VIAJE[i + 1];
+    const pasos = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let k = 0; k <= pasos; k++) {
+      if (k % 3 === 2) continue;
+      const x = Math.round(x0 + ((x1 - x0) * k) / pasos), y = Math.round(y0 + ((y1 - y0) * k) / pasos);
+      p.px(x, y, 0x8a6a3a);
+    }
+  }
+  // Aureole: un resplandor dorado en lo más alto
+  const [ax, ay] = NODOS_VIAJE[15];
+  for (let r = 10; r > 0; r -= 1) {
+    for (let a = 0; a < 60; a++) {
+      const ang = (a / 60) * Math.PI * 2;
+      const x = Math.round(ax + Math.cos(ang) * r), y = Math.round(ay - 4 + Math.sin(ang) * r * 0.6);
+      if ((x + y + r) % 2 === 0) p.px(x, y, mezcla(0xd8e0ec, 0xf4d070, (10 - r) / 12));
+    }
+  }
+  // Marco de pergamino
+  p.r(0, 0, W, 2, 0x2a2018).r(0, H - 2, W, 2, 0x2a2018).r(0, 0, 2, H, 0x2a2018).r(W - 2, 0, 2, H, 0x2a2018);
+  p.r(2, 2, W - 4, 1, 0x8a6a3a).r(2, H - 3, W - 4, 1, 0x8a6a3a).r(2, 2, 1, H - 4, 0x8a6a3a).r(W - 3, 2, 1, H - 4, 0x8a6a3a);
+  tex.refresh();
+  tex.setFilter(1);
+  return key;
+}
