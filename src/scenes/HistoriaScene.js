@@ -618,6 +618,9 @@ export class HistoriaScene extends Phaser.Scene {
       if (k.id === b.id) bt.setBorde(COL.oro);
       this.add2(bt);
     });
+    // Lo que viene después, según la hoja de ruta
+    const prox = GACHA.banners.filter((k) => k.abierto === false);
+    if (prox.length) this.add2(texto(this, x + 110 + activos.length * 232 - 100, 134, `Próximamente: ${prox.map((k) => `${k.nombre.replace('Collab: ', '')} (${k.fecha || 'por anunciar'})`).join(' · ')}`, 12, HEX.tenue, { wordWrap: { width: 1000 - activos.length * 232 } }));
     // Escaparate del banner
     const px0 = x - 4, py0 = 180, pw = 1004, ph = 300;
     const fondo = this.add.graphics();
@@ -634,16 +637,18 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(bordeG);
     this.add2(texto(this, px0 + 24, py0 + 16, b.nombre, 34, HEX.oro, { stroke: '#000000', strokeThickness: 5 }));
     this.add2(texto(this, px0 + 26, py0 + 62, b.lema, 16, HEX.tinta, { stroke: '#000000', strokeThickness: 3 }));
+    const n = b.personajes.length, paso = (pw - 100) / n, escala = n > 6 ? 7 : n > 4 ? 10 : 11;
     b.personajes.forEach((id, i) => {
-      const cx = px0 + 150 + i * 235, cy = py0 + 250;
+      const cx = px0 + 50 + paso * (i + 0.5), cy = py0 + 250;
       const carta = DATA.personajes[id];
       this.add2(this.add.ellipse(cx, cy, 120, 22, 0x000000, 0.35));
       const ilu = ilustracionDe(this, id);
-      const img = ilu ? this.add.image(cx, cy, ilu).setOrigin(0.5, 1) : escalar(this.add.image(cx, cy + 6, texturaDe(this, id)).setOrigin(0.5, 1), 11);
-      if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(3, 180 / img.height)); }
+      const img = ilu ? this.add.image(cx, cy, ilu).setOrigin(0.5, 1) : escalar(this.add.image(cx, cy + 6, texturaDe(this, id)).setOrigin(0.5, 1), escala);
+      if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(3, 180 / img.height, (paso - 10) / img.width)); }
       this.add2(img);
-      this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      const zona = this.add.rectangle(cx, cy - 90, 200, 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      const tw = this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      img.once('destroy', () => tw.remove());
+      const zona = this.add.rectangle(cx, cy - 90, Math.min(200, paso), 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
       zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
       this.add2(zona);
       const tieneTxt = e.plantel.includes(id) ? ` · Despertar ${e.mods[id]?.despertar || 0}/${GACHA.despertarMax}` : '';
@@ -727,13 +732,13 @@ export class HistoriaScene extends Phaser.Scene {
     const filtro = this.filtroCol || 'todos';
     const ORDEN = { obra: 0, variante: 1, collab: 2 };
     const todas = Object.entries(DATA.personajes).filter(([id]) => !INICIALES.includes(id)).sort(([, a], [, b]) => (ORDEN[a.origen] ?? 3) - (ORDEN[b.origen] ?? 3));
-    const lista = todas.filter(([, c]) => filtro === 'todos' || (filtro === 'obra' ? c.origen === 'obra' : c.origen !== 'obra'));
+    const lista = todas.filter(([, c]) => (filtro === 'todos' ? c.origen !== 'collab' : filtro === 'obra' ? c.origen === 'obra' : filtro === 'collabs' ? c.origen === 'collab' : c.origen === 'variante'));
     const tiene = (id) => e.plantel.includes(id) || (DATA.personajes[id].origen === 'obra' && e.plantel.some((p) => DATA.personajes[p].origen === 'obra' && DATA.personajes[p].base === DATA.personajes[id].base));
     const n = todas.filter(([id]) => tiene(id)).length;
     this.add2(texto(this, x, 84, 'Colección', 30, HEX.oro));
     this.add2(texto(this, x + 190, 96, `Tienes ${n} de ${todas.length}. Haz clic en un personaje para ver su ficha.`, 15, HEX.tenue));
-    [['todos', 'Todos'], ['obra', 'De la obra'], ['variantes', 'Variantes']].forEach(([id, t], i) => {
-      const b = boton(this, x + 70 + i * 150, 148, 140, 36, t, () => { this.filtroCol = id; this.mostrar(); }, { size: 14, fill: id === filtro ? 0x3a3218 : COL.panel2 });
+    [['todos', 'Obra y variantes'], ['obra', 'De la obra'], ['variantes', 'Variantes'], ['collabs', 'Collabs']].forEach(([id, t], i) => {
+      const b = boton(this, x + 80 + i * 170, 148, 160, 36, t, () => { this.filtroCol = id; this.mostrar(); }, { size: 14, fill: id === filtro ? 0x3a3218 : COL.panel2 });
       if (id === filtro) b.setBorde(COL.oro);
       this.add2(b);
     });

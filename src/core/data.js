@@ -38,7 +38,10 @@ export const usaCartasRetiradas = (obj) => {
   const txt = JSON.stringify(obj);
   return [...txt.matchAll(/"([a-z_]+)"/g)].some(([, id]) => RETIRADAS.has(id));
 };
-const RETIRADAS = new Set(['bram', 'gorm', 'ylva', 'brann', 'lise', 'mirelle', 'osric', 'kael', 'sorrel', 'edda', 'hugo', 'varn']);
+const RETIRADAS = new Set(['bram', 'gorm', 'ylva', 'brann', 'lise', 'mirelle', 'osric', 'kael', 'sorrel', 'edda', 'hugo', 'varn',
+  // Variantes provisionales sustituidas por las de Navidad, Año Nuevo y San Valentín (20-12)
+  'frieren_invierno', 'fern_invierno', 'stark_invierno', 'himmel_invierno', 'heiter_verano', 'eisen_verano', 'ubel_verano', 'kanne_verano',
+  'aura_brujas', 'macht_brujas', 'serie_brujas', 'methode_brujas']);
 export const existeCarta = (id) => !!DATA.personajes[id];
 
 /** Media (valoración global) de una carta, de 0 a 99. */

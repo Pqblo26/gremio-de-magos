@@ -62,5 +62,15 @@
   "rein": "assets/sprites/rein.png",
   "lily": "assets/sprites/lily.png",
   "margaret": "assets/sprites/margaret.png",
-  "mirabelle": "assets/sprites/mirabelle.png"
+  "mirabelle": "assets/sprites/mirabelle.png",
+  "hisako": "assets/sprites/hisako.png",
+  "arisu": "assets/sprites/arisu.png",
+  "satomi": "assets/sprites/satomi.png",
+  "komaro": "assets/sprites/komaro.png",
+  "tan": "assets/sprites/tan.png",
+  "ume": "assets/sprites/ume.png",
+  "kousuke": "assets/sprites/kousuke.png",
+  "ludivine": "assets/sprites/ludivine.png",
+  "yukine": "assets/sprites/yukine.png",
+  "nanami": "assets/sprites/nanami.png"
 }

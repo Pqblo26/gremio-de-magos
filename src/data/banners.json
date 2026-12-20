@@ -1,5 +1,5 @@
 {
-  "_nota": "Banners promocionales (gacha). PROVISIONAL: temas y personajes de prueba, Pablo decide los definitivos. Cada tirada: 'destacado' = una variante del banner; si no, carta de la obra de oro o plata, o una bolsa de oro. 'garantia' = a las N tiradas sin variante, la siguiente es variante seguro (se cuenta por banner). 'desde' y 'hasta' (AAAA-MM-DD, opcionales) para banners por tiempo limitado, como los de collab. 'abierto': false esconde el banner aunque esté en fechas (así quedan preparadas las collabs hasta que se lancen).",
+  "_nota": "Banners del gacha. abierto:false = aún no sale en el juego (ponlo a true para abrirlo). fecha = hoja de ruta de Pablo (20-12): Navidad con el lanzamiento, Año Nuevo a principios de enero, collabs por parejas en enero y febrero, San Valentín el 14-2. Puede adelantarse.",
   "coste": 100,
   "coste10": 900,
   "prob": {
@@ -11,51 +11,67 @@
   "despertarMax": 5,
   "banners": [
     {
-      "id": "invierno",
-      "nombre": "Noche de invierno",
-      "lema": "El primer invierno en el norte, junto a la hoguera.",
-      "color": "#6ab0e8",
+      "id": "navidad",
+      "nombre": "Navidad",
+      "lema": "Nieva en el norte y el gremio celebra junto a la hoguera.",
+      "color": "#d04a4a",
+      "fecha": "Lanzamiento (antes de fin de año)",
       "personajes": [
-        "frieren_invierno",
-        "fern_invierno",
-        "stark_invierno",
-        "himmel_invierno"
+        "frieren_navidad",
+        "fern_navidad",
+        "stark_navidad",
+        "himmel_navidad",
+        "aura_navidad"
       ]
     },
     {
-      "id": "verano",
-      "nombre": "Festival de verano",
-      "lema": "Fuegos artificiales y flores en la fiesta del pueblo.",
-      "color": "#f0a040",
+      "id": "ano_nuevo",
+      "nombre": "Año Nuevo",
+      "lema": "El primer amanecer del año, como aquel que vieron juntos.",
+      "color": "#f0c060",
+      "fecha": "Principios de enero",
+      "abierto": false,
       "personajes": [
-        "heiter_verano",
-        "eisen_verano",
-        "ubel_verano",
-        "kanne_verano"
+        "ubel_ano_nuevo",
+        "flamme_ano_nuevo",
+        "frieren_ano_nuevo",
+        "laufen_ano_nuevo",
+        "sein_ano_nuevo"
       ]
     },
     {
-      "id": "brujas",
-      "nombre": "Noche de brujas",
-      "lema": "Cuando cae la noche, la magia se vuelve traviesa.",
-      "color": "#9a5ad0",
+      "id": "collab_laidoff_consejo",
+      "nombre": "Collab: Laid-Off + Student Council",
+      "lema": "Dos mundos muy distintos se cruzan en el norte.",
+      "color": "#c04a3a",
+      "collab": true,
+      "abierto": false,
+      "fecha": "Mediados de enero",
       "personajes": [
-        "aura_brujas",
-        "macht_brujas",
-        "serie_brujas",
-        "methode_brujas"
+        "rein",
+        "lily",
+        "margaret",
+        "mirabelle",
+        "hisako",
+        "arisu",
+        "satomi",
+        "komaro",
+        "tan",
+        "ume"
       ]
     },
     {
-      "id": "collab_danmachi",
-      "nombre": "Collab: DanMachi",
-      "lema": "Aventureros de Orario llegan al norte.",
+      "id": "collab_overgeared_danmachi",
+      "nombre": "Collab: Overgeared + DanMachi",
+      "lema": "Herreros legendarios y aventureros de Orario.",
       "color": "#e8c060",
       "collab": true,
       "abierto": false,
-      "desde": null,
-      "hasta": null,
+      "fecha": "Finales de enero",
       "personajes": [
+        "grid",
+        "jishuka",
+        "yura",
         "bell",
         "ais",
         "hestia",
@@ -63,48 +79,35 @@
       ]
     },
     {
-      "id": "collab_overgeared",
-      "nombre": "Collab: Overgeared",
-      "lema": "El herrero legendario y su gremio.",
-      "color": "#c04a3a",
-      "collab": true,
+      "id": "san_valentin",
+      "nombre": "San Valentín",
+      "lema": "Chocolate, flores y algún que otro malentendido.",
+      "color": "#f07ab0",
+      "fecha": "14 de febrero",
       "abierto": false,
-      "desde": null,
-      "hasta": null,
       "personajes": [
-        "grid",
-        "jishuka",
-        "yura"
+        "fern_san_valentin",
+        "stark_san_valentin",
+        "lawine_san_valentin",
+        "kanne_san_valentin",
+        "linie_san_valentin"
       ]
     },
     {
-      "id": "collab_firefly",
-      "nombre": "Collab: Firefly Wedding",
-      "lema": "Una boda entre luciérnagas.",
-      "color": "#e0a0c0",
+      "id": "collab_explorer_firefly",
+      "nombre": "Collab: Magical Explorer + Firefly Wedding",
+      "lema": "Exploradores de mazmorras y una boda a la luz de las luciérnagas.",
+      "color": "#7ad0a0",
       "collab": true,
       "abierto": false,
-      "desde": null,
-      "hasta": null,
+      "fecha": "Mediados de febrero",
       "personajes": [
+        "kousuke",
+        "ludivine",
+        "yukine",
+        "nanami",
         "satoko",
         "shinpei"
-      ]
-    },
-    {
-      "id": "collab_laidoff",
-      "nombre": "Collab: Laid-Off Cheat-Granting Mage",
-      "lema": "El mago despedido y sus compañeras.",
-      "color": "#7a6ad0",
-      "collab": true,
-      "abierto": false,
-      "desde": null,
-      "hasta": null,
-      "personajes": [
-        "rein",
-        "lily",
-        "margaret",
-        "mirabelle"
       ]
     }
   ]
