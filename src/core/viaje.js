@@ -60,6 +60,7 @@ export function edadInicial(id) {
     himmel: 22, heiter: 30, sein: 26, stoltz: 22, heroe_sur: 32, flamme: 45,
     denken: 62, lernen: 58, genau: 40, richter: 38, wirbel: 30, ubel: 22, land: 21, scharf: 30, methode: 24,
     kanne: 16, lawine: 16, ehre: 17, laufen: 18, edel: 16,
+    granat: 50, neu: 20, kanone: 25, falsch: 32, lange: 10,
   };
   if (fija[id]) return fija[id];
   const base = DATA.personajes[id]?.base;

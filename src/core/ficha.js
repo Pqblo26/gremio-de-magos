@@ -7,7 +7,7 @@ import { RAREZA, ROL, mediaCon } from './tarjeta.js';
 
 const NOMBRE_STAT = { vida: 'Vida', mana: 'Maná', poder: 'Poder', defensa: 'Defensa', velocidad: 'Velocidad', control: 'Control' };
 const MAX_STAT = { vida: 190, mana: 160, poder: 50, defensa: 46, velocidad: 110, control: 55 };
-const ESPECIE = { humano: 'Humano', elfo: 'Elfo', enano: 'Enano', demonio: 'Demonio' };
+const ESPECIE = { humano: 'Humano', elfo: 'Elfo', enano: 'Enano', demonio: 'Demonio', diosa: 'Diosa' };
 const ORIGEN = { obra: 'Personaje de la obra', variante: 'Variante de temporada', collab: 'Collab' };
 
 /**
@@ -38,7 +38,7 @@ export function abrirFicha(scene, id, opts = {}) {
   } else {
     c.add(escalar(scene.add.image(ax, ay + 8, texturaDe(scene, id)).setOrigin(0.5, 1), 22));
   }
-  c.add(texto(scene, ax, ay + 24, ORIGEN[carta.origen] || '', 13, HEX.tenue).setOrigin(0.5, 0));
+  c.add(texto(scene, ax, ay + 24, carta.collab ? `Collab: ${carta.collab}` : ORIGEN[carta.origen] || '', 13, HEX.tenue).setOrigin(0.5, 0));
   if (opts.tiene === false) c.add(texto(scene, ax, ay + 46, 'Todavía no lo tienes', 15, HEX.mal).setOrigin(0.5, 0));
   if (m.despertar) c.add(texto(scene, ax, ay + 46, `Despertar ${m.despertar}/${DATA.banners.despertarMax}`, 15, '#ff9ae0').setOrigin(0.5, 0));
 

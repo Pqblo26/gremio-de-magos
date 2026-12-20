@@ -13,7 +13,7 @@ const hoyISO = () => new Date().toISOString().slice(0, 10);
 
 /** Banners abiertos hoy (los de tiempo limitado se cierran solos). */
 export function bannersActivos(hoy = hoyISO()) {
-  return GACHA.banners.filter((b) => (!b.desde || b.desde <= hoy) && (!b.hasta || hoy <= b.hasta));
+  return GACHA.banners.filter((b) => b.abierto !== false && (!b.desde || b.desde <= hoy) && (!b.hasta || hoy <= b.hasta));
 }
 
 export function estadoGacha(e) {

@@ -633,7 +633,8 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const x = 250;
     const filtro = this.filtroCol || 'todos';
-    const todas = Object.entries(DATA.personajes).filter(([id]) => !INICIALES.includes(id));
+    const ORDEN = { obra: 0, variante: 1, collab: 2 };
+    const todas = Object.entries(DATA.personajes).filter(([id]) => !INICIALES.includes(id)).sort(([, a], [, b]) => (ORDEN[a.origen] ?? 3) - (ORDEN[b.origen] ?? 3));
     const lista = todas.filter(([, c]) => filtro === 'todos' || (filtro === 'obra' ? c.origen === 'obra' : c.origen !== 'obra'));
     const tiene = (id) => e.plantel.includes(id) || (DATA.personajes[id].origen === 'obra' && e.plantel.some((p) => DATA.personajes[p].origen === 'obra' && DATA.personajes[p].base === DATA.personajes[id].base));
     const n = todas.filter(([id]) => tiene(id)).length;
@@ -644,9 +645,9 @@ export class HistoriaScene extends Phaser.Scene {
       if (id === filtro) b.setBorde(COL.oro);
       this.add2(b);
     });
-    const porFila = 12, tw = 80, th = 92;
+    const porFila = 14, tw = 68, th = 84;
     lista.forEach(([id, c], i) => {
-      const cx = x + 40 + (i % porFila) * (tw + 4), cy = 230 + Math.floor(i / porFila) * (th + 4);
+      const cx = x + 34 + (i % porFila) * (tw + 4), cy = 226 + Math.floor(i / porFila) * (th + 4);
       const si = tiene(id);
       const rar = RAREZA[c.rareza] || RAREZA.bronce;
       const g = this.add.graphics();
@@ -654,10 +655,10 @@ export class HistoriaScene extends Phaser.Scene {
       g.fillStyle(si ? (c.origen === 'obra' ? rar.col : 0xff8ad8) : 0x34407a, 1).fillRect(cx - tw / 2 + 2, cy - th / 2 + 2, tw - 4, th - 4);
       g.fillStyle(si ? COL.panel2 : 0x141831, 1).fillRect(cx - tw / 2 + 5, cy - th / 2 + 5, tw - 10, th - 10);
       this.add2(g);
-      const img = escalar(this.add.image(cx, cy + 14, texturaDe(this, id)).setOrigin(0.5, 1), 4.2);
+      const img = escalar(this.add.image(cx, cy + 12, texturaDe(this, id)).setOrigin(0.5, 1), 3.8);
       if (!si) img.setTint(0x000000).setTintMode(Phaser.TintModes.FILL).setAlpha(0.55);
       this.add2(img);
-      this.add2(texto(this, cx, cy + 18, c.nombre, 11, si ? HEX.tinta : HEX.tenue, { align: 'center', wordWrap: { width: tw - 8 } }).setOrigin(0.5, 0));
+      this.add2(texto(this, cx, cy + 15, c.nombre, 10, si ? HEX.tinta : HEX.tenue, { align: 'center', wordWrap: { width: tw - 6 } }).setOrigin(0.5, 0));
       if (c.origen !== 'obra') this.add2(this.add.rectangle(cx + tw / 2 - 10, cy - th / 2 + 10, 8, 8, 0xff8ad8));
       const zona = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
       zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });

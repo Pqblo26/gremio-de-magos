@@ -105,6 +105,26 @@
       "a": "heroe_sur",
       "b": "frieren",
       "nombre": "Viejos conocidos"
+    },
+    {
+      "a": "neu",
+      "b": "kanone",
+      "nombre": "Oficiales del imperio"
+    },
+    {
+      "a": "schlacht",
+      "b": "grausam",
+      "nombre": "Los Siete Sabios"
+    },
+    {
+      "a": "solitar",
+      "b": "grausam",
+      "nombre": "Demonios del rey"
+    },
+    {
+      "a": "granat",
+      "b": "heroe_sur",
+      "nombre": "Defensores de la humanidad"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "_nota": "Banners promocionales (gacha). PROVISIONAL: temas y personajes de prueba, Pablo decide los definitivos. Cada tirada: 'destacado' = una variante del banner; si no, carta de la obra de oro o plata, o una bolsa de oro. 'garantia' = a las N tiradas sin variante, la siguiente es variante seguro (se cuenta por banner). 'desde' y 'hasta' (AAAA-MM-DD, opcionales) para banners por tiempo limitado, como los de collab.",
+  "_nota": "Banners promocionales (gacha). PROVISIONAL: temas y personajes de prueba, Pablo decide los definitivos. Cada tirada: 'destacado' = una variante del banner; si no, carta de la obra de oro o plata, o una bolsa de oro. 'garantia' = a las N tiradas sin variante, la siguiente es variante seguro (se cuenta por banner). 'desde' y 'hasta' (AAAA-MM-DD, opcionales) para banners por tiempo limitado, como los de collab. 'abierto': false esconde el banner aunque esté en fechas (así quedan preparadas las collabs hasta que se lancen).",
   "coste": 100,
   "coste10": 900,
   "prob": {
@@ -44,6 +44,67 @@
         "macht_brujas",
         "serie_brujas",
         "methode_brujas"
+      ]
+    },
+    {
+      "id": "collab_danmachi",
+      "nombre": "Collab: DanMachi",
+      "lema": "Aventureros de Orario llegan al norte.",
+      "color": "#e8c060",
+      "collab": true,
+      "abierto": false,
+      "desde": null,
+      "hasta": null,
+      "personajes": [
+        "bell",
+        "ais",
+        "hestia",
+        "ryu"
+      ]
+    },
+    {
+      "id": "collab_overgeared",
+      "nombre": "Collab: Overgeared",
+      "lema": "El herrero legendario y su gremio.",
+      "color": "#c04a3a",
+      "collab": true,
+      "abierto": false,
+      "desde": null,
+      "hasta": null,
+      "personajes": [
+        "grid",
+        "jishuka",
+        "yura"
+      ]
+    },
+    {
+      "id": "collab_firefly",
+      "nombre": "Collab: Firefly Wedding",
+      "lema": "Una boda entre luciérnagas.",
+      "color": "#e0a0c0",
+      "collab": true,
+      "abierto": false,
+      "desde": null,
+      "hasta": null,
+      "personajes": [
+        "satoko",
+        "shinpei"
+      ]
+    },
+    {
+      "id": "collab_laidoff",
+      "nombre": "Collab: Laid-Off Cheat-Granting Mage",
+      "lema": "El mago despedido y sus compañeras.",
+      "color": "#7a6ad0",
+      "collab": true,
+      "abierto": false,
+      "desde": null,
+      "hasta": null,
+      "personajes": [
+        "rein",
+        "lily",
+        "margaret",
+        "mirabelle"
       ]
     }
   ]
