@@ -1,5 +1,5 @@
 // Ventana de opciones de sonido: volúmenes y música propia por pista.
-import { texto, boton, COL, HEX } from './ui.js';
+import { texto, boton, COL, HEX, panel } from './ui.js';
 import { opciones, cambiar, PISTAS, NOMBRE_PISTA, tienePropia, tieneArchivo, elegirPropia, quitarPropia, sfx } from './sonido.js';
 
 export function abrirOpcionesSonido(scene) {
@@ -13,8 +13,8 @@ export function abrirOpcionesSonido(scene) {
     c.removeAll(true);
     const o = opciones();
     const fondo = scene.add.rectangle(640, 360, 1280, 720, 0x000000, 0.72).setInteractive();
-    const panel = scene.add.rectangle(640, 360, 860, 680, COL.panel, 1).setStrokeStyle(3, COL.oro);
-    c.add([fondo, panel, texto(scene, 640, 56, 'Sonido', 32, HEX.oro).setOrigin(0.5)]);
+    const pnl = panel(scene, 640, 360, 860, 680, COL.panel, COL.oro, 1);
+    c.add([fondo, pnl, texto(scene, 640, 56, 'Sonido', 32, HEX.oro).setOrigin(0.5)]);
     const fila = (y, nombre, clave) => {
       c.add(texto(scene, 270, y - 12, nombre, 20));
       c.add(boton(scene, 620, y, 50, 38, '−', () => { cambiar(clave, Math.max(0, Math.round((o[clave] - 0.1) * 10) / 10)); pintar(); }, { size: 22 }));

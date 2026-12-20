@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { DATA, media } from '../core/data.js';
 import { texturaDe, escalar } from '../core/sprites.js';
-import { texto, boton, COL, HEX } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { musica } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
 
@@ -45,7 +45,10 @@ export class MenuScene extends Phaser.Scene {
   tarjeta(x, y, w, h, id, opciones = {}) {
     const carta = DATA.personajes[id];
     const c = this.add.container(x, y);
-    const r = this.add.rectangle(0, 0, w, h, COL.panel2, 0.95).setStrokeStyle(3, opciones.marcada ? COL.oro : COL.borde);
+    const r = this.add.rectangle(0, 0, w, h, 0x000000, 0.001);
+    const g = this.add.graphics();
+    const pintar = (col) => { g.clear(); marco(g, -w / 2, -h / 2, w, h, COL.panel2, col, 0.95); };
+    pintar(opciones.marcada ? COL.oro : COL.borde);
     const escala = opciones.escala || 4;
     const img = escalar(this.add.image(-w / 2 + 14 + 6 * escala, 0, texturaDe(this, id)), escala);
     const tx = -w / 2 + 28 + 12 * escala;
@@ -56,11 +59,11 @@ export class MenuScene extends Phaser.Scene {
       texto(this, tx, -h / 2 + 54, `Media ${media(carta.stats)} · ${ROL[carta.rol]}`, 14),
       texto(this, tx, -h / 2 + 74, esc.nombre, 14, esc.color),
     ];
-    c.add([r, img, ...lineas]);
+    c.add([g, r, img, ...lineas]);
     if (opciones.numero) c.add(texto(this, w / 2 - 12, -h / 2 + 8, String(opciones.numero), 18, HEX.oro).setOrigin(1, 0));
     r.setInteractive({ useHandCursor: true });
-    r.on('pointerover', () => r.setStrokeStyle(3, COL.oro));
-    r.on('pointerout', () => r.setStrokeStyle(3, opciones.marcada ? COL.oro : COL.borde));
+    r.on('pointerover', () => pintar(COL.oro));
+    r.on('pointerout', () => pintar(opciones.marcada ? COL.oro : COL.borde));
     if (opciones.onClick) r.on('pointerdown', opciones.onClick);
     this.capa.add(c);
     return c;
@@ -115,7 +118,7 @@ export class MenuScene extends Phaser.Scene {
 
     // Panel derecho
     const px = 760;
-    this.capa.add(this.add.rectangle(px + 240, 380, 490, 640, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.capa.add(panel(this, px + 240, 380, 490, 640, COL.panel, COL.borde, 0.92));
     this.capa.add(texto(this, px + 20, 72, 'Formación', 22, HEX.oro));
     Object.keys(DATA.formaciones).forEach((f, i) => {
       const b = boton(this, px + 75 + i * 112, 122, 100, 42, f, () => { e.formacion = f; guardar(e); this.pasoAlineacion(); });
@@ -189,7 +192,7 @@ export class MenuScene extends Phaser.Scene {
   ayuda() {
     const c = this.add.container(0, 0);
     const fondo = this.add.rectangle(640, 360, 1280, 720, 0x000000, 0.7).setInteractive();
-    const panel = this.add.rectangle(640, 360, 860, 560, COL.panel, 1).setStrokeStyle(3, COL.oro);
+    const pnl = panel(this, 640, 360, 860, 560, COL.panel, COL.oro, 1);
     const lineas = [
       'Combate por turnos. Gana quien rompa el sello (el cristal) del rival o deje fuera de combate a todo su grupo.',
       'El sello solo se puede atacar cuando ha caído toda la vanguardia rival. Si pasan 30 rondas, gana quien esté más entero.',
@@ -206,6 +209,6 @@ export class MenuScene extends Phaser.Scene {
     ];
     const t = texto(this, 240, 120, lineas.join('\n'), 17, HEX.tinta, { lineSpacing: 6, wordWrap: { width: 800 } });
     const cerrar = boton(this, 640, 600, 200, 48, 'Entendido', () => c.destroy());
-    c.add([fondo, panel, t, cerrar]);
+    c.add([fondo, pnl, t, cerrar]);
   }
 }

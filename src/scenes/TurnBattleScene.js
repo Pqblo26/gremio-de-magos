@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { texturaDe, texturaSello, escalar, esPng } from '../core/sprites.js';
-import { texto, boton, barra, COL, HEX } from '../core/ui.js';
+import { texto, boton, barra, COL, HEX, marco } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
@@ -215,12 +215,9 @@ export class TurnBattleScene extends Phaser.Scene {
     const g = this.add.graphics().setDepth(20);
     g.fillStyle(0x0d1124, 0.97).fillRect(0, PANEL_Y, 1280, 720 - PANEL_Y);
     g.lineStyle(2, COL.oro, 0.7).lineBetween(0, PANEL_Y, 1280, PANEL_Y);
-    g.fillStyle(COL.panel, 1).fillRoundedRect(10, PANEL_Y + 10, 560, 180, 8);
-    g.lineStyle(2, COL.borde, 1).strokeRoundedRect(10, PANEL_Y + 10, 560, 180, 8);
-    g.fillStyle(COL.panel, 1).fillRoundedRect(580, PANEL_Y + 10, 340, 180, 8);
-    g.lineStyle(2, COL.borde, 1).strokeRoundedRect(580, PANEL_Y + 10, 340, 180, 8);
-    g.fillStyle(COL.panel2, 1).fillRoundedRect(930, PANEL_Y + 10, 340, 130, 8);
-    g.lineStyle(2, COL.borde, 1).strokeRoundedRect(930, PANEL_Y + 10, 340, 130, 8);
+    marco(g, 10, PANEL_Y + 8, 560, 186, COL.panel, COL.borde);
+    marco(g, 580, PANEL_Y + 8, 340, 186, COL.panel, COL.borde);
+    marco(g, 930, PANEL_Y + 8, 340, 134, COL.panel2, COL.borde);
     this.grupo = this.add.graphics().setDepth(21);
     this.filas = this.b.unidades.filter((u) => u.equipo === 'L').map((u, i) => {
       const y = PANEL_Y + 20 + i * 34;

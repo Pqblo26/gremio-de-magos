@@ -2,7 +2,7 @@
 // rinden menos y se retiran dejando un recuerdo. Los combates son por turnos (TurnBattle).
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { texto, boton, COL, HEX } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica, sfx } from '../core/sonido.js';
@@ -43,7 +43,7 @@ export class ViajeScene extends Phaser.Scene {
       fin: () => this.pantallaFin(),
     })[e.fase]?.();
     if (e.aviso && e.fase !== 'fin') {
-      this.add2(this.add.rectangle(640, 690, 1200, 46, 0x2a3a2a, 0.95).setStrokeStyle(2, COL.vida));
+      this.add2(panel(this, 640, 690, 1200, 46, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 640, 690, e.aviso, 15, HEX.vida, { align: 'center', wordWrap: { width: 1170 } }).setOrigin(0.5));
     }
   }
@@ -125,7 +125,7 @@ export class ViajeScene extends Phaser.Scene {
 
   recorrido(x, y) {
     const e = this.e;
-    this.add2(this.add.rectangle(x - 22, y - 20, 4 * 110 + 4, 54, COL.panel, 0.9).setOrigin(0).setStrokeStyle(1, COL.borde));
+    this.add2(panel(this, x - 22, y - 20, 4 * 110 + 4, 54, COL.panel, COL.borde, 0.9, 0));
     ERAS.forEach((era, i) => {
       for (let k = 0; k < ETAPAS_POR_ERA; k++) {
         const hecho = i < e.era || (i === e.era && k < e.etapa);
@@ -144,8 +144,12 @@ export class ViajeScene extends Phaser.Scene {
     const T = TIPOS[o.tipo];
     const c = this.add.container(x, y);
     const jefe = o.tipo === 'jefe';
-    const r = this.add.rectangle(0, 0, 360, 220, jefe ? 0x3a1e28 : COL.panel2, 0.95).setStrokeStyle(3, jefe ? COL.mal ?? 0xee6b6b : COL.borde);
-    c.add(r);
+    const r = this.add.rectangle(0, 0, 360, 220, 0x000000, 0.001);
+    const g = this.add.graphics();
+    const bordeBase = jefe ? 0xee6b6b : COL.borde;
+    const pintar = (col) => { g.clear(); marco(g, -180, -110, 360, 220, jefe ? 0x3a1e28 : COL.panel2, col, 0.95); };
+    pintar(bordeBase);
+    c.add([g, r]);
     c.add(texto(this, -164, -98, `${ICONO[o.tipo]}  ${jefe ? ERAS[e.era].jefe.nombre : T.nombre}`, 21, jefe ? HEX.mal : HEX.oro));
     c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : 'Sin perder tiempo', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
     c.add(texto(this, -164, -64, jefe ? ERAS[e.era].jefe.desc : T.desc, 14, HEX.tenue, { wordWrap: { width: 328 }, lineSpacing: 3 }));
@@ -163,8 +167,8 @@ export class ViajeScene extends Phaser.Scene {
       c.add(texto(this, -164, 50, this.vistaPrevia(o), 14, HEX.tinta, { wordWrap: { width: 328 } }));
     }
     r.setInteractive({ useHandCursor: true });
-    r.on('pointerover', () => r.setStrokeStyle(3, COL.oro));
-    r.on('pointerout', () => r.setStrokeStyle(3, jefe ? 0xee6b6b : COL.borde));
+    r.on('pointerover', () => pintar(COL.oro));
+    r.on('pointerout', () => pintar(bordeBase));
     r.on('pointerdown', () => { sfx('ok'); this.elegirOpcion(o); });
     this.add2(c);
   }
@@ -207,12 +211,13 @@ export class ViajeScene extends Phaser.Scene {
     const e = this.e;
     const c = this.add.container(x, y);
     const tit = e.titulares.includes(m.id);
-    const r = this.add.rectangle(0, 0, w, h, COL.panel, 0.95).setOrigin(0).setStrokeStyle(2, tit ? COL.oro : COL.borde);
+    const r = this.add.rectangle(0, 0, w, h, 0x000000, 0.001).setOrigin(0);
+    const g = marco(this.add.graphics(), 0, 0, w, h, COL.panel, tit ? COL.oro : COL.borde, 0.95);
     const carta = DATA.personajes[m.id];
     const img = escalar(this.add.image(38, h - 6, texturaDe(this, m.id)), 4.4).setOrigin(0.5, 1);
     const nv = m.nivel + nivelEdad(m);
     const v = etapaVital(m);
-    c.add([r, img,
+    c.add([g, r, img,
       texto(this, 78, 6, carta.nombre, 17, tit ? HEX.oro : HEX.tinta),
       texto(this, 78, 29, `${m.edad} años · nv ${m.nivel}${nivelEdad(m) ? ` → ${nv} por la edad` : ''}`, 13),
       texto(this, 78, 48, `${ROL[carta.rol]} · xp ${m.xp}/3`, 12, HEX.tenue),

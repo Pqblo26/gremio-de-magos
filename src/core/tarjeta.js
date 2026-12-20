@@ -1,7 +1,7 @@
 // Tarjeta de personaje reutilizable (menús del examen y del gremio).
 import { DATA, media } from './data.js';
 import { texturaDe, escalar } from './sprites.js';
-import { texto, COL, HEX } from './ui.js';
+import { texto, COL, HEX, marco } from './ui.js';
 
 export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
 export const RAREZA = {
@@ -27,8 +27,11 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const rar = RAREZA[carta.rareza] || RAREZA.bronce;
   const c = scene.add.container(x, y);
   const borde = opts.marcada ? COL.oro : COL.borde;
-  const r = scene.add.rectangle(0, 0, w, h, COL.panel2, 0.95).setStrokeStyle(3, borde);
-  const franja = scene.add.rectangle(-w / 2 + 3, 0, 6, h - 6, rar.col).setOrigin(0, 0.5);
+  const r = scene.add.rectangle(0, 0, w, h, 0x000000, 0.001);
+  const g = scene.add.graphics();
+  const pintar = (col) => { g.clear(); marco(g, -w / 2, -h / 2, w, h, COL.panel2, col, 0.95); };
+  pintar(borde);
+  const franja = scene.add.rectangle(-w / 2 + 9, 0, 5, h - 24, rar.col).setOrigin(0, 0.5);
   const escala = opts.escala || 4;
   const img = escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
   const tx = -w / 2 + 32 + 12 * escala;
@@ -41,13 +44,13 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
     texto(scene, tx, -h / 2 + 50 * k, `Media ${mediaCon(id, nivel, opts.extra)} · ${ROL[carta.rol]}`, 14),
     texto(scene, tx, -h / 2 + 70 * k, `${esc.nombre} · ${rar.nombre}`, 13, esc.color),
   ];
-  c.add([r, franja, img, ...lineas]);
+  c.add([g, r, franja, img, ...lineas]);
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
   if (opts.detalle) c.add(texto(scene, -w / 2 + 14, h / 2 - 8, opts.detalle, 12, HEX.tenue, { wordWrap: { width: w - 24 } }).setOrigin(0, 1));
   if (opts.onClick) {
     r.setInteractive({ useHandCursor: true });
-    r.on('pointerover', () => r.setStrokeStyle(3, COL.oro));
-    r.on('pointerout', () => r.setStrokeStyle(3, borde));
+    r.on('pointerover', () => pintar(COL.oro));
+    r.on('pointerout', () => pintar(borde));
     r.on('pointerdown', opts.onClick);
   }
   return c;

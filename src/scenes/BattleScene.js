@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { texturaDe, texturaSello, escalar } from '../core/sprites.js';
-import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES } from '../core/ui.js';
+import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES, panel } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
@@ -93,7 +93,7 @@ export class BattleScene extends Phaser.Scene {
   // ===== Panel inferior del personaje seleccionado =====
   crearPanel() {
     const y = 672;
-    this.add.rectangle(640, y, 1280, 96, COL.panel, 1).setStrokeStyle(2, COL.borde).setDepth(20);
+    panel(this, 640, y, 1280, 96, COL.panel, COL.borde, 1).setDepth(20);
     this.pRetrato = this.add.image(54, y, '__DEFAULT').setScale(3.2).setDepth(21);
     this.pNombre = texto(this, 92, y - 38, '', 18, HEX.oro).setDepth(21);
     this.pInfo = texto(this, 92, y - 14, '', 13, HEX.tenue).setDepth(21);

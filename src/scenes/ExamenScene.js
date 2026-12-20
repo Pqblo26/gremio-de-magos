@@ -3,7 +3,7 @@
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { texto, boton, COL, HEX } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica } from '../core/sonido.js';
@@ -198,7 +198,7 @@ export class ExamenScene extends Phaser.Scene {
 
     // Panel derecho: formación y rival
     const px = 740;
-    this.add2(this.add.rectangle(px + 250, 420, 500, 560, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.add2(panel(this, px + 250, 420, 500, 560, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, px + 20, 156, 'Formación', 20, HEX.oro));
     Object.keys(DATA.formaciones).forEach((f, i) => {
       const b = boton(this, px + 75 + i * 116, 204, 104, 40, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 16 });

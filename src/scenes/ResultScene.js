@@ -1,6 +1,6 @@
 // Resultado de la batalla.
 import Phaser from 'phaser';
-import { texto, boton, HEX, COL } from '../core/ui.js';
+import { texto, boton, HEX, COL, panel } from '../core/ui.js';
 import { musica, sfx } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
 
@@ -19,7 +19,7 @@ export class ResultScene extends Phaser.Scene {
     texto(this, 640, 120, titulo, 64, gana === 'R' ? HEX.mal : HEX.oro).setOrigin(0.5);
     texto(this, 640, 190, `Por ${d.rondas !== undefined && d.fin.motivo === 'tiempo' ? 'fin de las rondas' : MOTIVO[d.fin.motivo] || d.fin.motivo}`, 22, HEX.tenue).setOrigin(0.5);
 
-    this.add.rectangle(640, 360, 700, 200, COL.panel, 0.95).setStrokeStyle(2, COL.borde);
+    panel(this, 640, 360, 700, 200, COL.panel, COL.borde, 0.95);
     const filas = [
       ['', d.nombres.L, d.nombres.R],
       ['Fuera de combate', d.stats.L.kos, d.stats.R.kos],

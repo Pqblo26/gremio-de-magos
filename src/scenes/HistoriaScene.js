@@ -3,7 +3,7 @@
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { texto, boton, COL, HEX } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
@@ -84,7 +84,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.menuLateral();
     ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), despensa: () => this.pDespensa() })[this.tab]();
     if (this.aviso) {
-      this.add2(this.add.rectangle(750, 690, 1000, 40, 0x2a3a2a, 0.95).setStrokeStyle(2, COL.vida));
+      this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
     }
   }
@@ -207,7 +207,7 @@ export class HistoriaScene extends Phaser.Scene {
     // Próxima batalla
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
-    this.add2(this.add.rectangle(x + 250, 290, 500, 220, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.add2(panel(this, x + 250, 290, 500, 220, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, x + 20, 194, 'Próxima batalla', 20, HEX.oro));
     this.add2(texto(this, x + 20, 226, `${local ? 'En casa' : 'Fuera'} contra ${g.nombre}`, 22, '#ff9c9c'));
     this.add2(texto(this, x + 20, 258, `Media rival ${medR} · formación ${g.formacion}${local && nivel(e.aldea, 'murallas') ? ` · tus murallas: sello +${8 * nivel(e.aldea, 'murallas')} %` : ''}`, 16, HEX.tenue));
@@ -217,7 +217,7 @@ export class HistoriaScene extends Phaser.Scene {
 
     // Entrenamiento
     const ex = x + 540;
-    this.add2(this.add.rectangle(ex + 230, 290, 460, 220, COL.panel, 0.92).setStrokeStyle(2, COL.borde));
+    this.add2(panel(this, ex + 230, 290, 460, 220, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, ex + 20, 194, 'Entrenamiento de la jornada', 20, HEX.oro));
     if (e.entrenado) {
       this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
@@ -286,7 +286,7 @@ export class HistoriaScene extends Phaser.Scene {
     EDIFICIOS.forEach((b, i) => {
       const y = 130 + i * 90;
       const n = nivel(a, b.id);
-      this.add2(this.add.rectangle(bx + 190, y + 40, 380, 82, COL.panel, 0.95).setStrokeStyle(2, n ? COL.borde : 0x2a3160));
+      this.add2(panel(this, bx + 190, y + 40, 380, 82, COL.panel, n ? COL.borde : 0x2a3160, 0.95));
       this.add2(texto(this, bx + 12, y + 6, b.nombre, 17, n ? HEX.oro : HEX.tinta));
       this.add2(texto(this, bx + 368, y + 8, n ? `${'★'.repeat(n)}${'☆'.repeat(Math.max(0, nivelMaximo(a) - n))}` : 'En ruinas', 13, n ? HEX.oro : HEX.tenue).setOrigin(1, 0));
       this.add2(texto(this, bx + 12, y + 30, n ? efecto(b.id, n) : b.desc, 13, n ? HEX.tinta : HEX.tenue, { wordWrap: { width: 236 } }));
@@ -443,7 +443,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 136, `Comidas y pociones que mejoran para siempre una estadística.${nivel(e.aldea, 'iglesia') ? ` La iglesia te hace un ${8 * nivel(e.aldea, 'iglesia')} % de descuento.` : ''}`, 17, HEX.tenue));
     DATA.liga.comidas.forEach((c, i) => {
       const y = 200 + i * 80;
-      this.add2(this.add.rectangle(x + 380, y + 20, 760, 68, COL.panel2, 0.95).setStrokeStyle(2, COL.borde));
+      this.add2(panel(this, x + 380, y + 20, 760, 68, COL.panel2, COL.borde, 0.95));
       this.add2(texto(this, x + 20, y, c.nombre, 20, HEX.oro));
       this.add2(texto(this, x + 20, y + 28, c.desc, 15, HEX.tenue));
       const precio = this.precioComida(c);
