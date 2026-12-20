@@ -17,7 +17,9 @@ export function cargarSprites(scene) {
  */
 export function ilustracionDe(scene, id) {
   const carta = DATA.personajes[id];
-  for (const k of [`ilu_${id}`, carta && `ilu_${carta.base}`]) {
+  // Las variantes y collabs solo usan su propia ilustración: la de la base lleva otra ropa.
+  const deLaBase = carta && (carta.origen || 'obra') === 'obra';
+  for (const k of [`ilu_${id}`, deLaBase && `ilu_${carta.base}`]) {
     if (k && scene.textures.exists(k)) return k;
   }
   return null;

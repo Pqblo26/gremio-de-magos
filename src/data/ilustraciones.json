@@ -1,3 +1,10 @@
 {
-  "_nota": "Ilustración principal de cada personaje (pixel art a escala normal): la que se ve al abrir carruajes, en los banners, en la ficha y en la colección. En combate se usan los sprites chibi de sprites.json. Clave = id de la carta o id base; ruta dentro de public/. Mientras no haya archivo, el juego usa el sprite. Ejemplo: \"frieren\": \"assets/ilustraciones/frieren.png\""
+  "_nota": "Ilustración principal de cada personaje (pixel art a escala normal): la que se ve al abrir carruajes, en los banners, en la ficha y en la colección. En combate se usan los sprites chibi de sprites.json. Clave = id de la carta o id base; ruta dentro de public/. Mientras no haya archivo, el juego usa el sprite. Ejemplo: \"frieren\": \"assets/ilustraciones/frieren.png\"",
+  "frieren": "assets/ilustraciones/frieren.png",
+  "fern": "assets/ilustraciones/fern.png",
+  "stark": "assets/ilustraciones/stark.png",
+  "himmel": "assets/ilustraciones/himmel.png",
+  "heiter": "assets/ilustraciones/heiter.png",
+  "ubel": "assets/ilustraciones/ubel.png",
+  "eisen": "assets/ilustraciones/eisen.png"
 }
