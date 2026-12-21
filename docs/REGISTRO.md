@@ -61,3 +61,7 @@ Cierre de pruebas de bd01dd2 · [Resultados](https://github.com/Pqblo26/gremio-d
 - Equilibrio · Prima anual máxima de 500 de oro y Copa de 680. El semanal concede hasta 75 cristales por semana local. Obras y encargos aceleran la economía. La búsqueda permite fichar leyendas por 3600 de oro con posada de nivel 3. Valorar en pruebas humanas antes de retocar. No se han abierto banners ni cambiado niveles de rivales del Examen.
 - Pablo pidió detener el trabajo tras el Aula para organizar la posible incorporación de dos personas más. Sin ramas adicionales, invitaciones, fusión o publicación. Sin nueva música ni ilustraciones.
 - [Pruebas del último cambio jugable ff39f25](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50915892861) · Compilación, 25 pruebas de Node, Chrome, arranque sin red y simulaciones superados. Las victorias de Viaje y Examen se inyectan para comprobar progresión. Falta revisión manual y de equilibrio.
+
+## Preparación de tres relevos
+
+Desde 571d718. [Traspaso maestro](EQUIPO.md) y [turnos](TURNOS.md). V01 y E01 son propuestas iniciales para Viaje y Examen. Integración supervisada por Pablo en codex/desarrollo. Sin cambios jugables, de equilibrio ni guardado.
