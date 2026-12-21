@@ -48,3 +48,16 @@
 **Avanzar en el desarrollo jugable. Dejar las correcciones de fallos para el final.** Esta instrucción sustituye el próximo paso de revisión indicado arriba. Mantener las comprobaciones automáticas normales. No dedicar la sesión a auditorías, pruebas de equilibrio ni retoques de errores existentes. Propuesta de primer hito jugable: ampliar la gestión de la aldea y las decisiones de temporada en Historia. Consultar antes de cambios estructurales. Mantener plantilla ilimitada, ilustraciones 512 × 512 y música en pausa.
 
 Cierre de pruebas de bd01dd2 · [Resultados](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50868324879). Victorias sobre 50 en formación 2-2-1 con niveles rivales 2 / 1 / 0. Frieren 20 / 36 / 46, Fern 2 / 12 / 25, Stark 7 / 10 / 27. Solo simulación, sin modificar la dificultad. Retomar el ajuste en la fase final.
+
+## 21 de diciembre de 2026 · Desarrollo jugable y pausa para organizar el equipo
+
+[Informe completo para Claude](INFORME_CLAUDE.md) · [Guía de coordinación](EQUIPO.md) · [Formato de animaciones](ANIMACIONES.md)
+
+- Historia · 7f69dd3, 5b96fc8, 2ceef8a, 63109db, 2bb83f4 y ffad7c0. Encargos de suplentes, preparación de rivales, objetivos y palmarés, carreras y escuela, escudos, obras públicas.
+- Competición · 319f17a, 58a8b22, 3bd27b5, 3f9d0f0 y dacd75d. Copa, calendario, amistosos, informes individuales, distinciones y órdenes automáticas.
+- Plantilla · c7b45bc, 674d729, f14a9cc y 7c1eeab. Posada, álbum de vínculos, equipos guardados y agenda.
+- Otros modos · 94a0d7c, a5f1f14, 07b478f, 59f3d6b, 3b6fa27 y ff39f25. Desafío semanal, correo de Viaje, pergaminos del Examen, Torre sin fin, duelos locales o contra la IA y Aula.
+- Soporte · 0cfb685 prepara hojas de 64 px sin integrar arte. 6c0150f amplía las comprobaciones a propuestas hacia codex/desarrollo. 7fde2f6, 9a9e646 y ce3c791 ajustan los tests de Vite, las etiquetas y la duración de las animaciones en Chrome.
+- Equilibrio · Prima anual máxima de 500 de oro y Copa de 680. El semanal concede hasta 75 cristales por semana local. Obras y encargos aceleran la economía. La búsqueda permite fichar leyendas por 3600 de oro con posada de nivel 3. Valorar en pruebas humanas antes de retocar. No se han abierto banners ni cambiado niveles de rivales del Examen.
+- Pablo pidió detener el trabajo tras el Aula para organizar la posible incorporación de dos personas más. Sin ramas adicionales, invitaciones, fusión o publicación. Sin nueva música ni ilustraciones.
+- [Pruebas del último cambio jugable ff39f25](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50915892861) · Compilación, 25 pruebas de Node, Chrome, arranque sin red y simulaciones superados. Las victorias de Viaje y Examen se inyectan para comprobar progresión. Falta revisión manual y de equilibrio.
