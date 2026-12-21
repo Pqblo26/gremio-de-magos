@@ -53,7 +53,7 @@ try {
       const inicio = Date.now();
       const revisar = () => {
         const g = window.__gremio;
-        if (g?.scene.isActive('Title')) return fin(g.textures.exists('png_frieren') &&
+        if (g?.scene.getScenes(true).some(s => s.scene.key === 'Title')) return fin(g.textures.exists('png_frieren') &&
           JSON.parse(localStorage.getItem('gremio_historia')).temporada === 2);
         if (Date.now() - inicio > 25000) return fin(false);
         setTimeout(revisar, 100);

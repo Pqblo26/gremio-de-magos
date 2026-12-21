@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
   const tarea = (async () => {
     const almacen = await caches.open(cache).catch(() => null);
     if (basicos.has(req.url) && !portada && req.url !== inicio) {
-      const copia = await almacen?.match(req);
+      const copia = await almacen?.match(req, { ignoreVary: true });
       if (copia) return copia;
     }
     try {
@@ -48,9 +48,9 @@ self.addEventListener('fetch', e => {
         }
         return respuesta;
       }
-      return (await almacen?.match(portada ? inicio : req)) || respuesta;
+      return (await almacen?.match(portada ? inicio : req, { ignoreVary: true })) || respuesta;
     } catch {
-      return (await almacen?.match(portada ? inicio : req)) || Response.error();
+      return (await almacen?.match(portada ? inicio : req, { ignoreVary: true })) || Response.error();
     }
   })();
   e.respondWith(tarea);
