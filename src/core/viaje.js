@@ -250,7 +250,13 @@ export function precioRecluta(id) {
   return { bronce: 60, plata: 120, oro: 220, leyenda: 400 }[DATA.personajes[id].rareza] || 100;
 }
 
-export function avanzar(e) {
+export function avanzar(e, jefeVencido = false) {
+  // Prepararse en la última parada consume años, pero no sustituye al combate.
+  if (e.etapa === ETAPAS_POR_ERA - 1 && !jefeVencido) {
+    e.fase = 'mapa';
+    e.viajando = null;
+    return;
+  }
   const de = e.era * ETAPAS_POR_ERA + e.etapa;
   e.etapa++;
   if (e.etapa >= ETAPAS_POR_ERA) { e.etapa = 0; e.era++; }

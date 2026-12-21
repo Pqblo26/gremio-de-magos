@@ -125,7 +125,7 @@ export class ViajeScene extends Phaser.Scene {
     this.cabecera(`${era.nombre}`, `${era.desc}`);
     this.add2(texto(this, 40, 96, `Año ${e.anos}  ·  Oro ${e.oro}  ·  Intentos ${'♥'.repeat(e.intentos)}${'♡'.repeat(INTENTOS - e.intentos)}  ·  Recuerdos ${e.recuerdos.length}`, 18, HEX.tinta));
     this.recorrido(780, 108);
-    this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Os espera el jefe de la era. Podéis prepararos antes, pero el tiempo corre.' : '¿Por dónde seguís?', 18, HEX.oro));
+    this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
     this.add2(boton(this, 1150, 418, 220, 40, 'Ordenar el grupo', () => { e.fase = 'grupo'; this.mostrar(); }, { size: 15 }));
@@ -356,6 +356,12 @@ export class ViajeScene extends Phaser.Scene {
   pantallaRuinas() {
     const e = this.e;
     this.cabecera('Ruinas antiguas', 'Entre los escombros hay un grimorio. Solo os da tiempo a estudiar una página.');
+    if (!e.grimorio.some(g => e.grupo.some(m => m.id === g.id))) {
+      // Si se retiraron todos al llegar, salimos al mapa para que se active el reclutamiento.
+      this.add2(boton(this, 640, 290, 360, 56, 'Salir de las ruinas', () => {
+        avanzar(e); guardar(e); this.mostrar();
+      }));
+    }
     e.grimorio.forEach((g, i) => {
       if (!e.grupo.some((m) => m.id === g.id)) return;
       this.add2(tarjeta(this, 240 + i * 400, 270, 360, 200, g.id, {
@@ -398,7 +404,7 @@ export class ViajeScene extends Phaser.Scene {
       frases.push(jefe ? `¡Habéis vencido a ${ERAS[e.era].jefe.nombre}! +${oro} de oro y +${cr} cristales.` : `Victoria. +${oro} de oro y +${cr} cristales.`);
       frases.push(...subirXp(e, e.titulares, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
       frases.push(...pasarAnos(e, o.anos));
-      avanzar(e);
+      avanzar(e, jefe);
       if (e.fase === 'fin' && e.ganado) { e.cristales += ganarCristales(CRISTALES.viajeCompleto); frases.push(`Por llegar a Aureole: +${CRISTALES.viajeCompleto} cristales.`); }
     } else {
       e.intentos--;

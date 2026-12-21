@@ -62,3 +62,24 @@ test('Cada carta acaba una batalla automática sin valores inválidos', () => {
     assert.ok(['L','R','empate'].includes(b.fin?.ganador), id);
   }
 });
+
+test('Prepararse no salta al jefe de ninguna era, ni siquiera en Aureole', async () => {
+  const { viajeNuevo, avanzar, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
+  const e = viajeNuevo('frieren_inicio');
+  for (let era = 0; era < ERAS.length; era++) {
+    for (let i = 1; i < ETAPAS_POR_ERA; i++) avanzar(e);
+    const jefe = e.opciones[0];
+    assert.equal(jefe.tipo, 'jefe');
+    for (const fase of ['pueblo', 'mapa']) {
+      e.fase = fase;
+      avanzar(e);
+      assert.equal(e.fase, 'mapa');
+      assert.equal(e.era, era);
+      assert.equal(e.opciones[0], jefe);
+      assert.ok(!e.ganado);
+    }
+    avanzar(e, true);
+    assert.equal(e.era, era + 1);
+  }
+  assert.ok(e.ganado);
+});
