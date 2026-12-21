@@ -4,16 +4,19 @@ import { completarTitulares, pasarAnos, subirXp, INTENTOS, nivelEdad, modsGrupo,
 
 const ruta = ['fragua', 'escuela', 'muralla', 'refugio'];
 
-export function encuentro(e) {
-  return pueblos[ruta[e.era]];
+export function encuentro(e, era = e.era) {
+  return pueblos[ruta[era]];
 }
 
-export function decisionPueblo(e) {
+export function decisionPueblo(e, era = e.era) {
   // La primera versión de V01 ofrecía la fragua en las cuatro eras.
-  const anterior = e.fragua?.[e.era];
-  if (anterior != null) return { opcion: pueblos.fragua.opciones[anterior] };
-  const registro = e.pueblos?.[e.era];
-  if (registro) return { opcion: encuentro(e).opciones[registro.indice], id: registro.id };
+  const anterior = e.fragua?.[era];
+  if (anterior != null) return { lugar: pueblos.fragua, opcion: pueblos.fragua.opciones[anterior] };
+  const registro = e.pueblos?.[era];
+  if (registro) {
+    const lugar = encuentro(e, era);
+    return { lugar, opcion: lugar.opciones[registro.indice], id: registro.id, ano: registro.ano };
+  }
 }
 
 export function efectoPueblo(o) {
@@ -64,7 +67,8 @@ export function elegirPueblo(e, indice, id) {
   }
   completarTitulares(e);
   e.pueblos ??= {};
-  e.pueblos[e.era] = o.individual ? { indice, id } : { indice };
+  e.pueblos[e.era] = { indice, ano: e.anos };
+  if (o.individual) e.pueblos[e.era].id = id;
   const bajas = e.retirados.slice(retirados).map(r => DATA.personajes[r.id].nombre);
   const aviso = bajas.length ? ' · Retiros: ' + bajas.join(', ') : '';
   e.aviso = o.nombre + ' · ' + efectoPueblo(o) + aviso;

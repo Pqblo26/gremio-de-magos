@@ -6,6 +6,7 @@ import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
 import { encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
+import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
 import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
@@ -129,6 +130,7 @@ export class ViajeScene extends Phaser.Scene {
     this.cabecera(`${era.nombre}`, `${era.desc}`);
     this.add2(texto(this, 40, 96, `Año ${e.anos}  ·  Oro ${e.oro}  ·  Intentos ${'♥'.repeat(e.intentos)}${'♡'.repeat(INTENTOS - e.intentos)}  ·  Recuerdos ${e.recuerdos.length}`, 18, HEX.tinta));
     this.recorrido(780, 108);
+    this.add2(boton(this, 765, 36, 180, 40, 'Pueblos', () => mostrarPueblos(this), { size: 16 }));
     this.add2(boton(this, 977, 36, 210, 40, e.cartas?.[e.era] ? 'Leer el diario' : 'Carta del norte', () => {
       e.fase = 'cartas'; this.mostrar();
     }, { size: 16, fill: e.cartas?.[e.era] ? COL.panel2 : 0x3a3218 }));
@@ -511,6 +513,7 @@ export class ViajeScene extends Phaser.Scene {
       this.add2(texto(this, x, y + 58, `${t.edad} años · ${t.nota}`, 12, HEX.tenue).setOrigin(0.5, 0));
     });
     if (e.aviso) this.add2(texto(this, 640, 600, e.aviso, 14, HEX.tenue, { align: 'center', wordWrap: { width: 1100 } }).setOrigin(0.5));
+    this.add2(boton(this, 1018, 668, 276, 52, 'Pueblos', () => mostrarPueblos(this)));
     if (e.cartas) this.add2(boton(this, 262, 668, 276, 52, 'Leer el diario', () => { this.leerCartas = true; this.mostrar(); }));
     this.add2(boton(this, 640, 668, 300, 52, 'Nuevo viaje', () => { localStorage.removeItem(CLAVE_VIAJE); this.e = null; this.mostrar(); }, { size: 20, fill: 0x3a3218 }));
     this.add2(boton(this, 1180, 36, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));

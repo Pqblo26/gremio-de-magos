@@ -152,3 +152,17 @@ test('El maná previsto incluye el recuerdo de la retaguardia que se retira ese 
   assert.ok(elegirPueblo(e, 1));
   assert.equal(e.grupo[0].extra.mana + e.recuerdos[0].extra.mana, 11);
 });
+
+test('El historial combina la fragua antigua con encargos nuevos sin reabrir premios al final', () => {
+  const e = { ...pueblo(), era: 2, anos: 12, fragua: { 1: 1 } };
+  assert.ok(elegirPueblo(e, 0, 'fern_inicio'));
+  e.fase = 'fin';
+  e.era = 4;
+  const antes = structuredClone(e);
+  assert.equal(decisionPueblo(e, 0), undefined);
+  assert.equal(decisionPueblo(e, 1).lugar.titulo, 'La fragua del pueblo');
+  assert.equal(decisionPueblo(e, 2).ano, 12);
+  assert.equal(decisionPueblo(e, 2).id, 'fern_inicio');
+  assert.equal(elegirPueblo(e, 0), false);
+  assert.deepEqual(e, antes);
+});
