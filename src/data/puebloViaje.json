@@ -1,0 +1,9 @@
+{
+  "_nota": "Una ayuda por era. El año de visita se paga aparte. La defensa solo mejora al grupo presente.",
+  "titulo": "La fragua del pueblo",
+  "texto": "La herrera prepara la caravana de invierno. Puede reforzar vuestras armaduras o contrataros para escoltar los carros.",
+  "opciones": [
+    { "nombre": "Reforzar armaduras", "oro": -60, "defensa": 1, "anos": 0 },
+    { "nombre": "Escoltar los carros", "oro": 40, "defensa": 0, "anos": 1 }
+  ]
+}
