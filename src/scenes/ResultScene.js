@@ -75,7 +75,7 @@ export class ResultScene extends Phaser.Scene {
   escena(d, gana) {
     const rival = d.cfg.rival;
     const propio = d.cfg.modo === 'historia';
-    this.add.image(200, 310, escudo(this, d.nombres.L, propio ? COLOR_PROPIO : '#3f5fc0', { propio })).setScale(5);
+    this.add.image(200, 310, escudo(this, d.nombres.L, propio ? d.cfg.blason?.color || COLOR_PROPIO : '#3f5fc0', { propio, simbolo: d.cfg.blason?.simbolo })).setScale(5);
     this.add.image(1080, 310, escudo(this, d.nombres.R, rival?.color || '#8a8f9c')).setScale(5);
     const grupo = (ids, lado) => {
       (ids || []).slice(0, 5).forEach((id, i) => {

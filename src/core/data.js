@@ -19,6 +19,7 @@ import cartasViaje from '../data/cartasViaje.json';
 import pergaminos from '../data/pergaminos.json';
 import mentoria from '../data/mentoria.json';
 import torre from '../data/torre.json';
+import blason from '../data/blason.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
 
@@ -43,6 +44,7 @@ export const DATA = {
   pergaminos,
   mentoria,
   torre,
+  blason,
 };
 
 /** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */

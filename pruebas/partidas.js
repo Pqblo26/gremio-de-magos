@@ -37,6 +37,10 @@ export async function probarPartidas() {
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
+  pulsar(h,'Escudo');
+  pulsar(h,'Luna');
+  pulsar(h,'Guardar escudo');
+  comprobar(h.e.blason.simbolo === 'luna','Escudo personalizado');
   pulsar(h,'Temporada');
   pulsar(h,'Elegir Cazadores');
   pulsar(h,'Encargos');
@@ -80,6 +84,7 @@ export async function probarPartidas() {
   await esperar(() => escena('TurnBattle'), 'combate de liga');
   // Conservar el motor y los eventos visuales, quitando solo las pausas de los turnos.
   const combate = escena('TurnBattle');
+  comprobar(combate.cfg.blason.simbolo === 'luna','El combate no muestra el escudo del gremio');
   comprobar(combate.b.bonus.L.sello === 1.2, 'Sello de Bastión');
   combate.tw = combate.esperar = async () => {};
   await esperar(() => escena('Result'), 'resultado simulado');

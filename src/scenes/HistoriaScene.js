@@ -25,6 +25,7 @@ import { mostrarEstrategia } from '../core/estrategia.js';
 import { mostrarTemporada } from '../core/palmares.js';
 import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
+import { mostrarBlason } from '../core/heraldica.js';
 import { archivar, objetivo, progreso } from '../core/temporada.js';
 import { prepararPartido, planActual } from '../core/planes.js';
 import { resolverBatalla } from '../battle/TurnBattle.js';
@@ -132,7 +133,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -283,6 +284,9 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const x = 250;
     this.add2(texto(this, x, 90, 'Sede del gremio', 30, HEX.oro));
+    this.add2(boton(this, x + 625, 111, 214, 38, 'Escudo', () => {
+      this.muestra = null; this.tab = 'blason'; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
     this.add2(boton(this, x + 880, 111, 240, 38, 'Trayectorias', () => {
       this.tab = 'escuela'; this.paginas.escuela = 0; this.aviso = null; this.mostrar();
     }, { size: 16 }));
@@ -299,11 +303,11 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(panel(this, x + 250, 300, 500, 240, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, x + 20, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
     const lado = (cx, nombre, color, propio, media) => {
-      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio })).setScale(4));
+      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
       this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 190 } }).setOrigin(0.5, 0));
       this.add2(texto(this, cx, 330, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
     };
-    lado(x + 110, e.nombre, COLOR_PROPIO, true, medL);
+    lado(x + 110, e.nombre, e.blason?.color || COLOR_PROPIO, true, medL);
     lado(x + 390, g.nombre, g.color, false, medR);
     this.add2(texto(this, x + 250, 236, 'VS', 34, HEX.tinta).setOrigin(0.5));
     this.add2(texto(this, x + 250, 272, local ? 'En casa' : 'Fuera', 15, local ? HEX.vida : HEX.hielo).setOrigin(0.5));
@@ -578,7 +582,7 @@ export class HistoriaScene extends Phaser.Scene {
       const vals = [`${k + 1}`, this.nombreGremio(f.i), f.pj, f.g, f.e, f.p, `${f.kf}-${f.kc}`, f.kf - f.kc, f.pts];
       vals.forEach((v, j) => this.add2(texto(this, x + cols[j][1] + (j === 1 ? 26 : 0), y, String(v), 15, j === 0 ? col : yo ? HEX.oro : HEX.tinta)));
       const gr = yo ? null : this.e.gremios[f.i - 1];
-      this.add2(this.add.image(x + 60, y + 10, escudo(this, this.nombreGremio(f.i), yo ? COLOR_PROPIO : gr.color, { propio: yo })).setScale(1.4));
+      this.add2(this.add.image(x + 60, y + 10, escudo(this, this.nombreGremio(f.i), yo ? this.e.blason?.color || COLOR_PROPIO : gr.color, { propio: yo, simbolo: yo ? this.e.blason?.simbolo : undefined })).setScale(1.4));
     });
     const e = this.e;
     const cx = x + 912;
@@ -957,7 +961,7 @@ export class HistoriaScene extends Phaser.Scene {
     guardar(e);
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id) && !ausente(e, id)).slice(0, 3);
     this.scene.start('TurnBattle', {
-      modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
+      modo: 'historia', simular, blason: e.blason, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
       banquillo, rival: g, ...prepararPartido(e, local),
       arena: { fase: local ? e.aldea.fase : 3 },
     });
@@ -1041,14 +1045,14 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, 160, 313, objetivo(e).unidad + ' · ' + valor, 16).setOrigin(0.5));
     this.add2(texto(this, 160, 366, 'Prima  +' + prima + ' oro', 19, HEX.vida).setOrigin(0.5));
     // Podio con los escudos de los tres primeros
-    const colorDe = (i) => (i === 0 ? COLOR_PROPIO : this.e.gremios[i - 1].color);
+    const colorDe = (i) => (i === 0 ? e.blason?.color || COLOR_PROPIO : this.e.gremios[i - 1].color);
     [[1, 470, 104, 0xc8d0e0], [0, 640, 140, 0xe8bd5e], [2, 810, 80, 0xc08a5a]].forEach(([k, cx, alto, col]) => {
       const f = cl[k];
       const top = 450 - alto;
       const gg = this.add2(this.add.graphics());
       marco(gg, cx - 78, top, 156, alto + 2, 0x3a3f5a, col);
       this.add2(texto(this, cx, top + 14, `${k + 1}.º`, 26, HEX.tinta).setOrigin(0.5, 0));
-      const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0 })).setOrigin(0.5, 1).setScale(5));
+      const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setOrigin(0.5, 1).setScale(5));
       if (k === 0) this.animSede.push(this.tweens.add({ targets: esc, y: top - 14, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
       this.add2(texto(this, cx, top - 130, this.nombreGremio(f.i), 15, f.i === 0 ? HEX.oro : HEX.tinta, { align: 'center', wordWrap: { width: 160 }, stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 1));
       this.add2(texto(this, cx, top + 46, `${f.pts} pts`, 15, HEX.tenue).setOrigin(0.5, 0));
@@ -1059,7 +1063,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (pos > 8) resto.push([cl[pos - 1], pos - 1]);
     resto.forEach(([f, k], j) => {
       const y = 256 + j * 30;
-      this.add2(this.add.image(1024, y + 10, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0 })).setScale(1.3));
+      this.add2(this.add.image(1024, y + 10, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setScale(1.3));
       this.add2(texto(this, 1044, y, `${k + 1}. ${this.nombreGremio(f.i)}`, 14, f.i === 0 ? HEX.oro : HEX.tinta, { fixedWidth: 190 }));
     });
     this.add2(texto(this, 640, 476, 'Pasa un año. Los rivales se refuerzan y empieza una nueva temporada.', 16, HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));

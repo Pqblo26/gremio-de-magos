@@ -268,6 +268,19 @@ test('Torre: guardianes, intentos, rutas, bonificaciones y botín de una sola el
   }
 });
 
+test('Insignias de Historia y de otros modos a partir del palmarés local', async () => {
+  const { insignias, personalizar } = await vite.ssrLoadModule('/src/core/insignias.js');
+  const e = { tabla:[{g:2}], aldea:{fase:0} };
+  assert.equal(insignias(e,()=>({})).length,4);
+  assert.ok(!personalizar(e,'corona',DATA.blason.colores[0]));
+  e.historial = [{g:12,puesto:1}];
+  e.encargos = {completados:5}; e.aldea.fase = 2;
+  const datos = { gremio_torre:{ record:5 }, gremio_viaje_record:{anos:42},
+    gremio_examen_record:{pruebas:5}, gremio_semanal:{1:{ganado:true}} };
+  assert.equal(insignias(e,k=>datos[k]).length,12);
+  assert.ok(personalizar(e,'corona',DATA.blason.colores[0]));
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };
