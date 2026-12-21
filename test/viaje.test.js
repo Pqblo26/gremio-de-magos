@@ -6,7 +6,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, wa
 after(() => vite.close());
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ofertasPorRol, pool, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
-const { formarRelevo, planRelevo, elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
+const { avisoMejora, formarRelevo, planRelevo, elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
@@ -265,4 +265,10 @@ test('El relevo comprueba rol, nivel, fase y saldo al pagar', () => {
   assert.ok(formarRelevo(e, 'fern_inicio', 1));
   assert.equal(e.grupo[0].nivel, 2);
   assert.equal(e.oro, 0);
+});
+
+test('El aviso de mejora distingue el último año de Stark, enanos y elfos', () => {
+  assert.match(avisoMejora({ id: 'stark_inicio', edad: 67 }), /Retiro en 1 año ·/);
+  assert.match(avisoMejora({ id: 'eisen', edad: 318 }), /Retiro en 2 años/);
+  assert.equal(avisoMejora(nuevoMiembro('frieren_inicio')), '');
 });

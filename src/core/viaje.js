@@ -77,10 +77,15 @@ export function nivelEdad(m) {
   return -Math.min(4, 1 + Math.floor((m.edad - v.declive) / 6));
 }
 
+export function anosHastaRetiro(m) {
+  const vida = VIDA[especie(m.id)];
+  return vida ? Math.max(0, vida.retiro - m.edad) : Infinity;
+}
+
 export function etapaVital(m) {
   const v = VIDA[especie(m.id)];
   if (!v) return { texto: especie(m.id) === 'elfo' ? 'Elfa: el tiempo no le pesa' : 'No envejece', color: '#9fd0f0' };
-  if (m.edad >= v.retiro - 5) return { texto: `Se retirará pronto (${v.retiro} años)`, color: '#ee6b6b' };
+  if (anosHastaRetiro(m) <= 5) return { texto: `Se retirará pronto (${v.retiro} años)`, color: '#ee6b6b' };
   if (m.edad >= v.declive) return { texto: 'Veterano: rinde menos', color: '#f6e27a' };
   if (m.edad < 20) return { texto: 'Joven', color: '#5fcf8a' };
   return { texto: 'En plenitud', color: '#5fcf8a' };

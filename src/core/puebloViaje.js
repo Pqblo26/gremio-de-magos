@@ -1,6 +1,6 @@
 import { DATA } from './data.js';
 import pueblos from '../data/puebloViaje.json';
-import { completarTitulares, pasarAnos, subirXp, INTENTOS, nivelEdad, modsGrupo, extraRecuerdos } from './viaje.js';
+import { anosHastaRetiro, completarTitulares, pasarAnos, subirXp, INTENTOS, nivelEdad, modsGrupo, extraRecuerdos } from './viaje.js';
 
 const ruta = ['fragua', 'escuela', 'muralla', 'refugio'];
 
@@ -113,4 +113,10 @@ export function formarRelevo(e, id, niveles) {
   e.relevos[e.era] = { id, guia: plan.guia, niveles, coste, ano: e.anos };
   e.aviso = `${DATA.personajes[id].nombre} alcanza el nivel ${miembro.nivel} con las notas de ${DATA.personajes[plan.guia].nombre}. −${coste} de oro.`;
   return true;
+}
+
+export function avisoMejora(m) {
+  const anos = anosHastaRetiro(m);
+  if (!Number.isFinite(anos)) return '';
+  return `Retiro en ${anos} ${anos === 1 ? 'año' : 'años'} · La mejora se pierde al retirarse.`;
 }

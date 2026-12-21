@@ -6,7 +6,7 @@ import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
 import { mostrarRelevos } from '../core/relevosViaje.js';
-import { relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
+import { avisoMejora, relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
 import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
@@ -18,7 +18,7 @@ import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoAre
 import {
   CLAVE_VIAJE, CLAVE_RECORD_VIAJE, INICIALES, MAX_GRUPO, ETAPAS_POR_ERA, INTENTOS, ERAS, TIPOS,
   viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, subirXp, ofertasGrimorio, precioRecluta,
-  avanzar, completarTitulares, modsGrupo, formacionPara, etapaVital, nivelEdad, especie, extraRecuerdos,
+  avanzar, completarTitulares, modsGrupo, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
 } from '../core/viaje.js';
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE_VIAJE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -420,7 +420,9 @@ export class ViajeScene extends Phaser.Scene {
         const bajas = riesgos.filter(r => r.retiro).length;
         resumen += ` · Retiros: ${bajas} · Quedan ${e.grupo.length - bajas} en el grupo`;
       }
-      centrar(630, 388, resumen, 16, HEX.oro, 590);
+      const retiro = miembro && avisoMejora(miembro);
+      centrar(630, retiro ? 372 : 388, resumen, 16, HEX.oro, 590);
+      if (retiro) centrar(630, 401, retiro, 15, anosHastaRetiro(miembro) <= 5 ? HEX.mal : HEX.tenue, 590);
       this.add2(boton(this, 1090, 387, 280, 42, 'Confirmar', () => confirmar(indice, id)).setActivo(!seleccion.individual || !!miembro));
     } else {
       const aviso = tiempo ? `«${tiempo.nombre}» hace pasar otro año. Abajo se indican los retiros y el declive.` : 'Elige una opción para ver sus efectos antes de confirmar.';

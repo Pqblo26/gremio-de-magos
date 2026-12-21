@@ -1,6 +1,7 @@
 import { DATA } from './data.js';
 import { boton, panel, texto, HEX, COL } from './ui.js';
-import { formarRelevo, planRelevo, relevo } from './puebloViaje.js';
+import { anosHastaRetiro } from './viaje.js';
+import { avisoMejora, formarRelevo, planRelevo, relevo } from './puebloViaje.js';
 
 export function mostrarRelevos(s, guardar, id = null) {
   const e = s.e;
@@ -11,7 +12,10 @@ export function mostrarRelevos(s, guardar, id = null) {
     s.add2(texto(s, x, y, t, 16, color, { align: 'center', wordWrap: { width: ancho } }).setOrigin(0.5));
   s.add2(panel(s, 640, 156, 1180, 100, COL.panel, COL.oro));
   linea(640, 137, relevo.texto, HEX.tinta);
-  linea(640, 174, 'Conservas la experiencia, los recuerdos y la decisión del encuentro.', HEX.hielo);
+  const miembro = e.grupo.find(m => m.id === id);
+  const retiro = miembro && avisoMejora(miembro);
+  linea(640, 174, retiro || 'Conservas la experiencia, los recuerdos y la decisión del encuentro.',
+    retiro && anosHastaRetiro(miembro) <= 5 ? HEX.mal : HEX.hielo);
   e.grupo.forEach((m, i) => {
     const x = 50 + (i % 4) * 300, y = 230 + Math.floor(i / 4) * 134;
     const oferta = planRelevo(e, m.id);
