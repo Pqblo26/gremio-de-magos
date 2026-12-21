@@ -1,4 +1,5 @@
 import { DATA } from './data.js';
+import { resumenCopa } from './copa.js';
 
 // El primer objetivo cubre partidas antiguas y a quien prefiera ir directo a jugar.
 export const objetivo = e => DATA.objetivos.find(o => o.id === e.objetivo) || DATA.objetivos[0];
@@ -17,12 +18,13 @@ export function progreso(e,o = objetivo(e)) {
 export function archivar(e,puesto,campeon) {
   if (!e.finTemporada || e.historial?.[0]?.temporada === e.temporada) return false;
   const { pts,g,p,e:empates,kf,kc } = e.tabla[0];
-  const registro = { temporada:e.temporada, puesto, campeon, pts, g, p, empates, kf, kc,
+  const registro = { temporada:e.temporada, copa:resumenCopa(e), puesto, campeon, pts, g, p, empates, kf, kc,
     objetivo:objetivo(e).nombre, ...progreso(e), servicios:e.servicios || 0 };
   e.historial ??= [];
   e.historial.unshift(registro);
   e.oro += registro.prima;
   delete e.objetivo;
+  delete e.copa;
   delete e.servicios;
   return registro;
 }

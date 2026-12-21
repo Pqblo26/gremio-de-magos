@@ -32,7 +32,7 @@ export function mostrarTemporada(s,guardar) {
   }
   const titulos = historial.filter(r => r.puesto === 1).length;
   const record = historial.reduce((max,r) => Math.max(max,r.pts),0);
-  t(448,431,'Ligas ganadas   ' + titulos + '     ·     Récord   ' + record + ' pts',17,HEX.hielo);
+  t(448,431,'Ligas   ' + titulos + '   ·   Copas   ' + historial.filter(r => r.copa?.titulo).length + '   ·   Récord   ' + record + ' pts',17,HEX.hielo);
   const pagina = s.paginas.palmares || 0;
   const total = Math.ceil(historial.length / 5);
   if (total > 1) {

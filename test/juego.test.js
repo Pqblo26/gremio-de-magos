@@ -300,6 +300,36 @@ test('Obras: coste único, requisitos, final de obra, ingresos locales y comedor
   assert.equal(rendimiento(e.aldea,true).regreso,65);
 });
 
+test('Copa: cuatro rondas sin alterar la liga, desempate, eliminación y pago único', async () => {
+  const { sortear, jugarCopa, cerrarCopa, resumenCopa } = await vite.ssrLoadModule('/src/core/copa.js');
+  const e = { temporada:1, jornada:0, oro:0, gremios:Array.from({length:15},(_,i)=>({nombre:'G'+i})),
+    aldea:{edificios:{}}, mods:{}, titulares:['a','b','c','d','e'], plan:'bastion' };
+  const ai = () => ({ganador:'L'});
+  assert.ok(sortear(e));
+  assert.ok(!sortear(e));
+  assert.equal(new Set(e.copa.cuadro).size,16);
+  const c = jugarCopa(e,true);
+  assert.equal(c.bonus.sello,1);
+  cerrarCopa(e,c.eliminatoria,'empate',ai);
+  assert.equal(e.copa.cuadro.length,16);
+  const eliminado = structuredClone(e);
+  cerrarCopa(eliminado,jugarCopa(eliminado,true).eliminatoria,'R',ai);
+  assert.equal(eliminado.copa.rondas.length,4);
+  assert.equal(resumenCopa(eliminado).titulo,false);
+  for (const [i,j] of [0,7,15,23].entries()) {
+    if (i > 0) assert.ok(!jugarCopa(e,true));
+    e.jornada = j;
+    const cfg = jugarCopa(e,true);
+    assert.ok(!jugarCopa(e,true));
+    cerrarCopa(e,cfg.eliminatoria,'L',ai);
+    assert.equal(cerrarCopa(e,cfg.eliminatoria,'L',ai),null);
+    assert.equal(e.jornada,j);
+    assert.equal(e.plan,'bastion');
+  }
+  assert.equal(e.oro,680);
+  assert.equal(resumenCopa(e).titulo,true);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

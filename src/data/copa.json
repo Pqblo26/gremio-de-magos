@@ -1,0 +1,22 @@
+[
+  {
+    "nombre": "Octavos",
+    "jornada": 1,
+    "premio": 80
+  },
+  {
+    "nombre": "Cuartos",
+    "jornada": 8,
+    "premio": 120
+  },
+  {
+    "nombre": "Semifinal",
+    "jornada": 16,
+    "premio": 180
+  },
+  {
+    "nombre": "Final",
+    "jornada": 24,
+    "premio": 300
+  }
+]

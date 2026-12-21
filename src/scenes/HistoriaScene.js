@@ -26,6 +26,8 @@ import { mostrarTemporada } from '../core/palmares.js';
 import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
+import { mostrarCopa } from '../core/cuadro.js';
+import { cerrarCopa } from '../core/copa.js';
 import { rendimiento, terminarObra } from '../core/obras.js';
 import { mostrarObras } from '../core/obrasPublicas.js';
 import { archivar, objetivo, progreso } from '../core/temporada.js';
@@ -119,6 +121,16 @@ export class HistoriaScene extends Phaser.Scene {
       this.revisarOferta();
     }
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
+    if (this.e?.copa?.enJuego) {
+      this.rondaCopa = null; this.tab = 'copa';
+      if (data?.eliminatoria === this.e.copa.enJuego) {
+        this.aviso = cerrarCopa(this.e, data.eliminatoria, data.copa);
+      } else {
+        delete this.e.copa.enJuego;
+        this.aviso = 'Copa interrumpida. El cuadro se conserva.';
+      }
+      guardar(this.e);
+    }
     this.mostrar();
   }
 
@@ -135,7 +147,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -574,6 +586,9 @@ export class HistoriaScene extends Phaser.Scene {
   pLiga() {
     const x = 250;
     this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
+    this.add2(boton(this, 938, 104, 199, 38, 'Copa', () => {
+      this.rondaCopa = null; this.tab = 'copa'; this.aviso = null; this.mostrar();
+    }, { size: 16, fill: 0x3a3218 }));
     this.add2(boton(this, 1158, 104, 190, 38, 'Analizar rival', () => {
       this.tab = 'estrategia'; this.aviso = null; this.mostrar();
     }, { size: 16 }));

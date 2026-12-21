@@ -81,6 +81,18 @@ export async function probarPartidas() {
   h.e.tabla = tabla;
   const cruces = h.e.calendario.flat().map(par => par.join('-'));
   comprobar(cruces.length === 240 && new Set(cruces).size === 240, 'Calendario de ida y vuelta');
+  pulsar(h,'Liga');
+  pulsar(h,'Copa');
+  pulsar(h,'Simular Copa');
+  await esperar(() => escena('TurnBattle'),'eliminatoria de Copa');
+  const copa = escena('TurnBattle');
+  copa.tw = copa.esperar = async () => {};
+  await esperar(() => escena('Result'),'resultado de Copa');
+  delete copa.tw; delete copa.esperar;
+  pulsar({capa:escena('Result').children},'Volver a la Copa');
+  await esperar(() => escena('Historia')?.tab === 'copa','cuadro actualizado');
+  comprobar(h.e.jornada === 0 && h.e.encargos.activo.restantes === 1 && !h.e.copa.enJuego,'La Copa avanzó la liga');
+  pulsar(h,'Sede');
   pulsar(h,'Estrategia · Equilibrio');
   pulsar(h,'Bastión');
   pulsar(h,'Volver a sede');
