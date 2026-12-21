@@ -1,3 +1,4 @@
+import { aplicarReliquias } from './historiasViaje.js';
 import { DATA } from './data.js';
 import pueblos from '../data/puebloViaje.json';
 import { anosHastaRetiro, completarTitulares, pasarAnos, subirXp, INTENTOS, nivelEdad, modsGrupo, extraRecuerdos } from './viaje.js';
@@ -81,7 +82,7 @@ export function resumenMejora(e, m, o, prevision) {
     subirXp({ grupo: [copia] }, [m.id], o.xp);
     return `Nivel ${m.nivel} → ${copia.nivel} · XP ${m.xp} → ${copia.xp}`;
   }
-  const { extra } = modsGrupo(e)[m.id];
+  const { extra } = aplicarReliquias(e, modsGrupo(e))[m.id];
   return Object.entries(o.extra).map(([k, n]) => {
     const valor = DATA.personajes[m.id].stats[k] + (extra[k] || 0);
     const total = valor + n + (prevision?.nuevosBonos?.[k] || 0);

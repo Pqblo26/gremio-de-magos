@@ -513,3 +513,47 @@ test('Finales según tiempo, decisiones, jefes y retiros, incluso sin datos nuev
   e.ganado = false;
   assert.equal(final(), 'despedida');
 });
+
+test('Los valores del pueblo incluyen la reliquia equipada, sin sumarla dos veces', () => {
+  const e = ruta();
+  historias.elegirHistoria(e, 0);
+  e.fase = 'pueblo';
+  const base = DATA.personajes.fern_inicio.stats.defensa;
+  assert.equal(resumenMejora(e, e.grupo[0], encuentro(e).opciones[0]), `defensa ${base + 1} → ${base + 2}`);
+  elegirPueblo(e, 0);
+  assert.equal(modsCampamento(e).fern_inicio.extra.defensa, 2);
+});
+
+test('El desvío perdido deja intacta la ruta y no se repite al recargar', () => {
+  const e = ruta(3);
+  const antes = structuredClone(e.opciones);
+  historias.elegirHistoria(e, 1);
+  e.paradaActual = historias.desvio(e);
+  e.fase = 'combate';
+  historias.resolverDesvio(e, 'R', 2);
+  const copia = JSON.parse(JSON.stringify(e));
+  assert.equal(copia.anos, 3);
+  assert.equal(copia.intentos, 2);
+  assert.equal(copia.fase, 'mapa');
+  assert.equal(historias.desvio(copia), null);
+  assert.deepEqual(copia.opciones, antes);
+  assert.equal(copia.oro, 150);
+  assert.equal(copia.cristales, undefined);
+});
+
+test('Las ocho historias tienen respuestas y los diez hallazgos son distintos', () => {
+  const premios = [];
+  for (const era of historias.eras) {
+    premios.push(...era.premios);
+    if (era.secreto) {
+      premios.push(era.secreto.premio);
+      for (const id of era.secreto.equipo) assert.equal(DATA.personajes[id].origen, 'obra');
+    }
+    assert.equal(era.sucesos.length, 2);
+    for (const suceso of era.sucesos) {
+      assert.equal(suceso.dialogo.length, 2);
+      assert.equal(suceso.opciones.length, 2);
+    }
+  }
+  assert.deepEqual(premios.sort(), Object.keys(historias.reliquias).sort());
+});

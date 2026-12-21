@@ -57,12 +57,14 @@ export function mostrarHistorias(s, guardar, pagina = s.e.fase === 'fin' ? 'fina
   const era = eras[pagina], h = e.historias[pagina], suceso = era.sucesos[h.indice];
   const actual = !final && pagina === e.era;
   linea(640, 166, suceso.titulo, 30, HEX.oro);
+  linea(1080, 164, `Año ${h.ano}`, 16, HEX.tenue, 210);
   linea(640, 217, suceso.escena, 17, HEX.tinta, 1150);
   h.voces.forEach((id, i) => {
     const x = 340 + i * 600;
     caja(x, 336, 568, 150);
     s.add2(escalar(s.add.image(x - 219, 390, texturaDe(s, id)), 4.5).setOrigin(0.5, 1));
-    linea(x + 44, 292, nombre(id), 18, HEX.oro);
+    const retiro = e.retirados.find(r => r.id === id && r.ano >= h.ano);
+    linea(x + 44, 292, nombre(id) + (retiro ? ` · Se retiró en el año ${retiro.ano}` : ''), 18, HEX.oro, 408);
     linea(x + 44, 351, suceso.dialogo[i], 16, HEX.tinta, 408);
   });
   if (h.eleccion == null) {
@@ -76,7 +78,8 @@ export function mostrarHistorias(s, guardar, pagina = s.e.fase === 'fin' ? 'fina
         if (elegirHistoria(e, i)) { guardar(e); abrir(pagina); }
       });
     });
-    linea(640, 660, 'Elige una sola respuesta o vuelve más tarde. Al cambiar de era se cierra la historia.', 16, HEX.tenue);
+    const destino = e.equipadas?.length >= limite ? 'Sin huecos. La nueva reliquia irá a la colección.' : 'La nueva reliquia se equipará automáticamente.';
+    linea(640, 660, 'Una respuesta por era. ' + destino + ' Puedes volver antes de decidir.', 16, HEX.tenue);
     return;
   }
   const premio = era.premios[h.eleccion];
@@ -109,7 +112,8 @@ function mostrarDesvio(s, guardar) {
     s.add2(texto(s, x, 361, nombre(id), 17, HEX.tinta).setOrigin(0.5));
   });
   centro(452, `Victoria · +1 año · +1 XP por titular · ${reliquias[premio].nombre} (${efecto(premio)})`, HEX.vida);
-  centro(498, `Derrota o empate · +${o.anos + demoraCombate(plan)} año(s) · −1 intento${e.intentos === 1 ? ' · Terminará el viaje' : ''}`, HEX.mal);
+  const demora = o.anos + demoraCombate(plan);
+  centro(498, `Derrota o empate · +${demora} ${demora === 1 ? 'año' : 'años'} · −1 intento${e.intentos === 1 ? ' · Terminará el viaje' : ''}`, HEX.mal);
   centro(554, 'No avanza la ruta ni da oro o cristales.' + (plan ? ` Se consumirá la preparación «${plan.nombre}».` : ''), HEX.tenue);
   s.add2(boton(s, 380, 640, 340, 50, 'Volver a la historia', () => mostrarHistorias(s, guardar)));
   s.add2(boton(s, 900, 640, 340, 50, 'Desafiar al guardián', () => {

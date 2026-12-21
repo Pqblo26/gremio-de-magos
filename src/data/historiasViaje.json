@@ -61,7 +61,7 @@
       ],
       "secreto": {
         "nombre": "Revolte, el reto del puente", "pista": "Un espadachín espera donde termina el puente. La niebla se abre en la tercera parada.",
-        "equipo": ["revolte", "linie", "lugner", "draht", "hermon"], "nivel": 2, "premio": "cinta"
+        "equipo": ["revolte", "linie", "lugner", "draht", "hermon"], "nivel": 5, "premio": "cinta"
       }
     },
     {
@@ -111,7 +111,7 @@
       ],
       "secreto": {
         "nombre": "Solitär y el espejo", "pista": "En la tercera parada, una voz al otro lado del hielo ofrecerá devolveros el pasado.",
-        "equipo": ["demonio_espada", "zorida", "solitar", "grausam", "schlacht"], "nivel": 4, "premio": "eco"
+        "equipo": ["demonio_espada", "zorida", "solitar", "grausam", "schlacht"], "nivel": 6, "premio": "eco"
       }
     }
   ],
