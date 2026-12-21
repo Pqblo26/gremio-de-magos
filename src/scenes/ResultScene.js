@@ -6,6 +6,7 @@ import { texturaSala } from '../core/dibujoArena.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { registrarSemanal } from '../core/semanal.js';
+import { mostrarEstadisticas } from '../core/informeCombate.js';
 
 const MOTIVO = { sello: 'sello roto', ko: 'todo el grupo fuera de combate', tiempo: 'fin del tiempo' };
 
@@ -45,6 +46,8 @@ export class ResultScene extends Phaser.Scene {
     }
 
     this.escena(d, gana);
+    if (d.stats.L.detalle) boton(this,1112,64,218,42,'Ver estadísticas',
+      () => mostrarEstadisticas(this,d.nombres,d.stats),{size:16});
 
     if (d.cfg.modo === 'torre') {
       boton(this,640,500,310,56,'Volver a la torre',() => this.scene.start('Torre',{resultado:gana,rondas:d.rondas}),{fill:0x3a3218});

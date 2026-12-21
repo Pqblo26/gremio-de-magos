@@ -32,6 +32,10 @@ export class TurnBattle {
       const max = Math.round(SELLO_VIDA * (this.bonus[lado].sello || 1));
       this.sellos[lado] = { sello: true, equipo: lado, x: lado === 'L' ? CAMPO.x + 46 : CAMPO.x + CAMPO.w - 46, y: cy, vida: max, max, defensa: 20 };
       this.crearEquipo(lado, cfg[lado]);
+      this.stats[lado].detalle = this.unidades.filter(u => u.equipo === lado).map(u => {
+        u.registro = { id:u.id, dano:0, sello:0, cura:0, escudo:0, recibido:0, kos:0 };
+        return u.registro;
+      });
     }
   }
 
@@ -255,13 +259,14 @@ export class TurnBattle {
       }
       case 'barrier': {
         const objs = h.radio && !obj ? this.aliados(u.equipo) : [obj || u];
-        for (const a of objs) { a.escudo = Math.round(u.poder * 2.2 * lib); a.escudoT = 2; golpes.push({ u: a, escudo: a.escudo }); }
+        for (const a of objs) { a.escudo = Math.round(u.poder * 2.2 * lib); a.escudoT = 2; a.protector = u.registro; golpes.push({ u: a, escudo: a.escudo }); }
         break;
       }
       case 'heal': {
         const objs = h.radio ? this.aliados(u.equipo) : [obj || u];
         for (const a of objs) {
           const v = Math.round(u.poder * h.heal * lib * (h.radio ? 1.3 : 1.6));
+          u.registro.cura += Math.min(v,a.vidaMax-a.vida);
           a.vida = Math.min(a.vidaMax, a.vida + v);
           golpes.push({ u: a, cura: v });
         }
@@ -292,6 +297,7 @@ export class TurnBattle {
     if (obj.sello) {
       const caidos = this.unidades.filter((x) => x.equipo === obj.equipo && x.ko).length;
       const n = Math.max(1, Math.round(autor.poder * mult * reduccion(obj.defensa) * (autor.debil > 0 ? 0.7 : 1) * (1 + 0.35 * caidos)));
+      autor.registro.sello += Math.min(obj.vida,n);
       obj.vida = Math.max(0, obj.vida - n);
       this.stats[autor.equipo].danoSello += n;
       this.resonancia[autor.equipo] = Math.min(RESONANCIA_MAX, this.resonancia[autor.equipo] + n * 0.08);
@@ -305,9 +311,13 @@ export class TurnBattle {
     n = Math.max(1, Math.round(n));
     let absorbido = 0;
     if (obj.escudo > 0) { absorbido = Math.min(obj.escudo, n); obj.escudo -= absorbido; n -= absorbido; }
+    if (absorbido && obj.protector) obj.protector.escudo += absorbido;
+    autor.registro.dano += Math.min(n,obj.vida);
+    obj.registro.recibido += Math.min(n,obj.vida);
     obj.vida -= n;
     if (obj.oculto && n > 0) { obj.oculto = false; obj.cargas = 0; }
     const g = { u: obj, n, esc, absorbido };
+    if (extra.drena) autor.registro.cura += Math.min(autor.vidaMax - autor.vida,Math.round(n * extra.drena));
     if (extra.drena) autor.vida = Math.min(autor.vidaMax, autor.vida + Math.round(n * extra.drena));
     if (extra.ralentiza) obj.lento = 2;
     if (extra.debilita) obj.debil = 2;
@@ -315,6 +325,7 @@ export class TurnBattle {
     if (obj.vida <= 0) {
       obj.vida = 0; obj.ko = true; obj.oculto = false;
       this.stats[autor.equipo].kos++;
+      autor.registro.kos++;
       this.resonancia[autor.equipo] = Math.min(RESONANCIA_MAX, this.resonancia[autor.equipo] + 12);
       g.ko = true;
       if (!this.aliados(obj.equipo).length && !this.fin) this.fin = { ganador: autor.equipo, motivo: 'ko' };

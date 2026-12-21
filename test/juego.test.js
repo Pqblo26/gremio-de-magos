@@ -121,6 +121,12 @@ test('Resultado rÃ¡pido: mismos turnos, ganador, motivo y bajas que la simulaciÃ
     }
     const rapido = resolverBatalla(l, g, azar(i));
     assert.deepEqual(rapido, { ...visible.fin, stats: visible.stats, rondas: visible.ronda - 1 });
+    const suma = (lado,k) => rapido.stats[lado].detalle.reduce((n,r) => n + r[k],0);
+    for (const [equipo,rival] of [['L','R'],['R','L']]) {
+      assert.equal(suma(equipo,'kos'),rapido.stats[equipo].kos);
+      assert.equal(suma(equipo,'dano'),suma(rival,'recibido'));
+      assert.equal(suma(equipo,'sello'),visible.sellos[rival].max-visible.sellos[rival].vida);
+    }
   }
 });
 

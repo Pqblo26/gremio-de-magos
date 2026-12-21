@@ -107,10 +107,15 @@ export async function probarPartidas() {
   await esperar(() => escena('Result'), 'resultado simulado');
   delete combate.tw; delete combate.esperar;
   const resultado = escena('Result');
+  pulsar({capa:resultado.children},'Ver estadísticas');
+  pulsar({capa:resultado.children},'Cerrar informe');
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
   pulsar(h,'Calendario');
+  pulsar(h,'1');
+  pulsar(h,'Ver estadísticas');
+  pulsar({capa:h.children},'Cerrar informe');
   pulsar(h,'30');
   comprobar(h.fecha === 29 && h.e.jornada === 1,'Consulta de una fecha futura');
   pulsar(h,'Volver');

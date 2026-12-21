@@ -1,5 +1,6 @@
 import { texto, boton, panel, COL, HEX } from './ui.js';
 import { amistoso, caraACara } from './actas.js';
+import { mostrarEstadisticas } from './informeCombate.js';
 
 export function mostrarCalendario(s) {
   const e = s.e;
@@ -38,6 +39,7 @@ export function mostrarCalendario(s) {
   t(250,634,'Verde indica victoria, aunque haya menos KO. Un marcador dorado indica empate.',15,HEX.tenue);
   const idx = fecha.find(par => par.includes(0)).find(i => i !== 0);
   const rival = e.gremios[idx-1];
+  const acta = e.actas?.[j]?.[fecha.find(par => par.includes(0))[0]];
   s.add2(panel(s,1106,428,282,449));
   t(985,224,'Tu rival',19,HEX.oro);
   t(985,263,rival.nombre,17).setWordWrapWidth(240);
@@ -46,7 +48,10 @@ export function mostrarCalendario(s) {
     const res = partido ? partido.ganador === null ? 'Empate' : partido.ganador === 0 ? 'Victoria' : 'Derrota' : jornada < e.jornada ? 'Sin acta' : 'Pendiente';
     t(985,359+k*34,'J' + (jornada+1) + (local ? ' · Casa · ' : ' · Fuera · ') + res,15);
   });
-  t(985,447,'Prueba tu equipo y plan actuales contra este rival. No hay premios ni se consume la jornada.',15,HEX.tenue).setWordWrapWidth(237);
+  if (acta?.stats) b(1106,464,232,'Ver estadísticas',() => {
+    mostrarEstadisticas(s,{ L:e.nombre, R:rival.nombre },acta.stats);
+  });
+  t(985,502,'El amistoso no da premios ni consume la jornada.',15,HEX.tenue).setWordWrapWidth(237);
   const cfg = amistoso(e,j,idx);
   b(1106,575,228,'Jugar amistoso',() => s.scene.start('TurnBattle',cfg)).setActivo(!!cfg);
   t(1106,613,cfg ? 'Puedes repetirlo sin límite.' : 'Necesitas cinco titulares.',14,HEX.hielo).setOrigin(0.5);

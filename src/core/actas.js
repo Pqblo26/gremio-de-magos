@@ -9,6 +9,7 @@ export function registrarCruce(e,a,b,resultado,stats) {
   e.actas ??= {};
   e.actas[e.jornada] ??= {};
   e.actas[e.jornada][local] = { ganador, ko:local === a ? [kl,kr] : [kr,kl] };
+  if (a === 0 && stats?.L?.detalle) e.actas[e.jornada][local].stats = stats;
 }
 
 export function caraACara(e,idx) {
