@@ -160,6 +160,13 @@ export async function probarPartidas() {
   for (let i = 0; i < 4; i++) elegir(v, 270);
   for (let i = 0; i < 16; i++) {
     while (v.e.fase === 'reclutar') elegir(v, 270);
+    if (i % 4 === 0) {
+      pulsar(v,'Carta del norte');
+      pulsar(v,'Elegir');
+      while (v.e.fase === 'reclutar') elegir(v,270);
+      pulsar(v,'Leer el diario');
+      pulsar(v,'Volver al camino');
+    }
     const o = v.e.opciones.find(op => op.rival);
     comprobar(o && v.e.fase === 'mapa', 'Sin combate en etapa ' + i);
     v.e.paradaActual = o;
@@ -169,6 +176,9 @@ export async function probarPartidas() {
     v.mostrar();
   }
   comprobar(v.e.ganado && v.e.victorias === 16, 'No se llega a Aureole');
+  comprobar(Object.keys(v.e.cartas).length === 4,'Faltan cartas del norte');
+  pulsar(v,'Leer el diario');
+  pulsar(v,'Volver al final');
   let x = await ir('Viaje', 'Examen');
   x.empezar('stark_inicio');
   for (let i = 0; i < 4; i++) elegir(x, 300);

@@ -1,0 +1,119 @@
+[
+  {
+    "titulo": "Una carta sin dirección",
+    "texto": "Una cartera os da un sobre manchado de cera. El destinatario plantaba manzanos junto a un molino del norte. Nadie recuerda ya el nombre del pueblo.",
+    "opciones": [
+      {
+        "nombre": "Comprar un mapa",
+        "efecto": "−50 oro   ·   +3 de velocidad",
+        "oro": -50,
+        "extra": {
+          "velocidad": 3
+        },
+        "eco": "El mapa señalaba un molino bajo el embalse. Junto al agua, una flecha recién pintada apunta a la montaña."
+      },
+      {
+        "nombre": "Repartir el correo",
+        "efecto": "+80 oro",
+        "oro": 80,
+        "eco": "Una de las familias que recibió vuestro correo os envía el dibujo de una casa con tres manzanos."
+      },
+      {
+        "nombre": "Estudiar el sello",
+        "efecto": "+1 de experiencia",
+        "xp": 1,
+        "eco": "El dibujo oculto en la cera reaparece tallado en los postes del camino. Es la marca de los antiguos carteros."
+      }
+    ]
+  },
+  {
+    "titulo": "La casa de los tres árboles",
+    "texto": "En una casa junto al paso encontráis tres troncos desnudos y un buzón. Una niña asegura que el molinero se marchó a levantar una escuela al otro lado del puerto.",
+    "opciones": [
+      {
+        "nombre": "Reparar el tejado",
+        "efecto": "+1 año   ·   +10 de vida",
+        "anos": 1,
+        "extra": {
+          "vida": 10
+        },
+        "eco": "Bajo el tejado que reparasteis se refugió una maestra. Ahora os reconoce por el sobre."
+      },
+      {
+        "nombre": "Dejar una copia",
+        "efecto": "−60 oro   ·   +1 intento",
+        "oro": -60,
+        "intentos": 1,
+        "eco": "La copia llegó antes que vosotros. Los niños de la escuela os esperan a la entrada con farolillos."
+      },
+      {
+        "nombre": "Seguir las huellas",
+        "efecto": "+1 de defensa",
+        "extra": {
+          "defensa": 1
+        },
+        "eco": "Las últimas huellas acaban en una escuela de piedra. En una pizarra han dibujado un molino."
+      }
+    ]
+  },
+  {
+    "titulo": "Una lección a medias",
+    "texto": "En la escuela del paso queda un cuaderno sin terminar. Falta la última lección, un hechizo diminuto para que los árboles florezcan en la nieve.",
+    "opciones": [
+      {
+        "nombre": "Ensayar en el patio",
+        "efecto": "+1 año   ·   +2 de experiencia",
+        "anos": 1,
+        "xp": 2,
+        "eco": "De las ramas del patio ha brotado una flor blanca. Su perfume ha viajado con vosotros hasta la última posada."
+      },
+      {
+        "nombre": "Encargar una traducción",
+        "efecto": "−100 oro   ·   +4 de poder",
+        "oro": -100,
+        "extra": {
+          "poder": 4
+        },
+        "eco": "La letra del traductor tiembla al final. «Conozco esta carta. Mi padre llevaba años esperándola». "
+      },
+      {
+        "nombre": "Copiar los apuntes",
+        "efecto": "+3 de maná",
+        "extra": {
+          "mana": 3
+        },
+        "eco": "En el margen de la copia alguien ha escrito el nombre del molinero y el de su última posada."
+      }
+    ]
+  },
+  {
+    "titulo": "El oficio de esperar",
+    "texto": "La posadera os cuenta que el viejo molinero murió en otoño. El sobre contiene tres semillas envueltas en una frase. «No hace falta que vuelvas. Planta allí el huerto».",
+    "opciones": [
+      {
+        "nombre": "Plantar las semillas",
+        "efecto": "+1 año   ·   +1 intento",
+        "anos": 1,
+        "intentos": 1,
+        "eco": "La primera manzana fue tan pequeña que hubo que cortarla en gajos de papel. Aun así, hubo para todos."
+      },
+      {
+        "nombre": "Volver a escribir",
+        "efecto": "+2 de defensa",
+        "extra": {
+          "defensa": 2
+        },
+        "eco": "Vuestra carta quedó abierta sobre la mesa de la posada. Cada viajero que pasó añadió una línea."
+      },
+      {
+        "nombre": "Repartirlas por el norte",
+        "efecto": "−120 oro   ·   +4 de velocidad",
+        "oro": -120,
+        "extra": {
+          "velocidad": 4
+        },
+        "eco": "Muchos años después, los carteros reconocían el camino por la hilera de manzanos que atravesaba la nieve."
+      }
+    ]
+  }
+]

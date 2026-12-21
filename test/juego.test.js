@@ -178,6 +178,25 @@ test('Desafío: lunes UTC, sorteos por rol y premios únicos aunque se mejore la
   }
 });
 
+test('Correo del norte: coste, elección única, envejecimiento y alternativas sin requisitos', async () => {
+  const { elegirCarta, disponible } = await vite.ssrLoadModule('/src/core/cartasViaje.js');
+  const { viajeNuevo } = await vite.ssrLoadModule('/src/core/viaje.js');
+  const e = viajeNuevo('fern_inicio');
+  e.fase = 'cartas'; e.oro = 0;
+  assert.ok(DATA.cartasViaje.every(c => c.opciones.some(o => disponible(e,o))));
+  assert.ok(!elegirCarta(e,0));
+  assert.ok(elegirCarta(e,1));
+  assert.equal(e.oro,80);
+  e.fase = 'cartas';
+  assert.ok(!elegirCarta(e,1));
+  e.era = 1;
+  assert.ok(!elegirCarta(e,1));
+  assert.ok(elegirCarta(e,0));
+  assert.equal(e.grupo[0].extra.vida,10);
+  assert.equal(e.anos,1);
+  assert.equal(e.etapa,0);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

@@ -5,6 +5,7 @@ import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
+import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
@@ -30,6 +31,7 @@ export class ViajeScene extends Phaser.Scene {
     this.add.rectangle(0, 0, 1280, 720, 0x080a18, 0.55).setOrigin(0);
     this.capa = this.add.container(0, 0);
     this.e = cargar();
+    this.leerCartas = false;
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE_VIAJE); this.e = null; }
     if (this.e && data?.resultado && this.e.fase === 'combate') this.procesarResultado(data.resultado);
     if (this.e?.fase === 'combate') this.e.fase = 'mapa'; // se cerró el juego en mitad de un combate
@@ -42,6 +44,7 @@ export class ViajeScene extends Phaser.Scene {
     this.capa.removeAll(true);
     const e = this.e;
     if (!e) return this.pantallaInicio();
+    if (e.fase === 'cartas' || (e.fase === 'fin' && this.leerCartas)) return mostrarCartas(this, guardar);
     if (e.fase === 'mapa' && e.viajando) return this.pantallaMundo(e.viajando);
     ({
       draft: () => this.pantallaDraft(), mapa: () => this.pantallaMapa(), mundo: () => this.pantallaMundo(), pueblo: () => this.pantallaPueblo(),
@@ -125,6 +128,9 @@ export class ViajeScene extends Phaser.Scene {
     this.cabecera(`${era.nombre}`, `${era.desc}`);
     this.add2(texto(this, 40, 96, `Año ${e.anos}  ·  Oro ${e.oro}  ·  Intentos ${'♥'.repeat(e.intentos)}${'♡'.repeat(INTENTOS - e.intentos)}  ·  Recuerdos ${e.recuerdos.length}`, 18, HEX.tinta));
     this.recorrido(780, 108);
+    this.add2(boton(this, 977, 36, 210, 40, e.cartas?.[e.era] ? 'Leer el diario' : 'Carta del norte', () => {
+      e.fase = 'cartas'; this.mostrar();
+    }, { size: 16, fill: e.cartas?.[e.era] ? COL.panel2 : 0x3a3218 }));
     this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
@@ -439,6 +445,7 @@ export class ViajeScene extends Phaser.Scene {
       this.add2(texto(this, x, y + 58, `${t.edad} años · ${t.nota}`, 12, HEX.tenue).setOrigin(0.5, 0));
     });
     if (e.aviso) this.add2(texto(this, 640, 600, e.aviso, 14, HEX.tenue, { align: 'center', wordWrap: { width: 1100 } }).setOrigin(0.5));
+    if (e.cartas) this.add2(boton(this, 262, 668, 276, 52, 'Leer el diario', () => { this.leerCartas = true; this.mostrar(); }));
     this.add2(boton(this, 640, 668, 300, 52, 'Nuevo viaje', () => { localStorage.removeItem(CLAVE_VIAJE); this.e = null; this.mostrar(); }, { size: 20, fill: 0x3a3218 }));
     this.add2(boton(this, 1180, 36, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
   }
