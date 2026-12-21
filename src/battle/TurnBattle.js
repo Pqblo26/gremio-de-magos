@@ -404,3 +404,17 @@ export class TurnBattle {
     return mapa;
   }
 }
+
+// Resuelve la misma secuencia que la escena en «Ver simulación», sin dibujos ni pausas.
+// Solo se devuelven números y textos, nunca las unidades ni la cola de animaciones.
+export function resolverBatalla(l, r, rnd = Math.random) {
+  const bando = g => ({ nombre: g.nombre, cartas: g.titulares, formacion: g.formacion, mods: g.mods, bonus: g.bonus });
+  const batalla = new TurnBattle({ simular: true, L: bando(l), R: bando(r) }, rnd);
+  while (!batalla.fin && batalla.ronda <= MAX_RONDAS) {
+    const acciones = batalla.accionesIA('R');
+    batalla.accionesIA('L', acciones);
+    batalla.resolverRonda(acciones);
+  }
+  if (!batalla.fin) throw new Error('El combate excedió el límite de rondas');
+  return { ...batalla.fin, stats: batalla.stats, rondas: batalla.ronda - 1 };
+}

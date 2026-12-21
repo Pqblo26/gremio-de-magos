@@ -5,7 +5,7 @@ import { appendFileSync } from 'node:fs';
 const vite = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null } });
 try {
   const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
-  const { TurnBattle, MAX_RONDAS } = await vite.ssrLoadModule('/src/battle/TurnBattle.js');
+  const { TurnBattle, MAX_RONDAS, resolverBatalla } = await vite.ssrLoadModule('/src/battle/TurnBattle.js');
   const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
   const { INICIALES } = await vite.ssrLoadModule('/src/core/viaje.js');
   const halcon = DATA.equipos.rivales.halcon_gris;
@@ -81,6 +81,18 @@ try {
       resumen.push('| ' + [prueba.nombre, id, resultados.L, resultados.empate, resultados.R].join(' | ') + ' |');
     }
   }
+  const jornadas = [];
+  for (let j = 0; j < 31; j++) {
+    const inicio = performance.now();
+    for (let i = 0; i < 8; i++) {
+      const L = equipo(INICIALES[i % 3]);
+      resolverBatalla({ ...L, titulares: L.cartas }, halcon, azar(632 + j * 8 + i));
+    }
+    if (j) jornadas.push(performance.now() - inicio);
+  }
+  jornadas.sort((a,b) => a - b);
+  resumen.push('', 'Coste de ocho combates sin dibujo (30 jornadas tras calentamiento) · mediana ' +
+    jornadas[15].toFixed(2) + ' ms · p95 ' + jornadas[28].toFixed(2) + ' ms en el runner de Node.');
   console.log(resumen.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumen.join('\n') + '\n');
 } finally {

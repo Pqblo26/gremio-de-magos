@@ -103,3 +103,22 @@ test('Historia admite todas las cartas, incluidas las promocionales, sin duplica
   assert.equal(e.plantel.length, new Set(e.plantel).size);
   assert.equal(e.plantel.length, Object.keys(DATA.personajes).filter(id => !id.endsWith('_inicio')).length);
 });
+
+test('Resultado rápido: mismos turnos, ganador, motivo y bajas que la simulación visible', async () => {
+  const { resolverBatalla } = await vite.ssrLoadModule('/src/battle/TurnBattle.js');
+  const g = DATA.equipos.rivales.halcon_gris;
+  const l = { ...g, bonus: { sello: 1.24, coste: 0.9 }, mods: { yun: { extra: { defensa: 5 } } } };
+  const bando = e => ({ ...e, cartas: e.titulares });
+  const azar = semilla => () => (semilla = semilla * 48271 % 2147483647) / 2147483647;
+  for (let i = 1; i <= 20; i++) {
+    const visible = new TurnBattle({ simular: true, L: bando(l), R: bando(g) }, azar(i));
+    for (let j = 0; j < MAX_RONDAS && !visible.fin; j++) {
+      const acciones = new Map();
+      visible.accionesIA('R', acciones);
+      visible.accionesIA('L', acciones);
+      visible.resolverRonda(acciones);
+    }
+    const rapido = resolverBatalla(l, g, azar(i));
+    assert.deepEqual(rapido, { ...visible.fin, stats: visible.stats, rondas: visible.ronda - 1 });
+  }
+});
