@@ -42,7 +42,15 @@ export async function probarPartidas() {
     h.mostrar();
   }
   h.tab = 'sede';
+  const tabla = structuredClone(h.e.tabla);
+  h.apuntar(0, 1, 1, 4, 'L');
+  comprobar(h.e.tabla[0].pts === 3 && h.e.tabla[0].kf === 1 && h.e.tabla[0].kc === 4, 'Victoria por sello con menos KO');
+  h.e.tabla = tabla;
+  const cruces = h.e.calendario.flat().map(par => par.join('-'));
+  comprobar(cruces.length === 240 && new Set(cruces).size === 240, 'Calendario de ida y vuelta');
   for (let i = 0; i < 30; i++) h.rapido();
+  comprobar(h.e.tabla.every(t => t.kf <= 150 && t.kc <= 150 && t.pts === 3 * t.g + t.e), 'Cómputo de KO y puntos');
+  comprobar(h.e.tabla.reduce((s,t) => s + t.kf - t.kc, 0) === 0, 'Balance de KO');
   comprobar(h.e.finTemporada && h.e.tabla.every(t => t.pj === 30 && t.g + t.e + t.p === 30), 'Liga incompleta');
   const saldo = Number(localStorage.getItem('gremio_cristales'));
   pulsar(h, 'Nueva temporada');

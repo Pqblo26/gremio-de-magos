@@ -61,7 +61,10 @@ function calendario(n = 16) {
   }
   // En la ida, tu gremio empieza contra los rivales más flojos y acaba contra los más fuertes.
   const rivalDe = (j) => { const [a, b] = j.find(([x, y]) => x === 0 || y === 0); return a === 0 ? b : a; };
-  ida.sort((p, q) => fuerzaGremio(rivalDe(p)) - fuerzaGremio(rivalDe(q)));
+  // Elegir el desempate una sola vez: el comparador debe ser estable al ordenar.
+  const fuerza = ida.map(j => [rivalDe(j), fuerzaGremio(rivalDe(j))]);
+  const porRival = new Map(fuerza);
+  ida.sort((p, q) => porRival.get(rivalDe(p)) - porRival.get(rivalDe(q)));
   return [...ida, ...ida.map((j) => j.map(([a, b]) => [b, a]))];
 }
 
@@ -540,7 +543,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
     const cols = [['Pos', 0], ['Gremio', 50], ['PJ', 420], ['G', 470], ['E', 515], ['P', 560], ['KO', 610], ['Dif', 680], ['Pts', 740]];
     this.add2(panel(this, x - 14, 130, 818, 522, COL.panel, COL.borde, 0.9, 0));
-    this.add2(panel(this, x + 812, 150, 200, 90, COL.panel, COL.borde, 0.9, 0));
+    this.add2(panel(this, x + 812, 130, 200, 522, COL.panel, COL.borde, 0.9, 0));
     cols.forEach(([t, dx]) => this.add2(texto(this, x + dx, 140, t, 15, HEX.tenue)));
     this.clasificacion().forEach((f, k) => {
       const y = 166 + k * 30;
@@ -552,7 +555,25 @@ export class HistoriaScene extends Phaser.Scene {
       const gr = yo ? null : this.e.gremios[f.i - 1];
       this.add2(this.add.image(x + 60, y + 10, escudo(this, this.nombreGremio(f.i), yo ? COLOR_PROPIO : gr.color, { propio: yo })).setScale(1.4));
     });
-    this.add2(texto(this, x + 830, 166, 'El primero gana la liga.\nLos tres últimos pierden\nla mitad del premio.', 14, HEX.tenue));
+    const e = this.e;
+    const cx = x + 912;
+    const rotulo = (y, t, tam, color) => this.add2(texto(this, cx, y, t, tam, color,
+      { align: 'center', wordWrap: { width: 178 } }).setOrigin(0.5, 0));
+    rotulo(145, 'Calendario', 20, HEX.oro);
+    const inicio = Math.max(0, Math.min(e.jornada, e.calendario.length - 4));
+    for (let k = 0; k < 4; k++) {
+      const j = inicio + k;
+      const [a, b] = e.calendario[j].find(par => par.includes(0));
+      const y = 185 + k * 83;
+      const rival = this.nombreGremio(a || b);
+      const actual = j === e.jornada;
+      if (actual) this.add2(this.add.rectangle(cx, y + 29, 184, 76, 0x3a3218));
+      rotulo(y, 'J' + (j + 1) + ' · ' + (a === 0 ? 'En casa' : 'Fuera') + (j < e.jornada ? ' · Jugada' : ''), 13, actual ? HEX.oro : HEX.tenue);
+      rotulo(y + 21, rival, 15, actual ? HEX.oro : HEX.tinta);
+    }
+    rotulo(523, 'Victoria +3 · Empate +1', 13, HEX.hielo);
+    rotulo(551, 'Desempate por diferencia de KO y después por KO a favor.', 13, HEX.tenue);
+    rotulo(611, 'Últimos tres puestos\nMitad del premio de oro', 12, HEX.mal);
   }
 
   // Solo se limita el número de tarjetas visibles. No hay tope de fichajes.
@@ -902,8 +923,9 @@ export class HistoriaScene extends Phaser.Scene {
     const p = 1 / (1 + Math.exp(-(medA - medB) / 3.5));
     const r = Math.random();
     const ganador = Math.abs(r - p) < 0.06 ? 'empate' : r < p ? 'L' : 'R';
-    const base = 18 + Math.floor(Math.random() * 10);
-    const dif = ganador === 'empate' ? 0 : 1 + Math.floor(Math.random() * 6);
+    // Sin reapariciones hay cinco posibles bajas por bando. Un empate no elimina a todos.
+    const base = ganador === 'empate' ? Math.floor(Math.random() * 5) : 3 + Math.floor(Math.random() * 3);
+    const dif = ganador === 'empate' ? 0 : 1 + Math.floor(Math.random() * base);
     const kosL = ganador === 'R' ? base - dif : base, kosR = ganador === 'L' ? base - dif : base;
     return { ganador, stats: { L: { kos: Math.max(0, kosL) }, R: { kos: Math.max(0, kosR) } } };
   }
@@ -917,24 +939,23 @@ export class HistoriaScene extends Phaser.Scene {
     this.mostrar();
   }
 
-  apuntar(i, j, kosI, kosJ) {
+  apuntar(i, j, kosI, kosJ, resultado) {
     const t = this.e.tabla;
     const a = t[i], b = t[j];
     a.pj++; b.pj++;
     a.kf += kosI; a.kc += kosJ; b.kf += kosJ; b.kc += kosI;
-    if (kosI === kosJ) { a.e++; b.e++; a.pts++; b.pts++; } else if (kosI > kosJ) { a.g++; b.p++; a.pts += 3; } else { b.g++; a.p++; b.pts += 3; }
+    // Se puede romper el sello con menos bajas que el rival.
+    if (resultado === 'empate') { a.e++; b.e++; a.pts++; b.pts++; }
+    else if (resultado === 'L') { a.g++; b.p++; a.pts += 3; }
+    else { b.g++; a.p++; b.pts += 3; }
   }
 
   cerrarJornada(resultado, stats) {
     const e = this.e;
     e.enJuego = false;
     const { idx, g, local } = this.rivalDeJornada();
-    // En la tabla, el ganador siempre tiene más KOs; si la batalla se ganó por sello con menos KOs, se ajusta.
-    let kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
-    if (resultado === 'L' && kl <= kr) kl = kr + 1;
-    if (resultado === 'R' && kr <= kl) kr = kl + 1;
-    if (resultado === 'empate') kr = kl;
-    this.apuntar(0, idx, kl, kr);
+    const kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
+    this.apuntar(0, idx, kl, kr, resultado);
     const premio = resultado === 'L' ? 300 : resultado === 'empate' ? 150 : 80;
     const ing = ingresosJornada(e.aldea, resultado, local);
     const oro = premio + ing.oro;
@@ -949,7 +970,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (a === 0 || b === 0) continue;
       const ga = e.gremios[a - 1], gb = e.gremios[b - 1];
       const r = this.resultadoRapido(this.mediaEquipo(ga.titulares, ga.mods), this.mediaEquipo(gb.titulares, gb.mods));
-      this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos);
+      this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos, r.ganador);
     }
     e.jornada++;
     e.entrenado = false;
