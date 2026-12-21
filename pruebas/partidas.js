@@ -258,6 +258,27 @@ export async function probarPartidas() {
   await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
   pulsar(semanal,'Portada');
   await esperar(() => escena('Title'),'regresar a portada');
+  const torre = await ir('Title','Torre');
+  pulsar(torre,'Subir con Guardia del alba');
+  pulsar(torre,'Elegir ruta');
+  const puerta = torre.partida.actual.rivales[1].nombre;
+  await ir('Torre','Title');
+  await ir('Title','Torre');
+  comprobar(torre.partida.actual.puerta === 1,'Ruta de torre sin guardar');
+  pulsar(torre,'Ver simulación');
+  await esperar(() => escena('TurnBattle'),'simular planta');
+  const planta = escena('TurnBattle');
+  comprobar(planta.cfg.rival.nombre === puerta,'Rival de otra ruta');
+  planta.tw = planta.esperar = async () => {};
+  await esperar(() => escena('Result'),'resultado de torre');
+  pulsar({capa:escena('Result').children},'Volver a la torre');
+  await esperar(() => escena('Torre'),'regreso a torre');
+  if (torre.partida.actual.fase === 'botin') pulsar(torre,'Recoger');
+  comprobar(torre.partida.actual.fase === 'puertas','Segunda planta o reintento');
+  pulsar(torre,'Retirarse');
+  pulsar(torre,'Terminar ascenso');
+  comprobar(torre.partida.actual.fase === 'fin','Retirada');
+  await ir('Torre','Title');
   comprobar(!errores.length, errores.join(' / '));
   return 'Jornada rápida con redibujado en Chrome · mediana ' + tiempos[14].toFixed(1) + ' ms. Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
 }

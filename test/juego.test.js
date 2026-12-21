@@ -234,6 +234,40 @@ test('Trayectorias: edad anual, docencia reversible y partidos sin perder cartas
   assert.equal(e.plantel.length,7);
 });
 
+test('Torre: guardianes, intentos, rutas, bonificaciones y botín de una sola elección', async () => {
+  const { torreNueva, configurarTorre, recoger, resultadoTorre } = await vite.ssrLoadModule('/src/core/torre.js');
+  const azar = () => 0.21;
+  for (const [grupo,g] of DATA.torre.grupos.entries()) {
+    const e = torreNueva(grupo,azar);
+    for (let piso = 1; piso <= 20; piso++) {
+      const jefe = piso % 5 === 0;
+      assert.equal(e.rivales.length,jefe ? 1 : 2);
+      for (const r of [...e.rivales,{titulares:g.cartas,formacion:g.formacion}]) {
+        assert.equal(new Set(r.titulares).size,5);
+        assert.deepEqual(r.titulares.map(id => DATA.personajes[id].rol),DATA.formaciones[r.formacion].map(slot => slot.rol));
+      }
+      const cfg = configurarTorre(e);
+      assert.equal(cfg.rival,e.rivales[0]);
+      e.fase = 'combate';
+      resultadoTorre(e,'L',4,azar);
+      assert.equal(new Set(e.botin).size,3);
+      assert.equal(e.botin.includes('campana'),jefe);
+      const id = e.botin[0];
+      assert.ok(recoger(e,id,azar));
+      assert.ok(!recoger(e,id,azar));
+      assert.equal(e.piso,piso+1);
+    }
+    const rival = e.rivales;
+    for (const res of ['R','empate','R']) {
+      e.fase = 'combate';
+      resultadoTorre(e,res,3,azar);
+      assert.equal(e.rivales,rival);
+    }
+    assert.equal(e.fase,'fin');
+    assert.equal(e.rondas,89);
+  }
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };
