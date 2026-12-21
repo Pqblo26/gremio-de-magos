@@ -1,7 +1,7 @@
 // Escena de batalla: dibuja el modelo Battle y traduce ratón y teclado en órdenes.
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { texturaDe, texturaSello, escalar } from '../core/sprites.js';
+import { texturaDe, texturaSello, escalar, figuraCombate } from '../core/sprites.js';
 import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES, panel } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
@@ -41,7 +41,7 @@ export class BattleScene extends Phaser.Scene {
     this.g = this.add.graphics(); // capa dinámica bajo los personajes
     this.sprites = new Map();
     for (const u of this.battle.unidades) {
-      const img = escalar(this.add.image(u.x, u.y, texturaDe(this, u.id)), ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R');
+      const img = figuraCombate(this, u.x, u.y, u.id, ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R');
       this.sprites.set(u, img);
     }
     this.gTop = this.add.graphics(); // capa dinámica sobre los personajes
@@ -387,8 +387,10 @@ export class BattleScene extends Phaser.Scene {
     }
     // Sombras, órdenes y selección
     for (const u of b.unidades) {
-      if (!this.sprites.has(u)) this.sprites.set(u, escalar(this.add.image(u.x, u.y, texturaDe(this, u.id)), ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R'));
+      if (!this.sprites.has(u)) this.sprites.set(u, figuraCombate(this, u.x, u.y, u.id, ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R'));
       const img = this.sprites.get(u);
+      if (img.gesto !== u.gesto) { img.gesto = u.gesto; img.atacar?.(this.velocidad); }
+      if (img.anims.isPlaying) img.anims.timeScale = this.pausa || u.ko ? 0 : this.velocidad;
       if (u.ko) { img.setVisible(false); continue; }
       g.fillStyle(0x000000, 0.3).fillEllipse(u.x, u.y + 6, 30, 10);
       if (u === this.sel) g.lineStyle(3, COL.oro, 1).strokeEllipse(u.x, u.y + 6, 40, 16);

@@ -345,6 +345,20 @@ test('Calendario: el visitante puede ganar por sello con menos KO', async () => 
   assert.equal(serie[1].partido,undefined);
 });
 
+test('Hojas opcionales de 64 px: rango de cuadros, dimensiones y rutas', async () => {
+  const { valida } = await vite.ssrLoadModule('/src/core/movimiento.js');
+  const f = {ruta:'prueba.png',reposo:{fps:5,cuadros:[0,1]}};
+  assert.ok(valida(f,128,64));
+  assert.ok(!valida(f,63,128));
+  assert.ok(!valida(f,64,64));
+  const { readFileSync } = await import('node:fs');
+  for (const [id,ficha] of Object.entries(DATA.animaciones)) {
+    assert.ok(DATA.personajes[id] || Object.values(DATA.personajes).some(p => p.base === id));
+    const png = readFileSync('public/' + ficha.ruta);
+    assert.ok(valida(ficha,png.readUInt32BE(16),png.readUInt32BE(20)));
+  }
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

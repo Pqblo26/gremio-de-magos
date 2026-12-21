@@ -227,6 +227,7 @@ export class Battle {
   }
 
   aplicar(u, h, destino) {
+    u.gesto = (u.gesto || 0) + 1;
     const m = this.liberar(u);
     const d = destino ? this.dentro(destino) : { x: u.x + u.mirando * 100, y: u.y };
     const ang = Math.atan2(d.y - u.y, d.x - u.x);
@@ -411,6 +412,7 @@ export class Battle {
     u.atkT = 1.0 + this.rnd() * 0.25;
     u.mirando = obj.x >= u.x ? 1 : -1;
     if (u.oculto) return; // ocultando maná no ataca
+    u.gesto = (u.gesto || 0) + 1;
     const color = DATA.escuelas.escuelas[u.carta.escuela]?.color || '#fff';
     if (u.carta.basico === 'melee') {
       this.fx.push({ tipo: 'tajo', x: obj.x, y: obj.y, t: 0.18 });

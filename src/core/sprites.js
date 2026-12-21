@@ -1,5 +1,6 @@
 // Decide qué textura usa cada personaje: tu PNG si existe, o el placeholder.
 import { DATA } from './data.js';
+import { conectarMovimiento } from './movimiento.js';
 import { crearPlaceholder, crearSello } from './placeholders.js';
 
 /** Llamar en preload(): carga los PNG listados en src/data/sprites.json. */
@@ -104,3 +105,9 @@ export const ALTO_PNG = 60;
 export function esPng(key) { return typeof key === 'string' && key.startsWith('png_'); }
 export function escalaDe(key, escalaPH) { return esPng(key) ? (escalaPH * ALTO_PH) / ALTO_PNG : escalaPH; }
 export function escalar(img, escalaPH) { return img.setScale(escalaDe(img.texture.key, escalaPH)); }
+
+export function figuraCombate(scene,x,y,id,escala) {
+  const img = escalar(scene.add.sprite(x,y,texturaDe(scene,id)),escala);
+  conectarMovimiento(img,id);
+  return img;
+}

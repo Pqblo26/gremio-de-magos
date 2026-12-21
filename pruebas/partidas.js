@@ -319,9 +319,23 @@ export async function probarPartidas() {
   await ir('Torre','Title');
   const menu = await ir('Title','Menu');
   pulsar(menu,'Duelo local o IA');
+  // Hoja sintética efímera. No se guarda ningún recurso de prueba.
+  const hoja = document.createElement('canvas');
+  hoja.width = 128; hoja.height = 64;
+  hoja.getContext('2d').fillRect(20,20,16,16);
+  const prueba = window.__DATA.torre.grupos[0].cartas[0];
+  const previa = window.__DATA.animaciones[prueba];
+  window.__DATA.animaciones[prueba] = { ruta:hoja.toDataURL(),reposo:{fps:5,cuadros:[0]},ataque:{fps:12,cuadros:[1,0]} };
   pulsar(menu,'Comenzar duelo');
   await esperar(() => escena('TurnBattle')?.modo === 'relevo','primer jugador');
   const local = escena('TurnBattle');
+  const animado = [...local.vista.entries()].find(([u]) => u.id === prueba)[1].img;
+  await esperar(() => animado.atacar,'cargar hoja de movimiento');
+  animado.atacar();
+  comprobar(animado.anims.currentAnim.key.endsWith('_ataque'),'No se reproduce el ataque');
+  await esperar(() => animado.anims.currentAnim?.key.endsWith('_reposo'),'volver al reposo');
+  if (previa) window.__DATA.animaciones[prueba] = previa;
+  else delete window.__DATA.animaciones[prueba];
   local.tw = local.esperar = async () => {};
   const pasar = () => pulsar({capa:local.children},'Elegir órdenes');
   pasar();

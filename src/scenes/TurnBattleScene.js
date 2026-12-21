@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { DATA } from '../core/data.js';
-import { texturaDe, texturaSello, escalar, esPng } from '../core/sprites.js';
+import { texturaDe, texturaSello, escalar, esPng, figuraCombate } from '../core/sprites.js';
 import { texto, boton, barra, COL, HEX, marco } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
@@ -106,7 +106,7 @@ export class TurnBattleScene extends Phaser.Scene {
       const key = texturaDe(this, u.id);
       const sombra = this.add.ellipse(p.x, p.y, 70, 16, 0x000000, 0.35).setDepth(p.y / 100 + 2);
       const aura = this.add.ellipse(p.x, p.y, 90, 24, 0xe8bd5e, 0).setDepth(p.y / 100 + 2);
-      const img = escalar(this.add.image(p.x, p.y + 4, key), ALTO_PERSONAJE).setOrigin(0.5, 1).setDepth(p.y / 100 + 3);
+      const img = figuraCombate(this, p.x, p.y + 4, u.id, ALTO_PERSONAJE).setOrigin(0.5, 1).setDepth(p.y / 100 + 3);
       if (u.equipo === 'R' && esPng(key)) img.setFlipX(true);
       img.setInteractive({ useHandCursor: true, pixelPerfect: false });
       img.on('pointerdown', () => this.clicUnidad(u));
@@ -626,6 +626,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.log(e.obj && e.obj !== u && ['accion'].includes(e.tipo) && !['heal', 'barrier', 'buff', 'taunt'].includes(e.estilo)
       ? `${nombre} usa ${e.nombre} contra ${objNombre}` : `${nombre} usa ${e.nombre}`, col);
     if (e.firma) await this.cutIn(u, e.nombre);
+    v.img.atacar?.(this.vel);
     const color = Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color;
     // Paso al frente
     v.resp.pause();
@@ -750,6 +751,7 @@ export class TurnBattleScene extends Phaser.Scene {
     if (!v) return;
     this.log(`¡${o.carta.nombre} queda fuera de combate!`, HEX.mal);
     v.caido = true;
+    v.img.sinMovimiento = true; v.img.stop();
     sfx('ko');
     v.resp.stop();
     v.img.setTint(0x777788);

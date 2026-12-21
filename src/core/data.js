@@ -22,6 +22,7 @@ import torre from '../data/torre.json';
 import blason from '../data/blason.json';
 import obras from '../data/obras.json';
 import copa from '../data/copa.json';
+import animaciones from '../data/animaciones.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
 
@@ -49,6 +50,7 @@ export const DATA = {
   blason,
   obras,
   copa,
+  animaciones: sinNotas(animaciones),
 };
 
 /** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */
