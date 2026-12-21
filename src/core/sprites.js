@@ -8,21 +8,75 @@ export function cargarSprites(scene) {
     if (clave.startsWith('_')) continue;
     scene.load.image(`png_${clave}`, ruta);
   }
-  for (const [clave, ruta] of Object.entries(DATA.ilustraciones)) scene.load.image(`ilu_${clave}`, ruta);
 }
 
-/**
- * Ilustración principal de una carta (la propia, la de su base o null si no hay).
- * Quien la use debe tener plan B: el sprite de texturaDe().
- */
-export function ilustracionDe(scene, id) {
-  const carta = DATA.personajes[id];
-  // Las variantes y collabs solo usan su propia ilustración: la de la base lleva otra ropa.
-  const deLaBase = carta && (carta.origen || 'obra') === 'obra';
-  for (const k of [`ilu_${id}`, deLaBase && `ilu_${carta.base}`]) {
-    if (k && scene.textures.exists(k)) return k;
+// Las ilustraciones de hasta 512 px se cargan al mostrarlas. El sprite sigue
+// visible mientras llega el PNG o si el jugador está sin conexión.
+const cacheArte = new WeakMap();
+const LIMITE_ARTE = 12;
+
+function podar(texturas, cache) {
+  for (const [clave, entrada] of cache) {
+    if (cache.size <= LIMITE_ARTE) break;
+    if (entrada.usos || entrada.cargando) continue;
+    cache.delete(clave);
+    if (texturas.exists(clave)) texturas.remove(clave);
   }
-  return null;
+}
+
+export function ilustrar(img, id, ancho, alto, lista) {
+  const carta = DATA.personajes[id];
+  const base = (carta.origen || 'obra') === 'obra' ? carta.base : null;
+  const arte = DATA.ilustraciones[id] ? id : base;
+  const ruta = arte && DATA.ilustraciones[arte];
+  if (!ruta) return;
+  const texturas = img.scene.textures;
+  const clave = 'ilu_' + arte;
+  if (!cacheArte.has(texturas)) cacheArte.set(texturas, new Map());
+  const cache = cacheArte.get(texturas);
+  let entrada = cache.get(clave);
+  if (!entrada) {
+    entrada = { usos: 0, cargando: true };
+    const imagen = new Image();
+    entrada.listo = new Promise(resolve => {
+      imagen.onload = () => {
+        entrada.cargando = false;
+        if (!entrada.usos) {
+          cache.delete(clave);
+          return resolve(false);
+        }
+        try {
+          if (!texturas.exists(clave)) texturas.addImage(clave, imagen);
+          texturas.get(clave).setFilter(1);
+          resolve(true);
+        } catch {
+          cache.delete(clave);
+          resolve(false);
+        }
+      };
+      imagen.onerror = () => {
+        entrada.cargando = false;
+        cache.delete(clave);
+        resolve(false);
+      };
+      imagen.src = new URL(ruta, document.baseURI).href;
+    });
+  }
+  cache.delete(clave);
+  cache.set(clave, entrada);
+  entrada.usos++;
+  podar(texturas, cache);
+  img.once('destroy', () => {
+    entrada.usos--;
+    podar(texturas, cache);
+  });
+  entrada.listo.then(ok => {
+    if (!ok || !img.scene || !img.active) return;
+    img.setTexture(clave);
+    img.setScale(Math.min(3, alto / img.height, ancho / img.width));
+    if (img.input?.hitArea && !img.input.customHitArea) img.input.hitArea.setSize(img.width, img.height);
+    lista?.(img);
+  });
 }
 
 /** Clave de textura para una carta (crea el placeholder si hace falta). */

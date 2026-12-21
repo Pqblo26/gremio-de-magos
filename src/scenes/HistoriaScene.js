@@ -15,7 +15,7 @@ import { musica, sfx } from '../core/sonido.js';
 import { texturaSala, texturaCarruaje } from '../core/dibujoArena.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
-import { texturaDe, escalar, ilustracionDe } from '../core/sprites.js';
+import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
@@ -580,7 +580,9 @@ export class HistoriaScene extends Phaser.Scene {
     if (this.animCarruaje) { this.animCarruaje = false; return this.animarCarruaje(x); }
     e.oferta.forEach((id, i) => {
       const cx = x + 170 + i * 340;
-      this.add2(tarjeta(this, cx, 330, 320, 200, id, { escala: 6, detalle: resumenHabilidades(id) }));
+      this.add2(tarjeta(this, cx, 330, 320, 200, id, {
+        escala: 6, detalle: resumenHabilidades(id), onClick: () => abrirFicha(this, id, { tiene: false }),
+      }));
       const rar = DATA.personajes[id].rareza;
       this.add2(boton(this, cx - 80, 460, 150, 46, 'Aceptar', () => {
         if (!e.oferta?.includes(id) || e.plantel.includes(id)) return;
@@ -669,9 +671,8 @@ export class HistoriaScene extends Phaser.Scene {
       const cx = px0 + 50 + paso * (i + 0.5), cy = py0 + 250;
       const carta = DATA.personajes[id];
       this.add2(this.add.ellipse(cx, cy, 120, 22, 0x000000, 0.35));
-      const ilu = ilustracionDe(this, id);
-      const img = ilu ? this.add.image(cx, cy, ilu).setOrigin(0.5, 1) : escalar(this.add.image(cx, cy + 6, texturaDe(this, id)).setOrigin(0.5, 1), escala);
-      if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(3, 180 / img.height, (paso - 10) / img.width)); }
+      const img = escalar(this.add.image(cx, cy, texturaDe(this, id)).setOrigin(0.5, 1), escala);
+      ilustrar(img, id, paso - 10, 168);
       this.add2(img);
       const tw = this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       img.once('destroy', () => tw.remove());
@@ -725,9 +726,8 @@ export class HistoriaScene extends Phaser.Scene {
       g.fillStyle(p.tipo === 'variante' ? 0x2a1838 : COL.panel2, 1).fillRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14);
       c.add(g);
       if (carta) {
-        const ilu = ilustracionDe(this, p.id);
-        const img = ilu ? this.add.image(0, 30, ilu).setOrigin(0.5, 1) : escalar(this.add.image(0, 34, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
-        if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(2, 130 / img.height)); }
+        const img = escalar(this.add.image(0, 30, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
+        ilustrar(img, p.id, w - 24, 130);
         c.add(img);
         c.add(texto(this, 0, 40, carta.nombre, 17, HEX.oro).setOrigin(0.5, 0));
         c.add(texto(this, 0, 62, p.tipo === 'variante' ? carta.variante : RAREZA[carta.rareza].nombre, 12, p.tipo === 'variante' ? '#ff9ae0' : RAREZA[carta.rareza].color).setOrigin(0.5, 0));

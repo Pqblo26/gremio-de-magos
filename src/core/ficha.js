@@ -1,7 +1,7 @@
 // Ficha de personaje: ilustración (o sprite), estadísticas, técnicas, escuela y vínculos.
 // Se abre encima de cualquier escena y se cierra con el botón o haciendo clic fuera.
 import { DATA } from './data.js';
-import { texturaDe, escalar, ilustracionDe } from './sprites.js';
+import { texturaDe, escalar, ilustrar } from './sprites.js';
 import { texto, boton, COL, HEX, panel } from './ui.js';
 import { RAREZA, ROL, mediaCon } from './tarjeta.js';
 
@@ -29,15 +29,31 @@ export function abrirFicha(scene, id, opts = {}) {
   for (let i = 0; i < 12; i++) pedestal.fillStyle(rar.col, 0.08 + (i % 3) * 0.05).fillRect(ax - 160 + ((i * 53) % 300), 130 + ((i * 97) % 380), 4, 4);
   pedestal.fillStyle(0x000000, 0.35).fillEllipse(ax, ay + 2, 200, 30);
   c.add(pedestal);
-  const ilu = ilustracionDe(scene, id);
-  if (ilu) {
-    const img = scene.add.image(ax, ay, ilu).setOrigin(0.5, 1);
-    img.texture.setFilter(1);
-    img.setScale(Math.min(3, 330 / img.height, 300 / img.width));
-    c.add(img);
-  } else {
-    c.add(escalar(scene.add.image(ax, ay + 8, texturaDe(scene, id)).setOrigin(0.5, 1), 22));
-  }
+  const figura = escalar(scene.add.image(ax, ay, texturaDe(scene, id)).setOrigin(0.5, 1), 22);
+  c.add(figura);
+  ilustrar(figura, id, 300, 330, img => {
+    // Solo se muestra el botón cuando se ha cargado la ilustración real.
+    const ampliar = () => {
+      const vista = scene.add.container(0, 0).setDepth(1100);
+      const fondo = scene.add.rectangle(640, 360, 1280, 720, 0x070b18, 0.96).setInteractive();
+      const grande = scene.add.image(640, 328, img.texture.key);
+      grande.setScale(Math.min(3, 780 / grande.width, 530 / grande.height));
+      const volver = () => vista.destroy();
+      const tecla = scene.input.keyboard;
+      const escape = () => volver();
+      tecla?.once('keydown-ESC', escape);
+      c.once('destroy', volver);
+      vista.once('destroy', () => {
+        c.off('destroy', volver);
+        tecla?.off('keydown-ESC', escape);
+      });
+      fondo.on('pointerdown', volver);
+      vista.add([fondo, grande, texto(scene, 640, 32, carta.nombre, 24, HEX.oro).setOrigin(0.5),
+        boton(scene, 640, 650, 200, 46, 'Volver a la ficha', volver, { size: 16 })]);
+    };
+    img.setInteractive({ useHandCursor: true }).on('pointerdown', ampliar);
+    c.add(boton(scene, ax, 560, 204, 36, 'Ampliar ilustración', ampliar, { size: 15 }));
+  });
   c.add(texto(scene, ax, ay + 24, carta.collab ? `Collab: ${carta.collab}` : ORIGEN[carta.origen] || '', 13, HEX.tenue).setOrigin(0.5, 0));
   if (opts.tiene === false) c.add(texto(scene, ax, ay + 46, 'Todavía no lo tienes', 15, HEX.mal).setOrigin(0.5, 0));
   if (m.despertar) c.add(texto(scene, ax, ay + 46, `Despertar ${m.despertar}/${DATA.banners.despertarMax}`, 15, '#ff9ae0').setOrigin(0.5, 0));

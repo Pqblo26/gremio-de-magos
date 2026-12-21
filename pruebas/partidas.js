@@ -33,6 +33,7 @@ export async function probarPartidas() {
     comprobar(r, 'Faltan candidatos en ' + s.e.fase);
     r.emit('pointerdown', { rightButtonDown: () => false });
   }
+  comprobar(!window.__gremio.textures.getTextureKeys().some(k => k.startsWith('ilu_')), 'La portada precarga ilustraciones');
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
@@ -70,6 +71,15 @@ export async function probarPartidas() {
   for (let i = 0; i < ultima; i++) pulsar(h, 'Siguiente');
   comprobar(h.paginas.despensa === ultima, 'Última página de despensa');
   const v = await ir('Historia', 'Viaje');
+  const figura = () => objetos(v.capa).find(o => o.texture?.key === 'ilu_frieren' && o.input);
+  await esperar(figura, 'ilustración de Frieren');
+  figura().emit('pointerdown');
+  const boton = nombre => objetos(v.children).find(o => o.label?.text.replaceAll('\u200C','') === nombre);
+  await esperar(() => boton('Ampliar ilustración'), 'ilustración en ficha');
+  boton('Ampliar ilustración').rect.emit('pointerdown');
+  comprobar(boton('Volver a la ficha'), 'Vista ampliada');
+  boton('Volver a la ficha').rect.emit('pointerdown');
+  boton('Cerrar').rect.emit('pointerdown');
   pulsar(v, 'Elegir a Frieren');
   for (let i = 0; i < 4; i++) elegir(v, 270);
   for (let i = 0; i < 16; i++) {
