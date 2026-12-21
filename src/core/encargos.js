@@ -1,4 +1,5 @@
 import { DATA } from './data.js';
+import { rendimiento } from './obras.js';
 
 // La fecha de liga fija la oferta. Recargar no cambia los contratos.
 export function ofertas(e) {
@@ -18,7 +19,7 @@ export function premio(e, m, grupo) {
   const edificio = 3 * e.aldea.edificios[m.edificio];
   const porcentaje = (rol ? 20 : 0) + (vinculo ? 15 : 0) + edificio;
   const total = n => Math.round(n * (100 + porcentaje) / 100);
-  return { oro: total(m.oro), habitantes: total(m.habitantes), rol, vinculo: vinculo?.nombre, edificio };
+  return { oro: total(m.oro), habitantes: total(m.habitantes) + rendimiento(e.aldea,true).regreso, rol, vinculo: vinculo?.nombre, edificio };
 }
 
 export function enviar(e, id, grupo) {

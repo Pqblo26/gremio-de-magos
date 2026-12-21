@@ -26,6 +26,8 @@ import { mostrarTemporada } from '../core/palmares.js';
 import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
+import { rendimiento, terminarObra } from '../core/obras.js';
+import { mostrarObras } from '../core/obrasPublicas.js';
 import { archivar, objetivo, progreso } from '../core/temporada.js';
 import { prepararPartido, planActual } from '../core/planes.js';
 import { resolverBatalla } from '../battle/TurnBattle.js';
@@ -133,7 +135,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -419,7 +421,12 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, py, '¡Tu aldea es la capital del reino! Ya no puede crecer más.', 16, HEX.oro));
     }
     this.add2(panel(this, x - 12, py + 70, 624, 62, COL.panel, COL.borde, 0.9, 0));
-    this.add2(texto(this, x, py + 82, 'Los habitantes llegan con cada jornada (más si ganas y si juegas en casa) y con la plaza.\nEn casa cobras taquilla según los habitantes. Al subir de fase puedes mejorar más los edificios.', 14, HEX.tenue, { lineSpacing: 4 }));
+    const obra = a.construccion;
+    const avance = obra ? 'En obras · ' + obra.restantes + ' jornadas' : 'Obras públicas';
+    this.add2(boton(this,x+121,py+101,236,42,avance,() => {
+      this.propuesta = null; this.tab = 'obras'; this.aviso = null; this.mostrar();
+    },{size:15,fill:0x3a3218}));
+    this.add2(texto(this,x+257,py+82,'Cada jornada atrae habitantes. En casa también cobras taquilla. Sube de fase para mejorar los edificios.',13,HEX.tenue,{wordWrap:{width:348}}));
     // Edificios
     const bx = x + 620;
     EDIFICIOS.forEach((b, i) => {
@@ -1001,6 +1008,9 @@ export class HistoriaScene extends Phaser.Scene {
     this.apuntar(0, idx, kl, kr, resultado);
     const premio = resultado === 'L' ? 300 : resultado === 'empate' ? 150 : 80;
     const ing = ingresosJornada(e.aldea, resultado, local);
+    const obras = rendimiento(e.aldea, local);
+    ing.oro += obras.oro; ing.habitantes += obras.habitantes;
+    const inaugurada = terminarObra(e.aldea);
     const oro = premio + ing.oro;
     e.oro += oro;
     e.aldea.habitantes += ing.habitantes;
@@ -1024,6 +1034,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (e.jornada % 3 === 0) e.carruajes.listos = Math.min(MAX_CARRUAJES, e.carruajes.listos + 1);
     const cr = ganarCristales(CRISTALES.jornada[resultado]);
     this.aviso = `${txt} contra ${g.nombre}. +${oro} oro${ing.taquilla ? ` (taquilla ${ing.taquilla})` : ''}, +${ing.habitantes} habitantes y +${cr} cristales.`;
+    if (inaugurada) this.aviso += ' Obra terminada · ' + inaugurada + '.';
     if (regreso) this.aviso += ' Encargo completado (+' + regreso.oro + ' oro, +' + regreso.habitantes + ' hab.).';
     if (nuevaFase) this.aviso = `¡Tu aldea ya es ${FASES[e.aldea.fase].nombre === 'Pueblo' ? 'un' : 'una'} ${nuevaFase}! ${this.aviso}`;
     if (e.jornada >= 30) e.finTemporada = true;

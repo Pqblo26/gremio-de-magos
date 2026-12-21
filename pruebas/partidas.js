@@ -41,6 +41,11 @@ export async function probarPartidas() {
   pulsar(h,'Luna');
   pulsar(h,'Guardar escudo');
   comprobar(h.e.blason.simbolo === 'luna','Escudo personalizado');
+  h.tab = 'aldea'; h.mostrar();
+  pulsar(h,'Obras públicas');
+  pulsar(h,'Paso libre');
+  pulsar(h,'Empezar obra');
+  comprobar(h.e.oro === 100 && h.e.aldea.construccion.restantes === 3,'Inicio del puente');
   pulsar(h,'Temporada');
   pulsar(h,'Elegir Cazadores');
   pulsar(h,'Encargos');
@@ -106,6 +111,9 @@ export async function probarPartidas() {
   comprobar(h.e.finTemporada && h.e.tabla.every(t => t.pj === 30 && t.g + t.e + t.p === 30), 'Liga incompleta');
   const saldo = Number(localStorage.getItem('gremio_cristales'));
   pulsar(h, 'Nueva temporada');
+  comprobar(h.e.aldea.obras.puente === 'paso','Inauguración del puente');
+  h.tab = 'aldea'; h.mostrar();
+  h.tab = 'sede'; h.mostrar();
   pulsar(h,'Temporada');
   comprobar(h.e.historial[0].objetivo === 'Cazadores' && h.e.historial[0].servicios === 1,'Archivo anual');
   comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');

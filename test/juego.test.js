@@ -281,6 +281,25 @@ test('Insignias de Historia y de otros modos a partir del palmarés local', asyn
   assert.ok(personalizar(e,'corona',DATA.blason.colores[0]));
 });
 
+test('Obras: coste único, requisitos, final de obra, ingresos locales y comedor', async () => {
+  const { construir, terminarObra, rendimiento } = await vite.ssrLoadModule('/src/core/obras.js');
+  const e = { oro:400, aldea:{fase:0} };
+  assert.ok(!construir(e,'huerto','comedor'));
+  assert.ok(construir(e,'puente','peaje'));
+  assert.equal(e.oro,0);
+  e.oro = 5000; e.aldea.fase = 2;
+  assert.ok(!construir(e,'huerto','cosecha'));
+  terminarObra(e.aldea); terminarObra(e.aldea);
+  assert.equal(rendimiento(e.aldea,true).oro,0);
+  terminarObra(e.aldea);
+  assert.ok(!construir(e,'puente','paso'));
+  assert.ok(construir(e,'huerto','comedor'));
+  for (let i=0;i<4;i++) terminarObra(e.aldea);
+  assert.equal(rendimiento(e.aldea,true).oro,35);
+  assert.equal(rendimiento(e.aldea,false).oro,0);
+  assert.equal(rendimiento(e.aldea,true).regreso,65);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

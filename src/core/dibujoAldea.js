@@ -144,6 +144,7 @@ export function dibujarAldea(g, x0, y0, w, h, aldea, nombre = '') {
 
   // Casas según los habitantes (y escombros que van desapareciendo)
   const ocupado = Object.values(sitio).map(([gx, gy]) => [gx - 8, gy - 14, gx + 24, gy + 6]);
+  if (aldea.obras?.huerto) ocupado.push([6,59,25,73]);
   const libre = (gx, gy) => !ocupado.some(([a, b, c, d]) => gx > a - 6 && gx < c && gy > b && gy < d + 6) && gx < W - 30;
   const numCasas = Math.min(46, Math.floor(aldea.habitantes <= 0 ? 0 : 4 * Math.log2(1 + aldea.habitantes / 60)) + fase * 2);
   const ruinas = Math.max(0, 12 - fase * 3 - Math.floor(numCasas / 4));
@@ -167,6 +168,42 @@ export function dibujarAldea(g, x0, y0, w, h, aldea, nombre = '') {
     arbol(gx, gy);
   }
   objetos.sort((a, b) => a.y - b.y).forEach((o) => o.f());
+
+  // Obras públicas. La variante elegida decide los detalles del paisaje.
+  const obras = aldea.obras || {};
+  if (obras.puente) {
+    const x = W-34, y = 60;
+    px(x-1,y-2,16,6,0x51371f);
+    px(x,y-1,14,4,0xc78850);
+    for (let k=0;k<14;k+=2) px(x+k,y-1,1,4,0xe5ae72);
+    for (const k of [0,4,9,13]) px(x+k,y-4,1,4,0x603d2e);
+    px(x,y-4,14,1,0x93542e);
+    if (obras.puente === 'peaje') {
+      px(x+14,y-5,6,8,0xae7746); px(x+15,y-4,4,3,0x553535);
+      px(x+13,y-7,8,2,0xa43e42); px(x+14,y-8,6,1,0xe0604c);
+    } else for (const k of [0,13]) px(x+k,y-5,1,2,0xffdb88);
+  }
+  if (obras.huerto) {
+    px(6,60,19,12,0x644337); px(7,61,17,10,0x9b6343);
+    for (let y=62;y<71;y+=3) {
+      px(7,y+1,17,1,0x49382a);
+      for (let x=8;x<24;x+=3) {
+        px(x,y,2,1,0x338546);
+        px(x,y-1,1,1,obras.huerto === 'comedor' ? 0xf0804d : 0xe7be56);
+      }
+    }
+    for (let x=6;x<26;x+=3) px(x,69,1,4,0xe6be82);
+    px(6,70,19,1,0xc59764);
+  }
+  if (obras.faro) {
+    const x = W-19, luz = obras.faro === 'guia' ? 0x85e3ff : 0xffd675;
+    px(x-4,17,9,16,0x514967); px(x-3,18,7,14,0xc5c2c0); px(x-3,18,2,14,0xede2c9);
+    px(x-5,31,11,3,0x736780); px(x-5,16,11,2,0x494065);
+    px(x-3,11,7,5,0x433e5e); px(x-2,12,5,4,luz); px(x,13,1,2,0xfffce5);
+    for (let k=0;k<5;k++) px(x-k,7+k,2*k+1,1,0xac4748);
+    px(x-2,22,2,3,0x403755); px(x-1,27,3,4,0x51415a);
+    for (let k=0;k<15;k++) px(x-4-k,13-Math.floor(k/6),1,2+2*Math.floor(k/6),luz,0.42-0.025*k);
+  }
 
   // Murallas: línea al frente y torres a los lados
   const mur = n('murallas');
