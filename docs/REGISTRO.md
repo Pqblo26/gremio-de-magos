@@ -65,3 +65,14 @@ Cierre de pruebas de bd01dd2 · [Resultados](https://github.com/Pqblo26/gremio-d
 ## Preparación de tres relevos
 
 Desde 571d718. [Traspaso maestro](EQUIPO.md) y [turnos](TURNOS.md). V01 y E01 son propuestas iniciales para Viaje y Examen. Integración supervisada por Pablo en codex/desarrollo. Sin cambios jugables, de equilibrio ni guardado.
+
+<a id="v01-fragua"></a>
+## 21 de diciembre de 2026 · V01 · La fragua del pueblo
+
+- Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde `f8805b5`, idéntico a `codex/desarrollo` al empezar. 223944c marca el turno en curso. 74a140a añade reglas, contenido y pruebas. 4b04a37 incorpora la pantalla.
+- Archivos de juego y pruebas · `src/core/puebloViaje.js`, `src/data/puebloViaje.json`, `src/scenes/ViajeScene.js` y `test/viaje.test.js`. Relevo en `docs/REGISTRO.md` y `docs/TURNOS.md`. El módulo importa su JSON directamente para mantener intacto el acceso compartido a datos.
+- Recorrido · Viaje al norte → elegir inicial y cuatro compañeros → Pueblo (si no sale antes, está disponible junto al jefe) → La fragua del pueblo. Volver conserva ofertas y saldo. Se puede reclutar antes o después, o pulsar «Seguir el viaje» sin participar. La visita normal sigue costando un año.
+- Equilibrio provisional · 60 de oro, el precio de un bronce, dan +1 de defensa a cada miembro presente, incluidos suplentes. Escoltar cuesta otro año, con declive y retiros, y paga 40 de oro como un festival. Una sola elección por era evita acumular premios al repetir pueblo ante el jefe. Máximo de +4 de defensa por miembro o 160 de oro en cuatro eras. Sin cristales.
+- Compatibilidad · El campo opcional `gremio_viaje.fragua[era]` guarda el índice elegido junto al efecto. Su ausencia deja la elección disponible. La pantalla se abre sobre la fase pueblo y al recargar se vuelve al pueblo. Las cartas se conservan.
+- Validación local · `npm run build` y `node --test` (28/28, tres de V01). Chromium con Playwright sobre la compilación, perfil vacío y estado de prueba para forzar pueblo y retiro. Verificados vuelta sin gasto, ambas elecciones, recarga sin duplicar y reclutamiento de sustitución. También pasó `probarPartidas` de `pruebas/partidas.js` (16 etapas de Viaje y cinco pruebas de Examen con victorias inyectadas). No se jugó manualmente una expedición completa.
+- Relevo · Pablo debe comprobar Actions, probar la fragua con grupo lleno y valorar el coste frente a reclutar. Tras integrar y confirmar el turno, actualizar `equipo/examen` por avance rápido desde `codex/desarrollo` si no hay divergencias y empezar E01 según TURNOS. No queda implementación pendiente de V01.
