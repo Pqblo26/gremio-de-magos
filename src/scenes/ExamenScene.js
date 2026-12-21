@@ -3,6 +3,8 @@
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
+import { pergamino, efectosExamen, consumir } from '../core/pergaminos.js';
+import { mostrarPergaminos } from '../core/estuche.js';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
@@ -176,6 +178,10 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     const p = DATA.examen.pruebas[e.ronda];
     this.cabecera(`${p.nombre} (${e.ronda + 1}/5)`, p.desc);
+    const elegido = pergamino(e);
+    const etiqueta = elegido ? 'Equipado · ' + elegido.nombre : 'Pergaminos · ' + (DATA.pergaminos.length - (e.usados?.length || 0));
+    this.add2(boton(this, 947, 40, 260, 40, etiqueta, () => mostrarPergaminos(this, guardar),
+      { size: 16, fill: elegido ? 0x315544 : COL.panel2 }));
 
     // Recorrido de pruebas
     DATA.examen.pruebas.forEach((pr, i) => {
@@ -237,12 +243,13 @@ export class ExamenScene extends Phaser.Scene {
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
     this.scene.start('Battle', {
       modo: 'examen', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: e.formacion,
-      banquillo, mods: e.mods, rival: e.ultimoRival, escenario: ['bosque', 'mazmorra', 'plaza', 'torre', 'santuario'][e.ronda] || 'bosque',
+      banquillo, ...efectosExamen(e), rival: e.ultimoRival, escenario: ['bosque', 'mazmorra', 'plaza', 'torre', 'santuario'][e.ronda] || 'bosque',
     });
   }
 
   procesarResultado(res) {
     const e = this.e;
+    consumir(e, res);
     if (res === 'L') {
       e.ronda++;
       e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
@@ -395,6 +402,9 @@ export class ExamenScene extends Phaser.Scene {
       const col = i % 4, fila = Math.floor(i / 4);
       this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, nivel: e.mods[id]?.nivel }));
     });
+    const usados = (e.usados || []).map(id => DATA.pergaminos.find(p => p.id === id)?.nombre);
+    const resumen = usados.length ? 'Pergaminos utilizados · ' + usados.join(' · ') : e.ganado ? 'Distinción · Aprobado sin pergaminos' : 'Sin pergaminos utilizados';
+    this.add2(texto(this, 640, 490, resumen, 18, HEX.oro).setOrigin(0.5));
     this.add2(boton(this, 520, 560, 240, 56, 'Nuevo examen', () => { localStorage.removeItem(CLAVE); this.e = null; this.mostrar(); }, { fill: 0x3a3218, size: 20 }));
     this.add2(boton(this, 780, 560, 240, 56, 'Menú principal', () => { localStorage.removeItem(CLAVE); this.scene.start('Title'); }, { size: 20 }));
   }

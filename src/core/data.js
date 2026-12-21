@@ -16,6 +16,7 @@ import planes from '../data/planes.json';
 import objetivos from '../data/objetivos.json';
 import semanal from '../data/semanal.json';
 import cartasViaje from '../data/cartasViaje.json';
+import pergaminos from '../data/pergaminos.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
 
@@ -37,6 +38,7 @@ export const DATA = {
   objetivos,
   semanal,
   cartasViaje,
+  pergaminos,
 };
 
 /** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */

@@ -197,6 +197,23 @@ test('Correo del norte: coste, elección única, envejecimiento y alternativas s
   assert.equal(e.etapa,0);
 });
 
+test('Pergaminos: no se gastan al empatar y respetan técnicas copiadas y niveles', async () => {
+  const { equipar, efectosExamen, consumir } = await vite.ssrLoadModule('/src/core/pergaminos.js');
+  const e = { fase:'hub', plantel:['a','b'], mods:{a:{ nivel:2, habilidades:['x'] }} };
+  assert.ok(equipar(e,'temple'));
+  const r = efectosExamen(e);
+  assert.equal(r.mods.b.extra.defensa,5);
+  assert.equal(r.mods.a.nivel,2);
+  assert.deepEqual(r.mods.a.habilidades,['x']);
+  assert.ok(!e.mods.a.extra);
+  consumir(e,'empate');
+  assert.equal(e.pergamino,'temple');
+  consumir(e,'L');
+  assert.ok(!equipar(e,'temple'));
+  assert.ok(equipar(e,'flujo'));
+  assert.equal(efectosExamen(e).bonus.coste,0.8);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

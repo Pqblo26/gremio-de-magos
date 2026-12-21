@@ -1,0 +1,33 @@
+[
+  {
+    "id": "barrera",
+    "nombre": "Barrera",
+    "icono": "murallas",
+    "texto": "El sello de tu equipo empieza con un 25 % más de vida.",
+    "consejo": "Útil cuando te cuesta frenar a los atacantes antes de que alcancen el sello.",
+    "bonus": {
+      "sello": 1.25
+    }
+  },
+  {
+    "id": "flujo",
+    "nombre": "Manantial",
+    "icono": "biblioteca",
+    "texto": "El coste de maná de las técnicas baja un 20 %.",
+    "consejo": "Elige este pergamino para lanzar más hechizos en una prueba larga.",
+    "bonus": {
+      "coste": 0.8
+    }
+  },
+  {
+    "id": "temple",
+    "nombre": "Temple",
+    "icono": "espadas",
+    "texto": "Todos los miembros del grupo ganan 5 de poder y 5 de defensa.",
+    "consejo": "También afecta al banquillo. Puede inclinar una pelea igualada.",
+    "extra": {
+      "poder": 5,
+      "defensa": 5
+    }
+  }
+]
