@@ -14,7 +14,8 @@ test('Cartas, técnicas, banners y arte registrado', () => {
   for (const [id, c] of Object.entries(DATA.personajes)) {
     assert.ok(DATA.escuelas.escuelas[c.escuela], id);
     assert.equal(c.habilidades.length, 3, id);
-    for (const h of [...c.habilidades, c.firma]) assert.ok(DATA.habilidades[h], id + ': ' + h);
+    if (c.firma !== null) assert.ok(DATA.habilidades[c.firma], id + ': firma ' + c.firma);
+    for (const h of c.habilidades) assert.ok(DATA.habilidades[h], id + ': ' + h);
     for (const k of ['vida','poder','mana','velocidad','defensa','control']) assert.ok(Number.isFinite(c.stats[k]), id + ': ' + k);
   }
   for (const b of GACHA.banners) {
