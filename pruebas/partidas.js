@@ -69,9 +69,20 @@ export async function probarPartidas() {
     v.mostrar();
   }
   comprobar(v.e.ganado && v.e.victorias === 16, 'No se llega a Aureole');
-  const x = await ir('Viaje', 'Examen');
+  let x = await ir('Viaje', 'Examen');
   x.empezar('stark_inicio');
   for (let i = 0; i < 4; i++) elegir(x, 300);
+  const sorteo = JSON.stringify(x.e.ultimoRival);
+  x.combatir(false);
+  await esperar(() => escena('Battle'), 'inicio del Examen');
+  await ir('Battle', 'Title');
+  x = await ir('Title', 'Examen');
+  comprobar(x.e?.fase === 'hub' && x.e.vidas === 1 && x.e.ronda === 0 &&
+    JSON.stringify(x.e.ultimoRival) === sorteo, 'Prueba interrumpida: se pierde progreso');
+  x.procesarResultado('empate');
+  comprobar(x.e.vidas === 1, 'El empate no debe gastar vida');
+  x.procesarResultado('R');
+  comprobar(x.e.vidas === 0 && x.e.fase === 'hub', 'Segunda oportunidad');
   for (let i = 0; i < 5; i++) {
     comprobar(x.e.ultimoRival.titulares.length === 5 && x.e.fase === 'hub', 'Prueba ' + i);
     x.procesarResultado('L');

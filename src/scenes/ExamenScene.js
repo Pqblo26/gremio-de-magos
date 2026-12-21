@@ -40,7 +40,12 @@ export class ExamenScene extends Phaser.Scene {
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
     this.fondo();
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
-    if (!this.e || this.e.fase === 'combate') this.e = null;
+    // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
+    if (this.e?.fase === 'combate') {
+      this.e.fase = 'hub';
+      this.e.aviso = 'Prueba interrumpida. Puedes repetirla con el mismo equipo.';
+      guardar(this.e);
+    }
     this.mostrar();
   }
 
