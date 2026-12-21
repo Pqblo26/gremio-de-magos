@@ -8,36 +8,6 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, wa
 after(() => vite.close());
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { ofertas, enviar, avanzarEncargo, ausente } = await vite.ssrLoadModule('/src/core/encargos.js');
-test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
-  const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
-    plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };
-  for (const b of DATA.aldea.edificios) e.aldea.edificios[b.id] = 1;
-  const ids = new Set();
-  for (; e.jornada < 30; e.jornada++) {
-    assert.deepEqual(ofertas(e).map(m => m.duracion),[1,2,3]);
-    ofertas(e).forEach(m => ids.add(m.id));
-  }
-  assert.equal(ids.size,9);
-  e.jornada = 29;
-  const m = ofertas(e)[2], a = e.plantel[0], b = e.plantel.find(id => DATA.personajes[id].base !== DATA.personajes[a].base);
-  e.titulares = [a];
-  assert.ok(!enviar(e,m.id,[a,b]));
-  e.titulares = [];
-  assert.ok(!enviar(e,m.id,[a,a]));
-  assert.ok(enviar(e,m.id,[a,b]));
-  assert.ok(!enviar(e,m.id,[a,b]));
-  const pago = e.encargos.activo.oro;
-  assert.ok(ausente(e,a));
-  e.aldea.edificios[m.edificio]++;
-  avanzarEncargo(e);
-  e.temporada++; e.jornada = 0;
-  avanzarEncargo(e);
-  assert.equal(e.oro,0);
-  avanzarEncargo(e); avanzarEncargo(e);
-  assert.equal(e.oro,pago);
-  assert.ok(!ausente(e,b));
-  assert.equal(e.encargos.completados,1);
-});
 const { tirar, GACHA, faltanGarantia } = await vite.ssrLoadModule('/src/core/gacha.js');
 const { TurnBattle, MAX_RONDAS } = await vite.ssrLoadModule('/src/battle/TurnBattle.js');
 
@@ -152,4 +122,35 @@ test('Resultado rápido: mismos turnos, ganador, motivo y bajas que la simulaci�
     const rapido = resolverBatalla(l, g, azar(i));
     assert.deepEqual(rapido, { ...visible.fin, stats: visible.stats, rondas: visible.ronda - 1 });
   }
+});
+
+test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
+  const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
+    plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };
+  for (const b of DATA.aldea.edificios) e.aldea.edificios[b.id] = 1;
+  const ids = new Set();
+  for (; e.jornada < 30; e.jornada++) {
+    assert.deepEqual(ofertas(e).map(m => m.duracion),[1,2,3]);
+    ofertas(e).forEach(m => ids.add(m.id));
+  }
+  assert.equal(ids.size,9);
+  e.jornada = 29;
+  const m = ofertas(e)[2], a = e.plantel[0], b = e.plantel.find(id => DATA.personajes[id].base !== DATA.personajes[a].base);
+  e.titulares = [a];
+  assert.ok(!enviar(e,m.id,[a,b]));
+  e.titulares = [];
+  assert.ok(!enviar(e,m.id,[a,a]));
+  assert.ok(enviar(e,m.id,[a,b]));
+  assert.ok(!enviar(e,m.id,[a,b]));
+  const pago = e.encargos.activo.oro;
+  assert.ok(ausente(e,a));
+  e.aldea.edificios[m.edificio]++;
+  avanzarEncargo(e);
+  e.temporada++; e.jornada = 0;
+  avanzarEncargo(e);
+  assert.equal(e.oro,0);
+  avanzarEncargo(e); avanzarEncargo(e);
+  assert.equal(e.oro,pago);
+  assert.ok(!ausente(e,b));
+  assert.equal(e.encargos.completados,1);
 });
