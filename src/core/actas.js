@@ -1,4 +1,5 @@
 import { prepararPartido } from './planes.js';
+import { acumular } from './premiosLiga.js';
 
 // Los KO se guardan en orden de campo. Cuando jugamos fuera el motor aún
 // considera L al jugador, mientras que el calendario muestra primero al local.
@@ -7,6 +8,8 @@ export function registrarCruce(e,a,b,resultado,stats) {
   const ganador = resultado === 'empate' ? null : resultado === 'L' ? a : b;
   const kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
   e.actas ??= {};
+  acumular(e,a,stats?.L?.detalle);
+  acumular(e,b,stats?.R?.detalle);
   e.actas[e.jornada] ??= {};
   e.actas[e.jornada][local] = { ganador, ko:local === a ? [kl,kr] : [kr,kl] };
   if (a === 0 && stats?.L?.detalle) e.actas[e.jornada][local].stats = stats;

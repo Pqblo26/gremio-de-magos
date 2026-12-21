@@ -1,4 +1,5 @@
 import { DATA } from './data.js';
+import { verPremios } from './lideres.js';
 import { texto, boton, COL, HEX, panel } from './ui.js';
 import { objetivo, progreso, elegirObjetivo } from './temporada.js';
 
@@ -6,8 +7,11 @@ export function mostrarTemporada(s,guardar) {
   const e = s.e, historial = e.historial || [], abierto = e.jornada < 5;
   const t = (x,y,msg,size = 16,color = HEX.tinta) => s.add2(texto(s,x,y,msg,size,color));
   t(250,86,'Temporada ' + e.temporada,28,HEX.oro);
+  s.add2(boton(s,1146,105,190,38,'Líderes de liga',() => {
+    s.tab = 'lideres'; s.categoria = 'kos'; s.propios = false; s.paginas.lideres = 0; s.mostrar();
+  },{size:15}));
   const seleccionado = objetivo(e);
-  t(565,96,abierto ? 'Puedes cambiar tu objetivo hasta que termine la jornada 5.' : 'Objetivo cerrado   ·   ' + seleccionado.nombre,17,HEX.hielo);
+  t(515,96,abierto ? 'Puedes cambiar de objetivo hasta cerrar la J5.' : 'Objetivo cerrado   ·   ' + seleccionado.nombre,17,HEX.hielo);
   DATA.objetivos.forEach((o,i) => {
     const x = 250 + i * 331, elegido = seleccionado === o;
     const { valor, grado } = progreso(e,o);
@@ -42,10 +46,14 @@ export function mostrarTemporada(s,guardar) {
     t(1135,438,(pagina + 1) + '/' + total).setOrigin(0.5);
   }
   const fila = (y,datos,col) => datos.forEach((v,i) => t([255,330,410,486,608,724,877,966][i],y,String(v),15,col));
-  fila(466,['Año','Puesto','Pts','G / E / P','KO','Objetivo','Prima','Campeón'],HEX.tenue);
+  fila(466,['Año','Puesto','Pts','G / E / P','KO','Objetivo','Prima','Campeón · pulsa la fila'],HEX.tenue);
   historial.slice(pagina*5,pagina*5+5).forEach((r,i) => {
     const y = 500 + i * 32;
     if (i % 2 === 0) s.add2(s.add.rectangle(749,y+10,1008,30,COL.panel2));
     fila(y,[r.temporada,r.puesto + '.º',r.pts,[r.g,r.empates,r.p].join(' / '),r.kf + ' – ' + r.kc,r.objetivo,r.prima,r.campeon],r.puesto === 1 ? HEX.oro : HEX.tinta);
+    const zona = s.add2(s.add.rectangle(749,y+10,1008,30,COL.oro,0.001).setInteractive({useHandCursor:true}));
+    zona.on('pointerdown',() => verPremios(s,r));
+    zona.on('pointerover',() => zona.setFillStyle(COL.oro,0.12));
+    zona.on('pointerout',() => zona.setFillStyle(COL.oro,0.001));
   });
 }

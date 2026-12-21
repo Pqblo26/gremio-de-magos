@@ -146,6 +146,11 @@ export async function probarPartidas() {
   pulsar(h,'Temporada');
   comprobar(h.e.historial[0].objetivo === 'Cazadores' && h.e.historial[0].servicios === 1,'Archivo anual');
   comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');
+  comprobar(h.e.historial[0].distinciones.length && !h.e.rendimiento,'Distinciones anuales');
+  h.capa.list.find(o => o.y === 510 && o.input?.enabled).emit('pointerdown');
+  pulsar({capa:h.children},'Cerrar palmarés');
+  pulsar(h,'Líderes de liga');
+  pulsar(h,'Mi gremio');
   pulsar(h,'Sede');
   pulsar(h,'Trayectorias');
   pulsar(h,'Enseñar');

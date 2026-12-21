@@ -415,6 +415,18 @@ test('Equipos favoritos: copia independiente y cambio completo sin rescatar ause
   assert.notEqual(e.titulares,e.equipos[0].titulares);
 });
 
+test('Distinciones: la misma carta en dos gremios comparte título si hay empate', async () => {
+  const { premiosAnuales, ranking, acumular } = await vite.ssrLoadModule('/src/core/premiosLiga.js');
+  const e = {};
+  const f = { id:'fern', dano:40, sello:0, kos:1, cura:0, escudo:0 };
+  acumular(e,0,[f]); acumular(e,4,[f]);
+  assert.equal(premiosAnuales(e).length,2);
+  assert.equal(premiosAnuales(e)[0].ganadores.length,2);
+  acumular(e,4,[f]);
+  assert.equal(ranking(e,'kos')[0].gremio,4);
+  assert.equal(ranking(e,'kos',true)[0].pj,1);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };
