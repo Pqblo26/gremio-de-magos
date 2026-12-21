@@ -92,6 +92,8 @@ export class HistoriaScene extends Phaser.Scene {
     this.tab = 'sede';
     this.aviso = null;
     this.paginas = {};
+    this.filtroRol = 'todos';
+    this.cambio = null;
     this.premiosGacha = null;
     this.comida = null;
     if (this.e) {
@@ -244,7 +246,7 @@ export class HistoriaScene extends Phaser.Scene {
     const c = this.e.carruajes.listos;
     const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa']];
     tabs.forEach(([id, t], i) => {
-      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
+      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.cambio = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
       if (id === this.tab) b.setBorde(COL.oro);
       this.add2(b);
     });
@@ -291,7 +293,10 @@ export class HistoriaScene extends Phaser.Scene {
     const ex = x + 540;
     this.add2(panel(this, ex + 230, 300, 460, 240, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, ex + 20, 192, 'Entrenamiento de la jornada', 20, HEX.oro));
-    if (e.entrenado) {
+    if (e.titulares.length !== 5) {
+      this.add2(texto(this, ex + 20, 236, 'Completa los cinco puestos en Alineación para entrenar y jugar la jornada.', 16, HEX.tenue, { wordWrap: { width: 410 } }));
+      this.add2(boton(this, ex + 230, 340, 230, 46, 'Completar equipo', () => { this.tab = 'alineacion'; this.mostrar(); }));
+    } else if (e.entrenado) {
       this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
     } else {
       const pts = puntosEntreno(e.aldea);
@@ -418,13 +423,38 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const x = 250;
     this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 30, HEX.oro));
-    this.add2(texto(this, x, 132, 'Clic en una carta para ponerla o quitarla de titular. Clic derecho: ver su ficha.', 15, HEX.tenue));
+    const indicar = this.cambio ? 'Elige a quién sustituir en el tablero o pulsa Cancelar.' :
+      'Clic para alinear. Clic derecho para ver la ficha.';
+    this.add2(texto(this, x, 137, indicar, 14, this.cambio ? HEX.oro : HEX.tenue));
+    if (this.cambio) {
+      this.add2(boton(this, x + 308, 108, 116, 34, 'Cancelar', () => {
+        this.cambio = null; this.mostrar();
+      }, { size: 14 }));
+    }
+    const cambiar = sale => {
+      const i = e.titulares.indexOf(sale);
+      if (i < 0 || !this.cambio || e.titulares.includes(this.cambio)) return;
+      e.titulares[i] = this.cambio;
+      this.cambio = null;
+      guardar(e);
+      this.mostrar();
+    };
+    [['todos', 'Todos'], ...Object.entries(ROLES), ['especial', 'Promos']].forEach(([rol, titulo], i) => {
+      const activo = this.filtroRol === rol;
+      const b = boton(this, 694 + i * 126, 149, 120, 30, titulo, () => {
+        this.filtroRol = rol;
+        this.paginas.alineacion = 0;
+        this.mostrar();
+      }, { size: 13, fill: activo ? 0x3a3218 : COL.panel2 });
+      if (activo) b.setBorde(COL.oro);
+      this.add2(b);
+    });
     Object.keys(DATA.formaciones).forEach((f, i) => {
       const b = boton(this, x + 470 + i * 104, 110, 96, 38, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 15 });
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); this.paginas.alineacion = 0; guardar(e); this.mostrar(); }, { size: 15 }));
+    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); this.cambio = null; this.filtroRol = 'todos'; this.paginas.alineacion = 0; guardar(e); this.mostrar(); }, { size: 15 }));
 
     // Tablero: la formación vista desde arriba, la vanguardia delante
     const bx = x - 6, by = 166, bw = 366, bh = 506;
@@ -458,21 +488,39 @@ export class HistoriaScene extends Phaser.Scene {
       const c = DATA.personajes[id];
       const img = escalar(this.add.image(sx, sy + 36, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
       this.add2(img);
-      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
+      img.setInteractive({ useHandCursor: true }).on('pointerdown', p => {
+        if (this.cambio && !p.rightButtonDown()) cambiar(id);
+        else abrirFicha(this, id, { mods: e.mods[id], tiene: true });
+      });
       const fuera = c.rol !== sl.rol;
       this.add2(texto(this, sx, sy + 38, c.nombre, 13, fuera ? HEX.mal : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 3 }).setOrigin(0.5, 0));
       this.add2(texto(this, sx, sy + 55, fuera ? `Fuera de rol (${ROLES[sl.rol]}) −10 %` : `${i + 1} · ${ROLES[sl.rol]}`, 11, fuera ? HEX.mal : HEX.tenue).setOrigin(0.5, 0));
     });
 
     // Plantilla en dos columnas
-    const orden = [...e.plantel].sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
+    const orden = e.plantel.filter(id => {
+      const c = DATA.personajes[id];
+      if (this.filtroRol === 'especial') return !esDeLaObra(c);
+      return this.filtroRol === 'todos' || c.rol === this.filtroRol;
+    }).sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
+    if (!orden.length) this.add2(texto(this, 930, 290, 'Aún no tienes cartas en esta categoría.', 17, HEX.tenue).setOrigin(0.5));
+    if (this.cambio) {
+      const c = DATA.personajes[this.cambio];
+      this.add2(texto(this, 420, 688, 'Entra ' + c.nombre + ' · ' + ROLES[c.rol], 15, HEX.oro).setOrigin(0.5));
+    }
     this.paginaPlantel(orden, 'alineacion', 686).forEach((id, i) => {
       const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
       this.add2(tarjeta(this, x + 535 + col * 318, 198 + fila * 62, 310, 60, id, {
-        escala: 2.2, compacta: true, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
+        escala: 2.2, compacta: true, marcada: pos >= 0 || id === this.cambio, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
         onClick: () => {
-          if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
+          if (pos >= 0 && this.cambio) return cambiar(id);
+          if (pos >= 0) e.titulares.splice(pos, 1);
+          else if (e.titulares.length < 5) e.titulares.push(id);
+          else {
+            this.cambio = this.cambio === id ? null : id;
+            return this.mostrar();
+          }
           guardar(e); this.mostrar();
         },
         onFicha: () => abrirFicha(this, id, { mods: e.mods[id] }),

@@ -39,7 +39,8 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const esc = DATA.escuelas.escuelas[carta.escuela];
   const nivel = opts.nivel || 0;
   const k = Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
-  const nombre = carta.nombre + (nivel ? `  nv ${nivel}` : '');
+  const etiqueta = opts.compacta && (variante || id.endsWith('_inicio')) ? ' · ' + carta.variante : '';
+  const nombre = carta.nombre + etiqueta + (nivel ? `  nv ${nivel}` : '');
   const linea3 = `${esc.nombre} · ${variante ? 'Variante' : rar.nombre}${opts.extra && opts.despertar ? ` · Despertar ${opts.despertar}` : ''}`;
   const lineas = opts.compacta
     ? [
