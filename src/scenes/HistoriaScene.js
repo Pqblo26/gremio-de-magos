@@ -27,6 +27,7 @@ import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
 import { mostrarCopa } from '../core/cuadro.js';
+import { mostrarAgenda } from '../core/agendaVista.js';
 import { mostrarOrdenes } from '../core/tacticas.js';
 import { mostrarLideres } from '../core/lideres.js';
 import { mostrarEquipos } from '../core/misEquipos.js';
@@ -161,7 +162,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), ordenes: () => mostrarOrdenes(this, guardar), lideres: () => mostrarLideres(this), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), agenda: () => mostrarAgenda(this), ordenes: () => mostrarOrdenes(this, guardar), lideres: () => mostrarLideres(this), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -280,7 +281,11 @@ export class HistoriaScene extends Phaser.Scene {
   barraSuperior() {
     const e = this.e;
     this.add2(this.add.rectangle(640, 34, 1280, 68, COL.panel, 0.95));
-    this.add2(texto(this, 24, 16, e.nombre, 28, HEX.oro, { fontFamily: '"Cinzel", Georgia, serif' }));
+    const nombre = this.add2(texto(this, 24, 34, e.nombre, 28, HEX.oro, { fontFamily: '"Cinzel", Georgia, serif' }).setOrigin(0,0.5));
+    if (nombre.width > 376) nombre.setScale(376/nombre.width);
+    this.add2(boton(this,474,34,132,39,'Agenda',() => {
+      this.tab = 'agenda'; this.aviso = null; this.mostrar();
+    },{size:16,fill:this.tab === 'agenda' ? 0x3a3218 : COL.panel2}));
     this.add2(texto(this, 560, 22, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 20));
     this.add2(this.add.image(872, 35, icono(this, 'oro')).setScale(2));
     this.add2(texto(this, 892, 22, `${e.oro.toLocaleString('es-ES')}`, 20, HEX.oro));

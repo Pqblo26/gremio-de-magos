@@ -37,6 +37,10 @@ export async function probarPartidas() {
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
+  pulsar(h,'Agenda');
+  const aviso = h.capa.list.find(o => o.x === 494 && o.y === 223 && o.input?.enabled);
+  aviso.emit('pointerdown');
+  comprobar(h.tab === 'sede','Acceso al entrenamiento desde agenda');
   pulsar(h,'Escudo');
   pulsar(h,'Luna');
   pulsar(h,'Guardar escudo');
