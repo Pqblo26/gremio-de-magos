@@ -226,7 +226,7 @@ test('Una reincorporación guardada conserva los bonos anteriores sin duplicar e
 
 test('El relevo conserva XP, recuerdos, ofertas y encargo, incluso al recargar', () => {
   const e = pueblo();
-  e.oro = 260;
+  e.oro = 200;
   e.grupo[0].xp = 2;
   e.recuerdos.push({ id: 'land', extra: { poder: 2 } });
   assert.ok(elegirPueblo(e, 0));
@@ -242,7 +242,7 @@ test('El relevo conserva XP, recuerdos, ofertas y encargo, incluso al recargar',
   assert.equal(formarRelevo(copia, 'kanne', 1), false);
   copia.era++;
   assert.equal(formarRelevo(copia, 'kanne', 1), true);
-  assert.equal(copia.oro, 400);
+  assert.equal(copia.oro, 430);
 });
 
 test('El relevo comprueba rol, nivel, fase y saldo al pagar', () => {
@@ -256,7 +256,7 @@ test('El relevo comprueba rol, nivel, fase y saldo al pagar', () => {
   for (const n of [0, -1, 0.5, 2]) assert.equal(formarRelevo(e, 'fern_inicio', n), false);
   assert.equal(formarRelevo(e, 'land', 1), false);
   assert.deepEqual(e, antes);
-  e.oro = 99;
+  e.oro = 69;
   assert.equal(formarRelevo(e, 'fern_inicio', 1), false);
   e.oro++;
   e.fase = 'mapa';
@@ -271,4 +271,18 @@ test('El aviso de mejora distingue el último año de Stark, enanos y elfos', ()
   assert.match(avisoMejora({ id: 'stark_inicio', edad: 67 }), /Retiro en 1 año ·/);
   assert.match(avisoMejora({ id: 'eisen', edad: 318 }), /Retiro en 2 años/);
   assert.equal(avisoMejora(nuevoMiembro('frieren_inicio')), '');
+});
+
+test('El relevo completo cuesta 140 y no recalcula un pago anterior', () => {
+  const e = pueblo();
+  e.recuerdos.push({ id: 'land' });
+  e.relevos = { 0: { guia: 'land', id: 'kanne', niveles: 2, coste: 200, ano: 3 } };
+  e.era = 1;
+  e.oro = 139;
+  assert.equal(formarRelevo(e, 'fern_inicio', 2), false);
+  e.oro++;
+  assert.ok(formarRelevo(e, 'fern_inicio', 2));
+  assert.equal(e.oro, 0);
+  assert.equal(e.relevos[1].coste, 140);
+  assert.equal(e.relevos[0].coste, 200);
 });
