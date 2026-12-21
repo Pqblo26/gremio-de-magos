@@ -23,7 +23,7 @@ export async function probarPartidas() {
   };
   function objetos(c) { return [c, ...(c.list || []).flatMap(objetos)]; }
   function pulsar(s, texto) {
-    const b = objetos(s.capa).find(o => o.label?.text === texto && o.activo);
+    const b = objetos(s.capa).find(o => o.label?.text.replaceAll('\u200C','') === texto && o.activo);
     comprobar(b, 'No se encuentra ' + texto);
     b.rect.emit('pointerdown');
   }
