@@ -383,6 +383,22 @@ test('Posada: contactos, restricciones, pagos y obtención por otro medio', asyn
   assert.ok(!e.busqueda);
 });
 
+test('Vínculos: prioridad a titulares, exclusión de ausentes y victoria por pareja', async () => {
+  const { proponer, contarVinculos, estadoVinculo } = await vite.ssrLoadModule('/src/core/vinculos.js');
+  const v = DATA.vinculos.find(v => v.a === 'frieren' && v.b === 'fern');
+  const e = { plantel:['fern_inicio','frieren','stark','eisen','himmel','heiter','sein','land'],
+    titulares:['fern_inicio','stark','eisen','heiter','land'], mentor:'himmel' };
+  const q = proponer(e,v,() => 70);
+  assert.equal(q.titulares.length,5);
+  assert.ok(!q.titulares.includes(e.mentor));
+  assert.equal(q.desajustes,0);
+  e.titulares = q.titulares;
+  contarVinculos(e);
+  assert.equal(estadoVinculo(e,v).victorias,1);
+  e.encargos = {activo:{grupo:['frieren','sein']}};
+  assert.equal(proponer(e,v,() => 70),null);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

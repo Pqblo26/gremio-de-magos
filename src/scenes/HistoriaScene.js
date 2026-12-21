@@ -27,6 +27,8 @@ import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
 import { mostrarCopa } from '../core/cuadro.js';
+import { mostrarVinculos } from '../core/album.js';
+import { contarVinculos } from '../core/vinculos.js';
 import { mostrarBusqueda } from '../core/posada.js';
 import { avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
 import { mostrarCalendario } from '../core/calendario.js';
@@ -156,7 +158,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -922,6 +924,10 @@ export class HistoriaScene extends Phaser.Scene {
     const tiene = (id) => e.plantel.includes(id) || (DATA.personajes[id].origen === 'obra' && e.plantel.some((p) => DATA.personajes[p].origen === 'obra' && DATA.personajes[p].base === DATA.personajes[id].base));
     const n = todas.filter(([id]) => tiene(id)).length;
     this.add2(texto(this, x, 84, 'Colección', 30, HEX.oro));
+    this.add2(boton(this,1100,148,290,36,'Álbum de vínculos',() => {
+      this.tab = 'vinculos'; this.filtroVinculo = 'todos'; this.paginas.vinculos = 0;
+      this.pareja = null; this.aviso = null; this.mostrar();
+    },{size:15,fill:0x3a3218}));
     this.add2(texto(this, x + 190, 96, `Tienes ${n} de ${todas.length}. Haz clic en un personaje para ver su ficha.`, 15, HEX.tenue));
     [['todos', 'Obra y variantes'], ['obra', 'De la obra'], ['variantes', 'Variantes'], ['collabs', 'Collabs']].forEach(([id, t], i) => {
       const b = boton(this, x + 80 + i * 170, 148, 160, 36, t, () => { this.filtroCol = id; this.mostrar(); }, { size: 14, fill: id === filtro ? 0x3a3218 : COL.panel2 });
@@ -1050,6 +1056,7 @@ export class HistoriaScene extends Phaser.Scene {
     e.aldea.habitantes += ing.habitantes;
     const regreso = avanzarEncargo(e);
     experiencia(e, resultado, regreso);
+    if (resultado === 'L') contarVinculos(e);
     if (regreso) e.servicios = (e.servicios || 0) + 1;
     const llegado = avanzarBusqueda(e);
     const nuevaFase = comprobarFase(e.aldea);

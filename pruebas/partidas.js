@@ -171,6 +171,12 @@ export async function probarPartidas() {
   }
   // Solo en el perfil de pruebas, comprobar una colección completa y la última página.
   h.e.plantel = Object.keys(window.__DATA.personajes).filter(id => !id.endsWith('_inicio'));
+  h.e.titulares = [];
+  h.tab = 'coleccion'; h.mostrar();
+  pulsar(h,'Álbum de vínculos');
+  pulsar(h,'Proponer equipo');
+  pulsar(h,'Aplicar alineación');
+  comprobar(h.e.titulares.length === 5 && h.tab === 'alineacion','Propuesta de vínculo');
   h.alinearAuto();
   h.tab = 'alineacion';
   h.mostrar();
