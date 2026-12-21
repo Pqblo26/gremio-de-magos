@@ -1,0 +1,23 @@
+{
+  "partidos": 5,
+  "anos": 1,
+  "rangos": [
+    {
+      "partidos": 0,
+      "puntos": 2
+    },
+    {
+      "partidos": 15,
+      "puntos": 3
+    },
+    {
+      "partidos": 45,
+      "puntos": 4
+    }
+  ],
+  "lecciones": {
+    "vanguardia": "defensa",
+    "media": "poder",
+    "retaguardia": "velocidad"
+  }
+}

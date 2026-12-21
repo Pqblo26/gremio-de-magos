@@ -214,6 +214,26 @@ test('Pergaminos: no se gastan al empatar y respetan técnicas copiadas y nivele
   assert.equal(efectosExamen(e).bonus.coste,0.8);
 });
 
+test('Trayectorias: edad anual, docencia reversible y partidos sin perder cartas', async () => {
+  const { altas, cerrarAnio, experiencia, asignar, leccion } = await vite.ssrLoadModule('/src/core/trayectorias.js');
+  const e = { temporada:1, plantel:['fern_inicio','stark','laufen','himmel','eisen','fern','ubel'], titulares:['fern_inicio'] };
+  altas(e);
+  for (let i=0;i<5;i++) experiencia(e,'L');
+  assert.ok(!asignar(e,'fern_inicio'));
+  e.titulares = ['stark'];
+  assert.ok(asignar(e,'fern_inicio'));
+  assert.equal(Object.values(leccion(e))[0],2);
+  experiencia(e,'R',{grupo:['himmel','eisen']});
+  assert.equal(e.carreras.fern_inicio.clases,1);
+  assert.equal(e.carreras.himmel.encargos,1);
+  const edad = e.edades.fern;
+  cerrarAnio(e);
+  assert.equal(e.edades.fern,edad+1);
+  assert.ok(asignar(e,null));
+  assert.deepEqual(leccion(e),{});
+  assert.equal(e.plantel.length,7);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

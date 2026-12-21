@@ -1,4 +1,5 @@
 import { DATA } from './data.js';
+import { leccion } from './trayectorias.js';
 import { bonoSello, bonoCoste } from './aldea.js';
 import { multEscuela } from '../battle/rules.js';
 
@@ -12,8 +13,10 @@ export function prepararPartido(e, local) {
     coste: bonoCoste(e.aldea) * (plan.coste || 1),
   };
   const mods = { ...e.mods };
+  const clase = leccion(e);
   for (const id of e.titulares) {
     const extra = { ...mods[id]?.extra };
+    for (const [k,v] of Object.entries(clase)) extra[k] = (extra[k] || 0) + v;
     for (const [k,v] of Object.entries(plan.extra)) extra[k] = (extra[k] || 0) + v;
     mods[id] = { ...mods[id], extra };
   }

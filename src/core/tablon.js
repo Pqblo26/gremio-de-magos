@@ -46,7 +46,7 @@ export function mostrarTablon(s, guardar) {
   t(250,328,ROL[m.rol] + ' +20 %',16,p.rol ? HEX.vida : HEX.tenue);
   t(485,328,(p.vinculo || 'Vínculo') + ' +15 %',16,p.vinculo ? HEX.vida : HEX.tenue);
   t(890,328,edificio + ' +' + p.edificio + ' %',16,HEX.hielo);
-  const libres = e.plantel.filter(id => !e.titulares.includes(id));
+  const libres = e.plantel.filter(id => id !== e.mentor && !e.titulares.includes(id));
   const paginas = Math.max(1,Math.ceil(libres.length / 6));
   const pag = Math.min(s.paginas.encargos || 0,paginas - 1);
   libres.slice(6 * pag,6 * pag + 6).forEach((id,i) => card(409 + (i % 3) * 330,397 + Math.floor(i / 3) * 72,id,{

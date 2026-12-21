@@ -103,6 +103,14 @@ export async function probarPartidas() {
   pulsar(h,'Temporada');
   comprobar(h.e.historial[0].objetivo === 'Cazadores' && h.e.historial[0].servicios === 1,'Archivo anual');
   comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');
+  pulsar(h,'Sede');
+  pulsar(h,'Trayectorias');
+  pulsar(h,'Enseñar');
+  const profe = h.e.mentor;
+  h.alinearAuto();
+  comprobar(profe && !h.e.titulares.includes(profe),'Docente fuera del equipo');
+  pulsar(h,'Volver a competir');
+  comprobar(!h.e.mentor && h.e.plantel.includes(profe),'Regreso del docente');
   comprobar(Number(localStorage.getItem('gremio_cristales')) > saldo, 'Falta premio de temporada');
   h.tab = 'banners';
   h.mostrar();

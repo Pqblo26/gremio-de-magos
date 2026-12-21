@@ -9,7 +9,7 @@ export function ofertas(e) {
   });
 }
 
-export const ausente = (e, id) => !!e.encargos?.activo?.grupo.includes(id);
+export const ausente = (e, id) => e.mentor === id || !!e.encargos?.activo?.grupo.includes(id);
 export function premio(e, m, grupo) {
   const cartas = grupo.map(id => DATA.personajes[id]);
   const bases = cartas.map(c => c.base);
@@ -23,8 +23,8 @@ export function premio(e, m, grupo) {
 
 export function enviar(e, id, grupo) {
   const m = ofertas(e).find(x => x.id === id);
-  if (!m || e.finTemporada || e.encargos?.activo || grupo.length !== 2 || e.plantel.length < 7 ||
-      grupo.some(p => !e.plantel.includes(p) || e.titulares.includes(p)) ||
+  if (!m || e.finTemporada || e.encargos?.activo || grupo.length !== 2 || e.plantel.length < (e.mentor ? 8 : 7) ||
+      grupo.some(p => p === e.mentor || !e.plantel.includes(p) || e.titulares.includes(p)) ||
       new Set(grupo.map(p => DATA.personajes[p].base)).size !== 2) return false;
   e.encargos ??= {};
   e.encargos.activo = { id, nombre: m.nombre, grupo: [...grupo], restantes: m.duracion,
