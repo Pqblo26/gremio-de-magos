@@ -69,6 +69,8 @@ Desde 571d718. [Traspaso maestro](EQUIPO.md) y [turnos](TURNOS.md). V01 y E01 so
 <a id="v01-fragua"></a>
 ## 21 de diciembre de 2026 · V01 · La fragua del pueblo
 
+Primera entrega histórica. La [ampliación de V01](#v01-pueblos) sustituye la repetición de la fragua en las eras posteriores.
+
 - Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde `f8805b5`, idéntico a `codex/desarrollo` al empezar. 223944c marca el turno en curso. 74a140a añade reglas, contenido y pruebas. 4b04a37 incorpora la pantalla.
 - Archivos de juego y pruebas · `src/core/puebloViaje.js`, `src/data/puebloViaje.json`, `src/scenes/ViajeScene.js` y `test/viaje.test.js`. Relevo en `docs/REGISTRO.md` y `docs/TURNOS.md`. El módulo importa su JSON directamente para mantener intacto el acceso compartido a datos.
 - Recorrido · Viaje al norte → elegir inicial y cuatro compañeros → Pueblo (si no sale antes, está disponible junto al jefe) → La fragua del pueblo. Volver conserva ofertas y saldo. Se puede reclutar antes o después, o pulsar «Seguir el viaje» sin participar. La visita normal sigue costando un año.
@@ -76,3 +78,35 @@ Desde 571d718. [Traspaso maestro](EQUIPO.md) y [turnos](TURNOS.md). V01 y E01 so
 - Compatibilidad · El campo opcional `gremio_viaje.fragua[era]` guarda el índice elegido junto al efecto. Su ausencia deja la elección disponible. La pantalla se abre sobre la fase pueblo y al recargar se vuelve al pueblo. Las cartas se conservan.
 - Validación local · `npm run build` y `node --test` (28/28, tres de V01). Chromium con Playwright sobre la compilación, perfil vacío y estado de prueba para forzar pueblo y retiro. Verificados vuelta sin gasto, ambas elecciones, recarga sin duplicar y reclutamiento de sustitución. También pasó `probarPartidas` de `pruebas/partidas.js` (16 etapas de Viaje y cinco pruebas de Examen con victorias inyectadas). No se jugó manualmente una expedición completa.
 - Relevo · Pablo debe comprobar Actions, probar la fragua con grupo lleno y valorar el coste frente a reclutar. Tras integrar y confirmar el turno, actualizar `equipo/examen` por avance rápido desde `codex/desarrollo` si no hay divergencias y empezar E01 según TURNOS. No queda implementación pendiente de V01.
+
+<a id="v01-pueblos"></a>
+## 21 de diciembre de 2026 · V01 · Cuatro encuentros en el camino
+
+Responsable de Viaje (Amigo 1, Codex) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) desde `equipo/viaje` hacia `codex/desarrollo`. Base integrada f8805b5. Se retomó 75dcdca tras comprobar [Actions de la primera entrega](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50919978295). Sin cambios en motores, guardado global, arte, música ni otros modos.
+
+- d40f9f7 introduce encuentros diferentes por era y mejoras individuales para titulares o suplentes.
+- 248ffa2 incorpora confirmación, previsión de retiros, declive y recuerdos. Las cifras de atributos incluyen mejoras y recuerdos antes de los multiplicadores de combate por nivel, vínculos y posición.
+- 853093d permite planificar desde la ruta y consultar el historial al terminar. a84cc57 comprueba todas las combinaciones de decisiones.
+- Archivos · `src/data/puebloViaje.json` contiene las ofertas, `src/core/puebloViaje.js` aplica las reglas, `src/core/guiaPueblosViaje.js` dibuja la consulta y `src/scenes/ViajeScene.js` gestiona la interacción. Pruebas en `test/viaje.test.js`. Relevo en `docs/REGISTRO.md` y `docs/TURNOS.md`.
+
+### Recorrido y equilibrio provisional
+
+Viaje al norte → elegir inicial y cuatro compañeros → Pueblos para comparar opciones sin gastar → Volver al camino → Pueblo. Hay visita garantizada junto a cada jefe. Visitar cuesta un año. Se puede reclutar antes o después del encuentro. Elegir una opción, seleccionar ficha si procede y pulsar Confirmar. Volver al pueblo descarta la selección. Seguir el viaje permite pasar sin participar. La decisión sigue disponible en otra visita de la misma era si se aplazó.
+
+| Era | Primera opción | Segunda opción |
+| --- | --- | --- |
+| Fragua | 60 de oro por +1 de defensa al grupo | Un año por 40 de oro |
+| Escuela | 80 de oro por 3 XP para alguien por debajo de nivel 6 | Un año por +5 de maná al grupo |
+| Muralla | 100 de oro por +16 de vida y +2 de defensa a una persona | Un año por +3 de velocidad al grupo |
+| Refugio | 150 de oro por un intento perdido | 90 de oro por +5 de poder a una persona |
+
+Una decisión por era. Las mejoras de grupo alcanzan a quienes sigan presentes tras los retiros. No se puede pagar por un intento sobrante ni gastar un año en una mejora colectiva sin beneficiarios. Los fichajes posteriores no heredan las mejoras. Sin cristales. El coste máximo de las cuatro decisiones es 390 de oro. La ruta que invierte más tiempo suma tres años además de las visitas.
+
+El campo opcional `gremio_viaje.pueblos[era]` guarda índice, año y, cuando procede, destinatario. Se respeta `fragua[era]` de la primera entrega, incluido el índice cero. Una partida sin ambos campos se puede continuar. Consultar Pueblos y cambiar de opinión no altera la partida. Al recargar sin confirmar se vuelve al pueblo.
+
+### Verificación y relevo
+
+- Compilación con caché de 88 archivos y 37/37 pruebas Node. Las doce de Viaje incluyen 81 rutas (dos opciones o pasar en cada era), recargas, jefe sin cambios y correo. En esas rutas se simula la victoria sobre cada jefe con `avanzar(e, true)`.
+- Chromium con Playwright sobre la compilación, perfil vacío y estados de prueba. Verificadas las ocho opciones, selección de suplente, grupo de ocho, cancelación, recarga, reclutamiento por retiro, planificación e historial mixto. Recorrido general de `pruebas/partidas.js` con victorias inyectadas en Viaje y Examen.
+- Comprobación local adicional con `resolverBatalla` y 240 combates reales de IA. Veinte rivales por jefe, cada uno contra el mismo grupo sin encargo y con cada opción por separado. Stark inicial, Eisen, Fern, Land y Sein a niveles 1 a 4 según la era, con dos intentos y mejoras individuales para Fern. Victorias sin encargo / primera / segunda sobre 20 en orden de era: 19/19/19, 18/18/18, 9/10/12 y 5/5/7. No mide la utilidad del intento extra ni el coste acumulado de oro y años.
+- Pablo debe revisar Actions de la última revisión y probar una expedición manual, especialmente la patrulla frente al escudo y el intento frente al arma. Sin implementación pendiente de V01. Una vez integrada la PR, confirmar el turno en desarrollo y actualizar `equipo/examen` por avance rápido si no hay divergencias. Continuar con E01 según TURNOS.
