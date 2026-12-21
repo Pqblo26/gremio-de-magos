@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
 after(() => vite.close());
 const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
-const { elegirFragua } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
+const { elegirPueblo, preverEdad, decisionPueblo } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
@@ -15,18 +15,18 @@ function pueblo() {
 test('Fragua en partida anterior: respeta saldo, ofertas, correo y elección al recargar', () => {
   const e = pueblo();
   e.oro = 59;
-  assert.equal(elegirFragua(e, 0), false);
+  assert.equal(elegirPueblo(e, 0), false);
   assert.equal(e.oro, 59);
   e.oro++;
   e.grupo[0].extra.defensa = 2;
-  assert.ok(elegirFragua(e, 0));
+  assert.ok(elegirPueblo(e, 0, e.grupo[0].id));
   assert.equal(e.grupo[0].extra.defensa, 3);
   assert.equal(e.oro, 0);
   assert.equal(e.anos, 0);
   assert.deepEqual(e.ofertas, pueblo().ofertas);
   assert.deepEqual(e.cartas, pueblo().cartas);
   const copia = JSON.parse(JSON.stringify(e));
-  for (const i of [0, 1]) assert.equal(elegirFragua(copia, i), false);
+  for (const i of [0, 1]) assert.equal(elegirPueblo(copia, i), false);
   assert.deepEqual(copia, e);
 });
 
@@ -37,7 +37,7 @@ test('La escolta retira a los veteranos y deja el mismo jefe al volver al pueblo
   const jefe = e.opciones[0];
   e.grupo[0].edad = 67;
   e.grupo.push(nuevoMiembro('sein'));
-  assert.ok(elegirFragua(e, 1));
+  assert.ok(elegirPueblo(e, 1));
   assert.equal(e.anos, 1);
   assert.equal(e.oro, 190);
   assert.equal(e.recuerdos.length, 1);
@@ -46,22 +46,76 @@ test('La escolta retira a los veteranos y deja el mismo jefe al volver al pueblo
   assert.equal(e.era, 0);
   assert.equal(e.opciones[0], jefe);
   e.fase = 'pueblo';
-  assert.equal(elegirFragua(e, 1), false);
+  assert.equal(elegirPueblo(e, 1), false);
   avanzar(e, true);
-  assert.equal(elegirFragua(e, 1), false);
+  assert.equal(elegirPueblo(e, 1), false);
   e.fase = 'pueblo';
-  assert.ok(elegirFragua(e, 0));
+  assert.ok(elegirPueblo(e, 0, e.grupo[0].id));
 });
 
 test('Se puede seguir sin participar incluso si se retira todo el grupo', () => {
   const e = pueblo();
   e.grupo[0].edad = 67;
-  assert.ok(elegirFragua(e, 1));
+  assert.ok(elegirPueblo(e, 1));
   assert.equal(e.grupo.length, 0);
   avanzar(e);
   assert.equal(e.fase, 'mapa');
   const otra = pueblo();
   avanzar(otra);
-  assert.equal(otra.fragua, undefined);
+  assert.equal(otra.pueblos, undefined);
   assert.equal(otra.oro, 150);
+});
+
+test('Una fragua antigua en otra era sigue cobrada, incluso con índice cero', () => {
+  const e = { ...pueblo(), era: 2, fragua: { 2: 0 } };
+  assert.equal(decisionPueblo(e).opcion.nombre, 'Reforzar armaduras');
+  assert.equal(elegirPueblo(e, 1), false);
+});
+
+test('La escuela admite suplentes, conserva la experiencia y valida el objetivo al pagar', () => {
+  const e = { ...pueblo(), era: 1 };
+  e.grupo[0].nivel = 6;
+  e.grupo.push({ ...nuevoMiembro('sein'), xp: 2 });
+  for (const id of [undefined, 'land', 'fern_inicio']) assert.equal(elegirPueblo(e, 0, id), false);
+  assert.equal(e.oro, 150);
+  assert.ok(elegirPueblo(e, 0, 'sein'));
+  assert.equal(e.oro, 70);
+  assert.equal(e.grupo[1].nivel, 1);
+  assert.equal(e.grupo[1].xp, 2);
+  assert.equal(decisionPueblo(JSON.parse(JSON.stringify(e))).id, 'sein');
+});
+
+test('La previsión no altera el grupo y coincide con los retiros y el declive reales', () => {
+  const e = { ...pueblo(), era: 1 };
+  e.grupo[0].edad = 49;
+  e.grupo.push({ ...nuevoMiembro('sein'), edad: 67 }, nuevoMiembro('frieren_inicio'));
+  const antes = structuredClone(e);
+  assert.deepEqual(preverEdad(e, 1), ['−1 nivel por edad', 'Se retira', '']);
+  assert.deepEqual(e, antes);
+  assert.ok(elegirPueblo(e, 1));
+  assert.equal(e.retirados[0].id, 'sein');
+  assert.equal(e.grupo[0].edad, 50);
+  assert.ok(e.grupo.every(m => m.extra.mana === 5));
+});
+
+test('Muralla y refugio respetan destinatario, bonos previos y límite de intentos', () => {
+  const e = { ...pueblo(), era: 2 };
+  e.grupo.push(nuevoMiembro('sein'));
+  e.grupo[1].extra.vida = 4;
+  assert.ok(elegirPueblo(e, 0, 'sein'));
+  assert.deepEqual(e.grupo[1].extra, { vida: 20, defensa: 2 });
+  assert.deepEqual(e.grupo[0].extra, {});
+  const ronda = { ...pueblo(), era: 2 };
+  assert.ok(elegirPueblo(ronda, 1));
+  assert.equal(ronda.grupo[0].extra.velocidad, 3);
+  const fin = { ...pueblo(), era: 3 };
+  assert.equal(elegirPueblo(fin, 0), false);
+  assert.equal(fin.oro, 150);
+  const arma = structuredClone(fin);
+  assert.ok(elegirPueblo(arma, 1, 'fern_inicio'));
+  assert.equal(arma.grupo[0].extra.poder, 5);
+  fin.intentos--;
+  assert.ok(elegirPueblo(fin, 0));
+  assert.equal(fin.intentos, 3);
+  assert.equal(fin.oro, 0);
 });

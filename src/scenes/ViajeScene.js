@@ -5,7 +5,7 @@ import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
-import { fragua, puedeElegir, efectoFragua, elegirFragua } from '../core/puebloViaje.js';
+import { encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
@@ -236,7 +236,10 @@ export class ViajeScene extends Phaser.Scene {
       return v.color === '#ee6b6b' || nivelEdad({ ...m, edad: m.edad + o.anos }) < nivelEdad(m);
     }).map((m) => DATA.personajes[m.id].nombre);
     const aviso = viejos.length && o.anos ? `\nOjo: ${viejos.join(', ')} ${viejos.length > 1 ? 'lo notarán' : 'lo notará'}.` : '';
-    if (o.tipo === 'pueblo') return `Tienes ${e.oro} de oro.${aviso}`;
+    if (o.tipo === 'pueblo') {
+      const visita = decisionPueblo(e) ? 'Encuentro resuelto' : encuentro(e).titulo;
+      return `${visita} · ${e.oro} de oro${aviso}`;
+    }
     if (o.tipo === 'entrenar') return `Todo el grupo: +1 nivel (máx. 6).${aviso}`;
     if (o.tipo === 'festival') return `+1 intento y +40 de oro.${aviso}`;
     if (o.tipo === 'ruinas') return `Eliges una de tres mejoras.${aviso}`;
@@ -358,37 +361,64 @@ export class ViajeScene extends Phaser.Scene {
       }, precioRecluta);
     }
     this.filaGrupo(470);
-    const elegida = fragua.opciones[e.fragua?.[e.era]];
+    const elegida = decisionPueblo(e);
     if (elegida) {
-      this.add2(texto(this, 40, 402, `Fragua · ${elegida.nombre} · ${efectoFragua(elegida)}`, 16, HEX.vida));
+      const destino = elegida.id ? ' · ' + DATA.personajes[elegida.id].nombre : '';
+      this.add2(texto(this, 40, 402, `${elegida.opcion.nombre}${destino} · ${efectoPueblo(elegida.opcion)}`, 16, HEX.vida));
     } else if (e.grupo.length) {
-      this.add2(boton(this, 160, 410, 240, 40, fragua.titulo, () => this.pantallaFragua(), { size: 16 }));
-      this.add2(texto(this, 300, 400, 'Encuentro opcional · Una elección por era', 16, HEX.tenue));
+      this.add2(boton(this, 180, 410, 280, 40, encuentro(e).titulo, () => this.pantallaEncuentro(), { size: 16 }));
+      this.add2(texto(this, 340, 400, 'Encuentro opcional · Una elección por era', 16, HEX.tenue));
     }
     this.add2(boton(this, 1150, 418, 220, 40, 'Seguir el viaje', () => { avanzar(e); guardar(e); this.mostrar(); }, { size: 15, fill: 0x3a3218 }));
   }
 
-  pantallaFragua() {
+  pantallaEncuentro(indice = null, id = null) {
     const e = this.e;
+    const { titulo, texto: relato, opciones } = encuentro(e);
+    const seleccion = opciones[indice];
+    const miembro = e.grupo.find(m => m.id === id);
     this.capa.removeAll(true);
-    this.cabecera(fragua.titulo, `Año ${e.anos} · ${e.oro} de oro · Una elección por era. Podéis volver al pueblo sin participar.`);
-    this.add2(panel(this, 640, 143, 1180, 84));
-    this.add2(texto(this, 640, 143, fragua.texto, 18, HEX.tinta, { align: 'center', wordWrap: { width: 1100 } }).setOrigin(0.5));
-    fragua.opciones.forEach((o, i) => {
+    this.cabecera(titulo, `Año ${e.anos} · ${e.oro} de oro · ${e.intentos}/${INTENTOS} intentos · Una elección por era`);
+    const centrar = (x, y, frase, tam, color, ancho) => this.add2(texto(this, x, y, frase, tam, color,
+      { align: 'center', wordWrap: { width: ancho } }).setOrigin(0.5));
+    this.add2(panel(this, 640, 138, 1180, 76));
+    centrar(640, 138, relato, 18, HEX.tinta, 1100);
+    const confirmar = (i, objetivo) => {
+      if (!elegirPueblo(e, i, objetivo)) return;
+      guardar(e);
+      this.mostrar();
+    };
+    opciones.forEach((o, i) => {
       const x = 340 + 600 * i;
-      const disponible = puedeElegir(e, i);
-      this.add2(panel(this, x, 286, 580, 164, COL.panel, disponible ? COL.oro : COL.borde));
-      this.add2(texto(this, x, 237, efectoFragua(o), 19, HEX.oro).setOrigin(0.5));
-      const aviso = o.anos ? 'El grupo envejece y puede haber retiros.' : disponible ? 'La mejora dura todo el viaje.' : 'Falta oro.';
-      this.add2(texto(this, x, 274, aviso, 16, disponible ? HEX.tenue : HEX.mal).setOrigin(0.5));
-      this.add2(boton(this, x, 326, 320, 44, o.nombre, () => {
-        if (!elegirFragua(e, i)) return;
-        guardar(e);
-        this.mostrar();
-      }).setActivo(disponible));
+      const motivo = impedimento(e, o);
+      const alcance = o.individual ? 'Elige a un miembro' : o.extra ? 'Grupo actual' : 'Expedición';
+      this.add2(panel(this, x, 267, 580, 156, COL.panel, seleccion === o ? COL.oro : COL.borde));
+      centrar(x, 220, efectoPueblo(o), 18, HEX.oro, 550);
+      centrar(x, 256, motivo || `${alcance} · Saldo final: ${e.oro + (o.oro || 0)} de oro`, 15, motivo ? HEX.mal : HEX.tenue, 550);
+      this.add2(boton(this, x, 303, 350, 44, o.nombre, () => {
+        if (o.individual) this.pantallaEncuentro(i);
+        else confirmar(i);
+      }).setActivo(!motivo));
     });
-    this.add2(boton(this, 640, 407, 300, 42, 'Volver al pueblo', () => this.mostrar()));
-    this.filaGrupo(470);
+    this.add2(boton(this, 185, 387, 270, 42, 'Volver al pueblo', () => this.mostrar(), { size: 16 }));
+    if (seleccion) {
+      centrar(630, 388, miembro ? `${DATA.personajes[id].nombre} · ${efectoPueblo(seleccion)}` : 'Elige una ficha del grupo para ver la mejora.', 16, HEX.oro, 590);
+      this.add2(boton(this, 1090, 387, 280, 42, 'Confirmar mejora', () => confirmar(indice, id)).setActivo(!!miembro));
+    } else {
+      const tiempo = opciones.find(o => o.anos);
+      centrar(790, 387, tiempo ? `«${tiempo.nombre}» hace pasar otro año. Abajo se indican los retiros y el declive.` : 'Las provisiones recuperan un intento perdido. El arma mejora a un solo miembro.', 16, HEX.hielo, 870);
+    }
+    const anos = opciones.find(o => o.anos)?.anos;
+    const riesgos = !seleccion && anos ? preverEdad(e, anos) : [];
+    e.grupo.forEach((m, i) => {
+      const x = 50 + (i % 4) * 300, y = 436 + Math.floor(i / 4) * 132;
+      const bloqueo = seleccion && impedimento(e, seleccion, m);
+      const elegir = seleccion && !bloqueo ? () => this.pantallaEncuentro(indice, m.id) : null;
+      const ficha = this.add2(this.miniMiembro(m, x, y, 280, 88, elegir));
+      if (bloqueo) ficha.setAlpha(0.5);
+      const detalle = bloqueo || (seleccion ? resumenMejora(e, m, seleccion) : riesgos[i]);
+      if (detalle) centrar(x + 140, y + 106, detalle, 15, bloqueo || riesgos[i] ? HEX.mal : m === miembro ? HEX.oro : HEX.vida, 280);
+    });
   }
 
   pantallaRuinas() {
