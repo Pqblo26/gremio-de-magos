@@ -37,6 +37,14 @@ export async function probarPartidas() {
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
+  pulsar(h,'Encargos');
+  for (const x of [409,739]) {
+    const carta = h.capa.list.find(o => o.x === x && o.y === 397 && o.list);
+    carta.list.find(o => o.input?.enabled).emit('pointerdown');
+  }
+  pulsar(h,'Enviar suplentes');
+  h.alinearAuto();
+  comprobar(h.e.encargos.activo.grupo.every(id => !h.e.titulares.includes(id)), 'Suplentes de viaje');
   for (const tab of ['sede','aldea','alineacion','liga','carruaje','banners','coleccion','despensa']) {
     h.tab = tab;
     h.mostrar();
@@ -72,6 +80,7 @@ export async function probarPartidas() {
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
+  comprobar(h.e.encargos.completados === 1 && !h.e.encargos.activo, 'Regreso del encargo');
   for (let i = 1; i < 30; i++) {
     const inicio = performance.now();
     h.rapido();

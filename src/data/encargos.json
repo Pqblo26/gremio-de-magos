@@ -1,0 +1,92 @@
+[
+  {
+    "id": "puente",
+    "nombre": "El puente hundido",
+    "descripcion": "Escolta a los carpinteros hasta el río.",
+    "rol": "vanguardia",
+    "edificio": "murallas",
+    "oro": 50,
+    "habitantes": 0,
+    "duracion": 1
+  },
+  {
+    "id": "huerto",
+    "nombre": "Semillas de invierno",
+    "descripcion": "Salva los huertos antes de la helada.",
+    "rol": "media",
+    "edificio": "plaza",
+    "oro": 15,
+    "habitantes": 22,
+    "duracion": 1
+  },
+  {
+    "id": "refugio",
+    "nombre": "Una cama caliente",
+    "descripcion": "Busca hogar para una familia en camino.",
+    "rol": "retaguardia",
+    "edificio": "posada",
+    "oro": 0,
+    "habitantes": 32,
+    "duracion": 1
+  },
+  {
+    "id": "faro",
+    "nombre": "El faro de niebla",
+    "descripcion": "Reaviva las luces del puerto abandonado.",
+    "rol": "media",
+    "edificio": "biblioteca",
+    "oro": 80,
+    "habitantes": 22,
+    "duracion": 2
+  },
+  {
+    "id": "vado",
+    "nombre": "El último vado",
+    "descripcion": "Abre paso a los colonos del valle.",
+    "rol": "vanguardia",
+    "edificio": "entreno",
+    "oro": 20,
+    "habitantes": 60,
+    "duracion": 2
+  },
+  {
+    "id": "campana",
+    "nombre": "La campana rota",
+    "descripcion": "Lleva una reliquia al monasterio.",
+    "rol": "retaguardia",
+    "edificio": "iglesia",
+    "oro": 115,
+    "habitantes": 0,
+    "duracion": 2
+  },
+  {
+    "id": "caravana",
+    "nombre": "Paso de montaña",
+    "descripcion": "Guía una caravana por la ruta de las cumbres.",
+    "rol": "vanguardia",
+    "edificio": "posada",
+    "oro": 180,
+    "habitantes": 10,
+    "duracion": 3
+  },
+  {
+    "id": "archivo",
+    "nombre": "Mapas olvidados",
+    "descripcion": "Recupera los planos de un barrio perdido.",
+    "rol": "media",
+    "edificio": "biblioteca",
+    "oro": 90,
+    "habitantes": 70,
+    "duracion": 3
+  },
+  {
+    "id": "manantial",
+    "nombre": "Aguas claras",
+    "descripcion": "Purifica el pozo de los pueblos del norte.",
+    "rol": "retaguardia",
+    "edificio": "iglesia",
+    "oro": 30,
+    "habitantes": 100,
+    "duracion": 3
+  }
+]

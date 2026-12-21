@@ -19,6 +19,8 @@ import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
+import { ausente, avanzarEncargo } from '../core/encargos.js';
+import { mostrarTablon } from '../core/tablon.js';
 import { resolverBatalla } from '../battle/TurnBattle.js';
 
 const CLAVE = 'gremio_historia';
@@ -96,6 +98,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.tab = 'sede';
     this.aviso = null;
     this.paginas = {};
+    this.expedicion = []; this.contrato = null;
     this.filtroRol = 'todos';
     this.cambio = null;
     this.premiosGacha = null;
@@ -121,7 +124,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa() })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -224,7 +227,7 @@ export class HistoriaScene extends Phaser.Scene {
   alinearAuto() {
     const e = this.e;
     const slots = DATA.formaciones[e.formacion];
-    const libres = [...e.plantel].sort((a, b) => this.mediaDe(b) - this.mediaDe(a));
+    const libres = e.plantel.filter(id => !ausente(e, id)).sort((a, b) => this.mediaDe(b) - this.mediaDe(a));
     e.titulares = slots.map((s) => {
       let i = libres.findIndex((id) => DATA.personajes[id].rol === s.rol);
       if (i < 0) i = 0;
@@ -250,9 +253,9 @@ export class HistoriaScene extends Phaser.Scene {
 
   menuLateral() {
     const c = this.e.carruajes.listos;
-    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa']];
+    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa'], ['encargos', this.e.encargos?.activo ? 'Encargos · ' + this.e.encargos.activo.restantes : 'Encargos']];
     tabs.forEach(([id, t], i) => {
-      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.cambio = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
+      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.expedicion = []; this.contrato = null; this.cambio = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
       if (id === this.tab) b.setBorde(COL.oro);
       this.add2(b);
     });
@@ -505,6 +508,7 @@ export class HistoriaScene extends Phaser.Scene {
 
     // Plantilla en dos columnas
     const orden = e.plantel.filter(id => {
+      if (ausente(e, id)) return false;
       const c = DATA.personajes[id];
       if (this.filtroRol === 'especial') return !esDeLaObra(c);
       return this.filtroRol === 'todos' || c.rol === this.filtroRol;
@@ -936,7 +940,7 @@ export class HistoriaScene extends Phaser.Scene {
     const { g, local } = this.rivalDeJornada();
     e.enJuego = true;
     guardar(e);
-    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
+    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id) && !ausente(e, id)).slice(0, 3);
     this.scene.start('TurnBattle', {
       modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
       banquillo, mods: e.mods, rival: g, bonus: this.bonusJornada(local),
@@ -981,6 +985,7 @@ export class HistoriaScene extends Phaser.Scene {
     const oro = premio + ing.oro;
     e.oro += oro;
     e.aldea.habitantes += ing.habitantes;
+    const regreso = avanzarEncargo(e);
     const nuevaFase = comprobarFase(e.aldea);
     const txt = resultado === 'L' ? 'Victoria' : resultado === 'empate' ? 'Empate' : 'Derrota';
     e.ultimos.unshift(`J${e.jornada + 1}: ${txt} contra ${g.nombre} (${kl}-${kr} en KOs) · +${oro} oro`);
@@ -997,6 +1002,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (e.jornada % 3 === 0) e.carruajes.listos = Math.min(MAX_CARRUAJES, e.carruajes.listos + 1);
     const cr = ganarCristales(CRISTALES.jornada[resultado]);
     this.aviso = `${txt} contra ${g.nombre}. +${oro} oro${ing.taquilla ? ` (taquilla ${ing.taquilla})` : ''}, +${ing.habitantes} habitantes y +${cr} cristales.`;
+    if (regreso) this.aviso += ' Encargo completado (+' + regreso.oro + ' oro, +' + regreso.habitantes + ' hab.).';
     if (nuevaFase) this.aviso = `¡Tu aldea ya es ${FASES[e.aldea.fase].nombre === 'Pueblo' ? 'un' : 'una'} ${nuevaFase}! ${this.aviso}`;
     if (e.jornada >= 30) e.finTemporada = true;
     guardar(e);
