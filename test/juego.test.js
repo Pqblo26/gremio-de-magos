@@ -399,6 +399,22 @@ test('Vínculos: prioridad a titulares, exclusión de ausentes y victoria por pa
   assert.equal(proponer(e,v,() => 70),null);
 });
 
+test('Equipos favoritos: copia independiente y cambio completo sin rescatar ausentes', async () => {
+  const { guardarEquipo, usarEquipo } = await vite.ssrLoadModule('/src/core/equipos.js');
+  const titulares = ['stark','eisen','fern','frieren','heiter'];
+  const e = { plantel:[...titulares,'sein'],titulares:[...titulares],formacion:'2-2-1' };
+  assert.ok(guardarEquipo(e,0));
+  e.titulares[4] = 'sein'; e.formacion = '1-3-1';
+  e.mentor = 'heiter';
+  assert.ok(!usarEquipo(e,0));
+  assert.equal(e.formacion,'1-3-1');
+  delete e.mentor;
+  assert.ok(usarEquipo(e,0));
+  assert.deepEqual(e.titulares,titulares);
+  assert.equal(e.formacion,'2-2-1');
+  assert.notEqual(e.titulares,e.equipos[0].titulares);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

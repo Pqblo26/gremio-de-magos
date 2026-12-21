@@ -177,6 +177,14 @@ export async function probarPartidas() {
   pulsar(h,'Proponer equipo');
   pulsar(h,'Aplicar alineación');
   comprobar(h.e.titulares.length === 5 && h.tab === 'alineacion','Propuesta de vínculo');
+  pulsar(h,'Mis equipos');
+  pulsar(h,'Guardar aquí');
+  pulsar(h,'Volver');
+  const esquema = h.e.formacion;
+  pulsar(h,esquema === '1-3-1' ? '2-2-1' : '1-3-1');
+  pulsar(h,'Mis equipos');
+  pulsar(h,'Usar equipo');
+  comprobar(h.e.formacion === esquema,'Recuperar formación guardada');
   h.alinearAuto();
   h.tab = 'alineacion';
   h.mostrar();

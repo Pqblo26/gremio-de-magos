@@ -27,6 +27,7 @@ import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
 import { mostrarCopa } from '../core/cuadro.js';
+import { mostrarEquipos } from '../core/misEquipos.js';
 import { mostrarVinculos } from '../core/album.js';
 import { contarVinculos } from '../core/vinculos.js';
 import { mostrarBusqueda } from '../core/posada.js';
@@ -158,7 +159,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -483,7 +484,10 @@ export class HistoriaScene extends Phaser.Scene {
   pAlineacion() {
     const e = this.e;
     const x = 250;
-    this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 30, HEX.oro));
+    this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 26, HEX.oro));
+    if (!this.cambio) this.add2(boton(this,x + 309,109,128,35,'Mis equipos',() => {
+      this.tab = 'equipos'; this.sobrescribir = null; this.aviso = null; this.mostrar();
+    },{size:15}));
     const indicar = this.cambio ? 'Elige a quién sustituir en el tablero o pulsa Cancelar.' :
       'Clic para alinear. Clic derecho para ver la ficha.';
     this.add2(texto(this, x, 137, indicar, 14, this.cambio ? HEX.oro : HEX.tenue));
