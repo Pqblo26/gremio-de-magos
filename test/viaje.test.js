@@ -8,6 +8,9 @@ const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ofertasPorRol, pool, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
 const { avisoMejora, formarRelevo, planRelevo, elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
+const { prepararCampamento, preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } =
+  await vite.ssrLoadModule('/src/core/campamentoViaje.js');
+
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
   return { ...e, fase: 'pueblo', ofertas: ['sein', null, 'land'], cartas: { 0: { indice: 1, ano: 0 } } };
@@ -285,4 +288,77 @@ test('El relevo completo cuesta 140 y no recalcula un pago anterior', () => {
   assert.equal(e.oro, 0);
   assert.equal(e.relevos[1].coste, 140);
   assert.equal(e.relevos[0].coste, 200);
+});
+
+test('El campamento valida la fase y el saldo y no modifica las opciones de la ruta', () => {
+  const e = pueblo();
+  assert.equal(prepararCampamento(e, 'guias'), false);
+  e.fase = 'mapa';
+  e.opciones = generarOpciones(e);
+  e.oro = 64;
+  const antes = structuredClone(e);
+  assert.equal(prepararCampamento(e, 'asalto'), false);
+  assert.equal(prepararCampamento(e, 'otra'), false);
+  assert.deepEqual(e, antes);
+  e.oro++;
+  assert.ok(prepararCampamento(e, 'asalto'));
+  assert.equal(e.oro, 0);
+  assert.deepEqual(e.opciones, antes.opciones);
+  assert.equal(e.anos, 0);
+});
+
+test('El filo sigue a los titulares, no se acumula al recargar y se consume una vez', () => {
+  const e = { ...pueblo(), fase: 'mapa' };
+  e.grupo.push(nuevoMiembro('sein'));
+  e.recuerdos.push({ id: 'land', extra: { poder: 2 } });
+  assert.ok(prepararCampamento(e, 'asalto'));
+  assert.deepEqual(modsCampamento(e).fern_inicio.extra, { poder: 6, defensa: -2 });
+  e.titulares = ['sein'];
+  e.fase = 'combate';
+  const copia = JSON.parse(JSON.stringify(e));
+  assert.deepEqual(modsCampamento(copia).fern_inicio.extra, { poder: 2 });
+  assert.deepEqual(modsCampamento(copia).sein.extra, { poder: 6, defensa: -2 });
+  assert.deepEqual(copia, e);
+  cerrarCampamento(copia, 'L');
+  assert.equal(preparacionActiva(copia), null);
+  assert.deepEqual(modsCampamento(copia).sein.extra, { poder: 2 });
+  copia.fase = 'mapa';
+  assert.equal(prepararCampamento(copia, 'guias'), false);
+  copia.era++;
+  assert.ok(prepararCampamento(copia, 'guias'));
+  assert.equal(copia.oro, 25);
+});
+
+test('La guardia se conserva al visitar el pueblo y caduca al perder ante el jefe', () => {
+  const e = { ...pueblo(), fase: 'mapa', etapa: ETAPAS_POR_ERA - 1 };
+  e.opciones = generarOpciones(e);
+  const jefe = structuredClone(e.opciones[0]);
+  assert.ok(prepararCampamento(e, 'abrigo'));
+  e.fase = 'pueblo';
+  assert.ok(elegirPueblo(e, 0));
+  avanzar(e);
+  assert.deepEqual(e.opciones[0], jefe);
+  assert.deepEqual(modsCampamento(e).fern_inicio.extra, { defensa: 3, vida: 10 });
+  assert.equal(demoraCombate(preparacionActiva(e)), 2);
+  e.fase = 'combate';
+  cerrarCampamento(e, 'R');
+  assert.deepEqual(modsCampamento(e).fern_inicio.extra, { defensa: 1 });
+  assert.equal(e.era, 0);
+});
+
+test('Los guías evitan la demora en la retirada y dan XP una sola vez, también al banquillo', () => {
+  for (const resultado of ['L', 'R', 'empate']) {
+    const e = { ...pueblo(), fase: 'mapa' };
+    e.grupo.push(nuevoMiembro('sein'));
+    e.grupo[0].xp = 2;
+    assert.ok(prepararCampamento(e, 'guias'));
+    e.fase = 'combate';
+    assert.equal(demoraCombate(preparacionActiva(e)), 0);
+    cerrarCampamento(e, resultado);
+    assert.deepEqual(cerrarCampamento(e, resultado), []);
+    assert.equal(e.grupo[0].nivel, 1);
+    assert.equal(e.grupo[1].xp, 1);
+    assert.equal(demoraCombate(preparacionActiva(e)), 2);
+    assert.equal(e.campamentos[0].resultado, resultado);
+  }
 });

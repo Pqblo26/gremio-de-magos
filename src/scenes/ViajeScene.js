@@ -5,6 +5,8 @@ import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
+import { preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } from '../core/campamentoViaje.js';
+import { mostrarCampamento } from '../core/vistaCampamentoViaje.js';
 import { mostrarRelevos } from '../core/relevosViaje.js';
 import { avisoMejora, relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
@@ -18,7 +20,7 @@ import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoAre
 import {
   CLAVE_VIAJE, CLAVE_RECORD_VIAJE, INICIALES, MAX_GRUPO, ETAPAS_POR_ERA, INTENTOS, ERAS, TIPOS,
   viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, subirXp, ofertasGrimorio, precioRecluta,
-  avanzar, completarTitulares, modsGrupo, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
+  avanzar, completarTitulares, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
 } from '../core/viaje.js';
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE_VIAJE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -138,6 +140,9 @@ export class ViajeScene extends Phaser.Scene {
     this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
+    const plan = preparacionActiva(e);
+    this.add2(boton(this, 744, 405, 260, 38, plan?.nombre || 'Campamento', () => mostrarCampamento(this, guardar),
+      { size: 15, fill: plan ? 0x3a3218 : COL.panel2 }));
     this.add2(boton(this, 1150, 418, 220, 40, 'Ordenar el grupo', () => { e.fase = 'grupo'; this.mostrar(); }, { size: 15 }));
     this.add2(boton(this, 960, 418, 140, 40, 'Mapa', () => { e.fase = 'mundo'; this.mostrar(); }, { size: 15 }));
   }
@@ -254,7 +259,7 @@ export class ViajeScene extends Phaser.Scene {
   }
 
   mediaGrupo() {
-    const mods = modsGrupo(this.e);
+    const mods = modsCampamento(this.e);
     const ms = this.e.titulares.map((id) => mediaCon(id, mods[id].nivel, mods[id].extra));
     return Math.round(ms.reduce((a, b) => a + b, 0) / Math.max(1, ms.length));
   }
@@ -473,14 +478,15 @@ export class ViajeScene extends Phaser.Scene {
     guardar(e);
     this.scene.start('TurnBattle', {
       modo: 'viaje', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: formacionPara(e.titulares),
-      mods: modsGrupo(e), rival: o.rival, musica: o.tipo === 'jefe' ? 'jefe' : 'combate',
+      mods: modsCampamento(e), rival: o.rival, musica: o.tipo === 'jefe' ? 'jefe' : 'combate',
     });
   }
 
   procesarResultado(res) {
     const e = this.e;
     const o = e.paradaActual || { tipo: 'combate', anos: 1 };
-    const frases = [];
+    const demora = demoraCombate(preparacionActiva(e));
+    const frases = cerrarCampamento(e, res);
     if (res === 'L') {
       const jefe = o.tipo === 'jefe';
       const oro = Math.round((60 + 30 * e.era) * (o.tipo === 'atajo' ? 1.5 : 1) * (jefe ? 2.5 : 1));
@@ -496,7 +502,7 @@ export class ViajeScene extends Phaser.Scene {
     } else {
       e.intentos--;
       frases.push(res === 'empate' ? 'Empate: os retiráis a curaros.' : 'Derrota: os retiráis a curaros.');
-      frases.push(...pasarAnos(e, o.anos + 2));
+      frases.push(...pasarAnos(e, o.anos + demora));
       if (e.intentos <= 0) { e.fase = 'fin'; e.ganado = false; } else { e.fase = 'mapa'; e.opciones = generarOpciones(e); }
     }
     completarTitulares(e);
