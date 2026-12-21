@@ -105,7 +105,6 @@ export class HistoriaScene extends Phaser.Scene {
       this.revisarOferta();
     }
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
-    if (this.e) this.actualizarCarruajes();
     this.mostrar();
   }
 
@@ -119,6 +118,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.capa.removeAll(true);
     if (!this.e) return this.pantallaNueva();
     if (this.e.finTemporada) return this.pantallaFinTemporada();
+    this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
     ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa() })[this.tab]();
@@ -339,7 +339,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(3));
     this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
     this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
-    if (e.carruajes.listos) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
+    if (e.oferta || e.carruajes.listos) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
 
     // Tus titulares, de pie en la sala
     const n = e.titulares.length;
@@ -616,10 +616,13 @@ export class HistoriaScene extends Phaser.Scene {
 
   textoCarruaje() {
     const c = this.e.carruajes;
+    if (this.e.oferta) return 'Tienes viajeros pendientes de recibir.';
     if (c.listos) return `¡Hay ${c.listos} carruaje${c.listos > 1 ? 's' : ''} esperando en la posada!`;
     const falta = HORAS_CARRUAJE * 3600 * 1000 - (Date.now() - c.ultimo);
     const min = Math.max(1, Math.ceil(falta / 60000)), h = Math.floor(min / 60), m = min % 60;
-    return `El próximo llega en ${h} h ${m} min, o tras 3 jornadas jugadas. Se guardan hasta ${MAX_CARRUAJES}.`;
+    const jornadas = 3 - this.e.jornada % 3;
+    return 'El próximo llega en ' + h + ' h ' + m + ' min o tras ' + jornadas +
+      (jornadas === 1 ? ' jornada.' : ' jornadas.') + ' Se guardan hasta ' + MAX_CARRUAJES + '.';
   }
 
   pCarruaje() {
@@ -630,6 +633,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (!e.oferta) {
       const disponibles = pool(['bronce', 'plata', 'oro', 'leyenda'], e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
       this.add2(boton(this, x + 160, 210, 300, 60, 'Recibir el carruaje', () => {
+        if (e.oferta || !e.carruajes.listos || !disponibles.length) return;
         e.carruajes.listos--;
         const bases = e.plantel.filter((id) => esDeLaObra(DATA.personajes[id])).map((id) => DATA.personajes[id].base);
         e.oferta = [];
@@ -663,6 +667,7 @@ export class HistoriaScene extends Phaser.Scene {
         guardar(e); this.mostrar();
       }, { fill: 0x2a3a2a, size: 17 }));
       this.add2(boton(this, cx + 80, 460, 150, 46, `Despedir (+${PRECIO_DESPIDO[rar]})`, () => {
+        if (e.oferta?.[i] !== id) return;
         e.oro += PRECIO_DESPIDO[rar]; e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
         guardar(e); this.mostrar();
       }, { size: 14 }));
@@ -673,18 +678,22 @@ export class HistoriaScene extends Phaser.Scene {
   animarCarruaje(x) {
     const e = this.e;
     const coche = this.add2(this.add.image(-200, 600, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
-    const polvo = [];
     sfx('construir');
     this.tweens.add({ targets: coche, y: 596, yoyo: true, repeat: 5, duration: 110 });
-    const terminar = () => { if (this.finCarruaje) return; this.finCarruaje = true; this.mostrar(); };
-    this.finCarruaje = false;
+    // Cada llegada tiene su propio ciclo de vida, incluso al cambiar rápido de pestaña.
+    const terminar = () => { if (coche.active && coche.scene) this.mostrar(); };
+    coche.once('destroy', () => {
+      this.input.off('pointerdown', terminar);
+      this.tweens.killTweensOf(coche);
+    });
     this.tweens.add({
       targets: coche, x: 560, duration: 1300, ease: 'Quad.Out',
-      onUpdate: () => { if (Math.random() < 0.3) { const d = this.add2(this.add.rectangle(coche.x - 120, 596 + Math.random() * 6, 8, 8, 0xb8a488, 0.7)); polvo.push(d); this.tweens.add({ targets: d, alpha: 0, x: d.x - 40, y: d.y - 20, duration: 600 }); } },
+      onUpdate: () => { if (coche.active && Math.random() < 0.3) { const d = this.add2(this.add.rectangle(coche.x - 120, 596 + Math.random() * 6, 8, 8, 0xb8a488, 0.7)); this.tweens.add({ targets: d, alpha: 0, x: d.x - 40, y: d.y - 20, duration: 600 }); } },
       onComplete: () => {
+        if (!coche.active || !e.oferta) return;
         e.oferta.forEach((id, i) => {
           this.time.delayedCall(250 + i * 650, () => {
-            if (this.finCarruaje) return;
+            if (!coche.active) return;
             const rar = DATA.personajes[id].rareza;
             const col = { bronce: 0xc08a5a, plata: 0xc8d0e0, oro: 0xe8bd5e, leyenda: 0xd070f0 }[rar] || 0xffffff;
             sfx(rar === 'oro' || rar === 'leyenda' ? 'firma' : rar === 'plata' ? 'magia' : 'moneda');
@@ -699,7 +708,9 @@ export class HistoriaScene extends Phaser.Scene {
       },
     });
     this.add2(texto(this, 640, 700, 'Haz clic para ver a todos', 13, HEX.tenue).setOrigin(0.5, 1));
-    this.time.delayedCall(300, () => this.input.once('pointerdown', terminar));
+    this.time.delayedCall(300, () => {
+      if (coche.active) this.input.once('pointerdown', terminar);
+    });
   }
 
   // ===== Banners (gacha) =====
@@ -768,6 +779,11 @@ export class HistoriaScene extends Phaser.Scene {
 
   tirarBanner(b, n) {
     const e = this.e;
+    if (this.premiosGacha || ![1, 10].includes(n)) return;
+    if (!bannersActivos().includes(b)) {
+      this.aviso = 'El banner se ha cerrado. Conservas tus cristales.';
+      return this.mostrar();
+    }
     const coste = n === 10 ? GACHA.coste10 : GACHA.coste * n;
     if (!gastarCristales(coste)) return;
     sfx('magia');
@@ -800,6 +816,8 @@ export class HistoriaScene extends Phaser.Scene {
       if (carta) {
         const img = escalar(this.add.image(0, 30, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
         ilustrar(img, p.id, w - 24, 130);
+        img.setInteractive({ useHandCursor: true }).on('pointerdown', () =>
+          abrirFicha(this, p.id, { mods: this.e.mods[p.id], tiene: this.e.plantel.includes(p.id) }));
         c.add(img);
         c.add(texto(this, 0, 40, carta.nombre, 17, HEX.oro).setOrigin(0.5, 0));
         c.add(texto(this, 0, 62, p.tipo === 'variante' ? carta.variante : RAREZA[carta.rareza].nombre, 12, p.tipo === 'variante' ? '#ff9ae0' : RAREZA[carta.rareza].color).setOrigin(0.5, 0));

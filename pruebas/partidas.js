@@ -42,6 +42,20 @@ export async function probarPartidas() {
     h.mostrar();
   }
   h.tab = 'sede';
+  // Llegada por tiempo real sin salir al menú y oferta persistente al saltar la animación.
+  h.e.carruajes.ultimo = Date.now() - 6 * 3600000;
+  h.tab = 'carruaje';
+  h.mostrar();
+  pulsar(h, 'Recibir el carruaje');
+  comprobar(h.e.oferta.length === 3 && new Set(h.e.oferta).size === 3, 'Carruaje sin duplicados');
+  h.tab = 'sede';
+  h.mostrar();
+  pulsar(h, 'Abrir carruaje');
+  const viajero = h.e.oferta[0];
+  pulsar(h, 'Aceptar');
+  comprobar(h.e.plantel.includes(viajero) && h.e.oferta.length === 2, 'Aceptar oferta tras cambiar de pestaña');
+  h.tab = 'sede';
+  h.mostrar();
   const tabla = structuredClone(h.e.tabla);
   h.apuntar(0, 1, 1, 4, 'L');
   comprobar(h.e.tabla[0].pts === 3 && h.e.tabla[0].kf === 1 && h.e.tabla[0].kc === 4, 'Victoria por sello con menos KO');
@@ -76,7 +90,13 @@ export async function probarPartidas() {
   const navidad = window.__DATA.banners.banners.find(b => b.id === 'navidad');
   if (navidad.abierto !== false) {
     const antes = Number(localStorage.getItem('gremio_cristales'));
+    const cerrado = window.__DATA.banners.banners.find(b => b.abierto === false);
+    if (cerrado) {
+      h.tirarBanner(cerrado, 1);
+      comprobar(Number(localStorage.getItem('gremio_cristales')) === antes, 'El banner cerrado consume saldo');
+    }
     h.tirarBanner(navidad, 10);
+    h.tirarBanner(navidad, 1); // Un segundo clic antes de cerrar los premios no debe cobrar.
     comprobar(h.premiosGacha.length === 10 && Number(localStorage.getItem('gremio_cristales')) === antes - window.__DATA.banners.coste10, 'Multitirada');
   }
   // Solo en el perfil de pruebas, comprobar una colección completa y la última página.

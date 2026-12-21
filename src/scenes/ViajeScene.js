@@ -160,10 +160,11 @@ export class ViajeScene extends Phaser.Scene {
     const ficha = this.add2(escalar(this.add.image(x0, y0 - 6, texturaDe(this, lider)), 3).setOrigin(0.5, 1));
     if (viaje) {
       const [x1, y1] = pos(Math.min(viaje.a, NODOS_VIAJE.length - 1));
-      const seguir = () => { if (!e.viajando) return; e.viajando = null; guardar(e); this.mostrar(); };
+      const seguir = () => { if (!ficha.active || e.viajando !== viaje) return; e.viajando = null; guardar(e); this.mostrar(); };
       this.tweens.add({ targets: ficha, x: x1, y: y1 - 6, duration: 1100, ease: 'Sine.InOut', onComplete: () => this.time.delayedCall(450, seguir) });
       this.add2(texto(this, 640, 700, 'Haz clic para continuar', 14, HEX.tenue, { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 1));
       this.input.once('pointerdown', seguir);
+      ficha.once('destroy', () => this.input.off('pointerdown', seguir));
       void tAno;
     } else {
       this.add2(boton(this, 1180, 690, 160, 40, 'Volver', () => { e.fase = 'mapa'; this.mostrar(); }, { size: 16 }));
