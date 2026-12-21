@@ -35,3 +35,10 @@
 - 5856baf · Los viajeros pendientes sobreviven al cambio de pestaña. Se controla la llegada por hora al actualizar la pantalla. Las tiradas comprueban que el banner siga abierto y que no haya premios pendientes.
 - 08073cc · El postbuild de Vite genera la lista y versión de la caché con Node 22. El paquete básico incluye el HTML, el código, los iconos y los sprites. Solo se guardan las ilustraciones vistas. La primera prueba falló al recuperar la portada. Verificar el último resultado del arranque en Chrome tras detener el servidor del juego.
 - La rama no publica en Pages. Antes de integrar, verificar visualmente los textos con los PNG definitivos de 512 px y revisar la dificultad del Examen. El audio sigue pendiente de Pablo.
+
+## 21 de diciembre de 2026 · Segunda revisión del Examen
+
+- c489807 · Confirmado en Chrome el arranque sin servidor, con sprite y partida de la segunda temporada. Se ignoran cabeceras Vary al consultar la copia local del juego.
+- b550f96 · Cada victoria conserva las ofertas de fichaje y copia al cambiar de pantalla o volver al menú. Se borran al elegir recompensa. El guardado admite partidas anteriores sin ofertas almacenadas.
+- [Validación y 300 finales con grupos variados](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50868022340). El recorrido de Chrome ficha, copia y entrena. En simulaciones separadas con cuatro entrenamientos, 2-2-1 gana 20/50 con Frieren, 2/50 con Fern y 7/50 con Stark. Con 1-3-1 y grupos adaptados gana 5, 0 y 1 respectivamente. Son grupos muestreados por rol y rareza, no partidas humanas.
+- Próximo paso: revisar las filas por nivel rival del resumen de GitHub Actions y contrastar el resultado con una estrategia de fichajes y copias. Se mantienen los niveles publicados. No se han cambiado las estadísticas ni se ha integrado música o arte.

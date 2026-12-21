@@ -83,11 +83,14 @@ try {
   }
   // Repetimos la final con distintos compañeros de draft. Se elige el rol que
   // falta en la formación y el último compañero es plata. No se toca el balance.
-  resumen.push('', 'Final con 50 grupos por inicial · dos formaciones y cuatro entrenamientos. Cada grupo se prueba contra la misma escolta de Serie.', '',
-    '| Inicial | Formación | Victorias | Empates | Derrotas |',
-    '|---|---|---:|---:|---:|');
+  resumen.push('', 'Final con 50 grupos por inicial · dos formaciones y cuatro entrenamientos. Con 2-2-1 repetimos los mismos grupos y semillas bajando solo el nivel de la escolta de Serie.', '',
+    '| Inicial | Formación | Nivel rival | Victorias | Empates | Derrotas |',
+    '|---|---|---:|---:|---:|---:|');
   for (const id of INICIALES) {
-    for (const formacion of ['2-2-1', '1-3-1']) {
+    const final = DATA.examen.pruebas.at(-1);
+    const escenarios = [['2-2-1', final.nivel], ['1-3-1', final.nivel]];
+    for (let nivel = final.nivel - 1; nivel >= 0; nivel--) escenarios.push(['2-2-1', nivel]);
+    for (const [formacion, nivel] of escenarios) {
       const puntos = { L: 0, R: 0, empate: 0 };
       for (let i = 0; i < 50; i++) {
         const rnd = azar(329 + i * 1789);
@@ -103,7 +106,7 @@ try {
           cartas.push(bolsa[Math.floor(rnd() * bolsa.length)]);
         }
         const L = { cartas, formacion, mods: mods(cartas, 4) };
-        const R = contrincante(DATA.examen.pruebas.at(-1), rnd);
+        const R = contrincante({ ...final, nivel }, rnd);
         const b = new Battle({ simular: true, L, R }, azar(1709 + i * 577));
         for (let j = 0; j < 7200 && !b.fin; j++) {
           b.update(1 / 30);
@@ -112,7 +115,7 @@ try {
         assert.ok(b.fin && Object.hasOwn(puntos, b.fin.ganador));
         puntos[b.fin.ganador]++;
       }
-      resumen.push('| ' + [id, formacion, puntos.L, puntos.empate, puntos.R].join(' | ') + ' |');
+      resumen.push('| ' + [id, formacion, nivel, puntos.L, puntos.empate, puntos.R].join(' | ') + ' |');
     }
   }
   const jornadas = [];
