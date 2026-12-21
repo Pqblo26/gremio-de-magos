@@ -48,7 +48,22 @@ export async function probarPartidas() {
   h.e.tabla = tabla;
   const cruces = h.e.calendario.flat().map(par => par.join('-'));
   comprobar(cruces.length === 240 && new Set(cruces).size === 240, 'Calendario de ida y vuelta');
-  for (let i = 0; i < 30; i++) h.rapido();
+  h.jugar(true);
+  await esperar(() => escena('TurnBattle'), 'combate de liga');
+  // Conservar el motor y los eventos visuales, quitando solo las pausas de los turnos.
+  const combate = escena('TurnBattle');
+  combate.tw = combate.esperar = async () => {};
+  await esperar(() => escena('Result'), 'resultado simulado');
+  const resultado = escena('Result');
+  pulsar({ capa: resultado.children }, 'Volver al gremio');
+  await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
+  const tiempos = [];
+  for (let i = 1; i < 30; i++) {
+    const inicio = performance.now();
+    h.rapido();
+    tiempos.push(performance.now() - inicio);
+  }
+  tiempos.sort((a,b) => a - b);
   comprobar(h.e.tabla.every(t => t.kf <= 150 && t.kc <= 150 && t.pts === 3 * t.g + t.e), 'Cómputo de KO y puntos');
   comprobar(h.e.tabla.reduce((s,t) => s + t.kf - t.kc, 0) === 0, 'Balance de KO');
   comprobar(h.e.finTemporada && h.e.tabla.every(t => t.pj === 30 && t.g + t.e + t.p === 30), 'Liga incompleta');
@@ -141,5 +156,5 @@ export async function probarPartidas() {
   comprobar(x.e.ganado && x.e.ronda === 5, 'Examen sin final');
   await ir('Examen','Title');
   comprobar(!errores.length, errores.join(' / '));
-  return 'Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
+  return 'Jornada rápida con redibujado en Chrome · mediana ' + tiempos[14].toFixed(1) + ' ms. Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
 }

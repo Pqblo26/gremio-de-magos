@@ -19,6 +19,7 @@ import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
+import { resolverBatalla } from '../battle/TurnBattle.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -123,7 +124,9 @@ export class HistoriaScene extends Phaser.Scene {
     ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa() })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
-      this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
+      const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
+      if (aviso.height > 36) aviso.setScale(36 / aviso.height);
+      this.add2(aviso);
     }
     const k = consejo(this, this.tab, this.e.inicial);
     if (k) this.add2(k);
@@ -905,6 +908,11 @@ export class HistoriaScene extends Phaser.Scene {
   }
 
   // ===== Jornada =====
+  bonusJornada(local) {
+    const a = this.e.aldea;
+    return { sello: bonoSello(a, local), coste: bonoCoste(a) };
+  }
+
   jugar(simular) {
     const e = this.e;
     const { g, local } = this.rivalDeJornada();
@@ -913,29 +921,23 @@ export class HistoriaScene extends Phaser.Scene {
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
     this.scene.start('TurnBattle', {
       modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
-      banquillo, mods: e.mods, rival: g, bonus: { sello: bonoSello(e.aldea, local), coste: bonoCoste(e.aldea) },
+      banquillo, mods: e.mods, rival: g, bonus: this.bonusJornada(local),
       arena: { fase: local ? e.aldea.fase : 3 },
     });
   }
 
-  /** Resultado de una batalla sin jugarla, según la media de cada grupo. */
-  resultadoRapido(medA, medB) {
-    const p = 1 / (1 + Math.exp(-(medA - medB) / 3.5));
-    const r = Math.random();
-    const ganador = Math.abs(r - p) < 0.06 ? 'empate' : r < p ? 'L' : 'R';
-    // Sin reapariciones hay cinco posibles bajas por bando. Un empate no elimina a todos.
-    const base = ganador === 'empate' ? Math.floor(Math.random() * 5) : 3 + Math.floor(Math.random() * 3);
-    const dif = ganador === 'empate' ? 0 : 1 + Math.floor(Math.random() * base);
-    const kosL = ganador === 'R' ? base - dif : base, kosR = ganador === 'L' ? base - dif : base;
-    return { ganador, stats: { L: { kos: Math.max(0, kosL) }, R: { kos: Math.max(0, kosR) } } };
-  }
-
   rapido() {
     const e = this.e;
-    const { g } = this.rivalDeJornada();
-    const r = this.resultadoRapido(this.mediaEquipo(e.titulares, e.mods), this.mediaEquipo(g.titulares, g.mods));
+    if (e.finTemporada || e.titulares.length !== 5) return;
+    const { g, local } = this.rivalDeJornada();
+    const r = resolverBatalla({
+      nombre: e.nombre, titulares: e.titulares, formacion: e.formacion,
+      mods: e.mods, bonus: this.bonusJornada(local),
+    }, g);
     e.enJuego = true;
     this.cerrarJornada(r.ganador, r.stats);
+    const motivo = { sello: 'sello roto', ko: 'equipo eliminado', tiempo: 'límite de rondas' };
+    this.aviso += ' ' + r.rondas + (r.rondas === 1 ? ' ronda' : ' rondas') + ' · ' + motivo[r.motivo] + '.';
     this.mostrar();
   }
 
@@ -965,11 +967,11 @@ export class HistoriaScene extends Phaser.Scene {
     const txt = resultado === 'L' ? 'Victoria' : resultado === 'empate' ? 'Empate' : 'Derrota';
     e.ultimos.unshift(`J${e.jornada + 1}: ${txt} contra ${g.nombre} (${kl}-${kr} en KOs) · +${oro} oro`);
     e.ultimos = e.ultimos.slice(0, 8);
-    // El resto de batallas de la jornada se resuelven por media.
+    // Los otros siete duelos usan el mismo motor y las formaciones de la liga.
     for (const [a, b] of e.calendario[e.jornada]) {
       if (a === 0 || b === 0) continue;
       const ga = e.gremios[a - 1], gb = e.gremios[b - 1];
-      const r = this.resultadoRapido(this.mediaEquipo(ga.titulares, ga.mods), this.mediaEquipo(gb.titulares, gb.mods));
+      const r = resolverBatalla(ga, gb);
       this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos, r.ganador);
     }
     e.jornada++;
