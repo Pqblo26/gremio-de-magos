@@ -151,3 +151,47 @@ Chromium y Playwright, perfil vacío por partida, desde Viaje al norte hasta la 
 Otros 180 duelos ante Macht con el recuerdo de Granat y la primera vanguardia recién incorporada a nivel 0, 1 o 2 dieron 13, 13 y 14 victorias sobre 60. La formación cuesta más por nivel que la matrícula de la escuela porque se puede combinar con el encuentro de cualquier era. El beneficio observado en ese escenario fue pequeño. El oro de la escolta y el intento de las provisiones no se aprovechan en un único duelo. No se modificaron las cifras de los ocho encargos ni los jefes. Tres partidas automáticas no bastan para estimar la dificultad por inicial.
 
 Pablo debe comprobar la última ejecución de Actions, contrastar en juego manual si merece la pena gastar 200 de oro por dos niveles y revisar el aviso de retiro. Para repetirlo, esperar un retiro, reclutar un sustituto de su rol y abrir la formación antes de entrenar. Verificar que al recargar no se puede volver a pagar en la misma era y que el jefe sigue pendiente. No queda implementación abierta. Tras integrar V01, confirmar el turno y actualizar `equipo/examen` desde desarrollo por avance rápido si procede. E01 sigue en espera.
+
+<a id="v01-campamento"></a>
+## 21 de diciembre de 2026 · V01 · Campamento, aprendizaje y precio de los relevos
+
+Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde 26a4778 con la base f8805b5 de `codex/desarrollo`. [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) en revisión. [Pruebas de la entrega anterior](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50926205058). Las cifras de esta entrada sustituyen el precio anterior.
+
+### Recorrido desde el menú y cambios
+
+- b47bcac · Viaje al norte → formar grupo → después de un retiro, Pueblo → Formar un relevo. Ahora cuesta 70 de oro por nivel y 140 por dos, una formación por era y hasta nivel 2. La escuela sigue costando 80 por 3 XP y llega a niveles superiores. El relevo exige recuerdo del mismo rol y en el ensayo anterior pasar del nivel 0 al 2 solo mejoró de 13 a 14 victorias sobre 60 ante Macht. Se mantiene la ventaja de poder combinarlo con el encuentro de pueblo.
+- b9ed6e5 · Desde la ruta → Campamento → comparar opciones y medias → Confirmar preparación. Se paga una vez por era, sin gastar años. El efecto se reserva para los titulares del siguiente combate, aunque se visite el pueblo o se cambie de alineación. Se consume al terminar el combate, incluso con derrota o empate. Interrumpirlo conserva la preparación. Filo de brasa cuesta 65 y aporta +4 poder y −2 defensa. Guardia de hielo cuesta 85 y aporta +10 vida y +2 defensa. Guías del paso cuesta 60, da 1 XP a todo el grupo al resolver el combate y evita dos años adicionales por derrota o empate. Se siguen pagando el intento y los años de la parada.
+- ad9c27d · Reclutar un suplente en el pueblo → Ordenar el grupo → Aprendiz de viaje → elegir suplente de menor nivel que un titular de su rol → Asignar aprendiz. En cada victoria el titular del mismo rol con mayor nivel cede 1 XP del premio habitual, incluso si al nivel 6 la perdería. El mentor se recalcula según la alineación. La plaza se libera si al volver a la ruta el aprendiz es titular o ya no tiene mentor. Se puede cancelar desde la misma pantalla. No se reparten las bonificaciones de cartas ni guías.
+- d56d05b · El grupo identifica al aprendiz y el campamento usado muestra coste, año y resultado. Se acorta el indicador del atajo para que no se solape con el título. Comprobada la interacción con el nivel máximo.
+- Compatibilidad · En `gremio_viaje` son opcionales `campamentos[era]` (id, coste, año y resultado cuando procede) y `aprendiz` (id del suplente). Los costes guardados de antiguos relevos permanecen intactos. Sin cambio en motores, guardado global, arte, música, banners ni otros modos.
+- Archivos · `src/data/puebloViaje.json`, `src/data/campamentoViaje.json`, `src/core/campamentoViaje.js`, `src/core/vistaCampamentoViaje.js`, `src/core/aprendizViaje.js`, `src/core/vistaAprendizViaje.js`, `src/scenes/ViajeScene.js`, `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md`.
+
+### Cuatro partidas completas sin victorias inyectadas
+
+Chromium y Playwright, cada vez con perfil vacío, desde portada hasta victoria o derrota. Se pulsaron los controles del juego, incluido Turno automático en cada ronda y Continuar el viaje tras cada resultado. Solo se omitieron esperas y transiciones visuales de los combates. Sin escribir la partida, fijar el azar o sustituir resultados. Las dos primeras partidas probaron b9ed6e5 y las siguientes incorporaron ad9c27d. Los cambios posteriores de presentación se comprobaron aparte.
+
+| Inicial y estrategia | Final | Años | Victorias / derrotas | Rondas | Retiros | Niveles de relevo | Gasto en relevos | Gasto en campamento | Oro final |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frieren, preparar jefes | Aureole | 61 | 6 / 0 | 57 | 6 | 5 | 350 | 210 | 420 |
+| Fern, preparar el primer combate de cada era | Aureole | 69 | 9 / 1 | 112 | 7 | 7 | 490 | 295 | 685 |
+| Stark, contratar y formar suplentes | Aureole | 70 | 7 / 1 | 84 | 8 | 2 | 140 | 270 | 380 |
+| Frieren, aprendizaje con menos años de entreno | Derrota ante Macht | 58 | 7 / 4 | 98 | 4 | 2 | 140 | 275 | 40 |
+
+35 combates, 351 rondas. En la cuarta partida Frieren y Ehre cedieron XP a Neu, que llegó al nivel 3. Macht rompió el sello en los tres intentos finales. Los 16 niveles costaron 1120 de oro frente a 1600 a la tarifa previa para las mismas compras. Es una comparación de precios, no una repetición de las partidas. Stark llegó al jefe con 5 de oro tras pagar 70 por un relevo y 60 por los guías. El coste anterior habría impedido combinar ambas compras con ese saldo. Mantener 70 por ahora.
+
+### Equilibrio, pruebas y relevo
+
+960 combates de IA adicionales con el mismo motor, los tres grupos de referencia de la entrega anterior y niveles 1 a 4 según la era. Para cada jefe se generaron 20 rivales por grupo y se repitió cada cruce con el mismo azar en cuatro condiciones. Victorias sobre 60 en cada columna.
+
+| Jefe | Sin preparación | Filo | Guardia | Guías |
+| --- | ---: | ---: | ---: | ---: |
+| Bandidos | 60 | 59 | 60 | 60 |
+| Aura | 48 | 53 | 55 | 48 |
+| Qual | 37 | 50 | 47 | 37 |
+| Macht | 16 | 24 | 28 | 16 |
+
+Filo obtuvo más victorias ante Qual y Guardia ante Macht. Los guías actúan tras el combate. En las expediciones se ganaron los cinco combates con guías, así que el ahorro por retirada solo se comprobó en las pruebas lógicas. La muestra no permite estimar tasas de victoria de jugadores ni aislar el efecto del precio.
+
+Compilación con caché de 88 archivos y 51/51 pruebas Node, 26 de Viaje. En Chromium se comprobaron también cancelación sin gasto, persistencia al recargar, imposibilidad de repetir la compra, selección y retirada del aprendiz. El recorrido general de Actions usa victorias inyectadas y se contabiliza aparte.
+
+Pendiente de revisión humana por Pablo. Probar los guías antes de un atajo difícil y comprobar que perder cuesta un intento sin sumar los dos años extra. Comparar después el coste del relevo con formar un aprendiz antes de que se retire su mentor. No queda implementación pendiente de esta entrega. Pablo revisa Actions y la PR antes de habilitar E01 tras la integración. El siguiente responsable debe actualizar `equipo/examen` desde desarrollo por avance rápido si no hay divergencias.
