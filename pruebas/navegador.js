@@ -33,8 +33,37 @@ try {
   });
   if (resultado.error) throw Error(resultado.error);
   console.log(resultado);
+  const controlado = await pedir(sesion + '/execute/async', {
+    script: `const fin = arguments[0];
+      const inicio = Date.now();
+      const revisar = () => {
+        if (navigator.serviceWorker.controller) return fin(true);
+        if (Date.now() - inicio > 20000) return fin(false);
+        setTimeout(revisar, 100);
+      };
+      revisar();`, args: [],
+  });
+  if (!controlado) throw Error('No se activó la copia sin conexión');
+  // Cerramos únicamente el servidor efímero. El juego debe seguir arrancando.
+  servidor.httpServer.close();
+  servidor.httpServer.closeAllConnections();
+  await pedir(sesion + '/url', { url: 'http://127.0.0.1:4173/?sin-red' });
+  const sinRed = await pedir(sesion + '/execute/async', {
+    script: `const fin = arguments[0];
+      const inicio = Date.now();
+      const revisar = () => {
+        const g = window.__gremio;
+        if (g?.scene.isActive('Title')) return fin(g.textures.exists('png_frieren') &&
+          JSON.parse(localStorage.getItem('gremio_historia')).temporada === 2);
+        if (Date.now() - inicio > 25000) return fin(false);
+        setTimeout(revisar, 100);
+      };
+      revisar();`, args: [],
+  });
+  if (!sinRed) throw Error('Falta la portada, el sprite o el guardado al reiniciar sin servidor');
+  console.log('Reinicio sin servidor verificado en Chrome.');
 } finally {
   if (sesion) await pedir(sesion, undefined, 'DELETE').catch(() => {});
   driver.kill();
-  servidor.httpServer.close();
+  if (servidor.httpServer.listening) servidor.httpServer.close();
 }
