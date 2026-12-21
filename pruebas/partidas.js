@@ -83,6 +83,7 @@ export async function probarPartidas() {
   comprobar(combate.b.bonus.L.sello === 1.2, 'Sello de Bastión');
   combate.tw = combate.esperar = async () => {};
   await esperar(() => escena('Result'), 'resultado simulado');
+  delete combate.tw; delete combate.esperar;
   const resultado = escena('Result');
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
@@ -254,6 +255,7 @@ export async function probarPartidas() {
     if (duelo.modo === 'menu') duelo.turnoAuto();
     return false;
   },'resultado semanal');
+  delete duelo.tw; delete duelo.esperar;
   pulsar({capa:escena('Result').children},'Volver al desafío');
   await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
   pulsar(semanal,'Portada');
@@ -271,6 +273,7 @@ export async function probarPartidas() {
   comprobar(planta.cfg.rival.nombre === puerta,'Rival de otra ruta');
   planta.tw = planta.esperar = async () => {};
   await esperar(() => escena('Result'),'resultado de torre');
+  delete planta.tw; delete planta.esperar;
   pulsar({capa:escena('Result').children},'Volver a la torre');
   await esperar(() => escena('Torre'),'regreso a torre');
   if (torre.partida.actual.fase === 'botin') pulsar(torre,'Recoger');
