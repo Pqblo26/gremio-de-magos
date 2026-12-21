@@ -6,7 +6,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, wa
 after(() => vite.close());
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ofertasPorRol, pool, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
-const { elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
+const { formarRelevo, planRelevo, elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
@@ -222,4 +222,47 @@ test('Una reincorporación guardada conserva los bonos anteriores sin duplicar e
   pasarAnos(e, 1);
   assert.deepEqual(e.recuerdos, [{ id: 'fern', extra: { poder: 2 } }]);
   assert.deepEqual(e.titulares, []);
+});
+
+test('El relevo conserva XP, recuerdos, ofertas y encargo, incluso al recargar', () => {
+  const e = pueblo();
+  e.oro = 260;
+  e.grupo[0].xp = 2;
+  e.recuerdos.push({ id: 'land', extra: { poder: 2 } });
+  assert.ok(elegirPueblo(e, 0));
+  const antes = structuredClone(e);
+  assert.ok(formarRelevo(e, 'fern_inicio', 2));
+  assert.equal(e.oro, 0);
+  assert.equal(e.grupo[0].nivel, 2);
+  assert.equal(e.grupo[0].xp, 2);
+  for (const k of ['recuerdos', 'pueblos', 'ofertas', 'cartas', 'anos', 'etapa', 'titulares']) assert.deepEqual(e[k], antes[k]);
+  e.grupo.push(nuevoMiembro('kanne'));
+  const copia = JSON.parse(JSON.stringify(e));
+  copia.oro = 500;
+  assert.equal(formarRelevo(copia, 'kanne', 1), false);
+  copia.era++;
+  assert.equal(formarRelevo(copia, 'kanne', 1), true);
+  assert.equal(copia.oro, 400);
+});
+
+test('El relevo comprueba rol, nivel, fase y saldo al pagar', () => {
+  const e = pueblo();
+  e.grupo[0].nivel = 1;
+  e.recuerdos.push({ id: 'sein' });
+  assert.equal(planRelevo(e, 'fern_inicio'), null);
+  e.recuerdos.push({ id: 'land' });
+  assert.equal(planRelevo(e, 'fern_inicio').niveles, 1);
+  const antes = structuredClone(e);
+  for (const n of [0, -1, 0.5, 2]) assert.equal(formarRelevo(e, 'fern_inicio', n), false);
+  assert.equal(formarRelevo(e, 'land', 1), false);
+  assert.deepEqual(e, antes);
+  e.oro = 99;
+  assert.equal(formarRelevo(e, 'fern_inicio', 1), false);
+  e.oro++;
+  e.fase = 'mapa';
+  assert.equal(formarRelevo(e, 'fern_inicio', 1), false);
+  e.fase = 'pueblo';
+  assert.ok(formarRelevo(e, 'fern_inicio', 1));
+  assert.equal(e.grupo[0].nivel, 2);
+  assert.equal(e.oro, 0);
 });

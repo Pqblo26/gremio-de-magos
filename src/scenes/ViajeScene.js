@@ -5,7 +5,8 @@ import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
-import { encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
+import { mostrarRelevos } from '../core/relevosViaje.js';
+import { relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
 import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
@@ -352,6 +353,11 @@ export class ViajeScene extends Phaser.Scene {
   pantallaPueblo() {
     const e = this.e;
     this.cabecera('Pueblo', `Aspirantes que quieren unirse. Tienes ${e.oro} de oro y ${e.grupo.length}/${MAX_GRUPO} en el grupo.`);
+    if (e.recuerdos.length && e.grupo.length) {
+      const usado = e.relevos?.[e.era];
+      if (usado) this.add2(texto(this, 40, 116, `Relevo formado · ${DATA.personajes[usado.id].nombre} · +${usado.niveles} nv.`, 16, HEX.vida));
+      else this.add2(boton(this, 175, 125, 270, 42, relevo.titulo, () => mostrarRelevos(this, guardar), { size: 16 }));
+    }
     if (e.grupo.length >= MAX_GRUPO) this.add2(texto(this, 640, 140, 'El grupo está completo.', 18, HEX.mal).setOrigin(0.5));
     else {
       this.ofertas(e.ofertas, (id, coste) => {

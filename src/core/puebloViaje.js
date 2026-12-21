@@ -88,3 +88,29 @@ export function resumenMejora(e, m, o, prevision) {
     return `${k === 'mana' ? 'maná' : k} ${valor} → ${total}`;
   }).join(' · ');
 }
+
+export const relevo = pueblos.relevo;
+
+// Un recuerdo aporta sus notas sin perder el bono colectivo.
+export function planRelevo(e, id) {
+  const m = e.grupo.find(x => x.id === id);
+  if (!m || e.fase !== 'pueblo' || e.relevos?.[e.era] || m.nivel >= relevo.nivelMaximo) return null;
+  const rol = DATA.personajes[id].rol;
+  const guia = e.recuerdos.find(r => DATA.personajes[r.id]?.rol === rol);
+  if (!guia) return null;
+  return { guia: guia.id, desde: m.nivel, niveles: relevo.nivelMaximo - m.nivel };
+}
+
+export function formarRelevo(e, id, niveles) {
+  const plan = planRelevo(e, id);
+  if (!plan || !Number.isInteger(niveles) || niveles < 1 || niveles > plan.niveles) return false;
+  const coste = niveles * relevo.precioNivel;
+  if (e.oro < coste) return false;
+  e.oro -= coste;
+  const miembro = e.grupo.find(m => m.id === id);
+  miembro.nivel += niveles;
+  e.relevos ??= {};
+  e.relevos[e.era] = { id, guia: plan.guia, niveles, coste, ano: e.anos };
+  e.aviso = `${DATA.personajes[id].nombre} alcanza el nivel ${miembro.nivel} con las notas de ${DATA.personajes[plan.guia].nombre}. −${coste} de oro.`;
+  return true;
+}
