@@ -9,6 +9,7 @@ export function mostrarEstrategia(s, guardar) {
   const t = (x,y,msg,size = 16,color = HEX.tinta) => s.add2(texto(s,x,y,msg,size,color));
   const ir = tab => { s.tab = tab; s.aviso = null; s.mostrar(); };
   t(250,86,'Preparar la jornada ' + (e.jornada + 1),28,HEX.oro);
+  s.add2(boton(s,729,103,238,38,'Órdenes automáticas',() => ir('ordenes'),{size:15}));
   t(250,132,g.nombre + '   ·   ' + g.formacion + (local ? '   ·   En casa' : '   ·   Fuera'),19);
   t(250,166,'Pulsa un rival para ver sus técnicas.',15,HEX.tenue);
   t(594,166,'Tus titulares por escuela',15,HEX.tenue);

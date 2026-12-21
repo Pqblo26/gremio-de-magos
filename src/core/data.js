@@ -22,6 +22,7 @@ import torre from '../data/torre.json';
 import blason from '../data/blason.json';
 import obras from '../data/obras.json';
 import copa from '../data/copa.json';
+import ordenes from '../data/ordenes.json';
 import busqueda from '../data/busqueda.json';
 import animaciones from '../data/animaciones.json';
 
@@ -51,6 +52,7 @@ export const DATA = {
   blason,
   obras,
   copa,
+  ordenes,
   busqueda,
   animaciones: sinNotas(animaciones),
 };

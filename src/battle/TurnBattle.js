@@ -4,6 +4,7 @@
 import { DATA, media } from '../core/data.js';
 import { multEscuela, reduccion } from './rules.js';
 import { CAMPO } from './Battle.js';
+import { estilo, preferidos } from '../core/ordenes.js';
 
 const VIDA_MULT = 1.6;
 const SELLO_VIDA = 300;
@@ -356,6 +357,7 @@ export class TurnBattle {
   // ===== IA =====
   /** Elige la acción de una unidad (rival o simulación). */
   decidirIA(u) {
+    const ritmo = estilo(this.bonus[u.equipo].ordenes);
     const r = this.rnd;
     const aliados = this.aliados(u.equipo);
     const lado = this.rival(u.equipo);
@@ -369,10 +371,10 @@ export class TurnBattle {
       if (!this.puedeUsar(u, acc)) return;
       const h = DATA.habilidades[id];
       if (h.tipo === 'heal') {
-        const herido = aliados.filter((a) => a.vida / a.vidaMax < 0.55).sort((a, b) => a.vida / a.vidaMax - b.vida / b.vidaMax)[0];
+        const herido = aliados.filter((a) => a.vida / a.vidaMax < ritmo.curar).sort((a, b) => a.vida / a.vidaMax - b.vida / b.vidaMax)[0];
         if (herido) opciones.push({ peso: 5, acc: { ...acc, objetivo: herido } });
       } else if (h.tipo === 'barrier') {
-        const flojo = aliados.find((a) => a.vida / a.vidaMax < 0.45 && !a.escudo);
+        const flojo = aliados.find((a) => a.vida / a.vidaMax < ritmo.barrera && !a.escudo);
         if (flojo) opciones.push({ peso: 3, acc: { ...acc, objetivo: flojo } });
       } else if (h.tipo === 'buff') {
         if (aliados.length >= 3 && r() < 0.4) opciones.push({ peso: 2, acc });
@@ -384,19 +386,20 @@ export class TurnBattle {
     });
     if (u.rol === 'media' && !u.oculto && u.control >= 34 && u.mana < u.manaMax * 0.4 && r() < 0.3) return { tipo: 'ocultar' };
     if (u.oculto && u.cargas < 2 && r() < 0.6) return { tipo: 'defender' };
-    if (opciones.length && r() < 0.75) {
+    if (opciones.length && r() < ritmo.tecnica) {
       const total = opciones.reduce((s, o) => s + o.peso, 0);
       let x = r() * total;
       for (const o of opciones) { x -= o.peso; if (x <= 0) return o.acc; }
     }
-    if (u.vida / u.vidaMax < 0.25 && r() < 0.3) return { tipo: 'defender' };
+    if (u.vida / u.vidaMax < 0.25 && r() < ritmo.defensa) return { tipo: 'defender' };
     const acc = { tipo: 'basico' };
     return { ...acc, objetivo: this.mejorObjetivo(u, acc) || this.sellos[lado] };
   }
 
   /** Prefiere el sello expuesto, a quien tenga ventaja de escuela y a los heridos. */
   mejorObjetivo(u, acc) {
-    const validos = this.objetivosValidos(u, acc);
+    const orden = this.bonus[u.equipo].ordenes?.[u.rol];
+    const validos = preferidos(this.objetivosValidos(u, acc),orden);
     if (!validos.length) return null;
     let mejor = null, mp = -Infinity;
     for (const o of validos) {

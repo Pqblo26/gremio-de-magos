@@ -427,6 +427,19 @@ test('Distinciones: la misma carta en dos gremios comparte título si hay empate
   assert.equal(ranking(e,'kos',true)[0].pj,1);
 });
 
+test('Órdenes: una prioridad solo puede seleccionar blancos válidos', async () => {
+  const { preferidos, estilo } = await vite.ssrLoadModule('/src/core/ordenes.js');
+  const a = { vida:45,vidaMax:100,poder:50,rol:'vanguardia' };
+  const b = { vida:60,vidaMax:200,poder:38,rol:'retaguardia' };
+  const sello = { sello:true };
+  assert.deepEqual(preferidos([a,b],'sello'),[a]);
+  assert.deepEqual(preferidos([sello,b],'sello'),[sello]);
+  assert.deepEqual(preferidos([a,sello,b],'heridos'),[b]);
+  assert.deepEqual(preferidos([a,b],'magia'),[a]);
+  assert.deepEqual(preferidos([a],'apoyos'),[a]);
+  assert.equal(estilo().tecnica,0.75);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

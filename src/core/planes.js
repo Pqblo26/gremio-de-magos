@@ -9,6 +9,7 @@ export const planActual = e => DATA.planes.find(p => p.id === e.plan) || DATA.pl
 export function prepararPartido(e, local) {
   const plan = planActual(e);
   const bonus = {
+    ...(e.ordenes ? { ordenes:{...e.ordenes} } : {}),
     sello: bonoSello(e.aldea,local) * (plan.sello || 1),
     coste: bonoCoste(e.aldea) * (plan.coste || 1),
   };

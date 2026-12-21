@@ -1,0 +1,63 @@
+{
+  "objetivos": [
+    {
+      "id": "mixto",
+      "nombre": "Flexible",
+      "ayuda": "Combina ventaja de escuela, vida y posición."
+    },
+    {
+      "id": "sello",
+      "nombre": "Asedio",
+      "ayuda": "Ataca el sello en cuanto está expuesto. Antes busca la vanguardia."
+    },
+    {
+      "id": "heridos",
+      "nombre": "Remate",
+      "ayuda": "Busca al enemigo con el menor porcentaje de vida."
+    },
+    {
+      "id": "apoyos",
+      "nombre": "Apoyos",
+      "ayuda": "Prioriza la retaguardia enemiga cuando está al alcance."
+    },
+    {
+      "id": "magia",
+      "nombre": "Rival fuerte",
+      "ayuda": "Busca al enemigo visible con más poder."
+    }
+  ],
+  "estilos": [
+    {
+      "id": "normal",
+      "nombre": "Normal",
+      "curar": 0.55,
+      "barrera": 0.45,
+      "tecnica": 0.75,
+      "defensa": 0.3
+    },
+    {
+      "id": "prudente",
+      "nombre": "Prudente",
+      "curar": 0.78,
+      "barrera": 0.66,
+      "tecnica": 0.82,
+      "defensa": 0.55
+    },
+    {
+      "id": "directo",
+      "nombre": "Directo",
+      "curar": 0.35,
+      "barrera": 0.27,
+      "tecnica": 0.9,
+      "defensa": 0.1
+    },
+    {
+      "id": "ahorro",
+      "nombre": "Ahorrar maná",
+      "curar": 0.55,
+      "barrera": 0.45,
+      "tecnica": 0.5,
+      "defensa": 0.3
+    }
+  ]
+}
