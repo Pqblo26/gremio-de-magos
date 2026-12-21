@@ -22,6 +22,7 @@ import torre from '../data/torre.json';
 import blason from '../data/blason.json';
 import obras from '../data/obras.json';
 import copa from '../data/copa.json';
+import busqueda from '../data/busqueda.json';
 import animaciones from '../data/animaciones.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
@@ -50,6 +51,7 @@ export const DATA = {
   blason,
   obras,
   copa,
+  busqueda,
   animaciones: sinNotas(animaciones),
 };
 

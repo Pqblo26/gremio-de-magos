@@ -359,6 +359,30 @@ test('Hojas opcionales de 64 px: rango de cuadros, dimensiones y rutas', async (
   }
 });
 
+test('Posada: contactos, restricciones, pagos y obtención por otro medio', async () => {
+  const { candidatos, buscar, avanzarBusqueda, fichar } = await vite.ssrLoadModule('/src/core/busqueda.js');
+  const e = { temporada:1, plantel:['fern_inicio'], oro:0, aldea:{edificios:{posada:0}} };
+  assert.ok(candidatos(e).every(id => DATA.personajes[id].origen === 'obra' && DATA.personajes[id].base !== 'fern'));
+  assert.ok(!buscar(e,'frieren'));
+  e.aldea.edificios.posada = 2;
+  assert.ok(buscar(e,'frieren'));
+  assert.equal(e.busqueda.restantes,8);
+  assert.ok(!buscar(e,'laufen'));
+  for (let i=0;i<8;i++) avanzarBusqueda(e);
+  assert.ok(!fichar(e));
+  e.oro = 1450;
+  e.oferta = ['frieren'];
+  assert.ok(!fichar(e));
+  e.oferta = null;
+  assert.ok(fichar(e));
+  assert.equal(e.oro,0);
+  assert.equal(e.plantel.length,2);
+  assert.ok(buscar(e,'laufen'));
+  e.plantel.push('laufen');
+  avanzarBusqueda(e);
+  assert.ok(!e.busqueda);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

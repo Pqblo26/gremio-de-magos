@@ -65,6 +65,13 @@ export async function probarPartidas() {
   h.e.carruajes.ultimo = Date.now() - 6 * 3600000;
   h.tab = 'carruaje';
   h.mostrar();
+  pulsar(h,'Buscar viajeros');
+  while (!objetos(h.capa).some(o => o.label?.text === 'Iniciar búsqueda' && o.activo)) pulsar(h,'Siguiente');
+  pulsar(h,'Iniciar búsqueda');
+  comprobar(h.e.busqueda && !h.e.oferta,'Búsqueda independiente del carruaje');
+  pulsar(h,'Cancelar búsqueda');
+  pulsar(h,'Confirmar cancelación');
+  pulsar(h,'Volver al carruaje');
   pulsar(h, 'Recibir el carruaje');
   comprobar(h.e.oferta.length === 3 && new Set(h.e.oferta).size === 3, 'Carruaje sin duplicados');
   h.tab = 'sede';

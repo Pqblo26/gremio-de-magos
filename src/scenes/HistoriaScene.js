@@ -27,6 +27,8 @@ import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
 import { mostrarCopa } from '../core/cuadro.js';
+import { mostrarBusqueda } from '../core/posada.js';
+import { avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
 import { mostrarCalendario } from '../core/calendario.js';
 import { registrarCruce } from '../core/actas.js';
 import { cerrarCopa } from '../core/copa.js';
@@ -118,6 +120,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.comida = null;
     if (this.e) {
       this.migrarCartas();
+      revisarBusqueda(this.e);
       altas(this.e);
       if (this.e.mentor && !this.e.plantel.includes(this.e.mentor)) delete this.e.mentor;
       this.revisarOferta();
@@ -153,7 +156,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -686,6 +689,10 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const x = 250;
     this.add2(texto(this, x, 90, 'Carruaje de viajeros', 30, HEX.oro));
+    const mensaje = !e.busqueda ? 'Buscar viajeros' : e.busqueda.restantes ? 'Búsqueda · ' + e.busqueda.restantes : 'Viajero disponible';
+    this.add2(boton(this,1110,107,256,40,mensaje,() => {
+      this.tab = 'busqueda'; this.cancelarBusqueda = false; this.aviso = null; this.mostrar();
+    },{size:16,fill:0x3a3218}));
     this.add2(texto(this, x, 136, this.textoCarruaje(), 17, HEX.tinta));
     if (!e.oferta) {
       const disponibles = pool(['bronce', 'plata', 'oro', 'leyenda'], e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
@@ -722,6 +729,7 @@ export class HistoriaScene extends Phaser.Scene {
         e.plantel.push(id); e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
         altas(e);
         this.aviso = `${DATA.personajes[id].nombre} se une al gremio.`;
+        revisarBusqueda(e);
         guardar(e); this.mostrar();
       }, { fill: 0x2a3a2a, size: 17 }));
       this.add2(boton(this, cx + 80, 460, 150, 46, `Despedir (+${PRECIO_DESPIDO[rar]})`, () => {
@@ -846,6 +854,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (!gastarCristales(coste)) return;
     sfx('magia');
     this.premiosGacha = tirar(e, b, n);
+    revisarBusqueda(e);
     altas(e);
     this.revisarOferta();
     this.premiosVistos = false;
@@ -1042,6 +1051,7 @@ export class HistoriaScene extends Phaser.Scene {
     const regreso = avanzarEncargo(e);
     experiencia(e, resultado, regreso);
     if (regreso) e.servicios = (e.servicios || 0) + 1;
+    const llegado = avanzarBusqueda(e);
     const nuevaFase = comprobarFase(e.aldea);
     const txt = resultado === 'L' ? 'Victoria' : resultado === 'empate' ? 'Empate' : 'Derrota';
     e.ultimos.unshift(`J${e.jornada + 1}: ${txt} contra ${g.nombre} (${kl}-${kr} en KOs) · +${oro} oro`);
@@ -1060,6 +1070,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (e.jornada % 3 === 0) e.carruajes.listos = Math.min(MAX_CARRUAJES, e.carruajes.listos + 1);
     const cr = ganarCristales(CRISTALES.jornada[resultado]);
     this.aviso = `${txt} contra ${g.nombre}. +${oro} oro${ing.taquilla ? ` (taquilla ${ing.taquilla})` : ''}, +${ing.habitantes} habitantes y +${cr} cristales.`;
+    if (llegado) this.aviso += ' ' + llegado + ' espera en la posada.';
     if (inaugurada) this.aviso += ' Obra terminada · ' + inaugurada + '.';
     if (regreso) this.aviso += ' Encargo completado (+' + regreso.oro + ' oro, +' + regreso.habitantes + ' hab.).';
     if (nuevaFase) this.aviso = `¡Tu aldea ya es ${FASES[e.aldea.fase].nombre === 'Pueblo' ? 'un' : 'una'} ${nuevaFase}! ${this.aviso}`;

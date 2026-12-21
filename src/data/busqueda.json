@@ -1,0 +1,22 @@
+{
+  "bronce": {
+    "posada": 0,
+    "jornadas": 3,
+    "precio": 250
+  },
+  "plata": {
+    "posada": 1,
+    "jornadas": 5,
+    "precio": 550
+  },
+  "oro": {
+    "posada": 2,
+    "jornadas": 9,
+    "precio": 1450
+  },
+  "leyenda": {
+    "posada": 3,
+    "jornadas": 15,
+    "precio": 3600
+  }
+}
