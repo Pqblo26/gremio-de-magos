@@ -110,3 +110,44 @@ El campo opcional `gremio_viaje.pueblos[era]` guarda índice, año y, cuando pro
 - Chromium con Playwright sobre la compilación, perfil vacío y estados de prueba. Verificadas las ocho opciones, selección de suplente, grupo de ocho, cancelación, recarga, reclutamiento por retiro, planificación e historial mixto. Recorrido general de `pruebas/partidas.js` con victorias inyectadas en Viaje y Examen.
 - Comprobación local adicional con `resolverBatalla` y 240 combates reales de IA. Veinte rivales por jefe, cada uno contra el mismo grupo sin encargo y con cada opción por separado. Stark inicial, Eisen, Fern, Land y Sein a niveles 1 a 4 según la era, con dos intentos y mejoras individuales para Fern. Victorias sin encargo / primera / segunda sobre 20 en orden de era: 19/19/19, 18/18/18, 9/10/12 y 5/5/7. No mide la utilidad del intento extra ni el coste acumulado de oro y años.
 - Pablo debe revisar Actions de la última revisión y probar una expedición manual, especialmente la patrulla frente al escudo y el intento frente al arma. Sin implementación pendiente de V01. Una vez integrada la PR, confirmar el turno en desarrollo y actualizar `equipo/examen` por avance rápido si no hay divergencias. Continuar con E01 según TURNOS.
+
+<a id="v01-expediciones"></a>
+## 21 de diciembre de 2026 · V01 · Tres expediciones completas y formación de relevos
+
+Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde 8b227a1, con f8805b5 de `codex/desarrollo` integrado. [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) sin fusionar. [Actions de la entrega anterior](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50923214010).
+
+### Partidas de principio a fin
+
+Chromium y Playwright, perfil vacío por partida, desde Viaje al norte hasta la pantalla de victoria o derrota. Se pulsaron las opciones de la interfaz, «Turno automático» en cada ronda y «Continuar el viaje» tras cada resultado. Para acelerar solo se omitieron esperas y transiciones visuales del combate. Sin escribir estados de partida, cambiar el azar, llamar al procesador de resultados ni inyectar victorias. Se priorizaron grupos 2-2-1, entrenamientos iniciales, correo, ruinas y una visita antes de cada jefe. Las elecciones y los rivales variaron.
+
+| Inicial | Resultado | Años | Victorias / derrotas | Rondas | Retiros | Intentos finales | Oro final | Cristales |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frieren | Aureole | 57 | 8 / 1 | 105 | 6 | 2 | 1390 | 680 |
+| Fern | Derrota ante Macht | 62 | 8 / 6 | 132 | 4 | 0 | 1000 | 315 |
+| Stark | Aureole | 62 | 6 / 1 | 91 | 5 | 3 | 440 | 650 |
+
+- Frieren en 8b227a1 eligió armaduras, ejercicios, patrulla y arma. Perdió contra Macht en 10 rondas y ganó en 15 al segundo intento. Granat se retiró en los años 19, 37 y 56. Sus reincorporaciones con edad inicial y recuerdos acumulados motivaron 4f1f272.
+- Fern y Stark jugaron con las reglas de 4dfddc9. Fern eligió armaduras, ejercicios, patrulla y provisiones. Formó a Land con las notas de Scharf. Perdió sus dos intentos finales contra Macht en 7 y 9 rondas después de cuatro retiros. La compra permitió un segundo combate.
+- Stark eligió escolta, matrícula, escudo y provisiones. Formó a Kanone, Heiter y Kraft por 600 de oro en total. El escudo se perdió al retirarse Stark un año después de adquirirlo. El grupo venció a Macht en 18 rondas tras gastar 350 de oro en el último pueblo. Entre las tres partidas se usaron las ocho decisiones. Los cambios posteriores a estas partidas son de presentación y previsión.
+
+### Cambios y compatibilidad
+
+- 4f1f272 · `src/core/viaje.js` y `src/core/puebloViaje.js`. Las ofertas nuevas excluyen por identidad a los retirados. Solo si se agotan todos los aspirantes ordinarios y faltan titulares se permite un candidato de emergencia. Un retiro repetido no añade otro recuerdo de la misma identidad. Las partidas anteriores conservan sus ofertas ya guardadas y todos los recuerdos previos.
+- 4dfddc9 · `src/core/relevosViaje.js`, `src/core/puebloViaje.js`, `src/data/puebloViaje.json` y `src/scenes/ViajeScene.js`. Tras un retiro, abrir Pueblo → Formar un relevo. Elegir titular o suplente con un recuerdo del mismo rol y nivel inferior a 2. Pagar 100 de oro por nivel, como máximo hasta nivel 2, una vez por era. El pago es definitivo. Volver antes de pagar conserva la elección. La formación no gasta años, XP, recuerdos ni el encuentro. La visita sigue costando un año. El campo opcional `gremio_viaje.relevos[era]` guarda destinatario, guía, niveles, coste y año.
+- 3d5a932 y 78159ed · `src/core/guiaPueblosViaje.js`, escena y módulos de Viaje. La ruta señala cuántos se retirarán o perderán nivel al llegar. Pueblos conserva el historial de formación. Las mejoras individuales y la formación avisan del tiempo hasta el retiro antes de pagar.
+- Pruebas y documentación en `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md`. Compilación con caché de 88 archivos y 43/43 pruebas Node, 18 de Viaje. En pruebas independientes con estados preparados en Chromium se comprobaron grupo de ocho, aviso de retiro a un año, cancelación, saldo insuficiente, pago de un nivel a un suplente, recarga e historial. La prueba general de Actions sigue inyectando victorias para recorrer pantallas. Los resultados de la tabla proceden exclusivamente de las tres expediciones independientes.
+
+### Equilibrio y siguiente paso
+
+900 duelos adicionales con `resolverBatalla`. Para cada jefe, 20 rivales por grupo y tres grupos a nivel 1, 2, 3 o 4 según la era. Se repitió cada cruce con el mismo azar sin encargo y con cada alternativa. Grupos de referencia en orden de formación 2-2-1: Stark inicial/Eisen/Fern/Land/Sein, Richter/Kraft/Frieren inicial/Genau/Methode y Laufen/Stark/Fern inicial/Übel/Heiter. Escudo para la primera vanguardia, matrícula y arma para la primera posición media.
+
+| Jefe | Sin encargo | Primera opción | Segunda opción |
+| --- | ---: | ---: | ---: |
+| Bandidos | 60/60 | Armaduras 59/60 | Escolta 60/60 |
+| Aura | 48/60 | Matrícula 52/60 | Ejercicios 48/60 |
+| Qual | 37/60 | Escudo 42/60 | Patrulla 43/60 |
+| Macht | 16/60 | Provisiones 16/60 | Arma 22/60 |
+
+Otros 180 duelos ante Macht con el recuerdo de Granat y la primera vanguardia recién incorporada a nivel 0, 1 o 2 dieron 13, 13 y 14 victorias sobre 60. La formación cuesta más por nivel que la matrícula de la escuela porque se puede combinar con el encuentro de cualquier era. El beneficio observado en ese escenario fue pequeño. El oro de la escolta y el intento de las provisiones no se aprovechan en un único duelo. No se modificaron las cifras de los ocho encargos ni los jefes. Tres partidas automáticas no bastan para estimar la dificultad por inicial.
+
+Pablo debe comprobar la última ejecución de Actions, contrastar en juego manual si merece la pena gastar 200 de oro por dos niveles y revisar el aviso de retiro. Para repetirlo, esperar un retiro, reclutar un sustituto de su rol y abrir la formación antes de entrenar. Verificar que al recargar no se puede volver a pagar en la misma era y que el jefe sigue pendiente. No queda implementación abierta. Tras integrar V01, confirmar el turno y actualizar `equipo/examen` desde desarrollo por avance rápido si procede. E01 sigue en espera.

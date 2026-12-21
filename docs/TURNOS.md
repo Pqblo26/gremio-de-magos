@@ -1,10 +1,10 @@
 # Turnos y hoja de ruta
 
-**V01 en curso · Cuatro encuentros · Viaje.**
+**V01 en revisión · Encuentros y relevos · Viaje.**
 
 | Orden | Responsable | Rama | Tarea | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | En curso |
+| 1 | Amigo 1 | equipo/viaje | V01 | En revisión |
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
 
@@ -12,7 +12,7 @@
 
 Encargo original. Añadir un encuentro opcional de dos decisiones al visitar el pueblo de Viaje. Mostrar costes y efectos. Permitir seguir sin participar. Evitar repetir el premio al recargar, respetar el envejecimiento y no saltar jefes. Conservar el reclutamiento y el correo. Limitarse a ViajeScene.js, viaje.js, módulos y JSON propios de Viaje y test/viaje.test.js, además de los dos documentos del relevo.
 
-[Entrega ampliada, equilibrio y pruebas](REGISTRO.md#v01-pueblos) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1). Siguiente turno propuesto: E01 cuando Pablo integre V01 y confirme el relevo.
+[Partidas completas, equilibrio y relevos](REGISTRO.md#v01-expediciones) · [Encuentros](REGISTRO.md#v01-pueblos) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1). Siguiente turno propuesto: E01 cuando Pablo integre V01 y confirme el relevo.
 
 ## E01 · Comparación de recompensas
 
