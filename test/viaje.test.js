@@ -11,6 +11,8 @@ const { avisoMejora, formarRelevo, planRelevo, elegirPueblo, preverEdad, decisio
 const { prepararCampamento, preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } =
   await vite.ssrLoadModule('/src/core/campamentoViaje.js');
 
+const { mentorDe, asignarAprendiz, repartirVictoria } = await vite.ssrLoadModule('/src/core/aprendizViaje.js');
+
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
   return { ...e, fase: 'pueblo', ofertas: ['sein', null, 'land'], cartas: { 0: { indice: 1, ano: 0 } } };
@@ -361,4 +363,35 @@ test('Los guías evitan la demora en la retirada y dan XP una sola vez, también
     assert.equal(demoraCombate(preparacionActiva(e)), 2);
     assert.equal(e.campamentos[0].resultado, resultado);
   }
+});
+
+test('El aprendiz recibe una de las tres XP del jefe sin multiplicar el premio al recargar', () => {
+  const e = { ...pueblo(), fase: 'grupo' };
+  e.grupo[0].nivel = 2;
+  e.grupo.push(nuevoMiembro('land'), nuevoMiembro('sein'));
+  e.titulares.push('sein');
+  assert.equal(asignarAprendiz(e, 'fern_inicio'), false);
+  assert.ok(asignarAprendiz(e, 'land'));
+  const copia = JSON.parse(JSON.stringify(e));
+  repartirVictoria(copia, 3);
+  assert.deepEqual(copia.grupo.map(m => [m.nivel, m.xp]), [[2, 2], [0, 1], [1, 0]]);
+  assert.equal(copia.oro, 150);
+  assert.equal(copia.anos, 0);
+});
+
+test('El mentor de mayor nivel cede incluso al máximo y no lo hace si el aprendiz juega', () => {
+  const e = { ...pueblo(), fase: 'grupo' };
+  e.grupo.push(nuevoMiembro('land'), nuevoMiembro('sein'), nuevoMiembro('kanne'));
+  assert.equal(asignarAprendiz(e, 'land'), false);
+  e.grupo[0].nivel = 3;
+  e.grupo[3].nivel = 6;
+  e.titulares.push('kanne');
+  assert.equal(asignarAprendiz(e, 'sein'), false);
+  assert.ok(asignarAprendiz(e, 'land'));
+  assert.equal(mentorDe(e, 'land').id, 'kanne');
+  repartirVictoria(e, 1);
+  assert.deepEqual(e.grupo.map(m => m.xp), [1, 1, 0, 0]);
+  e.titulares.push('land');
+  repartirVictoria(e, 1);
+  assert.deepEqual(e.grupo.map(m => m.xp), [2, 2, 0, 0]);
 });

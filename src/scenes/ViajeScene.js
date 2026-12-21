@@ -7,6 +7,8 @@ import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
 import { preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } from '../core/campamentoViaje.js';
 import { mostrarCampamento } from '../core/vistaCampamentoViaje.js';
+import { mentorDe, repartirVictoria } from '../core/aprendizViaje.js';
+import { mostrarAprendices } from '../core/vistaAprendizViaje.js';
 import { mostrarRelevos } from '../core/relevosViaje.js';
 import { avisoMejora, relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
@@ -19,7 +21,7 @@ import { musica, sfx } from '../core/sonido.js';
 import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoArena.js';
 import {
   CLAVE_VIAJE, CLAVE_RECORD_VIAJE, INICIALES, MAX_GRUPO, ETAPAS_POR_ERA, INTENTOS, ERAS, TIPOS,
-  viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, subirXp, ofertasGrimorio, precioRecluta,
+  viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, ofertasGrimorio, precioRecluta,
   avanzar, completarTitulares, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
 } from '../core/viaje.js';
 
@@ -129,6 +131,7 @@ export class ViajeScene extends Phaser.Scene {
   pantallaMapa() {
     const e = this.e;
     if (e.grupo.length < 5) { e.fase = 'reclutar'; e.ofertas = ofertasPorRol(e, ERAS[e.era].rarezas.concat('plata')); guardar(e); return this.mostrar(); }
+    if (e.aprendiz && !mentorDe(e, e.aprendiz)) { delete e.aprendiz; guardar(e); }
     const era = ERAS[e.era];
     this.cabecera(`${era.nombre}`, `${era.desc}`);
     this.add2(texto(this, 40, 96, `Año ${e.anos}  ·  Oro ${e.oro}  ·  Intentos ${'♥'.repeat(e.intentos)}${'♡'.repeat(INTENTOS - e.intentos)}  ·  Recuerdos ${e.recuerdos.length}`, 18, HEX.tinta));
@@ -315,8 +318,14 @@ export class ViajeScene extends Phaser.Scene {
       }));
     });
     this.add2(texto(this, 40, 380, `Titulares ${e.titulares.length}/5 · formación ${formacionPara(e.titulares)} · media ${this.mediaGrupo()}`, 18));
-    this.add2(boton(this, 640, 470, 260, 52, 'Volver al camino', () => {
+    const mentor = mentorDe(e, e.aprendiz);
+    const estado = mentor ? `${DATA.personajes[mentor.id].nombre} → ${DATA.personajes[e.aprendiz].nombre} · 1 XP por victoria`
+      : 'Recluta a un suplente de menor nivel que un titular de su mismo rol para compartir experiencia.';
+    this.add2(texto(this, 640, 553, estado, 16, HEX.hielo).setOrigin(0.5));
+    this.add2(boton(this, 845, 470, 310, 52, 'Aprendiz de viaje', () => mostrarAprendices(this, guardar)).setActivo(e.titulares.length === 5));
+    this.add2(boton(this, 435, 470, 260, 52, 'Volver al camino', () => {
       if (e.titulares.length < 5) completarTitulares(e);
+      if (!mentorDe(e, e.aprendiz)) delete e.aprendiz;
       e.fase = 'mapa'; guardar(e); this.mostrar();
     }, { size: 18, fill: 0x3a3218 }));
   }
@@ -495,7 +504,7 @@ export class ViajeScene extends Phaser.Scene {
       const cr = ganarCristales(jefe ? CRISTALES.jefeViaje : CRISTALES.etapaViaje);
       e.cristales = (e.cristales || 0) + cr;
       frases.push(jefe ? `¡Habéis vencido a ${ERAS[e.era].jefe.nombre}! +${oro} de oro y +${cr} cristales.` : `Victoria. +${oro} de oro y +${cr} cristales.`);
-      frases.push(...subirXp(e, e.titulares, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
+      frases.push(...repartirVictoria(e, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
       frases.push(...pasarAnos(e, o.anos));
       avanzar(e, jefe);
       if (e.fase === 'fin' && e.ganado) { e.cristales += ganarCristales(CRISTALES.viajeCompleto); frases.push(`Por llegar a Aureole: +${CRISTALES.viajeCompleto} cristales.`); }
