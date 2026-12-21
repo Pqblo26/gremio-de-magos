@@ -22,7 +22,6 @@ import { consejo } from '../core/consejos.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
-const MAX_PLANTEL = 16;
 const HORAS_CARRUAJE = 6;
 const MAX_CARRUAJES = 2;
 const NOMBRES = ['Gremio de la Aldea', 'Gremio del Alba', 'Gremio de la Flor Azul', 'Gremio del Viejo Puente', 'Gremio de Mil Años', 'Gremio del Campo de Flores'];
@@ -92,7 +91,13 @@ export class HistoriaScene extends Phaser.Scene {
     this.capa = this.add.container(0, 0);
     this.tab = 'sede';
     this.aviso = null;
-    if (this.e) this.migrarCartas();
+    this.paginas = {};
+    this.premiosGacha = null;
+    this.comida = null;
+    if (this.e) {
+      this.migrarCartas();
+      this.revisarOferta();
+    }
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
     if (this.e) this.actualizarCarruajes();
     this.mostrar();
@@ -111,7 +116,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.barraSuperior();
     this.menuLateral();
     ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa() })[this.tab]();
-    if (this.aviso) {
+    if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
     }
@@ -260,7 +265,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, 'Sede del gremio', 30, HEX.oro));
     const pos = this.clasificacion().findIndex((f) => f.i === 0) + 1;
     const medL = Math.round(this.mediaEquipo(e.titulares, e.mods));
-    this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}/${MAX_PLANTEL}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
+    this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
 
     // Próxima batalla: escudo contra escudo
     const { g, local } = this.rivalDeJornada();
@@ -419,7 +424,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); guardar(e); this.mostrar(); }, { size: 15 }));
+    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); this.paginas.alineacion = 0; guardar(e); this.mostrar(); }, { size: 15 }));
 
     // Tablero: la formación vista desde arriba, la vanguardia delante
     const bx = x - 6, by = 166, bw = 366, bh = 506;
@@ -461,7 +466,7 @@ export class HistoriaScene extends Phaser.Scene {
 
     // Plantilla en dos columnas
     const orden = [...e.plantel].sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
-    orden.forEach((id, i) => {
+    this.paginaPlantel(orden, 'alineacion', 686).forEach((id, i) => {
       const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
       this.add2(tarjeta(this, x + 535 + col * 318, 198 + fila * 62, 310, 60, id, {
@@ -502,6 +507,28 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x + 830, 166, 'El primero gana la liga.\nLos tres últimos pierden\nla mitad del premio.', 14, HEX.tenue));
   }
 
+  // Solo se limita el número de tarjetas visibles. No hay tope de fichajes.
+  paginaPlantel(ids, clave, y) {
+    const tam = 16;
+    const total = Math.ceil(ids.length / tam);
+    if (total <= 1) return ids;
+    const pagina = Math.min(this.paginas[clave] || 0, total - 1);
+    const ir = (n) => { this.paginas[clave] = n; this.aviso = null; this.mostrar(); };
+    this.add2(boton(this, 720, y, 140, 32, 'Anterior', () => ir(pagina - 1), { size: 14 }).setActivo(pagina > 0));
+    this.add2(texto(this, 933, y, 'Página ' + (pagina + 1) + '/' + total + ' · ' + ids.length + ' cartas', 15, HEX.oro).setOrigin(0.5));
+    this.add2(boton(this, 1150, y, 140, 32, 'Siguiente', () => ir(pagina + 1), { size: 14 }).setActivo(pagina + 1 < total));
+    return ids.slice(pagina * tam, (pagina + 1) * tam);
+  }
+
+  // Una carta obtenida en un banner puede seguir pendiente en el carruaje.
+  revisarOferta() {
+    const e = this.e;
+    if (!e.oferta) return;
+    const bases = new Set(e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
+    e.oferta = e.oferta.filter(id => !bases.has(DATA.personajes[id]?.base));
+    if (!e.oferta.length) e.oferta = null;
+  }
+
   // ===== Carruaje =====
   actualizarCarruajes() {
     const c = this.e.carruajes;
@@ -529,18 +556,19 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, 'Carruaje de viajeros', 30, HEX.oro));
     this.add2(texto(this, x, 136, this.textoCarruaje(), 17, HEX.tinta));
     if (!e.oferta) {
+      const disponibles = pool(['bronce', 'plata', 'oro', 'leyenda'], e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
       this.add2(boton(this, x + 160, 210, 300, 60, 'Recibir el carruaje', () => {
         e.carruajes.listos--;
         const bases = e.plantel.filter((id) => esDeLaObra(DATA.personajes[id])).map((id) => DATA.personajes[id].base);
         e.oferta = [];
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < Math.min(3, disponibles.length); k++) {
           const op = barajar(pool([rarezaCarruaje(e.aldea)], bases));
-          const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
+          const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0] || barajar(disponibles.filter(p => !bases.includes(DATA.personajes[p].base)))[0];
           if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
         }
         guardar(e); this.animCarruaje = true; this.mostrar();
-      }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0));
-      this.add2(texto(this, x, 270, 'Cada carruaje trae 3 aventureros. Puedes aceptarlos en el gremio o despedirlos a cambio de oro.\nNo llegan personajes que ya tengas.', 15, HEX.tenue));
+      }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0 && disponibles.length > 0));
+      this.add2(texto(this, x, 270, disponibles.length ? 'Cada carruaje trae hasta 3 aventureros nuevos. Puedes aceptarlos o despedirlos a cambio de oro.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
       // El carruaje aparcado en la puerta si hay alguno esperando; si no, su silueta en camino.
       const listo = e.carruajes.listos > 0;
       const coche = this.add2(this.add.image(x + 520, 640, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
@@ -550,22 +578,21 @@ export class HistoriaScene extends Phaser.Scene {
       return;
     }
     if (this.animCarruaje) { this.animCarruaje = false; return this.animarCarruaje(x); }
-    const lleno = e.plantel.length >= MAX_PLANTEL;
     e.oferta.forEach((id, i) => {
       const cx = x + 170 + i * 340;
       this.add2(tarjeta(this, cx, 330, 320, 200, id, { escala: 6, detalle: resumenHabilidades(id) }));
       const rar = DATA.personajes[id].rareza;
       this.add2(boton(this, cx - 80, 460, 150, 46, 'Aceptar', () => {
+        if (!e.oferta?.includes(id) || e.plantel.includes(id)) return;
         e.plantel.push(id); e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
         this.aviso = `${DATA.personajes[id].nombre} se une al gremio.`;
         guardar(e); this.mostrar();
-      }, { fill: 0x2a3a2a, size: 17 }).setActivo(!lleno));
+      }, { fill: 0x2a3a2a, size: 17 }));
       this.add2(boton(this, cx + 80, 460, 150, 46, `Despedir (+${PRECIO_DESPIDO[rar]})`, () => {
         e.oro += PRECIO_DESPIDO[rar]; e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
         guardar(e); this.mostrar();
       }, { size: 14 }));
     });
-    if (lleno) this.add2(texto(this, x, 520, `Tu plantilla está llena (${MAX_PLANTEL}). Despide a alguien para hacer sitio.`, 15, HEX.mal));
   }
 
   /** Llega el carruaje: entra por la izquierda, se abre la puerta y bajan los viajeros uno a uno. */
@@ -671,7 +698,8 @@ export class HistoriaScene extends Phaser.Scene {
     const coste = n === 10 ? GACHA.coste10 : GACHA.coste * n;
     if (!gastarCristales(coste)) return;
     sfx('magia');
-    this.premiosGacha = tirar(e, b, n, MAX_PLANTEL);
+    this.premiosGacha = tirar(e, b, n);
+    this.revisarOferta();
     this.premiosVistos = false;
     guardar(e);
     this.mostrar();
@@ -773,11 +801,16 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre.toLowerCase()}? (${c.desc})`, 17));
       const precio = this.precioComida(c);
       this.add2(boton(this, x + 900, 136, 140, 36, 'Cancelar', () => { this.comida = null; this.mostrar(); }, { size: 14 }));
-      e.plantel.forEach((id, i) => {
+      this.paginaPlantel(e.plantel, 'despensa', 582).forEach((id, i) => {
         const col = i % 4, fila = Math.floor(i / 4);
         this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
           escala: 3, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra,
           onClick: () => {
+            if (e.oro < precio) {
+              this.comida = null;
+              this.aviso = 'No queda suficiente oro para esta compra.';
+              return this.mostrar();
+            }
             e.oro -= precio;
             const m = (e.mods[id] = e.mods[id] || {});
             m.extra = { ...m.extra, [c.stat]: (m.extra?.[c.stat] || 0) + c.valor };
@@ -798,7 +831,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x + 86, y, c.nombre, 20, HEX.oro));
       this.add2(texto(this, x + 86, y + 28, c.desc, 15, HEX.tenue));
       const precio = this.precioComida(c);
-      this.add2(boton(this, x + 660, y + 20, 160, 44, `Comprar (${precio})`, () => { this.comida = c; this.mostrar(); }, { size: 15 }).setActivo(e.oro >= precio));
+      this.add2(boton(this, x + 660, y + 20, 160, 44, `Comprar (${precio})`, () => { this.comida = c; this.paginas.despensa = 0; this.mostrar(); }, { size: 15 }).setActivo(e.oro >= precio));
     });
   }
 

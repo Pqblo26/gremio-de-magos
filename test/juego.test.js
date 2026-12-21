@@ -29,10 +29,10 @@ test('Cartas, técnicas, banners y arte registrado', () => {
   }
 });
 
-test('La tirada de garantía concede variante y reinicia el contador incluso con el gremio lleno', () => {
+test('La tirada de garantía concede variante y reinicia el contador tras cada premio', () => {
   const b = GACHA.banners.find(b => b.id === 'navidad');
   const e = { oro: 0, plantel: ['fern_inicio'], mods: {} };
-  const tirarMal = n => tirar(e, b, n, 1, () => 0.99);
+  const tirarMal = n => tirar(e, b, n, () => 0.99);
   tirarMal(GACHA.garantia - 1);
   assert.equal(faltanGarantia(e,b), 1);
   const [premio] = tirarMal(1);
@@ -82,4 +82,24 @@ test('Prepararse no salta al jefe de ninguna era, ni siquiera en Aureole', async
     assert.equal(e.era, era + 1);
   }
   assert.ok(e.ganado);
+});
+
+test('Historia admite todas las cartas, incluidas las promocionales, sin duplicarlas', () => {
+  const basicas = Object.keys(DATA.personajes).filter(id => !id.endsWith('_inicio') && DATA.personajes[id].origen === 'obra');
+  const oro = basicas.filter(id => DATA.personajes[id].rareza === 'oro');
+  const e = { plantel: basicas.filter(id => id !== oro[0]), mods: {}, oro: 0 };
+  assert.ok(e.plantel.length > 16);
+  const azar = [GACHA.prob.destacado + 0.01, 0];
+  const [p] = tirar(e, GACHA.banners[0], 1, () => azar.shift());
+  assert.equal(p.estado, 'nueva');
+  assert.equal(p.id, oro[0]);
+  for (const b of GACHA.banners) {
+    b.personajes.forEach((id, i) => {
+      const tirada = [0, (i + 0.5) / b.personajes.length];
+      tirar(e, b, 1, () => tirada.shift());
+      assert.ok(e.plantel.includes(id), id);
+    });
+  }
+  assert.equal(e.plantel.length, new Set(e.plantel).size);
+  assert.equal(e.plantel.length, Object.keys(DATA.personajes).filter(id => !id.endsWith('_inicio')).length);
 });

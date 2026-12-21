@@ -55,6 +55,20 @@ export async function probarPartidas() {
     h.tirarBanner(navidad, 10);
     comprobar(h.premiosGacha.length === 10 && Number(localStorage.getItem('gremio_cristales')) === antes - window.__DATA.banners.coste10, 'Multitirada');
   }
+  // Solo en el perfil de pruebas, comprobar una colección completa y la última página.
+  h.e.plantel = Object.keys(window.__DATA.personajes).filter(id => !id.endsWith('_inicio'));
+  h.alinearAuto();
+  h.tab = 'alineacion';
+  h.mostrar();
+  const ultima = Math.ceil(h.e.plantel.length / 16) - 1;
+  for (let i = 0; i < ultima; i++) pulsar(h, 'Siguiente');
+  comprobar(h.paginas.alineacion === ultima, 'No se llega a las últimas cartas');
+  pulsar(h, 'Anterior');
+  h.tab = 'despensa';
+  h.comida = window.__DATA.liga.comidas[0];
+  h.mostrar();
+  for (let i = 0; i < ultima; i++) pulsar(h, 'Siguiente');
+  comprobar(h.paginas.despensa === ultima, 'Última página de despensa');
   const v = await ir('Historia', 'Viaje');
   pulsar(v, 'Elegir a Frieren');
   for (let i = 0; i < 4; i++) elegir(v, 270);
