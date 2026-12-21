@@ -1,12 +1,15 @@
 # Gremio de magos
 
+> **Para desarrolladores e IAs:** el estado completo del proyecto, las decisiones y lo que falta están en [docs/HANDOFF.md](docs/HANDOFF.md) (resumen en [AGENTS.md](AGENTS.md)).
+
 Juego de navegador en pixel art inspirado en el mundo de Frieren: gestionas un gremio de magos que crece de aldea a capital, fichas personajes y compites en batallas 5 contra 5: por turnos en la liga y en tiempo real en el Examen de magos.
 
-Estado: **versión 0.4**. Batalla 5v5 en PC, 38 personajes de la obra, 12 variantes de prueba y tres modos:
+Estado: **versión 0.5**. Batalla 5v5 en PC, 50 personajes de la obra, 15 variantes de temporada, 23 collabs preparadas y cuatro modos:
 
 - **Historia**: fundas tu gremio, recibes aventureros del carruaje de viajeros (cada 6 h o cada 3 jornadas), entrenas en cada jornada, compras comidas en la despensa y juegas la Liga de la Asociación (16 gremios, 30 jornadas). Cada batalla se puede jugar, ver simulada o resolver al instante.
 
 - **Examen de magos**: eliges inicial, haces un draft de 4 compañeros y superas cinco pruebas seguidas (la última, contra la escolta de Serie). Entre pruebas eliges recompensa: fichar, entrenar o copiar un hechizo del rival. Tienes una vida extra.
+- **Viaje al norte**: roguelike de cuatro eras hasta Aureole; cada parada cuesta años y los humanos envejecen.
 - **Batalla rápida**: tu gremio contra el Halcón Gris, por turnos.
 
 ## Cómo se juega
@@ -35,7 +38,7 @@ Controles:
 
 ### Banners y cristales de maná
 
-En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (de momento 3 banners de prueba con 4 variantes cada uno). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. A las 50 tiradas sin variante, la siguiente es segura; una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
+En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (Navidad abierto; Año Nuevo, San Valentín y las collabs se abren según el calendario de `src/data/banners.json`). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. A las 50 tiradas sin variante, la siguiente es segura; una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
 
 ## Instalar como aplicación
 
