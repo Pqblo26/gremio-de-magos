@@ -393,6 +393,18 @@ export async function probarPartidas() {
   pulsar({capa:escena('Result').children},'Elegir equipos');
   await esperar(() => escena('Menu'),'elegir equipos tras duelo');
   await ir('Menu','Title');
+  pulsar({capa:escena('Title').children},'Aula de combate');
+  await esperar(() => escena('Aula'),'aula');
+  const aula = escena('Aula');
+  pulsar(aula,'Sello');
+  comprobar(!aula.res.exito,'No se protege el sello');
+  for (const [i,nombre] of ['Linie','Aura','Fern','Richter','Denken','Sello'].entries()) {
+    if (i) pulsar(aula,'Siguiente ejercicio');
+    pulsar(aula,nombre);
+    comprobar(aula.res.exito,'Ejercicio de ' + nombre);
+  }
+  pulsar(aula,'Portada');
+  await esperar(() => escena('Title'),'salir del aula');
   comprobar(!errores.length, errores.join(' / '));
   return 'Jornada rápida con redibujado en Chrome · mediana ' + tiempos[14].toFixed(1) + ' ms. Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
 }

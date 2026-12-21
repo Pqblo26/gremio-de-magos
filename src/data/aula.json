@@ -1,0 +1,87 @@
+{
+  "equipo": [
+    "stark",
+    "eisen",
+    "fern",
+    "frieren",
+    "heiter"
+  ],
+  "rival": [
+    "linie",
+    "richter",
+    "aura",
+    "denken",
+    "sense"
+  ],
+  "lecciones": [
+    {
+      "id": "alcance",
+      "nombre": "La primera fila",
+      "actor": "stark",
+      "objetivo": "Derriba a la última vanguardia con un ataque cuerpo a cuerpo.",
+      "pista": "Stark solo puede golpear a la primera fila que quede en pie. El sello aún está protegido.",
+      "bajas": [
+        "richter"
+      ],
+      "vida": {
+        "linie": 1
+      },
+      "meta": "ko"
+    },
+    {
+      "id": "escuela",
+      "nombre": "Ventaja de escuela",
+      "actor": "fern",
+      "objetivo": "Elige el blanco contra el que la escuela ofensiva tiene ventaja.",
+      "pista": "La magia ofensiva es fuerte contra Maldición e Ilusión. Fern puede alcanzar filas lejanas.",
+      "meta": "ventaja"
+    },
+    {
+      "id": "socorro",
+      "nombre": "La curación",
+      "actor": "heiter",
+      "objetivo": "Usa Curación para recuperar al menos 20 puntos de vida de un compañero.",
+      "pista": "Busca la barra más vacía. La curación sobrante se pierde al alcanzar la vida máxima.",
+      "vida": {
+        "fern": 14,
+        "eisen": 0.98
+      },
+      "meta": "cura"
+    },
+    {
+      "id": "provocar",
+      "nombre": "La provocación",
+      "actor": "frieren",
+      "objetivo": "Un rival ha provocado a tu maga. Encuentra al único enemigo al que puede atacar.",
+      "pista": "Una provocación activa obliga a dirigir el ataque al provocador mientras siga de pie.",
+      "provoca": "richter",
+      "meta": "golpe"
+    },
+    {
+      "id": "oculto",
+      "nombre": "Maná oculto",
+      "actor": "fern",
+      "objetivo": "Elimina al atacante herido que sigue visible. No intentes apuntar a un enemigo oculto.",
+      "pista": "Si queda otro enemigo visible, un ataque dirigido no puede seleccionar al mago oculto.",
+      "oculto": "aura",
+      "vida": {
+        "aura": 1,
+        "denken": 1
+      },
+      "meta": "ko"
+    },
+    {
+      "id": "sello",
+      "nombre": "La última apertura",
+      "actor": "stark",
+      "objetivo": "Gana el duelo con un solo golpe, aunque queden tres rivales en pie.",
+      "pista": "Sin vanguardias el sello queda expuesto. Destruirlo termina el combate de inmediato.",
+      "bajas": [
+        "linie",
+        "richter"
+      ],
+      "sello": 1,
+      "meta": "victoria"
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import { TurnBattleScene } from './scenes/TurnBattleScene.js';
 import { ViajeScene } from './scenes/ViajeScene.js';
 import { SemanalScene } from './scenes/SemanalScene.js';
 import { TorreScene } from './scenes/TorreScene.js';
+import { AulaScene } from './scenes/AulaScene.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -23,7 +24,7 @@ const game = new Phaser.Game({
   antialias: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, MenuScene, ExamenScene, HistoriaScene, ViajeScene, SemanalScene, TorreScene, BattleScene, TurnBattleScene, ResultScene],
+  scene: [BootScene, TitleScene, MenuScene, ExamenScene, HistoriaScene, ViajeScene, SemanalScene, TorreScene, AulaScene, BattleScene, TurnBattleScene, ResultScene],
 });
 
 // Acceso para pruebas automáticas y depuración desde la consola.

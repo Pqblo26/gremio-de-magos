@@ -46,6 +46,7 @@ export class TitleScene extends Phaser.Scene {
       b.add(texto(this, -188, -36, t, 22, HEX.oro));
       b.add(texto(this, -188, -2, d, 15, HEX.tenue, { wordWrap: { width: 450 } }));
     });
+    boton(this, 142, 40, 224, 40, 'Aula de combate', () => this.scene.start('Aula'), { size: 16 });
     boton(this, 1180, 40, 150, 40, 'Sonido', () => abrirOpcionesSonido(this), { size: 16 });
     texto(this, 640, 700, 'Juego de fans sin ánimo de lucro, en desarrollo.', 13, HEX.tenue).setOrigin(0.5, 1);
   }

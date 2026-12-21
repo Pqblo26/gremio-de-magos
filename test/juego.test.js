@@ -440,6 +440,14 @@ test('Órdenes: una prioridad solo puede seleccionar blancos válidos', async ()
   assert.equal(estilo().tecnica,0.75);
 });
 
+test('Cada ejercicio del aula tiene exactamente una solución con las reglas del motor', async () => {
+  const { prepararLeccion, intentar } = await vite.ssrLoadModule('/src/core/aula.js');
+  for (const [i,l] of DATA.aula.lecciones.entries()) {
+    const soluciones = prepararLeccion(i).opciones.filter((_,k) => intentar(prepararLeccion(i),k)?.exito);
+    assert.equal(soluciones.length,1,l.nombre);
+  }
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };
