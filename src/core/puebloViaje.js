@@ -1,6 +1,6 @@
 import { DATA } from './data.js';
 import pueblos from '../data/puebloViaje.json';
-import { completarTitulares, pasarAnos, subirXp, INTENTOS, nivelEdad, modsGrupo } from './viaje.js';
+import { completarTitulares, pasarAnos, subirXp, INTENTOS, nivelEdad, modsGrupo, extraRecuerdos } from './viaje.js';
 
 const ruta = ['fragua', 'escuela', 'muralla', 'refugio'];
 
@@ -30,6 +30,7 @@ export function impedimento(e, o, miembro) {
   if (!e.grupo.length) return 'Recluta a alguien primero.';
   if (e.oro + (o.oro || 0) < 0) return `Faltan ${-o.oro - e.oro} de oro.`;
   if (o.intentos && e.intentos >= INTENTOS) return 'Ya tienes todos los intentos.';
+  if (o.anos && o.extra && preverEdad(e, o.anos).every(r => r.retiro)) return 'Todo el grupo se retiraría.';
   if (o.xp && (miembro ? miembro.nivel >= 6 : e.grupo.every(m => m.nivel >= 6))) return 'Nivel máximo alcanzado.';
   return '';
 }
@@ -38,11 +39,12 @@ export function impedimento(e, o, miembro) {
 export function preverEdad(e, anos) {
   const copia = { anos: e.anos, grupo: e.grupo.map(m => ({ ...m })), titulares: [...e.titulares], retirados: [], recuerdos: [] };
   pasarAnos(copia, anos);
+  const nuevosBonos = extraRecuerdos(copia);
   return e.grupo.map(m => {
     const futuro = copia.grupo.find(x => x.id === m.id);
-    if (!futuro) return 'Se retira';
-    if (nivelEdad(futuro) < nivelEdad(m)) return '−1 nivel por edad';
-    return '';
+    if (!futuro) return { retiro: true, texto: 'Se retira' };
+    const cambio = nivelEdad(futuro) - nivelEdad(m);
+    return { retiro: false, nuevosBonos, texto: cambio ? `−${-cambio} nivel por edad` : '' };
   });
 }
 
@@ -53,7 +55,8 @@ export function elegirPueblo(e, indice, id) {
   if (!o || (o.individual && !miembro) || impedimento(e, o, miembro)) return false;
   e.oro += o.oro || 0;
   e.intentos += o.intentos || 0;
-  const frases = pasarAnos(e, o.anos || 0);
+  const retirados = e.retirados.length;
+  if (o.anos) pasarAnos(e, o.anos);
   const afectados = o.individual ? [miembro] : e.grupo;
   if (o.xp) subirXp(e, afectados.map(m => m.id), o.xp);
   for (const m of afectados) {
@@ -62,11 +65,13 @@ export function elegirPueblo(e, indice, id) {
   completarTitulares(e);
   e.pueblos ??= {};
   e.pueblos[e.era] = o.individual ? { indice, id } : { indice };
-  e.aviso = [o.nombre + ' · ' + efectoPueblo(o), ...frases.slice(1)].join(' ');
+  const bajas = e.retirados.slice(retirados).map(r => DATA.personajes[r.id].nombre);
+  const aviso = bajas.length ? ' · Retiros: ' + bajas.join(', ') : '';
+  e.aviso = o.nombre + ' · ' + efectoPueblo(o) + aviso;
   return true;
 }
 
-export function resumenMejora(e, m, o) {
+export function resumenMejora(e, m, o, prevision) {
   if (o.xp) {
     const copia = { ...m };
     subirXp({ grupo: [copia] }, [m.id], o.xp);
@@ -75,6 +80,7 @@ export function resumenMejora(e, m, o) {
   const { extra } = modsGrupo(e)[m.id];
   return Object.entries(o.extra).map(([k, n]) => {
     const valor = DATA.personajes[m.id].stats[k] + (extra[k] || 0);
-    return `${k} ${valor} → ${valor + n}`;
+    const total = valor + n + (prevision?.nuevosBonos?.[k] || 0);
+    return `${k === 'mana' ? 'maná' : k} ${valor} → ${total}`;
   }).join(' · ');
 }

@@ -391,33 +391,38 @@ export class ViajeScene extends Phaser.Scene {
     opciones.forEach((o, i) => {
       const x = 340 + 600 * i;
       const motivo = impedimento(e, o);
-      const alcance = o.individual ? 'Elige a un miembro' : o.extra ? 'Grupo actual' : 'Expedición';
+      const alcance = o.individual ? 'Elige a un miembro' : o.extra ? (o.anos ? 'Grupo tras los retiros' : 'Grupo actual') : 'Expedición';
       this.add2(panel(this, x, 267, 580, 156, COL.panel, seleccion === o ? COL.oro : COL.borde));
       centrar(x, 220, efectoPueblo(o), 18, HEX.oro, 550);
       centrar(x, 256, motivo || `${alcance} · Saldo final: ${e.oro + (o.oro || 0)} de oro`, 15, motivo ? HEX.mal : HEX.tenue, 550);
-      this.add2(boton(this, x, 303, 350, 44, o.nombre, () => {
-        if (o.individual) this.pantallaEncuentro(i);
-        else confirmar(i);
-      }).setActivo(!motivo));
+      this.add2(boton(this, x, 303, 350, 44, o.nombre, () => this.pantallaEncuentro(i)).setActivo(!motivo));
     });
     this.add2(boton(this, 185, 387, 270, 42, 'Volver al pueblo', () => this.mostrar(), { size: 16 }));
+    const tiempo = seleccion || opciones.find(o => o.anos);
+    const riesgos = tiempo?.anos ? preverEdad(e, tiempo.anos) : [];
     if (seleccion) {
-      centrar(630, 388, miembro ? `${DATA.personajes[id].nombre} · ${efectoPueblo(seleccion)}` : 'Elige una ficha del grupo para ver la mejora.', 16, HEX.oro, 590);
-      this.add2(boton(this, 1090, 387, 280, 42, 'Confirmar mejora', () => confirmar(indice, id)).setActivo(!!miembro));
+      let resumen = efectoPueblo(seleccion);
+      if (seleccion.individual) {
+        resumen = miembro ? `${DATA.personajes[id].nombre} · ${resumen}` : 'Elige una ficha del grupo para aplicar la mejora.';
+      } else if (seleccion.anos) {
+        const bajas = riesgos.filter(r => r.retiro).length;
+        resumen += ` · Retiros: ${bajas} · Quedan ${e.grupo.length - bajas} en el grupo`;
+      }
+      centrar(630, 388, resumen, 16, HEX.oro, 590);
+      this.add2(boton(this, 1090, 387, 280, 42, 'Confirmar', () => confirmar(indice, id)).setActivo(!seleccion.individual || !!miembro));
     } else {
-      const tiempo = opciones.find(o => o.anos);
-      centrar(790, 387, tiempo ? `«${tiempo.nombre}» hace pasar otro año. Abajo se indican los retiros y el declive.` : 'Las provisiones recuperan un intento perdido. El arma mejora a un solo miembro.', 16, HEX.hielo, 870);
+      const aviso = tiempo ? `«${tiempo.nombre}» hace pasar otro año. Abajo se indican los retiros y el declive.` : 'Elige una opción para ver sus efectos antes de confirmar.';
+      centrar(790, 387, aviso, 16, HEX.hielo, 870);
     }
-    const anos = opciones.find(o => o.anos)?.anos;
-    const riesgos = !seleccion && anos ? preverEdad(e, anos) : [];
     e.grupo.forEach((m, i) => {
       const x = 50 + (i % 4) * 300, y = 436 + Math.floor(i / 4) * 132;
-      const bloqueo = seleccion && impedimento(e, seleccion, m);
-      const elegir = seleccion && !bloqueo ? () => this.pantallaEncuentro(indice, m.id) : null;
+      const bloqueo = seleccion?.individual && impedimento(e, seleccion, m);
+      const elegir = seleccion?.individual && !bloqueo ? () => this.pantallaEncuentro(indice, m.id) : null;
       const ficha = this.add2(this.miniMiembro(m, x, y, 280, 88, elegir));
       if (bloqueo) ficha.setAlpha(0.5);
-      const detalle = bloqueo || (seleccion ? resumenMejora(e, m, seleccion) : riesgos[i]);
-      if (detalle) centrar(x + 140, y + 106, detalle, 15, bloqueo || riesgos[i] ? HEX.mal : m === miembro ? HEX.oro : HEX.vida, 280);
+      const alerta = bloqueo || riesgos[i]?.texto;
+      const detalle = alerta || ((seleccion?.extra || seleccion?.xp) && resumenMejora(e, m, seleccion, riesgos[i]));
+      if (detalle) centrar(x + 140, y + 106, detalle, 15, alerta ? HEX.mal : m === miembro ? HEX.oro : HEX.vida, 280);
     });
   }
 

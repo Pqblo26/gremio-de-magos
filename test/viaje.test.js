@@ -4,8 +4,9 @@ import { createServer } from 'vite';
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
 after(() => vite.close());
+const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
-const { elegirPueblo, preverEdad, decisionPueblo } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
+const { elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
@@ -90,7 +91,7 @@ test('La previsión no altera el grupo y coincide con los retiros y el declive r
   e.grupo[0].edad = 49;
   e.grupo.push({ ...nuevoMiembro('sein'), edad: 67 }, nuevoMiembro('frieren_inicio'));
   const antes = structuredClone(e);
-  assert.deepEqual(preverEdad(e, 1), ['−1 nivel por edad', 'Se retira', '']);
+  assert.deepEqual(preverEdad(e, 1).map(r => r.texto), ['−1 nivel por edad', 'Se retira', '']);
   assert.deepEqual(e, antes);
   assert.ok(elegirPueblo(e, 1));
   assert.equal(e.retirados[0].id, 'sein');
@@ -118,4 +119,36 @@ test('Muralla y refugio respetan destinatario, bonos previos y límite de intent
   assert.ok(elegirPueblo(fin, 0));
   assert.equal(fin.intentos, 3);
   assert.equal(fin.oro, 0);
+});
+
+test('No se puede perder un año por una mejora que nadie recibirá', () => {
+  const e = { ...pueblo(), era: 2 };
+  e.grupo[0].edad = 67;
+  const antes = structuredClone(e);
+  assert.equal(elegirPueblo(e, 1), false);
+  assert.deepEqual(e, antes);
+  assert.ok(elegirPueblo(e, 0, 'fern_inicio'));
+});
+
+test('El resumen cuenta recuerdos y mejoras sin cobrar ni adelantar el tiempo', () => {
+  const e = pueblo();
+  const m = e.grupo[0];
+  e.recuerdos.push({ extra: { defensa: 2 } });
+  m.extra.defensa = 3;
+  const antes = structuredClone(e);
+  const resumen = resumenMejora(e, m, encuentro(e).opciones[0]);
+  const base = DATA.personajes[m.id].stats.defensa + 5;
+  assert.equal(resumen, `defensa ${base} → ${base + 1}`);
+  assert.deepEqual(e, antes);
+});
+
+test('El maná previsto incluye el recuerdo de la retaguardia que se retira ese año', () => {
+  const e = { ...pueblo(), era: 1 };
+  e.grupo.push({ ...nuevoMiembro('sein'), edad: 67 });
+  const mana = DATA.personajes.fern_inicio.stats.mana;
+  const pronostico = preverEdad(e, 1)[0];
+  const resumen = resumenMejora(e, e.grupo[0], encuentro(e).opciones[1], pronostico);
+  assert.equal(resumen, `maná ${mana} → ${mana + 11}`);
+  assert.ok(elegirPueblo(e, 1));
+  assert.equal(e.grupo[0].extra.mana + e.recuerdos[0].extra.mana, 11);
 });
