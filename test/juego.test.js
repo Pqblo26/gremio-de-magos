@@ -124,6 +124,18 @@ test('Resultado rápido: mismos turnos, ganador, motivo y bajas que la simulaci�
   }
 });
 
+test('La estrategia acumula bonos de aldea sin alterar las mejoras permanentes', async () => {
+  const { prepararPartido } = await vite.ssrLoadModule('/src/core/planes.js');
+  const e = { titulares:['a'], mods:{a:{ nivel:2, extra:{ poder:3 } }}, aldea:{ edificios:{ biblioteca:2, murallas:3 } } };
+  const antiguo = structuredClone(e.mods);
+  assert.deepEqual(prepararPartido(e,true).bonus,{ sello:1.24, coste:0.9 });
+  e.plan = 'asalto';
+  assert.deepEqual(prepararPartido(e,true).mods.a,{ nivel:2, extra:{poder:8,defensa:-5} });
+  e.plan = 'bastion';
+  assert.equal(prepararPartido(e,false).bonus.sello,1.2);
+  assert.deepEqual(e.mods,antiguo);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

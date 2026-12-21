@@ -70,16 +70,22 @@ export async function probarPartidas() {
   h.e.tabla = tabla;
   const cruces = h.e.calendario.flat().map(par => par.join('-'));
   comprobar(cruces.length === 240 && new Set(cruces).size === 240, 'Calendario de ida y vuelta');
+  pulsar(h,'Estrategia · Equilibrio');
+  pulsar(h,'Bastión');
+  pulsar(h,'Volver a sede');
+  comprobar(h.e.plan === 'bastion', 'Elección de estrategia');
   h.jugar(true);
   await esperar(() => escena('TurnBattle'), 'combate de liga');
   // Conservar el motor y los eventos visuales, quitando solo las pausas de los turnos.
   const combate = escena('TurnBattle');
+  comprobar(combate.b.bonus.L.sello === 1.2, 'Sello de Bastión');
   combate.tw = combate.esperar = async () => {};
   await esperar(() => escena('Result'), 'resultado simulado');
   const resultado = escena('Result');
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
+  comprobar(!h.e.plan,'Plan de jornada consumido');
   comprobar(h.e.encargos.completados === 1 && !h.e.encargos.activo, 'Regreso del encargo');
   for (let i = 1; i < 30; i++) {
     const inicio = performance.now();

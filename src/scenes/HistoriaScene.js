@@ -7,7 +7,7 @@ import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
-  ingresosJornada, bonoSello, bonoCoste, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
+  ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
 } from '../core/aldea.js';
 import { dibujarAldea, animarAldea } from '../core/dibujoAldea.js';
 import { icono } from '../core/iconos.js';
@@ -21,6 +21,8 @@ import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
 import { ausente, avanzarEncargo } from '../core/encargos.js';
 import { mostrarTablon } from '../core/tablon.js';
+import { mostrarEstrategia } from '../core/estrategia.js';
+import { prepararPartido, planActual } from '../core/planes.js';
 import { resolverBatalla } from '../battle/TurnBattle.js';
 
 const CLAVE = 'gremio_historia';
@@ -124,7 +126,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -279,6 +281,9 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
 
     // Próxima batalla: escudo contra escudo
+    this.add2(boton(this, x + 367, 111, 252, 38, 'Estrategia · ' + planActual(e).nombre, () => {
+      this.tab = 'estrategia'; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
     this.add2(panel(this, x + 250, 300, 500, 240, COL.panel, COL.borde, 0.92));
@@ -548,6 +553,9 @@ export class HistoriaScene extends Phaser.Scene {
   pLiga() {
     const x = 250;
     this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
+    this.add2(boton(this, 1158, 104, 190, 38, 'Analizar rival', () => {
+      this.tab = 'estrategia'; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
     const cols = [['Pos', 0], ['Gremio', 50], ['PJ', 420], ['G', 470], ['E', 515], ['P', 560], ['KO', 610], ['Dif', 680], ['Pts', 740]];
     this.add2(panel(this, x - 14, 130, 818, 522, COL.panel, COL.borde, 0.9, 0));
     this.add2(panel(this, x + 812, 130, 200, 522, COL.panel, COL.borde, 0.9, 0));
@@ -930,11 +938,6 @@ export class HistoriaScene extends Phaser.Scene {
   }
 
   // ===== Jornada =====
-  bonusJornada(local) {
-    const a = this.e.aldea;
-    return { sello: bonoSello(a, local), coste: bonoCoste(a) };
-  }
-
   jugar(simular) {
     const e = this.e;
     const { g, local } = this.rivalDeJornada();
@@ -943,7 +946,7 @@ export class HistoriaScene extends Phaser.Scene {
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id) && !ausente(e, id)).slice(0, 3);
     this.scene.start('TurnBattle', {
       modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
-      banquillo, mods: e.mods, rival: g, bonus: this.bonusJornada(local),
+      banquillo, rival: g, ...prepararPartido(e, local),
       arena: { fase: local ? e.aldea.fase : 3 },
     });
   }
@@ -954,7 +957,7 @@ export class HistoriaScene extends Phaser.Scene {
     const { g, local } = this.rivalDeJornada();
     const r = resolverBatalla({
       nombre: e.nombre, titulares: e.titulares, formacion: e.formacion,
-      mods: e.mods, bonus: this.bonusJornada(local),
+      ...prepararPartido(e, local),
     }, g);
     e.enJuego = true;
     this.cerrarJornada(r.ganador, r.stats);
@@ -998,6 +1001,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos, r.ganador);
     }
     e.jornada++;
+    delete e.plan;
     e.entrenado = false;
     if (e.jornada % 3 === 0) e.carruajes.listos = Math.min(MAX_CARRUAJES, e.carruajes.listos + 1);
     const cr = ganarCristales(CRISTALES.jornada[resultado]);

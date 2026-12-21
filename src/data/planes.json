@@ -1,0 +1,44 @@
+[
+  {
+    "id": "normal",
+    "nombre": "Equilibrio",
+    "descripcion": "Sin cambios. Conservas los bonos de la aldea.",
+    "extra": {}
+  },
+  {
+    "id": "asalto",
+    "nombre": "Asalto",
+    "descripcion": "Poder +5   ·   Defensa −5",
+    "extra": {
+      "poder": 5,
+      "defensa": -5
+    }
+  },
+  {
+    "id": "celeridad",
+    "nombre": "Celeridad",
+    "descripcion": "Velocidad +6   ·   Coste de maná +12 %",
+    "extra": {
+      "velocidad": 6
+    },
+    "coste": 1.12
+  },
+  {
+    "id": "bastion",
+    "nombre": "Bastión",
+    "descripcion": "Vida del sello +20 %   ·   Poder −4",
+    "extra": {
+      "poder": -4
+    },
+    "sello": 1.2
+  },
+  {
+    "id": "reserva",
+    "nombre": "Reserva",
+    "descripcion": "Coste de maná −12 %   ·   Velocidad −5",
+    "extra": {
+      "velocidad": -5
+    },
+    "coste": 0.88
+  }
+]
