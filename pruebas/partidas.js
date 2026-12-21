@@ -1,0 +1,88 @@
+// Se ejecuta en una pestaña recién creada por ChromeDriver. Las victorias de Viaje y
+// Examen se inyectan para cubrir la progresión sin depender de que gane la IA.
+export async function probarPartidas() {
+  const comprobar = (ok, mensaje) => { if (!ok) throw Error(mensaje); };
+  const errores = [];
+  window.addEventListener('error', e => errores.push(e.message));
+  window.addEventListener('unhandledrejection', e => errores.push(String(e.reason)));
+  const esperar = async (fn, mensaje) => {
+    for (let i = 0; i < 250; i++) {
+      comprobar(!errores.length, errores.join(' / '));
+      if (fn()) return;
+      await new Promise(r => setTimeout(r, 40));
+    }
+    throw Error('Tiempo agotado: ' + mensaje);
+  };
+  const escena = nombre => window.__gremio?.scene.getScenes(true).find(s => s.scene.key === nombre);
+  await esperar(() => escena('Title'), 'portada');
+  localStorage.setItem('gremio_consejos', '{"_apagados":true}');
+  const ir = async (desde, nombre) => {
+    escena(desde).scene.start(nombre);
+    await esperar(() => escena(nombre), nombre);
+    return escena(nombre);
+  };
+  function objetos(c) { return [c, ...(c.list || []).flatMap(objetos)]; }
+  function pulsar(s, texto) {
+    const b = objetos(s.capa).find(o => o.label?.text === texto && o.activo);
+    comprobar(b, 'No se encuentra ' + texto);
+    b.rect.emit('pointerdown');
+  }
+  function elegir(s, y) {
+    const c = s.capa.list.find(o => o.x === 240 && o.y === y && o.list);
+    const r = c?.list.find(o => o.input?.enabled);
+    comprobar(r, 'Faltan candidatos en ' + s.e.fase);
+    r.emit('pointerdown', { rightButtonDown: () => false });
+  }
+  const h = await ir('Title','Historia');
+  h.nombre = 'Gremio de prueba';
+  h.fundar('fern_inicio');
+  for (const tab of ['sede','aldea','alineacion','liga','carruaje','banners','coleccion','despensa']) {
+    h.tab = tab;
+    h.mostrar();
+  }
+  h.tab = 'sede';
+  for (let i = 0; i < 30; i++) h.rapido();
+  comprobar(h.e.finTemporada && h.e.tabla.every(t => t.pj === 30 && t.g + t.e + t.p === 30), 'Liga incompleta');
+  const saldo = Number(localStorage.getItem('gremio_cristales'));
+  pulsar(h, 'Nueva temporada');
+  comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');
+  comprobar(Number(localStorage.getItem('gremio_cristales')) > saldo, 'Falta premio de temporada');
+  h.tab = 'banners';
+  h.mostrar();
+  const navidad = window.__DATA.banners.banners.find(b => b.id === 'navidad');
+  if (navidad.abierto !== false) {
+    const antes = Number(localStorage.getItem('gremio_cristales'));
+    h.tirarBanner(navidad, 10);
+    comprobar(h.premiosGacha.length === 10 && Number(localStorage.getItem('gremio_cristales')) === antes - window.__DATA.banners.coste10, 'Multitirada');
+  }
+  const v = await ir('Historia', 'Viaje');
+  pulsar(v, 'Elegir a Frieren');
+  for (let i = 0; i < 4; i++) elegir(v, 270);
+  for (let i = 0; i < 16; i++) {
+    while (v.e.fase === 'reclutar') elegir(v, 270);
+    const o = v.e.opciones.find(op => op.rival);
+    comprobar(o && v.e.fase === 'mapa', 'Sin combate en etapa ' + i);
+    v.e.paradaActual = o;
+    v.e.fase = 'combate';
+    v.procesarResultado('L');
+    v.e.viajando = null;
+    v.mostrar();
+  }
+  comprobar(v.e.ganado && v.e.victorias === 16, 'No se llega a Aureole');
+  const x = await ir('Viaje', 'Examen');
+  x.empezar('stark_inicio');
+  for (let i = 0; i < 4; i++) elegir(x, 300);
+  for (let i = 0; i < 5; i++) {
+    comprobar(x.e.ultimoRival.titulares.length === 5 && x.e.fase === 'hub', 'Prueba ' + i);
+    x.procesarResultado('L');
+    x.mostrar();
+    if (i < 4) {
+      const entrenar = x.capa.list.find(o => o.x === 640 && o.y === 300 && o.rect);
+      entrenar.rect.emit('pointerdown');
+    }
+  }
+  comprobar(x.e.ganado && x.e.ronda === 5, 'Examen sin final');
+  await ir('Examen','Title');
+  comprobar(!errores.length, errores.join(' / '));
+  return 'Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
+}
