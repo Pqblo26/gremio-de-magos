@@ -9,6 +9,8 @@ import { preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } fr
 import { mostrarCampamento } from '../core/vistaCampamentoViaje.js';
 import { mentorDe, repartirVictoria } from '../core/aprendizViaje.js';
 import { mostrarAprendices } from '../core/vistaAprendizViaje.js';
+import { iniciarHistoria, desvio, resolverDesvio, epilogo } from '../core/historiasViaje.js';
+import { mostrarHistorias } from '../core/vistaHistoriasViaje.js';
 import { mostrarRelevos } from '../core/relevosViaje.js';
 import { avisoMejora, relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
@@ -132,6 +134,7 @@ export class ViajeScene extends Phaser.Scene {
     const e = this.e;
     if (e.grupo.length < 5) { e.fase = 'reclutar'; e.ofertas = ofertasPorRol(e, ERAS[e.era].rarezas.concat('plata')); guardar(e); return this.mostrar(); }
     if (e.aprendiz && !mentorDe(e, e.aprendiz)) { delete e.aprendiz; guardar(e); }
+    if (iniciarHistoria(e)) guardar(e);
     const era = ERAS[e.era];
     this.cabecera(`${era.nombre}`, `${era.desc}`);
     this.add2(texto(this, 40, 96, `Año ${e.anos}  ·  Oro ${e.oro}  ·  Intentos ${'♥'.repeat(e.intentos)}${'♡'.repeat(INTENTOS - e.intentos)}  ·  Recuerdos ${e.recuerdos.length}`, 18, HEX.tinta));
@@ -143,6 +146,10 @@ export class ViajeScene extends Phaser.Scene {
     this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
+    const historia = e.historias[e.era];
+    const titulo = historia.eleccion == null ? 'Nueva historia' : desvio(e) ? 'Desvío secreto' : 'Historias';
+    this.add2(boton(this, 470, 405, 246, 38, titulo, () => mostrarHistorias(this, guardar),
+      { size: 15, fill: titulo === 'Historias' ? COL.panel2 : 0x3a3218 }));
     const plan = preparacionActiva(e);
     const etiqueta = plan?.nombre || (e.campamentos?.[e.era] ? 'Campamento usado' : 'Campamento');
     this.add2(boton(this, 744, 405, 260, 38, etiqueta, () => mostrarCampamento(this, guardar),
@@ -489,7 +496,7 @@ export class ViajeScene extends Phaser.Scene {
     guardar(e);
     this.scene.start('TurnBattle', {
       modo: 'viaje', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: formacionPara(e.titulares),
-      mods: modsCampamento(e), rival: o.rival, musica: o.tipo === 'jefe' ? 'jefe' : 'combate',
+      mods: modsCampamento(e), rival: o.rival, musica: ['jefe', 'secreto'].includes(o.tipo) ? 'jefe' : 'combate',
     });
   }
 
@@ -498,7 +505,9 @@ export class ViajeScene extends Phaser.Scene {
     const o = e.paradaActual || { tipo: 'combate', anos: 1 };
     const demora = demoraCombate(preparacionActiva(e));
     const frases = cerrarCampamento(e, res);
-    if (res === 'L') {
+    if (o.tipo === 'secreto') {
+      frases.push(...resolverDesvio(e, res, demora));
+    } else if (res === 'L') {
       const jefe = o.tipo === 'jefe';
       const oro = Math.round((60 + 30 * e.era) * (o.tipo === 'atajo' ? 1.5 : 1) * (jefe ? 2.5 : 1));
       e.oro += oro;
@@ -528,6 +537,8 @@ export class ViajeScene extends Phaser.Scene {
   // ===== Final =====
   pantallaFin() {
     const e = this.e;
+    this.add2(boton(this, 182, 36, 286, 40, 'Leer el desenlace', () => mostrarHistorias(this, guardar), { size: 16, fill: 0x3a3218 }));
+    this.add2(texto(this, 640, 31, epilogo(e).titulo, 21, HEX.hielo).setOrigin(0.5));
     this.add2(texto(this, 640, 90, e.ganado ? 'Habéis llegado a Aureole' : 'El viaje termina aquí', 46, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
     const sub = e.ganado
       ? `${e.anos} años de camino, ${e.victorias} ${e.victorias === 1 ? 'combate ganado' : 'combates ganados'}.`
