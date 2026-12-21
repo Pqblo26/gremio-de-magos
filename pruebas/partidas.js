@@ -169,8 +169,34 @@ export async function probarPartidas() {
     x.procesarResultado('L');
     x.mostrar();
     if (i < 4) {
-      const entrenar = x.capa.list.find(o => o.x === 640 && o.y === 300 && o.rect);
-      entrenar.rect.emit('pointerdown');
+      const opcion = cx => x.capa.list.find(o => o.x === cx && o.y === 300 && o.rect).rect.emit('pointerdown');
+      const ver = cx => {
+        opcion(cx);
+        const lista = x.e.ofertas.slice();
+        pulsar(x, 'Volver');
+        return lista.join(',');
+      };
+      const fichajes = ver(240);
+      const hechizos = ver(1040);
+      comprobar(fichajes && hechizos, 'Recompensa vacía');
+      if (i === 0) {
+        await ir('Examen','Title');
+        x = await ir('Title','Examen');
+      }
+      comprobar(ver(240) === fichajes && ver(1040) === hechizos, 'Se ha repetido el sorteo al volver');
+      if (i === 0) {
+        opcion(240);
+        elegir(x, 300);
+        comprobar(x.e.plantel.length === 6, 'No se incorpora el fichaje');
+      } else if (i === 1) {
+        opcion(1040);
+        opcion(240);
+        const aprender = x.capa.list.find(o => o.activo && o.label?.text.startsWith('Olvidar'));
+        comprobar(aprender, 'No hay destinatarios para el hechizo');
+        aprender.rect.emit('pointerdown');
+        comprobar(Object.values(x.e.mods).some(m => m.habilidades), 'Falta el hechizo aprendido');
+      } else opcion(640);
+      comprobar(!x.e.ofertasRecompensa, 'Recompensas antiguas sin limpiar');
     }
   }
   comprobar(x.e.ganado && x.e.ronda === 5, 'Examen sin final');

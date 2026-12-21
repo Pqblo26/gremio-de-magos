@@ -81,6 +81,40 @@ try {
       resumen.push('| ' + [prueba.nombre, id, resultados.L, resultados.empate, resultados.R].join(' | ') + ' |');
     }
   }
+  // Repetimos la final con distintos compañeros de draft. Se elige el rol que
+  // falta en la formación y el último compañero es plata. No se toca el balance.
+  resumen.push('', 'Final con 50 grupos por inicial · dos formaciones y cuatro entrenamientos. Cada grupo se prueba contra la misma escolta de Serie.', '',
+    '| Inicial | Formación | Victorias | Empates | Derrotas |',
+    '|---|---|---:|---:|---:|');
+  for (const id of INICIALES) {
+    for (const formacion of ['2-2-1', '1-3-1']) {
+      const puntos = { L: 0, R: 0, empate: 0 };
+      for (let i = 0; i < 50; i++) {
+        const rnd = azar(329 + i * 1789);
+        const cartas = [id];
+        const roles = DATA.formaciones[formacion].map(s => s.rol);
+        roles.splice(roles.indexOf(DATA.personajes[id].rol), 1);
+        for (const rol of roles) {
+          const usados = cartas.map(k => DATA.personajes[k].base);
+          const libres = candidatos.filter(k => !usados.includes(DATA.personajes[k].base) &&
+            (DATA.personajes[k].rareza === 'plata' || (cartas.length < 4 && DATA.personajes[k].rareza === 'bronce')));
+          const preferidos = libres.filter(k => DATA.personajes[k].rol === rol);
+          const bolsa = preferidos.length ? preferidos : libres;
+          cartas.push(bolsa[Math.floor(rnd() * bolsa.length)]);
+        }
+        const L = { cartas, formacion, mods: mods(cartas, 4) };
+        const R = contrincante(DATA.examen.pruebas.at(-1), rnd);
+        const b = new Battle({ simular: true, L, R }, azar(1709 + i * 577));
+        for (let j = 0; j < 7200 && !b.fin; j++) {
+          b.update(1 / 30);
+          b.fx.length = b.textos.length = 0;
+        }
+        assert.ok(b.fin && Object.hasOwn(puntos, b.fin.ganador));
+        puntos[b.fin.ganador]++;
+      }
+      resumen.push('| ' + [id, formacion, puntos.L, puntos.empate, puntos.R].join(' | ') + ' |');
+    }
+  }
   const jornadas = [];
   for (let j = 0; j < 31; j++) {
     const inicio = performance.now();

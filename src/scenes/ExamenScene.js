@@ -247,6 +247,8 @@ export class ExamenScene extends Phaser.Scene {
       e.ronda++;
       e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
       if (e.ronda >= DATA.examen.pruebas.length) { e.cristales += ganarCristales(CRISTALES.examenAprobado); e.fase = 'fin'; e.ganado = true; this.terminar(false); return; }
+      // Un único sorteo por victoria. Se puede inspeccionar cada opción sin gastarla.
+      e.ofertasRecompensa = {};
       e.fase = 'recompensa';
     } else if (res === 'empate') {
       e.fase = 'hub';
@@ -277,15 +279,16 @@ export class ExamenScene extends Phaser.Scene {
   // ===== Recompensas =====
   pantallaRecompensa() {
     const e = this.e;
-    this.cabecera('¡Prueba superada!', 'Elige una recompensa antes de la siguiente prueba.');
+    this.cabecera('¡Prueba superada!', 'Puedes mirar los fichajes y hechizos antes de elegir. Las opciones se mantienen hasta la próxima prueba.');
     const lleno = e.plantel.length >= MAX_PLANTEL;
+    const opcionesGuardadas = e.ofertasRecompensa ??= {};
     const opciones = [
-      ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = this.ofertasFichaje(); }, !lleno],
+      ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = opcionesGuardadas.fichar ??= this.ofertasFichaje(); }, !lleno],
       ['Entrenar', 'Tus 5 titulares suben un nivel (+8 % a todas sus estadísticas).', () => {
         for (const id of e.titulares) e.mods[id] = { ...e.mods[id], nivel: (e.mods[id]?.nivel || 0) + 1 };
         this.siguiente('Tus titulares han subido de nivel.');
       }, true],
-      ['Copiar hechizo', 'Como Frieren: aprende uno de los hechizos del grupo que acabas de vencer y dáselo a uno de los tuyos.', () => { e.fase = 'copiar'; e.ofertas = this.ofertasCopia(); }, true],
+      ['Copiar hechizo', 'Como Frieren: aprende uno de los hechizos del grupo que acabas de vencer y dáselo a uno de los tuyos.', () => { e.fase = 'copiar'; e.ofertas = opcionesGuardadas.copiar ??= this.ofertasCopia(); }, true],
     ];
     opciones.forEach(([t, d, fn, ok], i) => {
       const x = 240 + i * 400;
@@ -302,6 +305,8 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     e.fase = 'hub';
     e.aviso = aviso;
+    delete e.ofertasRecompensa;
+    e.ofertas = null;
     this.prepararRival();
   }
 
