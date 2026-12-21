@@ -1,0 +1,63 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createServer } from 'vite';
+
+// El mismo tratamiento de JSON y módulos que usa el juego, sin abrir puertos.
+const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
+after(() => vite.close());
+const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
+const { tirar, GACHA, faltanGarantia } = await vite.ssrLoadModule('/src/core/gacha.js');
+const { TurnBattle, MAX_RONDAS } = await vite.ssrLoadModule('/src/battle/TurnBattle.js');
+
+test('Cartas, técnicas, banners y arte registrado', () => {
+  for (const [id, c] of Object.entries(DATA.personajes)) {
+    assert.ok(DATA.escuelas.escuelas[c.escuela], id);
+    assert.equal(c.habilidades.length, 3, id);
+    for (const h of [...c.habilidades, c.firma]) assert.ok(DATA.habilidades[h], id + ': ' + h);
+    for (const k of ['vida','poder','mana','velocidad','defensa','control']) assert.ok(Number.isFinite(c.stats[k]), id + ': ' + k);
+  }
+  for (const b of GACHA.banners) {
+    assert.ok(b.personajes.length, b.id);
+    for (const id of b.personajes) assert.ok(DATA.personajes[id], id);
+  }
+  for (const recursos of [DATA.sprites, DATA.ilustraciones]) {
+    for (const [id, ruta] of Object.entries(recursos)) {
+      if (!id.startsWith('_')) assert.ok(existsSync('public/' + ruta), ruta);
+    }
+  }
+});
+
+test('La tirada de garantía concede variante y reinicia el contador incluso con el gremio lleno', () => {
+  const b = GACHA.banners.find(b => b.id === 'navidad');
+  const e = { oro: 0, plantel: ['fern_inicio'], mods: {} };
+  const tirarMal = n => tirar(e, b, n, 1, () => 0.99);
+  tirarMal(GACHA.garantia - 1);
+  assert.equal(faltanGarantia(e,b), 1);
+  const [premio] = tirarMal(1);
+  assert.equal(premio.estado, 'nueva');
+  assert.ok(e.plantel.includes(premio.id));
+  assert.equal(faltanGarantia(e,b), GACHA.garantia);
+  for (let i = 1; i <= GACHA.despertarMax; i++) {
+    tirarMal(GACHA.garantia);
+    assert.equal(e.mods[premio.id].despertar, i);
+  }
+  assert.equal(tirarMal(GACHA.garantia).at(-1).estado, 'repetida');
+  assert.equal(e.plantel.length, 2);
+});
+
+test('Cada carta acaba una batalla automática sin valores inválidos', () => {
+  const rival = DATA.equipos.rivales.halcon_gris;
+  for (const id of Object.keys(DATA.personajes)) {
+    let semilla = 2026;
+    const rnd = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
+    const cartas = [id, ...DATA.equipos.plantillaInicial.filter(x => x !== id).slice(0,4)];
+    const b = new TurnBattle({ L: { cartas, formacion: '2-2-1' }, R: { cartas: rival.titulares, formacion: rival.formacion } }, rnd);
+    assert.equal(b.unidades.length, 10, id);
+    for (let i = 0; i < MAX_RONDAS && !b.fin; i++) {
+      b.resolverRonda(b.accionesIA('L', b.accionesIA('R')));
+      for (const u of b.unidades) assert.ok(Number.isFinite(u.vida) && Number.isFinite(u.mana), id);
+    }
+    assert.ok(['L','R','empate'].includes(b.fin?.ganador), id);
+  }
+});
