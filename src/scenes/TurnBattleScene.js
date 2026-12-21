@@ -27,7 +27,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.b = new TurnBattle({
       simular: data.simular,
       L: { nombre: data.nombre || 'Tu gremio', cartas: data.titulares, formacion: data.formacion, mods: data.mods, bonus: data.bonus },
-      R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, mods: rival.mods },
+      R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, mods: rival.mods, bonus: rival.bonus },
     });
     window.__tb = this.b;
     this.vel = data.simular ? 3 : Number(localStorage.getItem('gremio_vel_turnos')) || 1;

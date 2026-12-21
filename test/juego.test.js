@@ -153,6 +153,31 @@ test('Objetivos: cierre en la quinta fecha, prima sin sumar tramos y registro ú
   assert.ok(!e.servicios && !e.objetivo);
 });
 
+test('Desafío: lunes UTC, sorteos por rol y premios únicos aunque se mejore la marca', async () => {
+  const { desafio, semanaActual, configurar, puntuar } = await vite.ssrLoadModule('/src/core/semanal.js');
+  const lunes = Date.UTC(2026,11,21);
+  assert.equal(semanaActual(lunes - 1) + 1,semanaActual(lunes));
+  for (let i = 2900; i < 2952; i++) {
+    const d = desafio(i);
+    assert.deepEqual(desafio(i),d);
+    assert.equal(new Set(d.oferta).size,9);
+    assert.equal(new Set(d.titulares).size,5);
+    assert.deepEqual(d.titulares.map(id => DATA.personajes[id].rol),DATA.formaciones[d.formacion].map(s => s.rol));
+    const cfg = configurar(d,d.titulares,d.formacion);
+    assert.deepEqual(cfg.bonus,cfg.rival.bonus);
+    const res = { cfg, fin:{ ganador:'R', motivo:'ko' }, rondas:12, sellos:{L:0.2}, stats:{R:{kos:4}} };
+    assert.equal(puntuar({},res).premio,0);
+    res.fin.ganador = 'L';
+    const a = puntuar({},res);
+    assert.equal(a.premio,50);
+    res.rondas = 7; res.sellos.L = 1; res.stats.R.kos = 0; res.fin.motivo = 'sello';
+    const b = puntuar(a.ficha,res);
+    assert.equal(b.premio,25);
+    assert.equal(puntuar(b.ficha,res).premio,0);
+    assert.equal(b.ficha.rondas,7);
+  }
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

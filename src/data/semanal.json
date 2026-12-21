@@ -1,0 +1,60 @@
+{
+  "primera": 50,
+  "extra": 25,
+  "reglas": [
+    {
+      "nombre": "Tormenta de maná",
+      "descripcion": "Las técnicas cuestan un 25 % menos.",
+      "bonus": {
+        "coste": 0.75
+      },
+      "reto": "Vence en 8 rondas o menos.",
+      "condicion": "rapido"
+    },
+    {
+      "nombre": "La fortaleza",
+      "descripcion": "Los sellos tienen un 50 % más de vida.",
+      "bonus": {
+        "sello": 1.5
+      },
+      "reto": "Gana con al menos el 75 % de tu sello.",
+      "condicion": "defender"
+    },
+    {
+      "nombre": "Niebla del valle",
+      "descripcion": "Todos pierden 8 de defensa.",
+      "extra": {
+        "defensa": -8
+      },
+      "reto": "Gana con al menos 3 supervivientes.",
+      "condicion": "grupo"
+    },
+    {
+      "nombre": "Hielo quebradizo",
+      "descripcion": "Ambos sellos tienen un 30 % menos de vida.",
+      "bonus": {
+        "sello": 0.7
+      },
+      "reto": "Gana rompiendo el sello enemigo.",
+      "condicion": "sello"
+    },
+    {
+      "nombre": "Pozos secos",
+      "descripcion": "Las técnicas cuestan un 15 % más.",
+      "bonus": {
+        "coste": 1.15
+      },
+      "reto": "Gana con al menos 3 supervivientes.",
+      "condicion": "grupo"
+    },
+    {
+      "nombre": "Lluvia de estrellas",
+      "descripcion": "Todos ganan 8 de poder.",
+      "extra": {
+        "poder": 8
+      },
+      "reto": "Vence en 8 rondas o menos.",
+      "condicion": "rapido"
+    }
+  ]
+}

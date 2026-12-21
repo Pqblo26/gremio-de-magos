@@ -220,6 +220,21 @@ export async function probarPartidas() {
   }
   comprobar(x.e.ganado && x.e.ronda === 5, 'Examen sin final');
   await ir('Examen','Title');
+  const semanal = await ir('Title','Semanal');
+  pulsar(semanal,'Ajustar por rol');
+  pulsar(semanal,'Jugar desafío');
+  await esperar(() => escena('TurnBattle'),'desafío semanal');
+  const duelo = escena('TurnBattle');
+  duelo.tw = duelo.esperar = async () => {};
+  await esperar(() => {
+    if (escena('Result')) return true;
+    if (duelo.modo === 'menu') duelo.turnoAuto();
+    return false;
+  },'resultado semanal');
+  pulsar({capa:escena('Result').children},'Volver al desafío');
+  await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
+  pulsar(semanal,'Portada');
+  await esperar(() => escena('Title'),'regresar a portada');
   comprobar(!errores.length, errores.join(' / '));
   return 'Jornada rápida con redibujado en Chrome · mediana ' + tiempos[14].toFixed(1) + ' ms. Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
 }
