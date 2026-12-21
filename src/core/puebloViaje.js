@@ -40,9 +40,9 @@ export function impedimento(e, o, miembro) {
 
 // La previsión usa exactamente las reglas de retiro y declive del viaje.
 export function preverEdad(e, anos) {
-  const copia = { anos: e.anos, grupo: e.grupo.map(m => ({ ...m })), titulares: [...e.titulares], retirados: [], recuerdos: [] };
+  const copia = { anos: e.anos, grupo: e.grupo.map(m => ({ ...m })), titulares: [...e.titulares], retirados: [], recuerdos: [...e.recuerdos] };
   pasarAnos(copia, anos);
-  const nuevosBonos = extraRecuerdos(copia);
+  const nuevosBonos = extraRecuerdos({ recuerdos: copia.recuerdos.slice(e.recuerdos.length) });
   return e.grupo.map(m => {
     const futuro = copia.grupo.find(x => x.id === m.id);
     if (!futuro) return { retiro: true, texto: 'Se retira' };

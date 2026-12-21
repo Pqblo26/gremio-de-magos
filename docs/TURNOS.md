@@ -1,10 +1,10 @@
 # Turnos y hoja de ruta
 
-**V01 en revisión · Cuatro encuentros · Viaje.**
+**V01 en curso · Cuatro encuentros · Viaje.**
 
 | Orden | Responsable | Rama | Tarea | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | En revisión |
+| 1 | Amigo 1 | equipo/viaje | V01 | En curso |
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
 

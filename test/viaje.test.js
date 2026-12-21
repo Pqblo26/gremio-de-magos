@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
 after(() => vite.close());
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
-const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
+const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ofertasPorRol, pool, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
 const { elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 function pueblo() {
@@ -193,4 +193,33 @@ test('Las 81 rutas de encargos conservan las cuatro barreras de jefe al recargar
     assert.equal(e.ganado, true);
     assert.deepEqual(e.cartas, pueblo().cartas);
   }
+});
+
+test('Los retirados no vuelven rejuvenecidos y el último candidato sigue disponible', () => {
+  const e = pueblo();
+  const ids = pool(['bronce', 'plata', 'oro'], ['fern'], true);
+  e.retirados = ids.filter(id => id !== 'sein').map(id => ({ id }));
+  assert.deepEqual(ofertasPorRol(e, ['plata']).filter(Boolean), ['sein']);
+  e.retirados.push({ id: 'sein' });
+  const emergencia = ofertasPorRol(e, ['oro']).filter(Boolean);
+  assert.equal(emergencia.length, 1);
+  assert.notEqual(DATA.personajes[emergencia[0]].base, 'fern');
+});
+
+test('El retiro de una inicial también excluye su otra carta', () => {
+  const e = pueblo();
+  e.retirados = pool(['bronce', 'plata', 'oro'], ['stark', 'fern', 'kraft'], true).map(id => ({ id }));
+  e.retirados.push({ id: 'stark_inicio' });
+  assert.deepEqual(ofertasPorRol(e, ['oro']).filter(Boolean), ['kraft']);
+});
+
+test('Una reincorporación guardada conserva los bonos anteriores sin duplicar el recuerdo', () => {
+  const e = pueblo();
+  e.recuerdos = [{ id: 'fern', extra: { poder: 2 } }];
+  e.grupo[0].edad = 67;
+  e.grupo.push(nuevoMiembro('sein'));
+  assert.deepEqual(preverEdad(e, 1)[1].nuevosBonos, {});
+  pasarAnos(e, 1);
+  assert.deepEqual(e.recuerdos, [{ id: 'fern', extra: { poder: 2 } }]);
+  assert.deepEqual(e.titulares, []);
 });
