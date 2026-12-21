@@ -18,7 +18,7 @@ export class ResultScene extends Phaser.Scene {
     const g = this.add.graphics();
     const gana = d.fin.ganador;
     musica(gana === 'R' ? 'derrota' : 'victoria');
-    const titulo = gana === 'empate' ? 'Empate' : gana === 'L' ? '¡Victoria!' : 'Derrota';
+    const titulo = gana === 'empate' ? 'Empate' : d.cfg.modo === 'duelo' && d.cfg.local ? 'Gana ' + d.nombres[gana] : gana === 'L' ? '¡Victoria!' : 'Derrota';
     texto(this, 640, 96, titulo, 64, gana === 'R' ? HEX.mal : HEX.oro).setOrigin(0.5);
     texto(this, 640, 160, `Por ${d.rondas !== undefined && d.fin.motivo === 'tiempo' ? 'fin de las rondas' : MOTIVO[d.fin.motivo] || d.fin.motivo}`, 22, HEX.tenue).setOrigin(0.5);
 
@@ -53,6 +53,11 @@ export class ResultScene extends Phaser.Scene {
     if (d.cfg.modo === 'semanal') {
       texto(this,640,458,registrarSemanal(d),17,HEX.oro).setOrigin(0.5);
       boton(this,640,516,328,52,'Volver al desafío',() => this.scene.start('Semanal'),{fill:0x3a3218});
+      return;
+    }
+    if (d.cfg.modo === 'duelo') {
+      boton(this,500,500,240,54,'Revancha',() => this.scene.start('TurnBattle',d.cfg));
+      boton(this,780,500,254,54,'Elegir equipos',() => this.scene.start('Menu',{duelo:d.cfg.indices,local:d.cfg.local}));
       return;
     }
     if (d.cfg.modo === 'amistoso') {

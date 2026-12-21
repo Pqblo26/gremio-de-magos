@@ -34,6 +34,8 @@ export class TurnBattleScene extends Phaser.Scene {
     this.vivo = true;
     this.events.once('shutdown', () => { this.vivo = false; });
     this.modo = 'inicio';
+    this.dueloLocal = data.modo === 'duelo' && data.local;
+    this.lado = 'L'; this.ordenesUno = null;
     this.acciones = new Map();
     this.vis = new Map(); // vida mostrada (se anima golpe a golpe)
 
@@ -337,6 +339,53 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   // ===================== Flujo de la ronda =====================
+  // Solo cambia la recogida de órdenes. El motor recibe las mismas acciones
+  // simultáneas que en un combate contra la IA.
+  cambiarJugador(lado) {
+    this.modo = 'relevo';
+    this.lado = lado;
+    this.actual = null;
+    this.lista('',[]);
+    this.tDesc.setText('');
+    this.tInfo.setText('');
+    const equipo = this.b.unidades.filter(u => u.equipo === lado);
+    this.filas.forEach((f,i) => {
+      f.u = equipo[i];
+      f.nombre.setText(f.u.carta.nombre);
+      f.rol.setText(ROL[f.u.rol]);
+      f.mini.setTexture(texturaDe(this,f.u.id));
+      escalar(f.mini,1.9).setCrop(0,0,f.mini.width,f.mini.height*0.7);
+    });
+    this.marcarActual();
+    const capa = this.add.container(0,0).setDepth(88);
+    capa.add(this.add.rectangle(640,360,1280,720,0x0d1124,1).setInteractive());
+    const nombre = this.b.equipos[lado].nombre;
+    capa.add(texto(this,640,212,'Ronda ' + this.b.ronda,23,HEX.tenue).setOrigin(0.5));
+    capa.add(texto(this,640,293,'Turno de ' + nombre,44,lado === 'L' ? '#9fc4ff' : '#ff9c9c').setOrigin(0.5));
+    capa.add(texto(this,640,373,'Pasa los controles. Cuando estés a solas con tus órdenes, pulsa para continuar.',18).setOrigin(0.5));
+    capa.add(boton(this,640,467,298,54,'Elegir órdenes',() => {
+      capa.destroy();
+      this.log('Turno de ' + nombre,HEX.oro);
+      this.pendientes = this.b.aliados(lado);
+      this.idx = 0;
+      this.siguienteEleccion();
+    },{fill:0x3a3218}));
+  }
+
+  completarOrdenes() {
+    if (this.dueloLocal && this.lado === 'L') {
+      this.ordenesUno = this.acciones;
+      this.acciones = new Map();
+      this.cambiarJugador('R');
+      return;
+    }
+    if (this.dueloLocal) {
+      this.acciones = new Map([...this.ordenesUno,...this.acciones]);
+      this.ordenesUno = null;
+    }
+    this.resolver();
+  }
+
   empezarRonda() {
     if (!this.vivo) return;
     this.rondaActual = this.b.ronda;
@@ -346,6 +395,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.refrescarHUD();
     this.refrescarUnidades();
     if (this.cfg.simular) { this.log('Simulación: los dos gremios juegan solos', HEX.tenue); this.resolver(); return; }
+    if (this.dueloLocal) return this.cambiarJugador('L');
     this.log('Elige la acción de cada mago', HEX.tenue);
     this.pendientes = this.b.aliados('L');
     this.idx = 0;
@@ -357,7 +407,7 @@ export class TurnBattleScene extends Phaser.Scene {
       this.acciones.set(this.pendientes[this.idx].uid, { tipo: 'defender' });
       this.idx++;
     }
-    if (this.idx >= this.pendientes.length) { this.resolver(); return; }
+    if (this.idx >= this.pendientes.length) { this.completarOrdenes(); return; }
     this.actual = this.pendientes[this.idx];
     this.menuPrincipal();
   }
@@ -384,7 +434,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.lista(`${u.carta.nombre} · ¿qué hace?`, [
       { label: 'Atacar', desc: melee ? 'Golpe cuerpo a cuerpo: solo alcanza a la primera fila enemiga.' : 'Proyectil mágico básico: alcanza a cualquier enemigo visible.', run: () => this.pedirObjetivo({ tipo: 'basico' }) },
       { label: 'Hechizos', sub: `${Math.round(u.mana)} maná`, desc: 'Las tres técnicas del personaje. Gastan maná y necesitan recargarse.', run: () => this.menuHechizos() },
-      { label: firma ? `Firma: ${firma.nombre}` : 'Sin técnica firma', sub: firma ? `${Math.floor(b.resonancia.L)}/100` : '', ok: !!okFirma,
+      { label: firma ? `Firma: ${firma.nombre}` : 'Sin técnica firma', sub: firma ? `${Math.floor(b.resonancia[u.equipo])}/100` : '', ok: !!okFirma,
         desc: firma ? `${firma.desc || ''}\nNecesita la resonancia del gremio llena. Solo una firma por ronda.` : 'Este personaje no tiene técnica firma.', run: () => this.pedirObjetivo({ tipo: 'firma' }) },
       { label: u.oculto ? 'Seguir oculto' : 'Ocultar maná', ok: !u.oculto, desc: 'Escondes tu maná: recuperas maná más rápido y tu próximo hechizo hace +50 % por cada ronda oculto (máx. 3). Si te golpean, se rompe.', run: () => this.fijar({ tipo: 'ocultar' }) },
       { label: 'Defender', desc: 'Reduce mucho el daño recibido esta ronda y recupera 10 de maná.', run: () => this.fijar({ tipo: 'defender' }) },
@@ -411,7 +461,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   mejorEficacia(u, h) {
     if (!['beam', 'bolt', 'area', 'dash', 'strike'].includes(h.tipo)) return '';
-    const fuertes = this.b.enemigos('L').filter((e) => multEscuela(u.carta.escuela, e.carta.escuela) > 1).map((e) => e.carta.nombre);
+    const fuertes = this.b.enemigos(u.equipo).filter((e) => multEscuela(u.carta.escuela, e.carta.escuela) > 1).map((e) => e.carta.nombre);
     return fuertes.length ? `\nEficaz contra: ${fuertes.join(', ')}` : '';
   }
 
@@ -420,7 +470,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const tipo = b.apunta(u, acc);
     if (tipo === 'nadie') { this.fijar(acc); return; }
     this.accPendiente = acc;
-    this.objetivos = tipo === 'aliado' ? b.aliados('L') : b.objetivosValidos(u, acc);
+    this.objetivos = tipo === 'aliado' ? b.aliados(u.equipo) : b.objetivosValidos(u, acc);
     if (!this.objetivos.length) { this.fijar(acc); return; }
     this.modo = 'objetivo';
     // Por defecto, el mejor objetivo según la IA (o el aliado más herido).
@@ -450,7 +500,7 @@ export class TurnBattleScene extends Phaser.Scene {
     });
     const o = this.objetivos[this.cursorObj];
     this.info(o);
-    if (o && !o.sello && o.equipo === 'R' && this.accPendiente) {
+    if (o && !o.sello && o.equipo !== this.actual.equipo && this.accPendiente) {
       const h = this.b.habilidad(this.actual, this.accPendiente);
       const m = multEscuela(this.actual.carta.escuela, o.carta.escuela);
       if ((h || this.accPendiente.tipo === 'basico') && m !== 1) this.tInfo.setText(`${this.tInfo.text}\n${m > 1 ? '¡Ventaja de escuela!' : 'Desventaja de escuela'}`);
@@ -526,7 +576,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.lista('', []);
     this.tDesc.setText('');
     this.tInfo.setText('');
-    this.b.accionesIA('R', this.acciones);
+    if (!this.dueloLocal) this.b.accionesIA('R', this.acciones);
     if (this.cfg.simular) this.b.accionesIA('L', this.acciones);
     this.refrescarGrupo();
     const eventos = this.b.resolverRonda(this.acciones);
@@ -856,7 +906,7 @@ export class TurnBattleScene extends Phaser.Scene {
         this.tweens.add({ targets: v.img, y: v.img.y - 16, yoyo: true, repeat: 3, duration: 180, ease: 'Quad.Out', delay: (u.uid % 5) * 60 });
       }
     }
-    const titulo = f.ganador === 'empate' ? 'Empate' : f.ganador === 'L' ? '¡Victoria!' : 'Derrota';
+    const titulo = f.ganador === 'empate' ? 'Empate' : this.dueloLocal ? 'Gana ' + this.b.equipos[f.ganador].nombre : f.ganador === 'L' ? '¡Victoria!' : 'Derrota';
     musica(null);
     sfx(f.ganador === 'R' ? 'derrota' : 'victoria');
     await this.cartel(`${titulo}\n${f.motivo === 'sello' ? 'Sello roto' : f.motivo === 'ko' ? 'Todos fuera de combate' : 'Fin de las rondas'}`, 1200, f.ganador === 'R' ? HEX.mal : HEX.oro);

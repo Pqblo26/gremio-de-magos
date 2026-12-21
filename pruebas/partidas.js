@@ -312,6 +312,33 @@ export async function probarPartidas() {
   pulsar(torre,'Terminar ascenso');
   comprobar(torre.partida.actual.fase === 'fin','Retirada');
   await ir('Torre','Title');
+  const menu = await ir('Title','Menu');
+  pulsar(menu,'Duelo local o IA');
+  pulsar(menu,'Comenzar duelo');
+  await esperar(() => escena('TurnBattle')?.modo === 'relevo','primer jugador');
+  const local = escena('TurnBattle');
+  local.tw = local.esperar = async () => {};
+  const pasar = () => pulsar({capa:local.children},'Elegir órdenes');
+  pasar();
+  comprobar(local.actual.equipo === 'L','Debe comenzar el lado izquierdo');
+  local.turnoAuto();
+  comprobar(local.modo === 'relevo' && local.acciones.size === 0 && local.ordenesUno.size === 5 &&
+    local.filas.every(f => !f.accion.text && f.u.equipo === 'R'),'Órdenes del adversario visibles');
+  pasar();
+  comprobar(local.actual.equipo === 'R','Turno derecho');
+  local.tecla('1');
+  comprobar(local.objetivos.every(u => u.equipo === 'L'),'Objetivos del jugador 2');
+  local.volver();
+  await esperar(() => {
+    if (escena('Result')) return true;
+    if (local.modo === 'relevo') pasar();
+    if (local.modo === 'menu') local.turnoAuto();
+    return false;
+  },'resultado de dos jugadores');
+  delete local.tw; delete local.esperar;
+  pulsar({capa:escena('Result').children},'Elegir equipos');
+  await esperar(() => escena('Menu'),'elegir equipos tras duelo');
+  await ir('Menu','Title');
   comprobar(!errores.length, errores.join(' / '));
   return 'Jornada rápida con redibujado en Chrome · mediana ' + tiempos[14].toFixed(1) + ' ms. Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
 }

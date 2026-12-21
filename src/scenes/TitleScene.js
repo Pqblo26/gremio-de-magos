@@ -26,7 +26,7 @@ export class TitleScene extends Phaser.Scene {
       ['Historia: tu gremio', 'Funda un gremio, recluta aventureros y compite en una liga de 30 jornadas.', () => this.scene.start('Historia')],
       ['Viaje al norte', 'Cuatro eras hasta Aureole. Tus compañeros envejecen y dejan recuerdos.', () => this.scene.start('Viaje')],
       ['Examen de magos', 'Forma un grupo y supera cinco pruebas. Ficha, entrena y copia hechizos.', () => this.scene.start('Examen')],
-      ['Batalla rápida', 'Un combate por turnos 5 contra 5 con tu gremio contra el Halcón Gris.', () => this.scene.start('Menu')],
+      ['Batalla rápida', 'Lucha contra el Halcón Gris o juega un duelo local por turnos con otra persona.', () => this.scene.start('Menu')],
       ['Desafío semanal', 'Elige cinco cartas prestadas. Cada lunes cambian la oferta, el rival y las reglas.', () => this.scene.start('Semanal')],
       ['Torre sin fin', 'Explora dos rutas, vence guardianes y reúne reliquias para batir tu récord.', () => this.scene.start('Torre')],
     ];
