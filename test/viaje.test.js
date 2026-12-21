@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
 after(() => vite.close());
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
-const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
+const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
 const { elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 function pueblo() {
@@ -165,4 +165,32 @@ test('El historial combina la fragua antigua con encargos nuevos sin reabrir pre
   assert.equal(decisionPueblo(e, 2).id, 'fern_inicio');
   assert.equal(elegirPueblo(e, 0), false);
   assert.deepEqual(e, antes);
+});
+
+test('Las 81 rutas de encargos conservan las cuatro barreras de jefe al recargar', () => {
+  // Por era: pasar, primera opción o segunda opción. Solo se simula la victoria del jefe.
+  for (let ruta = 0; ruta < 3 ** ERAS.length; ruta++) {
+    let e = { ...pueblo(), oro: 500, intentos: 2, fase: 'mapa' };
+    for (let era = 0; era < ERAS.length; era++) {
+      while (e.etapa < ETAPAS_POR_ERA - 1) avanzar(e);
+      const jefe = e.opciones.find(o => o.tipo === 'jefe');
+      assert.equal(jefe.rival.nombre, ERAS[era].jefe.nombre);
+      const indice = Math.floor(ruta / 3 ** era) % 3 - 1;
+      pasarAnos(e, e.opciones.find(o => o.tipo === 'pueblo').anos);
+      e.fase = 'pueblo';
+      if (indice >= 0) assert.ok(elegirPueblo(e, indice, 'fern_inicio'));
+      e = JSON.parse(JSON.stringify(e));
+      if (indice >= 0) {
+        assert.equal(elegirPueblo(e, 1 - indice, 'fern_inicio'), false);
+      } else {
+        assert.equal(decisionPueblo(e), undefined);
+      }
+      avanzar(e);
+      assert.equal(e.era, era);
+      assert.deepEqual(e.opciones.find(o => o.tipo === 'jefe'), jefe);
+      avanzar(e, true);
+    }
+    assert.equal(e.ganado, true);
+    assert.deepEqual(e.cartas, pueblo().cartas);
+  }
 });
