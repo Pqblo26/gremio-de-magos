@@ -5,6 +5,7 @@ import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
 import { consejo } from '../core/consejos.js';
+import { fragua, puedeElegir, efectoFragua, elegirFragua } from '../core/puebloViaje.js';
 import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
@@ -357,7 +358,37 @@ export class ViajeScene extends Phaser.Scene {
       }, precioRecluta);
     }
     this.filaGrupo(470);
+    const elegida = fragua.opciones[e.fragua?.[e.era]];
+    if (elegida) {
+      this.add2(texto(this, 40, 402, `Fragua · ${elegida.nombre} · ${efectoFragua(elegida)}`, 16, HEX.vida));
+    } else if (e.grupo.length) {
+      this.add2(boton(this, 160, 410, 240, 40, fragua.titulo, () => this.pantallaFragua(), { size: 16 }));
+      this.add2(texto(this, 300, 400, 'Encuentro opcional · Una elección por era', 16, HEX.tenue));
+    }
     this.add2(boton(this, 1150, 418, 220, 40, 'Seguir el viaje', () => { avanzar(e); guardar(e); this.mostrar(); }, { size: 15, fill: 0x3a3218 }));
+  }
+
+  pantallaFragua() {
+    const e = this.e;
+    this.capa.removeAll(true);
+    this.cabecera(fragua.titulo, `Año ${e.anos} · ${e.oro} de oro · Una elección por era. Podéis volver al pueblo sin participar.`);
+    this.add2(panel(this, 640, 143, 1180, 84));
+    this.add2(texto(this, 640, 143, fragua.texto, 18, HEX.tinta, { align: 'center', wordWrap: { width: 1100 } }).setOrigin(0.5));
+    fragua.opciones.forEach((o, i) => {
+      const x = 340 + 600 * i;
+      const disponible = puedeElegir(e, i);
+      this.add2(panel(this, x, 286, 580, 164, COL.panel, disponible ? COL.oro : COL.borde));
+      this.add2(texto(this, x, 237, efectoFragua(o), 19, HEX.oro).setOrigin(0.5));
+      const aviso = o.anos ? 'El grupo envejece y puede haber retiros.' : disponible ? 'La mejora dura todo el viaje.' : 'Falta oro.';
+      this.add2(texto(this, x, 274, aviso, 16, disponible ? HEX.tenue : HEX.mal).setOrigin(0.5));
+      this.add2(boton(this, x, 326, 320, 44, o.nombre, () => {
+        if (!elegirFragua(e, i)) return;
+        guardar(e);
+        this.mostrar();
+      }).setActivo(disponible));
+    });
+    this.add2(boton(this, 640, 407, 300, 42, 'Volver al pueblo', () => this.mostrar()));
+    this.filaGrupo(470);
   }
 
   pantallaRuinas() {
