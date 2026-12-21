@@ -22,6 +22,8 @@ import { consejo } from '../core/consejos.js';
 import { ausente, avanzarEncargo } from '../core/encargos.js';
 import { mostrarTablon } from '../core/tablon.js';
 import { mostrarEstrategia } from '../core/estrategia.js';
+import { mostrarTemporada } from '../core/palmares.js';
+import { archivar, objetivo, progreso } from '../core/temporada.js';
 import { prepararPartido, planActual } from '../core/planes.js';
 import { resolverBatalla } from '../battle/TurnBattle.js';
 
@@ -126,7 +128,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -255,9 +257,9 @@ export class HistoriaScene extends Phaser.Scene {
 
   menuLateral() {
     const c = this.e.carruajes.listos;
-    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa'], ['encargos', this.e.encargos?.activo ? 'Encargos · ' + this.e.encargos.activo.restantes : 'Encargos']];
+    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa'], ['encargos', this.e.encargos?.activo ? 'Encargos · ' + this.e.encargos.activo.restantes : 'Encargos'], ['temporada', 'Temporada']];
     tabs.forEach(([id, t], i) => {
-      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.expedicion = []; this.contrato = null; this.cambio = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
+      const b = boton(this, 120, 111 + i * 60, 200, 49, t, () => { this.tab = id; this.aviso = null; this.expedicion = []; this.contrato = null; this.cambio = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
       if (id === this.tab) b.setBorde(COL.oro);
       this.add2(b);
     });
@@ -989,6 +991,7 @@ export class HistoriaScene extends Phaser.Scene {
     e.oro += oro;
     e.aldea.habitantes += ing.habitantes;
     const regreso = avanzarEncargo(e);
+    if (regreso) e.servicios = (e.servicios || 0) + 1;
     const nuevaFase = comprobarFase(e.aldea);
     const txt = resultado === 'L' ? 'Victoria' : resultado === 'empate' ? 'Empate' : 'Derrota';
     e.ultimos.unshift(`J${e.jornada + 1}: ${txt} contra ${g.nombre} (${kl}-${kr} en KOs) · +${oro} oro`);
@@ -1021,6 +1024,11 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, 640, 62, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 6 }).setOrigin(0.5));
     const premioCr = CRISTALES.finTemporada(pos);
     this.add2(texto(this, 640, 116, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro y ${premioCr} cristales`, 20, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    const { prima, valor } = progreso(e);
+    this.add2(panel(this, 160, 319, 260, 182));
+    this.add2(texto(this, 160, 263, objetivo(e).nombre, 22, HEX.oro).setOrigin(0.5));
+    this.add2(texto(this, 160, 313, objetivo(e).unidad + ' · ' + valor, 16).setOrigin(0.5));
+    this.add2(texto(this, 160, 366, 'Prima  +' + prima + ' oro', 19, HEX.vida).setOrigin(0.5));
     // Podio con los escudos de los tres primeros
     const colorDe = (i) => (i === 0 ? COLOR_PROPIO : this.e.gremios[i - 1].color);
     [[1, 470, 104, 0xc8d0e0], [0, 640, 140, 0xe8bd5e], [2, 810, 80, 0xc08a5a]].forEach(([k, cx, alto, col]) => {
@@ -1058,6 +1066,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (pos <= 3) this.animSede.push(this.tweens.add({ targets: img, y: 670, duration: 260, yoyo: true, repeat: -1, repeatDelay: 500 + i * 80, delay: i * 110, ease: 'Quad.Out' }));
     });
     this.add2(boton(this, 640, 540, 300, 56, 'Nueva temporada', () => {
+      if (!archivar(e, pos, this.nombreGremio(cl[0].i))) return;
       e.oro += premio;
       ganarCristales(premioCr);
       e.temporada++;
@@ -1070,7 +1079,7 @@ export class HistoriaScene extends Phaser.Scene {
       for (const g of e.gremios) for (const id of g.titulares) g.mods[id] = { nivel: Math.min(4, (g.mods[id]?.nivel || 0) + 1) };
       guardar(e);
       this.tab = 'sede';
-      this.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio} oro y ${premioCr} cristales de premio.`;
+      this.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio + prima} oro y ${premioCr} cristales de premio.`;
       this.mostrar();
     }, { fill: 0x3a3218, size: 22 }));
   }

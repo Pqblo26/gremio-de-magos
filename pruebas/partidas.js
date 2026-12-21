@@ -37,6 +37,8 @@ export async function probarPartidas() {
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
+  pulsar(h,'Temporada');
+  pulsar(h,'Elegir Cazadores');
   pulsar(h,'Encargos');
   for (const x of [409,739]) {
     const carta = h.capa.list.find(o => o.x === x && o.y === 397 && o.list);
@@ -98,6 +100,8 @@ export async function probarPartidas() {
   comprobar(h.e.finTemporada && h.e.tabla.every(t => t.pj === 30 && t.g + t.e + t.p === 30), 'Liga incompleta');
   const saldo = Number(localStorage.getItem('gremio_cristales'));
   pulsar(h, 'Nueva temporada');
+  pulsar(h,'Temporada');
+  comprobar(h.e.historial[0].objetivo === 'Cazadores' && h.e.historial[0].servicios === 1,'Archivo anual');
   comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');
   comprobar(Number(localStorage.getItem('gremio_cristales')) > saldo, 'Falta premio de temporada');
   h.tab = 'banners';

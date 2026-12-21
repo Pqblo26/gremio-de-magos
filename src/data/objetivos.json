@@ -1,0 +1,50 @@
+[
+  {
+    "id": "regularidad",
+    "nombre": "Paso firme",
+    "medida": "pts",
+    "unidad": "Puntos de liga",
+    "metas": [
+      12,
+      27,
+      45
+    ],
+    "premios": [
+      120,
+      260,
+      480
+    ]
+  },
+  {
+    "id": "duelo",
+    "nombre": "Cazadores",
+    "medida": "kf",
+    "unidad": "KO a favor",
+    "metas": [
+      30,
+      65,
+      100
+    ],
+    "premios": [
+      100,
+      240,
+      500
+    ]
+  },
+  {
+    "id": "rutas",
+    "nombre": "Guardianes",
+    "medida": "servicios",
+    "unidad": "Encargos completados",
+    "metas": [
+      4,
+      10,
+      18
+    ],
+    "premios": [
+      80,
+      200,
+      360
+    ]
+  }
+]

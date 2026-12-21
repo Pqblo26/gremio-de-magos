@@ -136,6 +136,23 @@ test('La estrategia acumula bonos de aldea sin alterar las mejoras permanentes',
   assert.deepEqual(e.mods,antiguo);
 });
 
+test('Objetivos: cierre en la quinta fecha, prima sin sumar tramos y registro único', async () => {
+  const { elegirObjetivo, progreso, archivar } = await vite.ssrLoadModule('/src/core/temporada.js');
+  const e = { temporada:1, jornada:4, tabla:[{pts:24,kf:100}], oro:0, servicios:8 };
+  assert.ok(elegirObjetivo(e,'duelo'));
+  e.jornada++;
+  assert.ok(!elegirObjetivo(e,'rutas'));
+  assert.equal(progreso(e).prima,500);
+  assert.ok(!archivar(e,1,'Local'));
+  e.finTemporada = true;
+  archivar(e,1,'Local');
+  assert.ok(!archivar(e,1,'Local'));
+  assert.equal(e.historial.length,1);
+  assert.equal(e.oro,500);
+  assert.equal(e.historial[0].servicios,8);
+  assert.ok(!e.servicios && !e.objetivo);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

@@ -13,6 +13,7 @@ import banners from '../data/banners.json';
 import ilustraciones from '../data/ilustraciones.json';
 import encargos from '../data/encargos.json';
 import planes from '../data/planes.json';
+import objetivos from '../data/objetivos.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
 
@@ -31,6 +32,7 @@ export const DATA = {
   ilustraciones: sinNotas(ilustraciones),
   encargos,
   planes,
+  objetivos,
 };
 
 /** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */
