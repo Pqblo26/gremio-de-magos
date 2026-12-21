@@ -1,6 +1,6 @@
 import { DATA } from './data.js';
 import { ERAS, TIPOS } from './viaje.js';
-import { decisionPueblo, efectoPueblo, encuentro } from './puebloViaje.js';
+import { decisionPueblo, efectoPueblo, encuentro, relevo } from './puebloViaje.js';
 import { boton, panel, texto, COL, HEX } from './ui.js';
 
 // Solo consulta. No cambia la fase ni genera nuevas ofertas al volver.
@@ -21,17 +21,25 @@ export function mostrarPueblos(s) {
     const actual = !final && i === e.era;
     s.add2(panel(s, 640, y + 64, 1180, 128, COL.panel, actual ? COL.oro : COL.borde));
     escribir(75, y + 16, `${i + 1} · ${lugar.titulo}`, 21, HEX.oro, 420);
-    escribir(75, y + 53, era.nombre, 16, HEX.tenue, 420);
+    escribir(75, y + 47, era.nombre, 16, HEX.tenue, 420);
+    const formacion = e.relevos?.[i];
+    if (formacion) {
+      const alumno = DATA.personajes[formacion.id].nombre;
+      const guia = DATA.personajes[formacion.guia].nombre;
+      escribir(75, y + 99, `${guia} → ${alumno} · +${formacion.niveles} nv. · −${formacion.coste} oro`, 14, HEX.hielo, 420);
+    } else if (actual && e.recuerdos.length) {
+      escribir(75, y + 99, `Relevo · ${relevo.precioNivel} de oro por nivel · Máx. ${relevo.nivelMaximo}`, 14, HEX.hielo, 420);
+    }
     if (eleccion) {
       const { opcion, id, ano } = eleccion;
-      escribir(75, y + 86, ano == null ? 'Resuelto' : `Resuelto en el año ${ano}`, 16, HEX.vida, 420);
+      escribir(75, y + 73, ano == null ? 'Resuelto' : `Resuelto en el año ${ano}`, 16, HEX.vida, 420);
       escribir(505, y + 28, opcion.nombre + (id ? ' · ' + DATA.personajes[id].nombre : ''), 19, HEX.vida, 690);
       escribir(505, y + 68, efectoPueblo(opcion), 17, HEX.tinta, 690);
     } else if (final || i < e.era) {
       escribir(505, y + 48, i > e.era ? 'No llegasteis a esta era.' : 'Sin encargo en esta era.', 17, HEX.tenue, 690);
     } else {
       const estado = actual ? (visita ? 'Puedes visitar el pueblo ahora' : 'Disponible al llegar al pueblo') : 'Más adelante';
-      escribir(75, y + 86, estado, 16, actual ? HEX.hielo : HEX.tenue, 420);
+      escribir(75, y + 73, estado, 16, actual ? HEX.hielo : HEX.tenue, 420);
       lugar.opciones.forEach((o, j) => {
         const falta = -(e.oro + (o.oro || 0));
         const objetivo = o.individual ? ' · Individual' : o.extra ? ' · Grupo' : '';

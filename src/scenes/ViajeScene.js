@@ -234,15 +234,19 @@ export class ViajeScene extends Phaser.Scene {
 
   vistaPrevia(o) {
     const e = this.e;
+    if (o.tipo === 'pueblo') {
+      const visita = decisionPueblo(e) ? 'Encuentro resuelto' : encuentro(e).titulo;
+      const previsiones = preverEdad(e, o.anos);
+      const bajas = previsiones.filter(r => r.retiro).length;
+      const declive = previsiones.filter(r => !r.retiro && r.texto).length;
+      const riesgo = bajas || declive ? `\nAl llegar · Retiros: ${bajas} · Declive: ${declive}` : '';
+      return `${visita} · ${e.oro} de oro${riesgo}`;
+    }
     const viejos = e.grupo.filter((m) => {
       const v = etapaVital({ ...m, edad: m.edad + o.anos });
       return v.color === '#ee6b6b' || nivelEdad({ ...m, edad: m.edad + o.anos }) < nivelEdad(m);
     }).map((m) => DATA.personajes[m.id].nombre);
     const aviso = viejos.length && o.anos ? `\nOjo: ${viejos.join(', ')} ${viejos.length > 1 ? 'lo notarán' : 'lo notará'}.` : '';
-    if (o.tipo === 'pueblo') {
-      const visita = decisionPueblo(e) ? 'Encuentro resuelto' : encuentro(e).titulo;
-      return `${visita} · ${e.oro} de oro${aviso}`;
-    }
     if (o.tipo === 'entrenar') return `Todo el grupo: +1 nivel (máx. 6).${aviso}`;
     if (o.tipo === 'festival') return `+1 intento y +40 de oro.${aviso}`;
     if (o.tipo === 'ruinas') return `Eliges una de tres mejoras.${aviso}`;
