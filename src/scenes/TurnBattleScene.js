@@ -176,7 +176,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.hud = this.add.graphics().setDepth(20);
     this.hud.fillStyle(0x0d1124, 0.85).fillRect(0, 0, 1280, 60);
     this.hud.lineStyle(2, COL.borde, 1).lineBetween(0, 60, 1280, 60);
-    const propio = ['historia','copa'].includes(this.cfg.modo);
+    const propio = ['historia','copa','amistoso'].includes(this.cfg.modo);
     this.add.image(28, 30, escudo(this, b.equipos.L.nombre, this.cfg.blason?.color || COLOR_PROPIO, { propio, simbolo: this.cfg.blason?.simbolo })).setScale(2.6).setDepth(21);
     this.add.image(1252, 30, escudo(this, b.equipos.R.nombre, this.cfg.rival?.color || '#8a8f9c')).setScale(2.6).setDepth(21);
     texto(this, 58, 6, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);

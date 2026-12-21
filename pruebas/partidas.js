@@ -110,6 +110,10 @@ export async function probarPartidas() {
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
+  pulsar(h,'Calendario');
+  pulsar(h,'30');
+  comprobar(h.fecha === 29 && h.e.jornada === 1,'Consulta de una fecha futura');
+  pulsar(h,'Volver');
   comprobar(!h.e.plan,'Plan de jornada consumido');
   comprobar(h.e.encargos.completados === 1 && !h.e.encargos.activo, 'Regreso del encargo');
   for (let i = 1; i < 30; i++) {
@@ -121,6 +125,7 @@ export async function probarPartidas() {
   comprobar(h.e.tabla.every(t => t.kf <= 150 && t.kc <= 150 && t.pts === 3 * t.g + t.e), 'Cómputo de KO y puntos');
   comprobar(h.e.tabla.reduce((s,t) => s + t.kf - t.kc, 0) === 0, 'Balance de KO');
   comprobar(h.e.finTemporada && h.e.tabla.every(t => t.pj === 30 && t.g + t.e + t.p === 30), 'Liga incompleta');
+  comprobar(Object.keys(h.e.actas).length === 30 && Object.values(h.e.actas).every(a => Object.keys(a).length === 8),'Faltan actas');
   const saldo = Number(localStorage.getItem('gremio_cristales'));
   pulsar(h, 'Nueva temporada');
   comprobar(h.e.aldea.obras.puente === 'paso','Inauguración del puente');

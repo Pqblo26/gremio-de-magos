@@ -330,6 +330,15 @@ test('Copa: cuatro rondas sin alterar la liga, desempate, eliminación y pago ú
   assert.equal(resumenCopa(e).titulo,true);
 });
 
+test('Calendario: el visitante puede ganar por sello con menos KO', async () => {
+  const { registrarCruce, caraACara } = await vite.ssrLoadModule('/src/core/actas.js');
+  const e = { jornada:0, calendario:[[[1,0]],[[0,1]]] };
+  registrarCruce(e,0,1,'L',{ L:{kos:1}, R:{kos:3} });
+  const serie = caraACara(e,1);
+  assert.deepEqual(serie[0].partido,{ ganador:0, ko:[3,1] });
+  assert.equal(serie[1].partido,undefined);
+});
+
 test('Encargos: rotación, pago congelado, regreso único entre temporadas', () => {
   const e = { temporada:1, jornada:0, aldea:{ edificios:{}, habitantes:0 }, oro:0,
     plantel:Object.keys(DATA.personajes).slice(0,20), titulares:[] };

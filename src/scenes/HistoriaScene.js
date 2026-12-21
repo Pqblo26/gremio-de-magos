@@ -27,6 +27,8 @@ import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
 import { mostrarCopa } from '../core/cuadro.js';
+import { mostrarCalendario } from '../core/calendario.js';
+import { registrarCruce } from '../core/actas.js';
 import { cerrarCopa } from '../core/copa.js';
 import { rendimiento, terminarObra } from '../core/obras.js';
 import { mostrarObras } from '../core/obrasPublicas.js';
@@ -121,6 +123,10 @@ export class HistoriaScene extends Phaser.Scene {
       this.revisarOferta();
     }
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
+    if (this.e && data?.amistoso && this.e.calendario[data.fecha]) {
+      this.tab = 'calendario'; this.fecha = data.fecha;
+      this.aviso = 'Amistoso terminado. Tu jornada y tu plan siguen disponibles.';
+    }
     if (this.e?.copa?.enJuego) {
       this.rondaCopa = null; this.tab = 'copa';
       if (data?.eliminatoria === this.e.copa.enJuego) {
@@ -147,7 +153,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
     if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
       const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
@@ -362,6 +368,9 @@ export class HistoriaScene extends Phaser.Scene {
     // Últimos resultados, con una ficha de color por resultado
     this.add2(panel(this, x + 250, 496, 500, 128, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, x + 20, 442, 'Últimos resultados', 18, HEX.oro));
+    this.add2(boton(this,x + 385,451,193,31,'Calendario',() => {
+      this.fecha = e.jornada; this.tab = 'calendario'; this.aviso = null; this.mostrar();
+    },{size:14}));
     if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Aún no habéis jugado ninguna batalla esta temporada.', 15, HEX.tenue));
     e.ultimos.slice(0, 3).forEach((t, i) => {
       const y = 482 + i * 26;
@@ -1021,6 +1030,7 @@ export class HistoriaScene extends Phaser.Scene {
     const { idx, g, local } = this.rivalDeJornada();
     const kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
     this.apuntar(0, idx, kl, kr, resultado);
+    registrarCruce(e,0,idx,resultado,stats);
     const premio = resultado === 'L' ? 300 : resultado === 'empate' ? 150 : 80;
     const ing = ingresosJornada(e.aldea, resultado, local);
     const obras = rendimiento(e.aldea, local);
@@ -1042,6 +1052,7 @@ export class HistoriaScene extends Phaser.Scene {
       const ga = e.gremios[a - 1], gb = e.gremios[b - 1];
       const r = resolverBatalla(ga, gb);
       this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos, r.ganador);
+      registrarCruce(e,a,b,r.ganador,r.stats);
     }
     e.jornada++;
     delete e.plan;
@@ -1115,6 +1126,7 @@ export class HistoriaScene extends Phaser.Scene {
       e.jornada = 0;
       e.tabla = Array.from({ length: 16 }, filaVacia);
       e.calendario = calendario();
+      delete e.actas;
       e.finTemporada = false;
       e.ultimos = [];
       // Los rivales suben un nivel cada temporada (hasta 4).
