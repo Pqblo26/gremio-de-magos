@@ -1,10 +1,10 @@
 # Turnos y hoja de ruta
 
-**V01 en revisión · Campamento, relevos y aprendizaje · Viaje.**
+**V01 en curso · Campamento, relevos y aprendizaje · Viaje.**
 
 | Orden | Responsable | Rama | Tarea | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | En revisión |
+| 1 | Amigo 1 | equipo/viaje | V01 | En curso |
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
 

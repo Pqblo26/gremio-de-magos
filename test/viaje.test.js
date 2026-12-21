@@ -13,6 +13,8 @@ const { prepararCampamento, preparacionActiva, modsCampamento, cerrarCampamento,
 
 const { mentorDe, asignarAprendiz, repartirVictoria } = await vite.ssrLoadModule('/src/core/aprendizViaje.js');
 
+const historias = await vite.ssrLoadModule('/src/core/historiasViaje.js');
+
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
   return { ...e, fase: 'pueblo', ofertas: ['sein', null, 'land'], cartas: { 0: { indice: 1, ano: 0 } } };
@@ -408,4 +410,106 @@ test('Los guías y el aprendiz reparten XP por separado y respetan el límite de
   assert.equal(mentorDe(e, e.aprendiz), null);
   repartirVictoria(e, 3);
   assert.deepEqual(e.grupo.map(m => [m.nivel, m.xp]), [[6, 0], [6, 0]]);
+});
+
+function ruta(era = 0) {
+  const e = { ...pueblo(), fase: 'mapa', era, etapa: 3 };
+  e.grupo.push(nuevoMiembro('land'));
+  e.opciones = generarOpciones(e);
+  historias.iniciarHistoria(e, () => 0);
+  return e;
+}
+
+test('El encuentro no se vuelve a sortear ni paga dos veces y conserva las voces', () => {
+  const e = ruta();
+  const copia = structuredClone(e);
+  assert.equal(historias.iniciarHistoria(e, () => 0.99), false);
+  assert.deepEqual(e, copia);
+  assert.equal(new Set(e.historias[0].voces).size, 2);
+  assert.ok(historias.elegirHistoria(e, 0));
+  assert.equal(historias.elegirHistoria(JSON.parse(JSON.stringify(e)), 1), false);
+  assert.equal(modsCampamento(e).fern_inicio.extra.defensa, 1);
+  assert.deepEqual(e.grupo[0].extra, {});
+  assert.deepEqual(e.opciones, copia.opciones);
+  assert.equal(e.anos, 0);
+});
+
+test('Cuatro hallazgos, tres huecos y cambio de reliquias sin acumular efectos', () => {
+  const e = ruta();
+  for (let era = 0; era < 4; era++) {
+    e.era = era;
+    historias.iniciarHistoria(e, () => 0.99);
+    assert.ok(historias.elegirHistoria(e, 1));
+  }
+  assert.equal(historias.hallazgos(e).length, 4);
+  assert.equal(e.equipadas.length, 3);
+  assert.equal(historias.alternarReliquia(e, 'eco'), false);
+  assert.equal(historias.alternarReliquia(e, 'lente'), false);
+  assert.ok(historias.alternarReliquia(e, 'aguja'));
+  assert.ok(historias.alternarReliquia(e, 'lente'));
+  assert.ok(prepararCampamento(e, 'asalto'));
+  assert.deepEqual(modsCampamento(e).fern_inicio.extra, { mana: 8, poder: 5, velocidad: 2, control: 2, defensa: -2 });
+  assert.equal(e.grupo[0].extra.poder, undefined);
+});
+
+test('Los dos desvíos exigen una historia, solo se resuelven una vez y conservan al jefe', () => {
+  for (const era of [1, 3]) {
+    const e = ruta(era);
+    const opciones = structuredClone(e.opciones);
+    assert.equal(historias.desvio(e), null);
+    historias.elegirHistoria(e, 0);
+    e.etapa = 1;
+    assert.equal(historias.desvio(e), null);
+    e.etapa = 3;
+    e.paradaActual = historias.desvio(e);
+    assert.equal(new Set(e.paradaActual.rival.titulares).size, 5);
+    e.fase = 'combate';
+    historias.resolverDesvio(e, 'L', 2);
+    assert.equal(e.anos, 1);
+    assert.equal(e.era, era);
+    assert.equal(e.etapa, 3);
+    assert.deepEqual(e.opciones, opciones);
+    assert.equal(e.victorias, 1);
+    assert.equal(historias.hallazgos(e).length, 2);
+    assert.equal(historias.desvio(e), null);
+    assert.deepEqual(historias.resolverDesvio(e, 'L', 2), []);
+    assert.equal(e.ganado, undefined);
+  }
+});
+
+test('Un desvío puede terminar el viaje y respeta la retirada con guías', () => {
+  for (const res of ['R', 'empate']) {
+    const e = ruta(1);
+    e.intentos = 1;
+    historias.elegirHistoria(e, 1);
+    prepararCampamento(e, 'guias');
+    e.paradaActual = historias.desvio(e);
+    e.fase = 'combate';
+    const demora = demoraCombate(preparacionActiva(e));
+    cerrarCampamento(e, res);
+    historias.resolverDesvio(e, res, demora);
+    assert.equal(e.anos, 1);
+    assert.equal(e.intentos, 0);
+    assert.equal(e.fase, 'fin');
+    assert.equal(e.ganado, false);
+    assert.equal(historias.hallazgos(e).length, 1);
+  }
+});
+
+test('Finales según tiempo, decisiones, jefes y retiros, incluso sin datos nuevos', () => {
+  const e = pueblo();
+  const final = () => historias.epilogo(e).clave;
+  assert.equal(final(), 'derrota');
+  e.ganado = true;
+  assert.equal(final(), 'rapido');
+  e.anos = 41;
+  assert.equal(final(), 'largo');
+  e.retirados = [{}, {}, {}];
+  assert.equal(final(), 'legado');
+  e.historias = { 0: { eleccion: 0 }, 1: { eleccion: 0 }, 3: { eleccion: 0 } };
+  assert.equal(final(), 'ayuda');
+  e.historias[1].duelo = e.historias[3].duelo = 'L';
+  assert.equal(final(), 'secretos');
+  e.ganado = false;
+  assert.equal(final(), 'despedida');
 });

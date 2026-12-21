@@ -1,0 +1,128 @@
+{
+  "_nota": "Una historia al azar de cada pareja. Las opciones por orden corresponden a ayudar o explorar. Los desvíos secretos no avanzan la ruta.",
+  "limite": 3,
+  "reliquias": {
+    "dedal": { "nombre": "Dedal de cobre", "extra": { "defensa": 1 } },
+    "aguja": { "nombre": "Aguja de viento", "extra": { "velocidad": 3 } },
+    "gota": { "nombre": "Gota de ámbar", "extra": { "vida": 6 } },
+    "tinta": { "nombre": "Tinta de luna", "extra": { "mana": 8 } },
+    "llave": { "nombre": "Llave de sal", "extra": { "control": 3 } },
+    "ascua": { "nombre": "Ascua dormida", "extra": { "poder": 1 } },
+    "flor": { "nombre": "Flor de escarcha", "extra": { "defensa": 1, "vida": 3 } },
+    "lente": { "nombre": "Lente del alba", "extra": { "velocidad": 2, "control": 2 } },
+    "cinta": { "nombre": "Cinta del duelo", "extra": { "poder": 2, "defensa": -1 } },
+    "eco": { "nombre": "Eco del espejo", "extra": { "vida": 8, "mana": 6 } }
+  },
+  "eras": [
+    {
+      "premios": ["dedal", "aguja"],
+      "sucesos": [
+        {
+          "titulo": "Una capa en la cerca",
+          "escena": "En la última casa del valle, una capa roja se deshace hilo a hilo. Desde el tejado llega un silbido.",
+          "dialogo": ["¿Ves ese remiendo? Alguien ha cosido un mapa en el forro.", "Y ha dejado la aguja clavada en el norte. ¿Se la devolvemos?"],
+          "opciones": [
+            ["Coser el desgarrón", "La dueña se envuelve en la capa. «Me la hizo mi madre. Queda poco de la tela original, pero aún abriga igual»."],
+            ["Seguir el bordado", "La línea de hilo nos lleva a un nido de golondrinas. El silbido era el viento al atravesar una aguja hueca."]
+          ]
+        },
+        {
+          "titulo": "El espantapájaros",
+          "escena": "Los gorriones han construido un nido en el sombrero de un espantapájaros. Alguien le ha dejado un costurero.",
+          "dialogo": ["Menudo guardián. Tiene medio sembrado sobre la cabeza.", "Quizá esté vigilando los huevos. Mira cómo se inclina cuando sopla el viento."],
+          "opciones": [
+            ["Sujetar el sombrero", "Una semana después nos alcanza una carta. Han nacido cuatro polluelos."],
+            ["Buscar el origen del viento", "Encontramos una veleta enterrada entre las espigas. Su aguja vibra cuando nos acercamos al camino."]
+          ]
+        }
+      ]
+    },
+    {
+      "premios": ["gota", "tinta"],
+      "sucesos": [
+        {
+          "titulo": "El ferry de papel",
+          "escena": "Una niña echa barquitos al río. Escribe el nombre de su hermano en cada vela.",
+          "dialogo": ["Se hunden antes de llegar al puente.", "Si le enseñamos un hechizo para impermeabilizar papel, quizá uno llegue hasta el mar."],
+          "opciones": [
+            ["Enseñarle el hechizo", "La niña añade nuestros nombres al último barco. Esta vez lo perdemos de vista antes de que se hunda."],
+            ["Rastrear las velas", "Bajo el puente flotan cien barquitos. De noche, sus nombres se encienden como estrellas."]
+          ]
+        },
+        {
+          "titulo": "El retrato borrado",
+          "escena": "En el taller del pintor solo queda un retrato en blanco. El marco conserva dos huellas pequeñas.",
+          "dialogo": ["El dueño dice que antes salían sus hijos.", "Acerca la lámpara. Hay colores que solo vuelven cuando la habitación se queda a oscuras."],
+          "opciones": [
+            ["Restaurar el retrato", "Sellamos los colores con resina. El pintor se ríe al recordar quién tenía los dientes mellados."],
+            ["Estudiar los pigmentos", "Con la última luz aparece una receta en el reverso. La tinta vuelve cada luna nueva."]
+          ]
+        }
+      ],
+      "secreto": {
+        "nombre": "Revolte, el reto del puente", "pista": "Un espadachín espera donde termina el puente. La niebla se abre en la tercera parada.",
+        "equipo": ["revolte", "linie", "lugner", "draht", "hermon"], "nivel": 2, "premio": "cinta"
+      }
+    },
+    {
+      "premios": ["llave", "ascua"],
+      "sucesos": [
+        {
+          "titulo": "La puerta del farero",
+          "escena": "En mitad de la llanura hay un faro. El mar se retiró de aquí hace dos siglos.",
+          "dialogo": ["¿Por qué sigue encendiendo la lámpara cada noche?", "Ayer vi una hilera de viajeros guiándose por su luz. Hoy nos toca a nosotros."],
+          "opciones": [
+            ["Hacer el turno de noche", "Al amanecer, la puerta se abre sola. El farero deja una llave de sal en nuestra mano."],
+            ["Subir a la linterna", "En el cristal quedan grabadas las olas de un mar antiguo. Una chispa salta de la lámpara a nuestra bolsa."]
+          ]
+        },
+        {
+          "titulo": "Las campanas bajo la nieve",
+          "escena": "Cada paso sobre la nieve hace sonar una campana distinta. En la ladera, una familia intenta encontrar su casa.",
+          "dialogo": ["Si seguimos andando a ciegas, despertaremos al valle entero.", "Espera. Esa campana ha sonado dos veces. Debajo hay una puerta."],
+          "opciones": [
+            ["Desenterrar la entrada", "La familia reconoce las marcas de altura de sus hijos en el dintel. Nos entregan la llave de la despensa vacía."],
+            ["Buscar el campanario", "La cuerda baja hasta una fragua. Bajo la ceniza todavía hay una brasa que no se apaga."]
+          ]
+        }
+      ]
+    },
+    {
+      "premios": ["flor", "lente"],
+      "sucesos": [
+        {
+          "titulo": "Un jardín sin primavera",
+          "escena": "En el puerto de montaña alguien ha plantado flores de hielo. Cada una lleva un nombre en el tallo.",
+          "dialogo": ["¿A quién se le ocurre cuidar un jardín aquí arriba?", "A quien quiere que puedan encontrarlo incluso dentro de cien años."],
+          "opciones": [
+            ["Grabar los nombres del grupo", "Dejamos espacio para quienes aún no han llegado. Una flor diminuta se prende de la mochila."],
+            ["Mirar a través del hielo", "En cada pétalo se refleja un amanecer diferente. Durante un instante vemos el camino entero."]
+          ]
+        },
+        {
+          "titulo": "La última estación",
+          "escena": "Un banco vacío mira al este. En el respaldo hay una nota que pide despertar al viajero cuando salga el sol.",
+          "dialogo": ["No hay nadie en el banco. ¿Cuánto tiempo llevará aquí esta nota?", "Hasta que amanezca podemos hacerle compañía. Luego decidiremos qué escribir."],
+          "opciones": [
+            ["Dejar una respuesta", "Escribimos la fecha y una promesa de regreso. La escarcha del banco florece alrededor del papel."],
+            ["Observar el horizonte", "El sol atraviesa un disco de cuarzo escondido en el banco. La nieve dibuja una senda hacia el norte."]
+          ]
+        }
+      ],
+      "secreto": {
+        "nombre": "Solitär y el espejo", "pista": "En la tercera parada, una voz al otro lado del hielo ofrecerá devolveros el pasado.",
+        "equipo": ["demonio_espada", "zorida", "solitar", "grausam", "schlacht"], "nivel": 4, "premio": "eco"
+      }
+    }
+  ],
+  "finales": {
+    "derrota": ["La senda queda abierta", "En la posada del sur alguien abre vuestro cuaderno. La última página está en blanco. Una mano nueva dibuja el primer paso."],
+    "despedida": ["Un lugar junto al fuego", "Se apaga la última hoguera. Quienes dejaron el grupo a mitad del viaje han guardado una silla para cada uno. Esta vez hay tiempo para quedarse."],
+    "secretos": ["Al otro lado del espejo", "La cinta y el espejo vibran al unísono. En Aureole se abre un segundo sendero, hecho de todos los caminos que decidisteis no tomar."],
+    "ayuda": ["Una luz en cada casa", "Al mirar al sur veis encenderse una ventana tras otra. Quienes recibieron vuestra ayuda han marcado el camino de vuelta."],
+    "legado": ["La mesa de los ausentes", "Hay más platos que viajeros. Alguien ha preparado la cena que solíais compartir. Por fin podéis acabar las conversaciones que dejasteis a medias."],
+    "rapido": ["Antes del deshielo", "El puerto sigue abierto. Al llegar a Aureole aún os queda una vida entera para volver sobre vuestros pasos."],
+    "largo": ["La segunda primavera", "Los árboles del camino ya han dado sombra a otra generación. Al llegar reconocéis el mismo aroma de aquella primera mañana."]
+  },
+  "umbrales": { "ayudas": 3, "retiros": 3, "anos": 40 }
+}

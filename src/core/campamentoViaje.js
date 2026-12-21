@@ -1,3 +1,4 @@
+import { aplicarReliquias } from './historiasViaje.js';
 import datos from '../data/campamentoViaje.json';
 import { modsGrupo, subirXp } from './viaje.js';
 
@@ -22,7 +23,7 @@ export function preparacionActiva(e) {
 
 // Los cambios se aplican sobre una copia para los titulares que salgan a combatir.
 export function modsCampamento(e, opcion = preparacionActiva(e)) {
-  const mods = modsGrupo(e);
+  const mods = aplicarReliquias(e, modsGrupo(e));
   if (opcion?.extra) {
     for (const id of e.titulares) {
       const extra = mods[id].extra;
