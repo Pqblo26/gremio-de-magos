@@ -35,8 +35,11 @@ export function mostrarCampamento(s, guardar, elegida = preparacionActiva(s.e)) 
     linea(x, 525, elegida?.extra ? `${media(antes)} → ${media(despues)}` : `Media ${media(antes)}`, 16, HEX.hielo);
   });
   let aviso = 'Elige una preparación para ver sus efectos. Volver sin confirmar no cuesta oro ni años.';
-  if (registro) aviso = registro.resultado ? 'Ya has usado el campamento en esta era.' : 'La preparación se conserva si cambias de grupo o haces otra parada antes de luchar.';
-  else if (elegida) aviso = elegida.oro > e.oro ? `Faltan ${elegida.oro - e.oro} de oro.` : `Te quedarán ${e.oro - elegida.oro} de oro. La compra es definitiva y no consume años.`;
+  if (registro) {
+    const resultado = { L: 'Victoria', R: 'Derrota', empate: 'Empate' }[registro.resultado];
+    aviso = resultado ? `${resultado} · Gastaste ${registro.coste} de oro en el año ${registro.ano}. Podrás volver a preparar el campamento en otra era.`
+      : 'La preparación se conserva si cambias de grupo o haces otra parada antes de luchar.';
+  } else if (elegida) aviso = elegida.oro > e.oro ? `Faltan ${elegida.oro - e.oro} de oro.` : `Te quedarán ${e.oro - elegida.oro} de oro. La compra es definitiva y no consume años.`;
   linea(640, 587, aviso, 17, HEX.tinta, 1160);
   s.add2(boton(s, 365, 652, 310, 48, 'Volver al camino', () => s.mostrar()));
   s.add2(boton(s, 915, 652, 340, 48, 'Confirmar preparación', () => {

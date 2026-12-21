@@ -395,3 +395,17 @@ test('El mentor de mayor nivel cede incluso al máximo y no lo hace si el aprend
   repartirVictoria(e, 1);
   assert.deepEqual(e.grupo.map(m => m.xp), [2, 2, 0, 0]);
 });
+
+test('Los guías y el aprendiz reparten XP por separado y respetan el límite de nivel', () => {
+  const e = { ...pueblo(), fase: 'grupo' };
+  e.grupo[0].nivel = 6;
+  e.grupo.push({ ...nuevoMiembro('land'), nivel: 5, xp: 2 });
+  assert.ok(asignarAprendiz(e, 'land'));
+  e.fase = 'mapa';
+  assert.ok(prepararCampamento(e, 'guias'));
+  e.fase = 'combate';
+  cerrarCampamento(e, 'L');
+  assert.equal(mentorDe(e, e.aprendiz), null);
+  repartirVictoria(e, 3);
+  assert.deepEqual(e.grupo.map(m => [m.nivel, m.xp]), [[6, 0], [6, 0]]);
+});

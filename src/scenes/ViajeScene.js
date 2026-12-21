@@ -144,7 +144,8 @@ export class ViajeScene extends Phaser.Scene {
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
     const plan = preparacionActiva(e);
-    this.add2(boton(this, 744, 405, 260, 38, plan?.nombre || 'Campamento', () => mostrarCampamento(this, guardar),
+    const etiqueta = plan?.nombre || (e.campamentos?.[e.era] ? 'Campamento usado' : 'Campamento');
+    this.add2(boton(this, 744, 405, 260, 38, etiqueta, () => mostrarCampamento(this, guardar),
       { size: 15, fill: plan ? 0x3a3218 : COL.panel2 }));
     this.add2(boton(this, 1150, 418, 220, 40, 'Ordenar el grupo', () => { e.fase = 'grupo'; this.mostrar(); }, { size: 15 }));
     this.add2(boton(this, 960, 418, 140, 40, 'Mapa', () => { e.fase = 'mundo'; this.mostrar(); }, { size: 15 }));
@@ -218,7 +219,7 @@ export class ViajeScene extends Phaser.Scene {
     c.add([g, r]);
     c.add(this.add.image(-146, -84, icono(this, ICONO[o.tipo])).setScale(2));
     c.add(texto(this, -124, -98, jefe ? ERAS[e.era].jefe.nombre : T.nombre, 21, jefe ? HEX.mal : HEX.oro));
-    c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : 'Sin perder tiempo', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
+    c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : '0 años', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
     c.add(texto(this, -164, -64, jefe ? ERAS[e.era].jefe.desc : T.desc, 14, HEX.tenue, { wordWrap: { width: 328 }, lineSpacing: 3 }));
     if (o.rival) {
       const medias = o.rival.titulares.map((id) => mediaCon(id, o.rival.mods[id]?.nivel || 0));
@@ -298,6 +299,7 @@ export class ViajeScene extends Phaser.Scene {
       texto(this, 78, 66, v.texto, 12, v.color),
     ]);
     if (tit) c.add(texto(this, w - 8, 6, 'Titular', 12, HEX.oro).setOrigin(1, 0));
+    else if (e.aprendiz === m.id && mentorDe(e, m.id)) c.add(texto(this, w - 8, 6, 'Aprendiz', 12, HEX.vida).setOrigin(1, 0));
     if (onClick) {
       r.setInteractive({ useHandCursor: true });
       r.on('pointerdown', onClick);
