@@ -3,7 +3,7 @@ on:
   push:
     branches: [codex/desarrollo]
   pull_request:
-    branches: [main]
+    branches: [main, codex/desarrollo]
   workflow_dispatch:
 
 permissions:
