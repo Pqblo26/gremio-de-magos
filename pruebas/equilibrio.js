@@ -10,7 +10,6 @@ try {
   const { INICIALES } = await vite.ssrLoadModule('/src/core/viaje.js');
   const halcon = DATA.equipos.rivales.halcon_gris;
   const navidad = DATA.banners.banners.find(b => b.id === 'navidad');
-  const rivales = DATA.examen.pruebas.at(-1);
   const azar = semilla => () => (semilla = semilla * 48271 % 2147483647) / 2147483647;
   const mods = (cartas, nivel) => Object.fromEntries(cartas.map(id => [id, { nivel }]));
   function equipo(id) {
@@ -42,23 +41,45 @@ try {
     }
     resumen.push('| ' + [id, resultados.L, resultados.empate, resultados.R, (rondas / 200).toFixed(1)].join(' | ') + ' |');
   }
-  resumen.push('', 'Examen, escenario de referencia en tiempo real. Cuatro entrenamientos sobre el equipo inicial, sin fichajes ni hechizos copiados, contra la escolta de Serie.', '');
-  for (const id of INICIALES) {
-    const L = equipo(id);
-    L.mods = mods(L.cartas, 4);
-    const R = { cartas: rivales.fijo.titulares, formacion: rivales.fijo.formacion, mods: mods(rivales.fijo.titulares, rivales.nivel) };
-    const resultados = { L: 0, R: 0, empate: 0 };
-    for (let i = 0; i < 20; i++) {
-      const b = new Battle({ simular: true, L, R }, azar(1709 + i * 577));
-      for (let j = 0; j < 7200 && !b.fin; j++) {
-        b.update(1 / 30);
-        b.fx.length = b.textos.length = 0;
-      }
-      assert.ok(b.fin && Object.hasOwn(resultados, b.fin.ganador), 'Examen sin final: ' + id);
-      assert.ok(b.unidades.every(u => [u.x,u.y,u.vida,u.mana].every(Number.isFinite)));
-      resultados[b.fin.ganador]++;
+  // Curva de dificultad. Mantenemos el mismo equipo y lo entrenamos tras cada
+  // prueba. Los rivales se muestrean por rol y rareza, sin cartas promocionales.
+  const candidatos = Object.keys(DATA.personajes).filter(id =>
+    DATA.personajes[id].origen === 'obra' && !id.endsWith('_inicio'));
+  function contrincante(prueba, rnd) {
+    const tomar = lista => lista[Math.floor(rnd() * lista.length)];
+    const cartas = [];
+    if (prueba.fijo) cartas.push(...prueba.fijo.titulares);
+    else for (const { rol } of DATA.formaciones['2-2-1']) {
+      const libres = candidatos.filter(id => !cartas.includes(id));
+      const pool = libres.filter(id => prueba.rarezas.includes(DATA.personajes[id].rareza));
+      const preferidas = pool.filter(id => DATA.personajes[id].rol === rol);
+      cartas.push(tomar(preferidas.length ? preferidas : pool.length ? pool : libres));
     }
-    resumen.push('- ' + id + ' · ' + resultados.L + ' victorias, ' + resultados.empate + ' empates y ' + resultados.R + ' derrotas.');
+    return { cartas, formacion: prueba.fijo?.formacion || tomar(Object.keys(DATA.formaciones)),
+      mods: mods(cartas, prueba.nivel) };
+  }
+
+  resumen.push('', 'Examen · combates independientes en tiempo real con IA. Se entrena al equipo inicial una vez por ronda superada, sin fichajes ni hechizos copiados. Rivales aleatorios por rol y rareza salvo la escolta fija de Serie.', '',
+    '| Prueba | Inicial | Victorias | Empates | Derrotas |',
+    '|---|---|---:|---:|---:|');
+  for (const [nivel, prueba] of DATA.examen.pruebas.entries()) {
+    for (const id of INICIALES) {
+      const L = equipo(id);
+      L.mods = mods(L.cartas, nivel);
+      const resultados = { L: 0, R: 0, empate: 0 };
+      for (let i = 0; i < 50; i++) {
+        const R = contrincante(prueba, azar(591 + i * 389));
+        const b = new Battle({ simular: true, L, R }, azar(1709 + i * 577));
+        for (let j = 0; j < 7200 && !b.fin; j++) {
+          b.update(1 / 30);
+          b.fx.length = b.textos.length = 0;
+        }
+        assert.ok(b.fin && Object.hasOwn(resultados, b.fin.ganador), 'Examen sin final: ' + id);
+        assert.ok(b.unidades.every(u => [u.x,u.y,u.vida,u.mana].every(Number.isFinite)));
+        resultados[b.fin.ganador]++;
+      }
+      resumen.push('| ' + [prueba.nombre, id, resultados.L, resultados.empate, resultados.R].join(' | ') + ' |');
+    }
   }
   console.log(resumen.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumen.join('\n') + '\n');
