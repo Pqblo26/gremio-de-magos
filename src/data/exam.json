@@ -1,5 +1,27 @@
 {
   "_nota": "Modo Examen de magos: draft de equipo y cinco pruebas seguidas. 'rarezas' es el pool del rival; 'nivel' sube sus stats un 8 % por nivel.",
+  "guia": [
+    { "titulo": "Primer examen", "apartados": [
+      { "icono": "alineacion", "titulo": "Forma un equipo de cinco", "texto": "Con la formación 2-2-1 necesitas dos vanguardias, dos medias y una retaguardia. Cuenta a tu inicial. Si una oferta no encaja, puedes buscar una alternativa del mismo rol una sola vez." },
+      { "icono": "liga", "titulo": "Supera las cinco pruebas", "texto": "La primera derrota gasta tu vida extra y la segunda acaba el examen. Un empate permite repetir. Puedes aprobar sin aceptar retos ni contestar preguntas." },
+      { "icono": "farolillo", "titulo": "Practica sin gastar", "texto": "En Ensayo libre puedes jugar contra el rival actual o ver a la IA. Para repetir todo un examen usa el código del acta en Simulacro. Los dos tipos de práctica conservan tus cristales y tu récord." }
+    ] },
+    { "titulo": "Combate", "apartados": [
+      { "icono": "espadas", "titulo": "Da órdenes con el combate en pausa", "texto": "Pulsa Espacio para parar el tiempo. Selecciona un aliado con un clic o cambia con Tab. Arrastra para trazar una ruta, pulsa un enemigo para presionarlo o el sello rival para atacarlo. Pulsa Espacio para continuar." },
+      { "icono": "rayo", "titulo": "Elige la técnica y apunta", "texto": "Usa 1, 2 o 3 para tus técnicas, R para la firma y H para ocultar el maná. Algunas técnicas se lanzan al instante y otras al pulsar un objetivo. Esc cancela el apuntado." },
+      { "icono": "murallas", "titulo": "Protege tu sello", "texto": "Ganas al romper el sello contrario o dejar a los cinco rivales fuera de combate a la vez. A los tres minutos se compara el porcentaje de vida de los sellos. Si la diferencia es menor de un punto porcentual, deciden las bajas." }
+    ] },
+    { "titulo": "Recompensas", "apartados": [
+      { "icono": "entreno", "titulo": "Elige una recompensa por victoria", "texto": "Entrenar sube un nivel a tus cinco titulares en cuanto lo pulsas. Si quieres explorar las otras opciones, mira antes Fichar y Copiar. Las ofertas no cambian al volver." },
+      { "icono": "grimorio", "titulo": "Amplía tu repertorio", "texto": "Copiar enseña una técnica rival a un miembro del grupo. La sustituida queda en su grimorio. Antes de combatir puedes intercambiarlas sin coste. Cada miembro tiene su propia reserva." },
+      { "icono": "habitantes", "titulo": "Saca partido al banquillo", "texto": "Los fichajes empiezan como suplentes. En la mesa táctica, pulsa uno para activar su apoyo. Si también has copiado, puedes añadir una práctica conjunta. Guarda ambas decisiones con Aplicar plan." }
+    ] },
+    { "titulo": "Distinciones", "apartados": [
+      { "icono": "encargos", "titulo": "Retos y lecciones", "texto": "En cada prueba previa a la final puedes añadir una dificultad. Ganar con ella concede un crédito. Usa cada crédito para especializar a un miembro. Elige Sin reto para volver a la dificultad habitual." },
+      { "icono": "biblioteca", "titulo": "Prueba oral", "texto": "Antes de cada victoria oficial puedes responder una pregunta de tácticas o escuelas. Los reintentos no renuevan la pregunta. Cuatro aciertos y el aprobado abren un duelo secreto." },
+      { "icono": "liga", "titulo": "Después del aprobado", "texto": "Elige un único duelo de honor. No habrá apoyos, prácticas conjuntas ni pergaminos. Conservas tus técnicas y lecciones. Si pierdes, mantienes el aprobado. Los diplomas se guardan en este navegador." }
+    ] }
+  ],
   "pruebas": [
     { "nombre": "Primera prueba", "desc": "Atrapar el pájaro de Stille en el bosque. Otros grupos de aspirantes no te lo pondrán fácil.", "rarezas": ["bronce"], "nivel": 0 },
     { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 1 },

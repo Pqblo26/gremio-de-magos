@@ -1,6 +1,8 @@
 // Modo Examen de magos: elegir inicial, draft de 4 compañeros y cinco pruebas seguidas.
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
+import Phaser from 'phaser';
+import { mostrarGuia } from '../core/guiaExamen.js';
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, reserva, compararCopia, copiar } from '../core/recompensasExamen.js';
 import { resolverEnsayo, practicaActiva, analizarEquipo, compararPuestos } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
@@ -14,7 +16,6 @@ import { expediente } from '../core/diplomasExamen.js';
 import { mostrarDiplomas } from '../core/vistaDiplomasExamen.js';
 import { INICIALES, ROLES, convocatoria, aspirantes, rivalDePrueba, fichajes, copias } from '../core/convocatoriaExamen.js';
 import { mostrarConvocatoria } from '../core/vistaConvocatoriaExamen.js';
-import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
 import { prepararPrueba, cerrarReto, creditos, retoActual } from '../core/meritosExamen.js';
@@ -93,6 +94,7 @@ export class ExamenScene extends Phaser.Scene {
   pantallaInicio() {
     this.cabecera('Examen de magos', 'Cinco pruebas seguidas. Si pierdes dos veces, se acaba el examen. Elige con quién te presentas.');
     const rec = record();
+    this.add2(boton(this,450,40,148,42,'Guía',()=>mostrarGuia(this),{size:16}));
     this.add2(boton(this,669,40,258,42,'Simulacro con código',()=>mostrarConvocatoria(this),{size:16}));
     this.add2(boton(this,938,40,242,42,'Mis diplomas',()=>mostrarDiplomas(this,rec),{size:16}));
     if (rec) this.add2(texto(this, 40, 96, `Tu mejor resultado: ${rec.pruebas} de 5 pruebas superadas`, 15, HEX.hielo));
@@ -185,9 +187,10 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(texto(this, 660, 118, `Vidas extra: ${e.vidas}`, 18, e.vidas ? HEX.vida : HEX.mal));
     if (e.aviso) this.add2(texto(this, 825, 97, e.aviso, 14, HEX.hielo, { wordWrap: { width: 432 } }));
 
+    this.add2(boton(this,421,176,124,38,'Guía',()=>mostrarGuia(this),{size:16}));
     this.add2(boton(this,587,176,184,38,'Grimorio',()=>mostrarGrimorio(this,guardar),{size:16}));
     // Plantel: clic para alternar titular
-    this.add2(texto(this, 40, 172, `Titulares (${e.titulares.length}/5): clic para alternar`, 18, HEX.oro));
+    this.add2(texto(this, 40, 172, `Titulares · ${e.titulares.length}/5 · Pulsa para cambiar`, 18, HEX.oro));
     e.plantel.forEach((id, i) => {
       const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
@@ -206,7 +209,7 @@ export class ExamenScene extends Phaser.Scene {
 
     const completos = e.titulares.length === 5;
     const practica = practicaActiva(e);
-    const mesa = practica ? 'Mesa · ' + practica.nombre : e.apoyo ? 'Mesa · Con apoyo' : 'Mesa táctica';
+    const mesa = practica ? 'Mesa · ' + practica.nombre : 'Mesa táctica';
     this.add2(boton(this, 150, 654, 220, 48, mesa, () => mostrarTactica(this, guardar), { size: 16 }).setActivo(completos));
     this.add2(boton(this, 378, 654, 218, 48, 'Ensayo libre', () => mostrarEnsayo(this), { size: 16 }).setActivo(completos));
 
@@ -237,6 +240,9 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(texto(this, px + 76, y + 2, resumenHabilidades(id), 12, HEX.tenue, { wordWrap: { width: 400 } }));
     });
 
+    const aviso = e.apoyo ? 'Apoyo de ' + DATA.personajes[e.apoyo].nombre : 'Tu equipo no tiene apoyo activo';
+    const pie = completos ? aviso : 'Elige cinco titulares para empezar';
+    this.add2(texto(this,px+250,671,pie,15,completos ? HEX.tenue : HEX.oro).setOrigin(0.5));
     this.add2(boton(this, px + 140, 620, 230, 56, '¡A la prueba!', () => this.combatir(false), { fill: 0x3a3218, size: 22 }).setActivo(completos));
     this.add2(boton(this, px + 380, 620, 200, 56, 'Abandonar', () => this.confirmarAbandono(), { size: 16 }));
   }
@@ -318,6 +324,7 @@ export class ExamenScene extends Phaser.Scene {
     if (e.meritos?.[e.ronda-1]) this.add2(texto(this,640,138,'Reto superado · +1 crédito para Retos y lecciones',20,HEX.vida).setOrigin(0.5));
     this.add2(texto(this,640,435,'Fichar y copiar en el mismo examen permite elegir una práctica conjunta con un suplente en la mesa táctica.',15,HEX.hielo).setOrigin(0.5));
     const lleno = e.plantel.length >= MAX_PLANTEL;
+    const valor = n => Math.round(e.titulares.reduce((s,id) => s + mediaCon(id,(e.mods[id]?.nivel || 0)+n,e.mods[id]?.extra),0)/5);
     const opcionesGuardadas = e.ofertasRecompensa ??= {};
     const opciones = [
       ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = opcionesGuardadas.fichar ??= fichajes(e); }, !lleno],
@@ -332,6 +339,7 @@ export class ExamenScene extends Phaser.Scene {
       const b = boton(this, x, 300, 360, 220, '', () => { fn(); guardar(e); this.mostrar(); }, { fill: COL.panel2 });
       b.add(texto(this, 0, -70, t, 30, HEX.oro).setOrigin(0.5));
       b.add(texto(this, 0, -20, d, 16, HEX.tinta, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+      if (i === 1) b.add(texto(this,0,74,`Media ${valor(0)} → ${valor(1)} · Aplicar ahora`,15,HEX.vida).setOrigin(0.5));
       b.setActivo(ok);
       this.add2(b);
     });
