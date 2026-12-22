@@ -14,6 +14,8 @@ Propuesta inicial. Añadir un encuentro opcional de dos decisiones al visitar el
 
 ## E01 · Comparación de recompensas
 
+**En curso en equipo/examen.** La integración sigue pendiente de V01.
+
 Propuesta inicial. Antes de confirmar un fichaje o una copia en el Examen, mostrar qué cambiará en el equipo o qué técnica se sustituirá. Volver sin consumir la elección ni repetir el sorteo. Mantener pergaminos, niveles y cristales. Limitarse a ExamenScene.js, módulos propios de Examen y test/examen.test.js, además de los documentos del relevo.
 
 ## I01 · Integración
