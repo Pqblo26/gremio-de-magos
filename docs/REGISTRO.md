@@ -195,3 +195,55 @@ Filo obtuvo más victorias ante Qual y Guardia ante Macht. Los guías actúan tr
 Compilación con caché de 88 archivos y 51/51 pruebas Node, 26 de Viaje. En Chromium se comprobaron también cancelación sin gasto, persistencia al recargar, imposibilidad de repetir la compra, selección y retirada del aprendiz. El recorrido general de Actions usa victorias inyectadas y se contabiliza aparte.
 
 Pendiente de revisión humana por Pablo. Probar los guías antes de un atajo difícil y comprobar que perder cuesta un intento sin sumar los dos años extra. Comparar después el coste del relevo con formar un aprendiz antes de que se retire su mentor. No queda implementación pendiente de esta entrega. Pablo revisa Actions y la PR antes de habilitar E01 tras la integración. El siguiente responsable debe actualizar `equipo/examen` desde desarrollo por avance rápido si no hay divergencias.
+
+<a id="v01-historias"></a>
+## 2026-12-22 · V01 · Cierre jugable de Viaje al norte
+
+Amigo 1 · Codex · `equipo/viaje` · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) hacia `codex/desarrollo`. Base integrada `f8805b5`. Desde `2453c7a` se añadieron lógica y datos en `52bef29`, interfaz en `1c43451` y ajustes de dificultad y previsión en `243b9f0`.
+
+### Cómo jugar y retomar una partida
+
+- Abrir **Nueva historia** en el mapa. Cada era sortea uno de dos sucesos y dos voces del grupo. Se puede cerrar, responder antes de dejar la era o ignorarlo. Hay ocho historias en total. Las conversaciones se pueden consultar aunque los compañeros se hayan retirado.
+- Cada respuesta concede una reliquia sin gastar tiempo ni oro. Hay diez posibles entre todas las partidas, incluidas dos exclusivas. Las tres primeras se equipan automáticamente. En **Reliquias** se puede quitar una y equipar otra. Se aplican al grupo sin modificar las fichas originales.
+- Tras responder en las eras 2 y 4, desde la tercera parada, abrir **Desvío secreto**, investigar y desafiar a Revolte o Solitär. Solo se resuelve una vez por era. Consume la preparación del campamento y mantiene la ruta y el jefe obligatorio. Ganar cuesta un año y concede experiencia y la reliquia exclusiva, sin oro ni cristales. Perder o empatar cuesta un intento y tres años, uno con Guías. Puede terminar la partida.
+- En **Leer el desenlace** hay cinco finales de victoria por orden de prioridad. Vencer a ambos guardianes, ayudar al menos tres veces, acumular al menos tres retiradas o llegar en hasta 40 años o en más de 40. Las dos derrotas distinguen si hubo retiradas. La colección queda en modo lectura.
+- El guardado `gremio_viaje` admite los campos opcionales `historias[era]` (índice, voces, año, elección y resultado del desafío) y `equipadas`. Se reconstruyen los hallazgos desde las decisiones. Una partida antigua puede empezar en su era sin premios retroactivos. Mantener el orden de sucesos y los identificadores al editar el JSON.
+- Se conserva la formación de relevos a 70 de oro por nivel. Quedan fuera el hambre, la gestión de provisiones y la fabricación de equipo. Sin cambios en motores compartidos, recursos gráficos, música ni banners.
+
+### Equilibrio
+
+1.080 combates de referencia tras el ajuste con `resolverBatalla`. Tres grupos 2-2-1 de las [primeras expediciones](#v01-expediciones), nivel igual al número de era, 20 semillas por grupo y el mismo rival en cada comparación. Victorias de 60 por celda, sin campamento. Las columnas de respuestas usan las tres últimas reliquias disponibles de esa línea, sin las exclusivas.
+
+| Rival | Sin reliquias | Primeras respuestas | Segundas respuestas |
+| --- | ---: | ---: | ---: |
+| Bandidos | 59 | 59 | 58 |
+| Ejército de Aura | 49 | 52 | 48 |
+| Qual | 31 | 38 | 42 |
+| Macht | 16 | 22 | 17 |
+| Revolte | 27 | 33 | 37 |
+| Solitär | 24 | 23 | 27 |
+
+Sin reliquias se ganaban 58 y 51 duelos contra los guardianes en niveles 2 y 4. Se subieron a 5 y 6 para que el riesgo de perder un intento pese en la decisión. Los niveles obligatorios se mantienen. La mayor mejora observada fue contra Qual con las segundas respuestas. Las formaciones, la progresión y el equipo que elija una persona pueden cambiar estos resultados.
+
+### Pruebas
+
+Pasaron 59 pruebas de Node, 34 de Viaje, la compilación de producción y `git diff --check`. En Chromium se comprobó también cancelar, recargar, volver desde la vista previa y el máximo de tres reliquias con escenarios preparados aparte.
+
+Expediciones desde el título en perfiles nuevos sobre la compilación de producción, con botones de Phaser, **Turno automático** y **Continuar el viaje**. Se aceleraron las esperas visuales sin modificar el azar ni inyectar victorias. Se separan de las simulaciones y de las pruebas generales de integración.
+
+| Inicio | Versión | Años | Combates ganados/total | Guardianes vencidos | Desenlace |
+| --- | --- | ---: | ---: | ---: | --- |
+| Frieren | Inicial | 58 | 10/10 | 2 | Al otro lado del espejo |
+| Fern | Inicial | 58 | 10/12 | 0, omitidos | Una luz en cada casa |
+| Stark | Ajustada | 65 | 10/13 | 2 | Al otro lado del espejo |
+| Frieren | Ajustada | 57 | 12/13 | 1 | La mesa de los ausentes |
+
+Las cuatro llegaron a Aureole. En la última, Frieren perdió contra Revolte, conservó la ruta y venció a Solitär y Macht. Stark necesitó dos intentos contra Macht. Se observaron tres desenlaces en partidas completas y los siete se cubrieron en pruebas de lógica. Dos expediciones ajustadas con entrenamiento deliberado son insuficientes para estimar la dificultad para principiantes.
+
+### Archivos y relevo
+
+- `src/data/historiasViaje.json` contiene textos, umbrales, bonificaciones y rivales. `src/core/historiasViaje.js` resuelve decisiones, colección, desvíos y finales.
+- `src/core/vistaHistoriasViaje.js` y `src/scenes/ViajeScene.js` enlazan mapa, diálogo, combate y cierre. `src/core/campamentoViaje.js` y `src/core/puebloViaje.js` aplican efectos al combate y las previsiones.
+- `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md` recogen regresiones y relevo.
+
+Desarrollo solicitado de Viaje completo. Pendiente de revisión humana por Pablo. Probar una partida antigua, omitir la primera historia y comparar en la tercera era la previsión de Qual con y sin reliquias. En la cuarta, cancelar el desvío y comprobar que sigue disponible Macht. Si hace falta ajustar, empezar por los valores del JSON y repetir `node --test` y `npm run build`. Mantener la PR abierta. E01 espera a que Pablo integre V01 y confirme el relevo.
