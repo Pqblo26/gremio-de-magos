@@ -7,5 +7,28 @@
     { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 2 },
     { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 2 }
   ],
+  "retos": [
+    [
+      { "id": "fragil", "nombre": "Cristal fino", "texto": "Tu sello empieza con un 15 % menos de vida.", "propio": { "sello": 0.85 } },
+      { "id": "bruma", "nombre": "Bruma densa", "texto": "Tus técnicas cuestan un 12 % más de maná.", "propio": { "coste": 1.12 } }
+    ],
+    [
+      { "id": "eco", "nombre": "Eco arcano", "texto": "Las técnicas rivales cuestan un 15 % menos de maná.", "rival": { "coste": 0.85 } },
+      { "id": "muralla", "nombre": "Muralla", "texto": "El sello rival empieza con un 25 % más de vida.", "rival": { "sello": 1.25 } }
+    ],
+    [
+      { "id": "caza", "nombre": "A la carrera", "texto": "Cada rival gana 7 puntos de velocidad.", "extra": { "velocidad": 7 } },
+      { "id": "hierro", "nombre": "Piel de hierro", "texto": "Cada rival gana 5 puntos de defensa.", "extra": { "defensa": 5 } }
+    ],
+    [
+      { "id": "asedio", "nombre": "Asedio", "texto": "Tu sello pierde un 15 % de vida inicial y el del rival gana un 15 %.", "propio": { "sello": 0.85 }, "rival": { "sello": 1.15 } },
+      { "id": "pulso", "nombre": "Pulso mágico", "texto": "Tus técnicas cuestan un 10 % más de maná y las rivales un 10 % menos.", "propio": { "coste": 1.1 }, "rival": { "coste": 0.9 } }
+    ]
+  ],
+  "lecciones": [
+    { "id": "impacto", "nombre": "Impacto", "texto": "+4 de poder", "extra": { "poder": 4 } },
+    { "id": "guardia", "nombre": "Guardia", "texto": "+15 de vida base y +2 de defensa", "extra": { "vida": 15, "defensa": 2 } },
+    { "id": "ritmo", "nombre": "Ritmo", "texto": "+12 de maná y +6 de velocidad", "extra": { "mana": 12, "velocidad": 6 } }
+  ],
   "gremiosRivales": ["Hermandad del Roble", "Círculo de Ceniza", "Torre de Cristal", "Orden del Lirio", "Gremio del Búho Blanco", "Compañía del Paso Norte", "Los Faroles de Äußerst", "Círculo de la Escarcha"]
 }

@@ -9,6 +9,7 @@ const premios = await vite.ssrLoadModule('/src/core/recompensasExamen.js');
 const tactica = await vite.ssrLoadModule('/src/core/tacticaExamen.js');
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
+const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
 function partida() {
   const titulares = ['fern_inicio', 'stark', 'eisen', 'land', 'sein'];
   return {
@@ -108,4 +109,50 @@ test('El ensayo vuelve a la preparación incluso tras recargar, sin consumir nad
     assert.deepEqual(e, { ...antes, fase: 'hub', aviso: e.aviso });
     assert.ok(!tactica.resolverEnsayo(e,resultado));
   }
+});
+
+test('Los ocho retos se aplican sin acumular efectos ni modificar el rival', () => {
+  for (const [ronda, pareja] of DATA.examen.retos.entries()) {
+    for (const r of pareja) {
+      const e = { ...partida(), ronda, fase:'hub', pergamino:'barrera', ultimoRival:{ titulares:['aura'], mods:{aura:{nivel:2}} } };
+      assert.ok(meritos.elegirReto(e,r.id));
+      const antes = structuredClone(e);
+      const cfg = meritos.prepararPrueba(e);
+      assert.deepEqual(meritos.prepararPrueba(e),cfg);
+      assert.deepEqual(e,antes);
+      assert.equal(cfg.bonus.sello,1.25*(r.propio?.sello || 1));
+      assert.equal(cfg.rival.mods.aura.nivel,2);
+      assert.deepEqual(cfg.rival.mods.aura.extra,r.extra);
+      assert.deepEqual(cfg.rival.bonus,r.rival || {});
+      assert.ok(meritos.elegirReto(e,null));
+      assert.equal(meritos.prepararPrueba(e).rival,e.ultimoRival);
+    }
+  }
+});
+
+test('El reto concede un único crédito tras vencer y la lección se suma a Temple sin gastarlo', () => {
+  const e = { ...partida(), ronda:0, fase:'hub', usados:[], pergamino:'temple' };
+  assert.ok(!meritos.elegirReto(e,'asedio'));
+  assert.ok(meritos.elegirReto(e,'fragil'));
+  e.fase='combate';
+  e.ensayo=true;
+  meritos.cerrarReto(e,'L');
+  delete e.ensayo;
+  for (const r of ['empate','R']) meritos.cerrarReto(e,r);
+  assert.equal(meritos.creditos(e),0);
+  meritos.cerrarReto(e,'L');
+  meritos.cerrarReto(e,'L');
+  assert.equal(meritos.creditos(e),1);
+  e.fase='hub';
+  e.ronda++;
+  assert.ok(!meritos.estudiar(e,'aura','impacto'));
+  assert.ok(meritos.estudiar(e,'stark','impacto'));
+  assert.equal(e.mods.stark.nivel,2);
+  assert.equal(e.mods.stark.extra.poder,4);
+  assert.equal(meritos.prepararPrueba(e).mods.stark.extra.poder,9);
+  assert.equal(meritos.creditos(e),0);
+  assert.ok(!meritos.estudiar(e,'land','ritmo'));
+  e.meritos[1]='eco';
+  assert.ok(!meritos.estudiar(e,'stark','guardia'));
+  assert.ok(meritos.estudiar(e,'land','ritmo'));
 });

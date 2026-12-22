@@ -6,7 +6,9 @@ import { resolverEnsayo } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
-import { pergamino, efectosExamen, consumir } from '../core/pergaminos.js';
+import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
+import { prepararPrueba, cerrarReto, creditos, retoActual } from '../core/meritosExamen.js';
+import { pergamino, consumir } from '../core/pergaminos.js';
 import { mostrarPergaminos } from '../core/estuche.js';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
@@ -147,7 +149,7 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(texto(this, x, y, 'Tu grupo', 20, HEX.oro));
     this.e.plantel.forEach((id, i) => {
       const col = i % 4, fila = Math.floor(i / 4);
-      this.add2(tarjeta(this, x + 145 + col * 300, y + 76 + fila * 92, 290, 84, id, { escala: 3, nivel: this.e.mods[id]?.nivel }));
+      this.add2(tarjeta(this, x + 145 + col * 300, y + 76 + fila * 92, 290, 84, id, { escala: 3, extra: this.e.mods[id]?.extra, nivel: this.e.mods[id]?.nivel }));
     });
   }
 
@@ -204,7 +206,7 @@ export class ExamenScene extends Phaser.Scene {
       const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
       this.add2(tarjeta(this, 40 + 160 + col * 340, 250 + fila * 106, 320, 96, id, {
-        escala: 4, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel,
+        escala: 4, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel,
         onClick: () => {
           if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
           guardar(e); this.mostrar();
@@ -215,6 +217,11 @@ export class ExamenScene extends Phaser.Scene {
     const completos = e.titulares.length === 5;
     this.add2(boton(this, 150, 654, 220, 48, 'Mesa táctica', () => mostrarTactica(this, guardar), { size: 16 }).setActivo(completos));
     this.add2(boton(this, 378, 654, 218, 48, 'Ensayo libre', () => mostrarEnsayo(this), { size: 16 }).setActivo(completos));
+
+    const reto = retoActual(e);
+    const etiquetaReto = reto ? reto.nombre : 'Retos y lecciones';
+    this.add2(boton(this,601,654,210,48,`${etiquetaReto} · ${creditos(e)}`,()=>mostrarMeritos(this,guardar),
+      {size:15,fill:reto || creditos(e) ? 0x315544 : COL.panel2}));
 
     // Panel derecho: formación y rival
     const px = 740;
@@ -227,7 +234,7 @@ export class ExamenScene extends Phaser.Scene {
     });
     const r = e.ultimoRival;
     const medR = Math.round(r.titulares.reduce((s, id) => s + mediaCon(id, r.mods[id]?.nivel), 0) / 5);
-    const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, e.mods[id]?.nivel), 0) / Math.max(1, e.titulares.length));
+    const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra), 0) / Math.max(1, e.titulares.length));
     this.add2(texto(this, px + 20, 244, `Rival: ${r.nombre}`, 20, '#ff9c9c'));
     this.add2(texto(this, px + 20, 272, `Media rival ${medR} · tu media ${medL} · formación ${r.formacion}`, 15, HEX.tenue));
     r.titulares.forEach((id, i) => {
@@ -252,13 +259,14 @@ export class ExamenScene extends Phaser.Scene {
     const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
     this.scene.start('Battle', {
       modo: 'examen', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: e.formacion,
-      banquillo, ...efectosExamen(e), rival: e.ultimoRival, escenario: ['bosque', 'mazmorra', 'plaza', 'torre', 'santuario'][e.ronda] || 'bosque',
+      banquillo, ...prepararPrueba(e), escenario: ['bosque', 'mazmorra', 'plaza', 'torre', 'santuario'][e.ronda] || 'bosque',
     });
   }
 
   procesarResultado(res) {
     const e = this.e;
     if (resolverEnsayo(e, res)) { guardar(e); return; }
+    cerrarReto(e, res);
     consumir(e, res);
     if (res === 'L') {
       e.ronda++;
@@ -297,6 +305,7 @@ export class ExamenScene extends Phaser.Scene {
   pantallaRecompensa() {
     const e = this.e;
     this.cabecera('¡Prueba superada!', 'Puedes mirar los fichajes y hechizos antes de elegir. Las opciones se mantienen hasta la próxima prueba.');
+    if (e.meritos?.[e.ronda-1]) this.add2(texto(this,640,138,'Reto superado · +1 crédito para Retos y lecciones',20,HEX.vida).setOrigin(0.5));
     const lleno = e.plantel.length >= MAX_PLANTEL;
     const opcionesGuardadas = e.ofertasRecompensa ??= {};
     const opciones = [
@@ -367,7 +376,7 @@ export class ExamenScene extends Phaser.Scene {
     });
     e.titulares.forEach((id, j) => {
       const c = DATA.personajes[id];
-      this.add2(texto(this, 88, 450 + j * 38, `${c.nombre} · ${ROL[c.rol]} · ${mediaCon(id, e.mods[id]?.nivel)}`, 16).setOrigin(0, 0.5));
+      this.add2(texto(this, 88, 450 + j * 38, `${c.nombre} · ${ROL[c.rol]} · ${mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra)}`, 16).setOrigin(0, 0.5));
     });
     this.add2(boton(this, 640, 675, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
   }
@@ -402,7 +411,7 @@ export class ExamenScene extends Phaser.Scene {
       const habs = tecnicas(e, id);
       cambio ??= compararCopia(e, id, 0);
       this.add2(tarjeta(this, x + 135, y, 270, 90, id, {
-        escala: 3, nivel: e.mods[id]?.nivel, marcada: cambio?.id === id,
+        escala: 3, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel, marcada: cambio?.id === id,
       }));
       if (habs.includes(e.hechizo)) {
         this.add2(texto(this, x + 298, y, 'Ya conoce esta técnica', 16, HEX.tenue).setOrigin(0, 0.5));
@@ -449,7 +458,7 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5${e.cristales ? ` · +${e.cristales} cristales de maná para los banners` : ''}`, 24).setOrigin(0.5));
     e.plantel.forEach((id, i) => {
       const col = i % 4, fila = Math.floor(i / 4);
-      this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, nivel: e.mods[id]?.nivel }));
+      this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel }));
     });
     const usados = (e.usados || []).map(id => DATA.pergaminos.find(p => p.id === id)?.nombre);
     const resumen = usados.length ? 'Pergaminos utilizados · ' + usados.join(' · ') : e.ganado ? 'Distinción · Aprobado sin pergaminos' : 'Sin pergaminos utilizados';

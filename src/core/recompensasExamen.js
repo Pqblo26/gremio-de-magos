@@ -14,7 +14,7 @@ export function conservarOfertas(e) {
 
 // Misma media redondeada que en la preparación. El relevo es hipotético.
 export function compararFichaje(e, id, mediaCon) {
-  const medias = e.titulares.map(t => mediaCon(t, e.mods[t]?.nivel));
+  const medias = e.titulares.map(t => mediaCon(t, e.mods[t]?.nivel, e.mods[t]?.extra));
   const suma = medias.reduce((a, b) => a + b, 0);
   const nueva = mediaCon(id);
   return {
