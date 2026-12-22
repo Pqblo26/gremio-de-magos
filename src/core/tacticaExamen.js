@@ -24,10 +24,22 @@ export function apoyoDe(id) {
   return DATA.examen.apoyos[DATA.personajes[id]?.rol];
 }
 
-export function aplicarEquipo(e, ids, formacion, apoyo = null) {
+export function puedenPracticar(e, apoyo = e.apoyo, ids = e.titulares) {
+  return !!apoyo && e.plantel.includes(apoyo) && !ids.includes(apoyo) &&
+    e.plantel.some(id => e.mods[id]?.habilidades);
+}
+
+export function practicaActiva(e) {
+  if (puedenPracticar(e)) return DATA.examen.practicas.find(p => p.id === e.practica);
+}
+
+export function aplicarEquipo(e, ids, formacion, apoyo = null, practica = null) {
   if (e.fase !== 'hub' || !Object.hasOwn(DATA.formaciones, formacion)) return false;
   if (ids.length !== 5 || new Set(ids).size !== 5 || !ids.every(id => e.plantel.includes(id))) return false;
   if (apoyo && (!e.plantel.includes(apoyo) || ids.includes(apoyo))) return false;
+  if (practica && (!puedenPracticar(e,apoyo,ids) || !DATA.examen.practicas.some(p=>p.id===practica))) return false;
+  if (practica) e.practica = practica;
+  else delete e.practica;
   if (apoyo) e.apoyo = apoyo;
   else delete e.apoyo;
   e.titulares = [...ids];

@@ -329,3 +329,23 @@ test('Los diplomas conservan el récord antiguo y no se duplican al volver del d
   assert.deepEqual(expediente(completo,{...partida(),ronda:0}),completo);
   assert.equal(new Set(diplomas.map(d=>d.id)).size,12);
 });
+
+test('La práctica conjunta requiere un suplente de apoyo y haber copiado una técnica', () => {
+  const e = { ...partida(), fase:'hub', ronda:3, pergamino:'temple', usados:[] };
+  e.plantel.push('aura');
+  assert.ok(!tactica.aplicarEquipo(e,e.titulares,'2-2-1','aura','defensa'));
+  e.mods.stark.habilidades = ['tajo','defensa','provocar'];
+  assert.ok(!tactica.aplicarEquipo(e,e.titulares,'2-2-1',null,'asalto'));
+  assert.ok(!tactica.aplicarEquipo(e,e.titulares,'2-2-1','aura','inventada'));
+  assert.ok(tactica.aplicarEquipo(e,e.titulares,'2-2-1','aura','defensa'));
+  const copia = structuredClone(e);
+  const defensa = meritos.prepararPrueba(e);
+  assert.deepEqual(defensa.mods.stark.extra,{poder:7,defensa:10,vida:12});
+  assert.deepEqual(defensa.mods.aura.extra,{poder:5,defensa:5});
+  assert.deepEqual(e,copia);
+  assert.ok(tactica.aplicarEquipo(e,e.titulares,'2-2-1','aura','asalto'));
+  assert.deepEqual(meritos.prepararPrueba(e).mods.stark.extra,{poder:11,defensa:5,velocidad:5});
+  assert.ok(tactica.aplicarEquipo(e,e.titulares,'2-2-1'));
+  assert.deepEqual(meritos.prepararPrueba(e).mods.stark.extra,{poder:5,defensa:5});
+  assert.equal(e.practica,undefined);
+});

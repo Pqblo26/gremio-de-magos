@@ -2,7 +2,7 @@
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, reserva, compararCopia, copiar } from '../core/recompensasExamen.js';
-import { resolverEnsayo } from '../core/tacticaExamen.js';
+import { resolverEnsayo, practicaActiva } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
 import { registrarIntento, honorDe, cerrarHonor, prepararHonor } from '../core/honorExamen.js';
 import { mostrarHonor, mostrarActa } from '../core/vistaHonorExamen.js';
@@ -245,7 +245,7 @@ export class ExamenScene extends Phaser.Scene {
           if (pos >= 0) e.titulares.splice(pos, 1);
           else if (e.titulares.length < 5) {
             e.titulares.push(id);
-            if (e.apoyo === id) delete e.apoyo;
+            if (e.apoyo === id) { delete e.apoyo; delete e.practica; }
           }
           guardar(e); this.mostrar();
         },
@@ -253,7 +253,8 @@ export class ExamenScene extends Phaser.Scene {
     });
 
     const completos = e.titulares.length === 5;
-    const mesa = e.apoyo ? 'Apoyo · ' + DATA.personajes[e.apoyo].nombre : 'Mesa táctica';
+    const practica = practicaActiva(e);
+    const mesa = practica ? 'Mesa · ' + practica.nombre : e.apoyo ? 'Mesa · Con apoyo' : 'Mesa táctica';
     this.add2(boton(this, 150, 654, 220, 48, mesa, () => mostrarTactica(this, guardar), { size: 16 }).setActivo(completos));
     this.add2(boton(this, 378, 654, 218, 48, 'Ensayo libre', () => mostrarEnsayo(this), { size: 16 }).setActivo(completos));
 
@@ -271,11 +272,11 @@ export class ExamenScene extends Phaser.Scene {
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    const r = prepararPrueba(e).rival;
+    const { rival:r, mods } = prepararPrueba(e);
     const medR = Math.round(r.titulares.reduce((s, id) => s + mediaCon(id, r.mods[id]?.nivel, r.mods[id]?.extra), 0) / 5);
-    const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra), 0) / Math.max(1, e.titulares.length));
+    const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, mods[id]?.nivel, mods[id]?.extra), 0) / Math.max(1, e.titulares.length));
     this.add2(texto(this, px + 20, 244, `Rival: ${r.nombre}`, 20, '#ff9c9c'));
-    this.add2(texto(this, px + 20, 272, `Media rival ${medR} · tu media ${medL} · formación ${r.formacion}`, 15, HEX.tenue));
+    this.add2(texto(this, px + 20, 272, `Medias con mejoras · rival ${medR} (${r.formacion}) · grupo ${medL}`, 15, HEX.tenue));
     r.titulares.forEach((id, i) => {
       const y = 316 + i * 52;
       const c = DATA.personajes[id];
@@ -355,6 +356,7 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     this.cabecera('¡Prueba superada!', 'Puedes mirar los fichajes y hechizos antes de elegir. Las opciones se mantienen hasta la próxima prueba.');
     if (e.meritos?.[e.ronda-1]) this.add2(texto(this,640,138,'Reto superado · +1 crédito para Retos y lecciones',20,HEX.vida).setOrigin(0.5));
+    this.add2(texto(this,640,435,'Fichar y copiar en el mismo examen permite elegir una práctica conjunta con un suplente en la mesa táctica.',15,HEX.hielo).setOrigin(0.5));
     const lleno = e.plantel.length >= MAX_PLANTEL;
     const opcionesGuardadas = e.ofertasRecompensa ??= {};
     const opciones = [

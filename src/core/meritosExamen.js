@@ -1,5 +1,5 @@
 import { DATA } from './data.js';
-import { apoyoDe } from './tacticaExamen.js';
+import { apoyoDe, practicaActiva } from './tacticaExamen.js';
 import { efectosExamen } from './pergaminos.js';
 
 export const retos = e => DATA.examen.retos[e.ronda] || [];
@@ -49,9 +49,13 @@ export function prepararPrueba(e) {
   if (e.apoyo && e.plantel.includes(e.apoyo) && !e.titulares.includes(e.apoyo)) {
     const apoyo = apoyoDe(e.apoyo);
     efectos.bonus = combinar(efectos.bonus, apoyo.bonus);
-    if (apoyo.extra) {
+    const practica = practicaActiva(e);
+    if (apoyo.extra || practica) {
       efectos.mods = { ...efectos.mods };
-      for (const id of e.titulares) efectos.mods[id] = sumarExtra(efectos.mods[id], apoyo.extra);
+      for (const id of e.titulares) {
+        if (apoyo.extra) efectos.mods[id] = sumarExtra(efectos.mods[id], apoyo.extra);
+        if (practica) efectos.mods[id] = sumarExtra(efectos.mods[id], practica.extra);
+      }
     }
   }
   const reto = retoActual(e);

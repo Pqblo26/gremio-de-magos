@@ -25,6 +25,10 @@
       { "id": "pulso", "nombre": "Pulso mágico", "texto": "Tus técnicas cuestan un 10 % más de maná y las rivales un 10 % menos.", "propio": { "coste": 1.1 }, "rival": { "coste": 0.9 } }
     ]
   ],
+  "practicas": [
+    { "id": "defensa", "nombre": "Cobertura", "texto": "Los cinco titulares ganan 12 de vida base y 5 de defensa.", "extra": { "vida": 12, "defensa": 5 } },
+    { "id": "asalto", "nombre": "Ofensiva", "texto": "Los cinco titulares ganan 4 de poder y 5 de velocidad.", "extra": { "poder": 4, "velocidad": 5 } }
+  ],
   "apoyos": {
     "vanguardia": { "nombre": "Fortificación", "texto": "+12 % de vida del sello", "bonus": { "sello": 1.12 } },
     "media": { "nombre": "Concentración", "texto": "+2 de poder a los titulares", "extra": { "poder": 2 } },

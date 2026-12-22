@@ -1,5 +1,5 @@
 import { DATA } from './data.js';
-import { analizarEquipo, aplicarEquipo, apoyoDe } from './tacticaExamen.js';
+import { analizarEquipo, aplicarEquipo, apoyoDe, puedenPracticar } from './tacticaExamen.js';
 import { texto, boton, panel, HEX, COL } from './ui.js';
 import { ROL, mediaCon, resumenHabilidades } from './tarjeta.js';
 import { texturaDe, escalar } from './sprites.js';
@@ -9,7 +9,7 @@ const nombre = id => DATA.personajes[id].nombre;
 // El borrador se descarta al volver o salir de la escena.
 export function mostrarTactica(s, guardar) {
   const e = s.e;
-  let ids = [...e.titulares], formacion = e.formacion, sale = null, apoyo = e.apoyo;
+  let ids = [...e.titulares], formacion = e.formacion, sale = null, apoyo = e.apoyo, practica = e.practica;
   const pintar = () => {
     s.limpiar();
     s.cabecera('Mesa táctica', 'Pulsa un suplente para activar o quitar su apoyo. Para un relevo, elige primero al titular. Confirma con «Aplicar plan».');
@@ -59,10 +59,14 @@ export function mostrarTactica(s, guardar) {
       s.add2(b);
     });
     s.add2(texto(s,40,590,'Fuera de rol pierdes vida, poder, defensa y velocidad. Cada vínculo aporta un 6 % de vida, poder y defensa a la pareja.',16,HEX.tenue));
-    if (apoyo) s.add2(texto(s,870,647,'Apoyo · ' + nombre(apoyo),17,HEX.vida));
+    if (!puedenPracticar(e,apoyo,ids)) practica = null;
+    const plan = DATA.examen.practicas.find(p => p.id === practica);
+    s.add2(boton(s,1040,660,390,50,plan ? 'Práctica · ' + plan.nombre : 'Práctica conjunta',()=>{
+      elegirPractica(s,puedenPracticar(e,apoyo,ids),practica,id=>{ practica=id; pintar(); });
+    },{size:17,fill:plan ? 0x315544 : COL.panel2}));
     s.add2(boton(s,170,660,260,50,'Volver',()=>s.mostrar()));
     s.add2(boton(s,640,660,350,50,'Aplicar plan',()=>{
-      if (aplicarEquipo(e,ids,formacion,apoyo)) { guardar(e); s.mostrar(); }
+      if (aplicarEquipo(e,ids,formacion,apoyo,practica)) { guardar(e); s.mostrar(); }
     },{fill:0x315544}));
   };
   pintar();
@@ -77,4 +81,20 @@ export function mostrarEnsayo(s) {
   s.add2(boton(s,444,411,340,66,'Practicar al mando',()=>s.combatir(false,true)));
   s.add2(boton(s,836,411,340,66,'Ver a la IA jugar',()=>s.combatir(true,true)));
   s.add2(boton(s,640,620,250,48,'Volver',()=>s.mostrar()));
+}
+
+function elegirPractica(s, disponible, actual, volver) {
+  s.limpiar();
+  s.cabecera('Práctica conjunta', 'Ficha a un aspirante, copia una técnica y activa el apoyo de un suplente. Puedes cambiar de práctica en cada prueba.');
+  s.add2(texto(s,640,153,disponible ? 'Elige una práctica para el equipo' : 'Necesitas una copia y un apoyo activo',23,disponible ? HEX.vida : HEX.oro).setOrigin(0.5));
+  DATA.examen.practicas.forEach((p,i)=>{
+    const b = boton(s,380+520*i,320,480,196,'',()=>volver(p.id));
+    if (p.id === actual) b.setBorde(COL.oro);
+    b.add(texto(s,0,-50,p.nombre,24,HEX.oro).setOrigin(0.5));
+    b.add(texto(s,0,20,p.texto,18,HEX.tinta,{align:'center',wordWrap:{width:396}}).setOrigin(0.5));
+    s.add2(b.setActivo(disponible));
+  });
+  s.add2(texto(s,640,480,'Confirma con «Aplicar plan» en la mesa. El efecto se pierde si retiras el apoyo y no se aplica al duelo de honor.',17,HEX.tenue).setOrigin(0.5));
+  s.add2(boton(s,450,600,310,52,'Volver',()=>volver(actual)));
+  s.add2(boton(s,830,600,310,52,'Quitar práctica',()=>volver(null)).setActivo(!!actual));
 }
