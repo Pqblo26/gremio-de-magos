@@ -5,7 +5,7 @@ import { tarjeta } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
-import { desafio, equipoPorRol, configurar, marca, semanaActual } from '../core/semanal.js';
+import { desafio, equipoPorRol, configurar, extraEcos, iniciarSemanal, recuperarEquipo, marca, semanaActual } from '../core/semanal.js';
 
 export class SemanalScene extends Phaser.Scene {
   constructor() { super('Semanal'); }
@@ -18,7 +18,9 @@ export class SemanalScene extends Phaser.Scene {
     const d = this.d = desafio();
     const m = this.marca = marca(d.semana);
     this.formacion = Object.hasOwn(DATA.formaciones,m.formacion) ? m.formacion : d.formacion;
-    this.equipo = m.equipo?.length === 5 && m.equipo.every(id => d.oferta.includes(id)) ? [...m.equipo] : [...d.titulares];
+    this.equipo = recuperarEquipo(d,m);
+    this.aviso = d.oferta.length < 5 ? 'No hay cinco préstamos disponibles.' : '';
+    this.jugando = false;
     this.mostrar();
   }
 
@@ -35,7 +37,8 @@ export class SemanalScene extends Phaser.Scene {
     add(panel(this,44,86,1192,109,COL.panel,COL.borde,1,0));
     t(66,98,d.regla.nombre,22,HEX.oro);
     t(66,132,d.regla.descripcion,16);
-    t(66,157,'La regla se aplica a ambos equipos.',15,HEX.tenue);
+    const {poder,vida} = DATA.semanal.refuerzo;
+    t(66,157,`Regla común. Los ecos suman +${poder} de poder y +${vida} de vida.`,15,HEX.tenue);
     t(636,102,'Primera victoria  ·  ' + (m.ganado ? 'Cobrada' : '+' + DATA.semanal.primera + ' cristales'),17,m.ganado ? HEX.vida : HEX.oro);
     t(636,131,d.regla.reto + (m.reto ? '   ·   Conseguido' : '   +' + DATA.semanal.extra + ' cristales'),16,m.reto ? HEX.vida : HEX.tinta);
     t(636,158,'Intentos   ' + (m.intentos || 0) + '     ·     Mejor victoria   ' + (m.rondas ? m.rondas + ' rondas' : '—'),15,HEX.hielo);
@@ -56,7 +59,7 @@ export class SemanalScene extends Phaser.Scene {
     });
     t(907,211,'Los ecos   ·   ' + d.formacion,22,HEX.oro);
     d.titulares.forEach((id,i) => add(tarjeta(this,1068,280+i*63,332,60,id,{
-      escala:2.2,compacta:true,extra:d.regla.extra,onClick:() => abrirFicha(this,id,{mods:{extra:d.regla.extra}}),
+      escala:2.2,compacta:true,extra:extraEcos(d),onClick:() => abrirFicha(this,id,{mods:{extra:extraEcos(d)}}),
     })));
     Object.keys(DATA.formaciones).forEach((f,i) => b(120 + i*154,592,146,f,() => {
       this.formacion = f; this.mostrar();
@@ -75,7 +78,11 @@ export class SemanalScene extends Phaser.Scene {
     t(48,663,'Reintentos ilimitados. Las cartas prestadas y la regla solo se usan en este desafío.',15,HEX.tenue);
     b(1068,617,326,'Jugar desafío',() => {
       if (semanaActual() !== d.semana) { this.scene.restart(); return; }
-      this.scene.start('TurnBattle',configurar(d,this.equipo,this.formacion));
+      if (this.jugando) return;
+      const cfg = configurar(d,this.equipo,this.formacion);
+      if (!cfg) return;
+      this.jugando = true;
+      this.scene.start('TurnBattle',iniciarSemanal(cfg));
     },true).setActivo(this.equipo.length === 5);
   }
 }

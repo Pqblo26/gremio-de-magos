@@ -1,5 +1,17 @@
 # Registro de desarrollo
 
+## Torre y Semanal · referencia previa desde e38b8cc
+
+`node pruebas/torre-semanal.js 26012 150 312` tarda unos 7 s. Cada perfil juega 450 ascensos equilibrados entre grupos y 312 semanas desde la 2900, con cuatro combates independientes por semana. El motor de turnos controla los dos bandos. La meta es completar la primera vuelta de guardianes. El piso alcanzado incluye el de la derrota y se limita a 15. Los porcentajes de paso se calculan sobre todos los ascensos.
+
+| Perfil | Piso | Supera 5 | Supera 10 | Supera 15 | Gana el Semanal |
+|---|---:|---:|---:|---:|---:|
+| Descuidado | 8,51 | 77,8 % | 27,3 % | 11,8 % | 38,9 % |
+| Normal | 11,19 | 83,8 % | 58,2 % | 43,1 % | 50,5 % |
+| Experto | 12,79 | 91,8 % | 76,0 % | 68,9 % | 78,9 % |
+
+El descuidado elige al azar. El normal prioriza supervivencia y acepta la alineación semanal propuesta. El experto compara rivales, busca potencia y combina roles y vínculos. La tasa experta del piso 15 varía mucho entre Guardia (89,3 %), Archivo (93,3 %) y Jardín (24,0 %).
+
 <a id="e01"></a>
 ## 22 de diciembre de 2026 · E01 en revisión · Examen de magos
 

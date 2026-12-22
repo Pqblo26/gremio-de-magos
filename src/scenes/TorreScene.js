@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { CLAVE_TORRE, configurarTorre, esJefe, recoger, resultadoTorre, torreNueva } from '../core/torre.js';
+import { CLAVE_TORRE, configurarTorre, esJefe, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
 import { boton, COL, HEX, panel, texto } from '../core/ui.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { texturaSala } from '../core/dibujoArena.js';
 import { icono } from '../core/iconos.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
-import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
+import { recogerPendiente } from '../core/pendiente.js';
 
 const T = DATA.torre;
 export class TorreScene extends Phaser.Scene {
@@ -18,16 +18,13 @@ export class TorreScene extends Phaser.Scene {
     musica('torre');
     this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
     this.capa = this.add.container(0,0);
-    this.partida ??= {};
-    try { this.partida = JSON.parse(localStorage.getItem(CLAVE_TORRE)) || {}; } catch { /* En memoria */ }
-    const e = this.partida.actual;
-    if (e?.fase === 'combate') {
-      // Cerrar el juego dos veces en el mismo combate cuenta como derrota.
-      const res = data?.resultado || (combateAbandonado(e) ? 'R' : null);
-      if (res) { delete e.cortes; resultadoTorre(e,res,data?.rondas); }
-      else e.fase = 'puertas';
-      const pisos = e.piso - (e.fase === 'botin' ? 0 : 1);
-      if (pisos > (this.partida.record || 0)) this.partida.record = pisos;
+    try {
+      const texto = localStorage.getItem(CLAVE_TORRE);
+      this.partida = texto ? JSON.parse(texto) : {};
+    } catch { this.partida ??= {}; }
+    if (!this.partida || typeof this.partida!=='object' || Array.isArray(this.partida)) this.partida={};
+    if (this.partida.actual) {
+      reanudarTorre(this.partida,data);
       this.guardar();
     }
     this.mostrar();
@@ -70,13 +67,13 @@ export class TorreScene extends Phaser.Scene {
 
   inicio(e) {
     this.t(640,119,e ? 'Fin del ascenso   ·   ' + (e.piso-1) + ' plantas superadas en ' + e.rondas + ' rondas' : 'Elige una expedición',26,HEX.oro);
-    this.t(640,172,'Dos rutas por planta. Cada cinco pisos te espera un guardián. Una derrota o un empate gasta un intento.',18);
+    this.t(640,172,'Guardián cada cinco plantas. Perder, empatar o cerrar en combate gasta un intento.',18);
     T.grupos.forEach((g,i) => {
       const x = 236+i*404;
       this.add2(panel(this,x,390,386,356));
       this.t(x,252,g.nombre,22,HEX.oro);
       this.t(x,288,g.formacion,16,HEX.hielo);
-      this.grupo(g.cartas,x,351,72);
+      this.grupo(g.cartas,x,351,72,Object.fromEntries(g.cartas.map(id=>[id,{nivel:g.nivel,extra:g.extra}])));
       this.t(x,451,g.estilo,16,HEX.tinta,330);
       this.b(x,514,290,'Subir con ' + g.nombre,() => {
         this.partida.actual = torreNueva(i); this.guardar(); this.mostrar();

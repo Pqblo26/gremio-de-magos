@@ -34,6 +34,20 @@ export async function probarPartidas() {
     r.emit('pointerdown', { rightButtonDown: () => false });
   }
   comprobar(!window.__gremio.textures.getTextureKeys().some(k => k.startsWith('ilu_')), 'La portada precarga ilustraciones');
+  comprobar(!localStorage.getItem('gremio_historia'),'Se esperaba un estreno sin gremio');
+  const prestados = await ir('Title','Semanal');
+  comprobar(prestados.equipo.length===5 && prestados.d.oferta.length===9,'Préstamos sin Historia');
+  const ascenso = await ir('Semanal','Torre');
+  pulsar(ascenso,'Subir con Guardia del alba');
+  const vidas = ascenso.partida.actual.intentos;
+  pulsar(ascenso,'Subir planta');
+  await esperar(()=>escena('TurnBattle'),'Torre sin Historia');
+  await ir('TurnBattle','Title');
+  await ir('Title','Torre');
+  comprobar(ascenso.partida.actual.intentos===vidas-1,'Abandono de Torre sin registrar');
+  pulsar(ascenso,'Retirarse');
+  pulsar(ascenso,'Terminar ascenso');
+  await ir('Torre','Title');
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');

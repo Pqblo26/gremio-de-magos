@@ -56,5 +56,9 @@
       "reto": "Vence en 8 rondas o menos.",
       "condicion": "rapido"
     }
-  ]
+  ],
+  "refuerzo": {
+    "poder": 1,
+    "vida": 8
+  }
 }
