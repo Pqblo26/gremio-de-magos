@@ -24,7 +24,7 @@ export function abrirOpcionesSonido(scene) {
       const v = valor(), px = X + (LARGO * v) / 100;
       g.clear();
       barraMarco(g, X, y - 7, LARGO, 14, v / 100, COL.mana);
-      g.fillStyle(0x24130c, 1).fillRect(px - 10, y - 18, 20, 36).fillStyle(0xf2cf7a, 1).fillRect(px - 8, y - 16, 16, 32).fillStyle(0xb9822e, 1).fillRect(px - 8, y + 10, 16, 6).fillRect(px - 2, y - 8, 4, 16);
+      g.fillStyle(0x2a2042, 1).fillRect(px - 10, y - 18, 20, 36).fillStyle(0xffc93c, 1).fillRect(px - 8, y - 16, 16, 32).fillStyle(0xb9822e, 1).fillRect(px - 8, y + 10, 16, 6).fillRect(px - 2, y - 8, 4, 16);
       caja.clear();
       marco(caja, 862, y - 24, 92, 48, escrito === null ? COL.panel2 : 0xffffff, escrito === null ? COL.borde : COL.oro);
       num.setText(escrito === null ? String(v) : `${escrito}|`).reentintar();

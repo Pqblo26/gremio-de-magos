@@ -1,6 +1,8 @@
 // Pantalla completa: el lienzo ocupa toda la ventana a su resolución real y la cámara de cada
 // escena encuadra el diseño de 1280×720 en el centro. Lo que sobra a los lados (o arriba y abajo)
 // se rellena con el escenario: por eso los fondos y las bandas se dibujan más anchos que 1280.
+import { apagarEscenario } from '../interfaz/escenario.js';
+
 export const ANCHO = 1280, ALTO = 720;
 /** Medidas de sobra para bandas y velos: cubren cualquier ventana. */
 export const SOBRA = { x: -1360, y: -1200, w: 4000, h: 3120 };
@@ -37,7 +39,7 @@ export function conectarPantalla(game) {
     for (const s of game.scene.getScenes(true)) { encuadrar(s.cameras.main, m); s.children.list.forEach(nitidez); }
     game.events.emit('vista', vista);
   };
-  const preparar = () => { for (const s of game.scene.scenes) s.sys.events.on('start', () => encuadrar(s.cameras.main, m)); };
+  const preparar = () => { for (const s of game.scene.scenes) s.sys.events.on('start', () => { apagarEscenario(); encuadrar(s.cameras.main, m); }); };
   if (game.scene.scenes.length) preparar(); else game.events.once('ready', preparar);
   let espera = null;
   window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(ajustar, 60); });

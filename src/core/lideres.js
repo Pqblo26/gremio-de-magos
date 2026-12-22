@@ -8,13 +8,13 @@ import { abrirFicha } from './ficha.js';
 export function mostrarLideres(s) {
   const e = s.e, k = s.categoria || 'kos';
   const t = (x,y,msg,size = 16,col = HEX.tinta) => s.add2(texto(s,x,y,msg,size,col));
-  const b = (x,y,w,msg,fn,on = false) => s.add2(boton(s,x,y,w,38,msg,fn,{size:15,fill:on ? 0x3a3218 : COL.panel2}));
+  const b = (x,y,w,msg,fn,on = false) => s.add2(boton(s,x,y,w,38,msg,fn,{size:15,fill:on === 'sel' ? COL.elegido : on ? 0x3a3218 : COL.panel2}));
   const ver = (filtro,propios) => { s.categoria = filtro; s.propios = propios; s.paginas.lideres = 0; s.mostrar(); };
   t(250,86,'Líderes de la liga',28,HEX.oro);
-  b(783,107,148,'Toda la liga',() => ver(k,false),!s.propios);
+  b(783,107,148,'Toda la liga',() => ver(k,false),!s.propios && 'sel');
   b(942,107,148,'Mi gremio',() => ver(k,true),s.propios);
   b(1140,107,205,'Temporada',() => { s.tab = 'temporada'; s.mostrar(); });
-  CATEGORIAS.forEach(([id,label],i) => b(346+i*198,168,190,label,() => ver(id,s.propios),id === k));
+  CATEGORIAS.forEach(([id,label],i) => b(346+i*198,168,190,label,() => ver(id,s.propios),id === k && 'sel'));
   const lista = ranking(e,k,s.propios);
   s.add2(panel(s,244,194,1008,430,COL.panel,COL.borde,1,0));
   const total = Math.max(1,Math.ceil(lista.length/7)), pag = Math.min(s.paginas.lideres || 0,total-1);
@@ -23,7 +23,7 @@ export function mostrarLideres(s) {
   for (const [x,v] of [[266,'Pos.'],[384,'Personaje'],[656,'Gremio'],[925,'PJ'],[995,'Total'],[1125,'Por partido']]) t(x,207,v,15,HEX.tenue);
   lista.slice(7*pag,7*pag+7).forEach((r,i) => {
     const y = 254+i*48, color = HEX.tinta;
-    s.add2(s.add.rectangle(748,y,984,46,r.gremio === 0 ? FILA : i%2 ? 0xe2cd9f : COL.panel2));
+    s.add2(s.add.rectangle(748,y,984,46,r.gremio === 0 ? FILA : i%2 ? 0xf6e7bf : COL.panel2));
     const pos = lista.findIndex(f => f[k] === r[k])+1;
     t(273,y,pos + '.º',16,r[k] === max ? HEX.oro : color).setOrigin(0,0.5);
     const img = s.add2(busto(s,343,y,r.id,46,42));

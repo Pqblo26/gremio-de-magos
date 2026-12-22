@@ -1,6 +1,7 @@
+import { volverAldea } from '../core/salida.js';
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { texto, boton, panel, COL, HEX } from '../core/ui.js';
+import { texto, boton, panel, COL, HEX, banda } from '../core/ui.js';
 import { tarjeta } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
@@ -14,7 +15,7 @@ export class SemanalScene extends Phaser.Scene {
     musica('semanal');
     this.input.mouse?.disableContextMenu();
     entrada(this);
-    fondo(this,'semanal',{velo:0.15});
+    fondo(this, 'semanal');
     this.capa = this.add.container(0,0);
     const d = this.d = desafio();
     const m = this.marca = marca(d.semana);
@@ -29,12 +30,13 @@ export class SemanalScene extends Phaser.Scene {
     this.capa.removeAll(true);
     const add = o => { this.capa.add(o); return o; };
     const t = (x,y,msg,size = 16,color = HEX.tinta) => add(texto(this,x,y,msg,size,color));
-    const b = (x,y,w,msg,fn,activo = false) => add(boton(this,x,y,w,42,msg,fn,{size:16,fill:activo ? 0x3a3218 : COL.panel2}));
+    const b = (x,y,w,msg,fn,activo = false) => add(boton(this,x,y,w,42,msg,fn,{size:16,fill:activo === 'sel' ? COL.elegido : activo ? 0x3a3218 : COL.panel2}));
     const d = this.d, m = this.marca;
     const fecha = new Date(d.cambio).toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:'UTC'});
+    add(banda(this,80));
     t(44,23,'Desafío semanal',34,HEX.oro);
     t(382,39,'Se renueva el ' + fecha + ' a las 00:00 UTC',16,HEX.tenue);
-    b(1150,47,168,'Portada',() => this.scene.start('Title'));
+    b(1150,47,168,'A la aldea',() => volverAldea(this));
     add(panel(this,44,86,1192,109,COL.panel,COL.borde,1,0));
     t(66,98,d.regla.nombre,22,HEX.oro);
     t(66,132,d.regla.descripcion,16);
@@ -64,7 +66,7 @@ export class SemanalScene extends Phaser.Scene {
     })));
     Object.keys(DATA.formaciones).forEach((f,i) => b(120 + i*154,592,146,f,() => {
       this.formacion = f; this.mostrar();
-    },this.formacion === f));
+    },this.formacion === f && 'sel'));
     b(765,592,210,'Ajustar por rol',() => {
       this.equipo = equipoPorRol(d.oferta,this.formacion); this.aviso = ''; this.mostrar();
     });

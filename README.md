@@ -10,19 +10,19 @@ Estado: **versión 0.5**. Batalla 5v5 en PC, 50 personajes de la obra, 15 varian
 
 - **Examen de magos**: eliges inicial, haces un draft de 4 compañeros y superas cinco pruebas seguidas (la última, contra la escolta de Serie). Entre pruebas eliges recompensa: fichar, entrenar o copiar un hechizo del rival. Tienes una vida extra.
 - **Viaje al norte**: roguelike de cuatro eras hasta Aureole; cada parada cuesta años y los humanos envejecen.
-- **Batalla rápida**: tu gremio contra el Halcón Gris, por turnos.
+- **Duelo local** (dentro de la Arena online): batalla rápida contra el Halcón Gris o duelo de exhibición en el mismo ordenador, por turnos.
 
 ## Cómo se juega
 
 ### Gremio y alineación
 
-En Historia puedes conservar todas las cartas, incluidas las promocionales. Siempre combaten cinco titulares. Las páginas de Alineación y Despensa muestran hasta 16 cartas cada una. Usa los filtros de rol o **Promos** para encontrar a alguien. Con cinco titulares, elige primero la carta que entra y después a quien sale en el tablero. **Cancelar** mantiene tu equipo.
+En Historia puedes conservar todas las cartas, incluidas las promocionales. Siempre combaten cinco titulares. En **Equipo**, pulsa primero al titular que sale y después, en la reserva, a quien entra. Usa los filtros de rol o **Promos** para encontrar a alguien, y **El mejor cinco** para que se coloquen solos.
 
 En **Liga** puedes consultar el calendario. **Resultado rápido** utiliza el motor de turnos con IA en ambos bandos y omite las animaciones. Los combates usan azar, así que repetir el mismo duelo puede dar resultados distintos. La victoria suma tres puntos y el empate uno. Se puede ganar rompiendo el sello aunque el rival consiga más KO.
 
 Cuando una ficha tiene ilustración, pulsa la imagen o **Ampliar ilustración** para verla en grande. Cierra la ampliación con Esc o con el botón de vuelta.
 
-### Combate por turnos (Historia y Batalla rápida)
+### Combate por turnos (Historia y duelo local)
 
 Cada ronda eliges qué hace cada uno de tus cinco magos (atacar, hechizo, técnica firma, ocultar maná o defender) y después actúan todos por orden de velocidad. Gana quien rompa el sello rival, que solo se puede atacar cuando cae su vanguardia, o quien deje a todo el grupo rival fuera de combate. A las 30 rondas gana el más entero.
 

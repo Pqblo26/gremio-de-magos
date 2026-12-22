@@ -1,4 +1,5 @@
 // Menú del prototipo: elegir inicial, elegir alineación y formación, y lanzar la batalla.
+import { volverAldea } from '../core/salida.js';
 import Phaser from 'phaser';
 import { DATA, media, usaCartasRetiradas } from '../core/data.js';
 import { tarjeta as tarjetaComun } from '../core/tarjeta.js';
@@ -38,7 +39,7 @@ export class MenuScene extends Phaser.Scene {
 
   fondo() {
     entrada(this);
-    fondo(this, 'patio', { velo: 0.15 });
+    fondo(this, 'patio');
     this.capa = this.add.container(0, 0);
   }
 
@@ -55,7 +56,7 @@ export class MenuScene extends Phaser.Scene {
   // ===== Paso 1: elegir inicial =====
   accesos() {
     this.capa.add(boton(this,920,30,224,40,'Duelo local o IA',() => elegirDuelo(this),{size:16,fill:0x3a3218}));
-    this.capa.add(boton(this,1150,30,186,40,'Portada',() => this.scene.start('Title'),{size:16}));
+    this.capa.add(boton(this,1150,30,186,40,'A la aldea',() => volverAldea(this),{size:16}));
   }
 
   pasoInicial() {
@@ -140,8 +141,8 @@ export class MenuScene extends Phaser.Scene {
 
   dibujarFormacion(x, y, w, h) {
     const g = this.add.graphics();
-    g.fillStyle(0x24130c, 1).fillRect(x, y, w, h).fillStyle(0xb98a4a, 1).fillRect(x + 2, y + 2, w - 4, h - 4).fillStyle(0xcfae74, 1).fillRect(x + 4, y + 4, w - 8, h - 8);
-    for (let i = 1; i < 3; i++) g.fillStyle(0xa88450, 0.7).fillRect(x + (w / 3) * i, y + 10, 2, h - 20);
+    g.fillStyle(0x2a2042, 1).fillRect(x, y, w, h).fillStyle(0xe6cf9c, 1).fillRect(x + 2, y + 2, w - 4, h - 4).fillStyle(0xcfae74, 1).fillRect(x + 4, y + 4, w - 8, h - 8);
+    for (let i = 1; i < 3; i++) g.fillStyle(0xe6cf9c, 0.7).fillRect(x + (w / 3) * i, y + 10, 2, h - 20);
     g.lineStyle(4, 0x3f74c8, 0.8).strokeCircle(x + 34, y + h / 2, 20);
     zona(g, x, y, w, h, 0xcfae74);
     this.capa.add(g);

@@ -4,7 +4,7 @@ import { pixelar } from './pantalla.js';
 
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
-const K = 0x1c1426; // contorno
+const K = 0x2a2042; // contorno
 const C = {
   crema: 0xf2e8d0, rojo: 0xc0443c, rojoO: 0x8a2c2c, madera: 0x8a5a34, maderaO: 0x5a3a20,
   oro: 0xf0d070, oroO: 0xc09030, verde: 0x5aa04a, verdeO: 0x3a7034, piedra: 0xb8b8c8, piedraO: 0x7a7a8c,

@@ -109,7 +109,7 @@ export function pintarAldea(scene, aldea, opts = {}) {
     for (let i = 0; i < 5; i++) {
       suelo.fillStyle(0x6b4a2c, 1).fillRect(500, 262 + i * 11, 52, 9).fillStyle(0x4a3220, 1).fillRect(500, 270 + i * 11, 52, 2);
       for (let j = 0; j < 9; j++) {
-        const col = obras.huerto === 'comedor' ? 0xe06a3a : 0xf0c44e;
+        const col = obras.huerto === 'comedor' ? 0xe06a3a : 0xffc93c;
         suelo.fillStyle(0x4f8a34, 1).fillRect(502 + j * 6, 260 + i * 11, 2, 6).fillStyle(col, 1).fillRect(501 + j * 6, 257 + i * 11, 4, 4).fillStyle(0xfff0b0, 1).fillRect(501 + j * 6, 257 + i * 11, 1, 2);
       }
     }

@@ -6,21 +6,18 @@ import { COL, zona, P_UI } from './ui.js';
 export function listonHUD(scene, alto, placa = 300) {
   const g = scene.add.graphics().setDepth(20), P = P_UI;
   const { x: X, y: Y, w: W } = SOBRA;
-  g.fillStyle(0x120a06, 0.3).fillRect(X, alto + 4, W, 4);
-  g.fillStyle(0x24130c, 1).fillRect(X, Y, W, alto + 4 - Y).fillStyle(COL.cuero, 1).fillRect(X, Y, W, alto - 4 - Y);
-  g.fillStyle(0x6f4a30, 1).fillRect(X, 0, W, P).fillStyle(0x4a2e1e, 1).fillRect(X, alto - 10, W, 6);
-  g.fillStyle(0xe2b04a, 1).fillRect(X, alto - 2, W, P).fillStyle(0xa8702a, 1).fillRect(X, alto, W, P);
-  // Costuras
-  g.fillStyle(0x7d5638, 1);
-  for (let x = X + 8; x < X + W; x += 16) g.fillRect(x, 4, 8, P);
+  g.fillStyle(0x2a2042, 0.3).fillRect(X, alto + 4, W, 4);
+  g.fillStyle(0x2a2042, 1).fillRect(X, Y, W, alto + 4 - Y).fillStyle(COL.cuero, 1).fillRect(X, Y, W, alto - 4 - Y);
+  g.fillStyle(0x3a2d63, 1).fillRect(X, 0, W, P).fillStyle(0x3a2d63, 1).fillRect(X, alto - 10, W, 6);
+  g.fillStyle(0xffc93c, 1).fillRect(X, alto - 2, W, P).fillStyle(0xffc93c, 1).fillRect(X, alto, W, P);
   zona(g, X, Y, W, alto - Y, COL.cuero);
   if (placa) {
     const x = 640 - placa / 2, h = alto + 8;
-    g.fillStyle(0x24130c, 1).fillRect(x - 2, 0, placa + 4, h - 2).fillRect(x + 4, h - 2, placa - 8, 4);
-    g.fillStyle(0xd9a441, 1).fillRect(x, 0, placa, h - 4).fillRect(x + 6, h - 4, placa - 12, 4);
-    g.fillStyle(0x24130c, 1).fillRect(x + 4, 0, placa - 8, h - 6);
-    g.fillStyle(0x2c1b12, 1).fillRect(x + 6, 0, placa - 12, h - 8);
-    zona(g, x, 0, placa, h, 0x2c1b12);
+    g.fillStyle(0x2a2042, 1).fillRect(x - 2, 0, placa + 4, h - 2).fillRect(x + 4, h - 2, placa - 8, 4);
+    g.fillStyle(0xffc93c, 1).fillRect(x, 0, placa, h - 4).fillRect(x + 6, h - 4, placa - 12, 4);
+    g.fillStyle(0x2a2042, 1).fillRect(x + 4, 0, placa - 8, h - 6);
+    g.fillStyle(0x2a2042, 1).fillRect(x + 6, 0, placa - 12, h - 8);
+    zona(g, x, 0, placa, h, 0x2a2042);
   }
   return g;
 }

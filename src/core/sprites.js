@@ -114,7 +114,7 @@ export function escalar(img, escalaPH) { return img.setScale(escalaDe(img.textur
 
 // Dónde está la cabeza de cada sprite: centro, línea del pelo y alto del cuerpo, en píxeles del dibujo.
 const caras = new Map();
-function caraDe(scene, key) {
+export function caraDe(scene, key) {
   if (caras.has(key)) return caras.get(key);
   const fuente = scene.textures.get(key).getSourceImage(), W = fuente.width, H = fuente.height;
   const lienzo = document.createElement('canvas');

@@ -16,7 +16,7 @@ export function mostrarHistorias(s, guardar, pagina = s.e.fase === 'fin' ? 'fina
     { align: 'center', wordWrap: { width: ancho }, lineSpacing: 3 }).setOrigin(0.5));
   const caja = (x, y, w, h, color = COL.borde) => s.add2(panel(s, x, y, w, h, COL.panel, color));
   const accion = (x, y, w, t, fn, activa = true, marcada = false) =>
-    s.add2(boton(s, x, y, w, 44, t, fn, { size: 16, fill: marcada ? 0x3a3218 : COL.panel2 }).setActivo(activa));
+    s.add2(boton(s, x, y, w, 44, t, fn, { size: 16, fill: marcada ? COL.elegido : COL.panel2 }).setActivo(activa));
   s.capa.removeAll(true);
   s.cabecera('Historias del camino');
   accion(947, 36, 260, final ? 'Volver al final' : 'Volver al camino', () => s.mostrar());

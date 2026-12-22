@@ -10,7 +10,7 @@ import { condiciones, buscar } from './busqueda.js';
 export function mostrarVinculos(s,guardar) {
   const e = s.e;
   const t = (x,y,msg,size = 16,col = HEX.tinta) => s.add2(texto(s,x,y,msg,size,col));
-  const b = (x,y,w,msg,fn,on = false) => s.add2(boton(s,x,y,w,38,msg,fn,{size:15,fill:on ? 0x3a3218 : COL.panel2}));
+  const b = (x,y,w,msg,fn,on = false) => s.add2(boton(s,x,y,w,38,msg,fn,{size:15,fill:on === 'sel' ? COL.elegido : on ? 0x3a3218 : COL.panel2}));
   const grupos = DATA.vinculos.map(v => ({ v, ...estadoVinculo(e,v) }));
   t(250,86,'Álbum de vínculos',28,HEX.oro);
   t(650,98,'Reunidos   ' + grupos.filter(g => g.completo).length + '/' + grupos.length + '     ·     Activos   ' + grupos.filter(g => g.activo).length,16,HEX.hielo);
@@ -37,7 +37,7 @@ export function mostrarVinculos(s,guardar) {
   const lista = grupos.filter(g => filtro === 'todos' || (filtro === 'faltan' ? !g.completo : g[filtro]));
   const total = Math.max(1,Math.ceil(lista.length/5)), pag = Math.min(s.paginas.vinculos || 0,total-1);
   [['todos','Todos'],['completo','Reunidos'],['activo','Activos'],['faltan','Por reunir']].forEach(([k,label],i) =>
-    b(371+i*248,191,232,label,() => { s.filtroVinculo = k; s.paginas.vinculos = 0; s.mostrar(); },filtro === k));
+    b(371+i*248,191,232,label,() => { s.filtroVinculo = k; s.paginas.vinculos = 0; s.mostrar(); },filtro === k && 'sel'));
   if (!lista.length) t(250,308,'No hay vínculos en este grupo.',19,HEX.tenue);
   lista.slice(5*pag,5*pag+5).forEach(({v,activo,disponible,cartas,victorias,completo},i) => {
     const y = 257 + i*76;

@@ -20,7 +20,8 @@ const game = new Phaser.Game({
   // El diseño mide 1280×720, pero el lienzo ocupa toda la ventana (ver core/pantalla.js)
   width: medidas.w,
   height: medidas.h,
-  backgroundColor: '#1a1210',
+  // Transparente: detrás vive el escenario animado (interfaz/escenario.js)
+  transparent: true,
   // Sin pixelArt global: así el texto se suaviza. Los sprites pixelados usan filtro NEAREST.
   pixelArt: false,
   antialias: true,
