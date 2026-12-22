@@ -28,6 +28,16 @@ Cada ronda eliges qué hace cada uno de tus cinco magos (atacar, hechizo, técni
 
 Controles: flechas e `Intro` (o el ratón) para elegir, `Esc` para volver. "Turno automático" deja que la IA elija por los que falten y "Velocidad" acelera las animaciones.
 
+### Cómo se ayudan los modos
+
+Todo lo que ganas fuera de la liga sirve a tu gremio y se gasta en **Sede → Mejorar**:
+
+- **Viaje al norte** da experiencia para subir de nivel a quien quieras. El tope de nivel sube uno cada temporada y la experiencia se puede recuperar entera.
+- **Examen de magos** da pergaminos: un personaje aprende un hechizo nuevo y lo cambia por otro cuando quieras.
+- **Torre sin fin** da una reliquia por guardián, con más rango cuanto más arriba. Puedes subir con tu propio gremio.
+- **Reto semanal** da cristales y experiencia una vez por semana.
+- Las parejas con vínculo que ganan juntas en cualquier modo pasan del 6 % al 8 % (10 victorias) y al 10 % (30).
+
 ### Viaje al norte
 
 Cuatro eras desde el sur hasta Aureole, con un jefe al final de cada una. En cada parada eliges entre combate, atajo, pueblo, ruinas, entrenar o festival, y cada opción cuesta años. Los humanos envejecen: a partir de los 50 rinden menos y a los 68 se retiran, dejando un recuerdo que fortalece a todo el grupo. Solo se puede entrenar dos veces por era. Elfos y demonios no envejecen; los enanos, casi. Tienes tres intentos.

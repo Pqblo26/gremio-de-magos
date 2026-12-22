@@ -1,3 +1,4 @@
+import { modDe, rangoLazo } from './progreso.js';
 import { disponible as abierto } from './descubrimiento.js';
 import { DATA } from './data.js';
 import { estadoVinculo, proponer } from './vinculos.js';
@@ -15,12 +16,13 @@ export function mostrarVinculos(s,guardar) {
   t(250,86,'Álbum de vínculos',28,HEX.oro);
   t(650,98,'Reunidos   ' + grupos.filter(g => g.completo).length + '/' + grupos.length + '     ·     Activos   ' + grupos.filter(g => g.activo).length,16,HEX.hielo);
   b(1154,104,181,'Colección',() => { s.tab = 'coleccion'; s.mostrar(); });
+  const lazo = n => { const r = rangoLazo(n); return r.nombre + '   ·   +' + Math.round(r.bono*100) + ' %   ·   ' + (r.sig ? n + ' de ' + r.sig.victorias + ' victorias' : n + ' victorias'); };
   if (s.pareja) {
     const v = s.pareja, equipo = proponer(e,v,id => s.mediaDe(id));
     t(250,160,v.nombre + '   ·   Propuesta ' + equipo.formacion,22,HEX.oro);
     equipo.titulares.forEach((id,i) => {
       const x = 483+(i%2)*486, y = 247+Math.floor(i/2)*113;
-      s.add2(tarjeta(s,x,y,460,100,id,{escala:4,marcada:i<2,...e.mods[id],onClick:()=>abrirFicha(s,id,{mods:e.mods[id]})}));
+      s.add2(tarjeta(s,x,y,460,100,id,{escala:4,marcada:i<2,...modDe(e,id),onClick:()=>abrirFicha(s,id,{mods:modDe(e,id)})}));
     });
     t(250,548,'En dorado, la pareja elegida. Fuera de rol   ·   ' + equipo.desajustes,17,HEX.hielo);
     b(481,613,324,'Volver al álbum',() => { s.pareja = null; s.mostrar(); });
@@ -32,7 +34,7 @@ export function mostrarVinculos(s,guardar) {
     },true);
     return;
   }
-  t(250,137,'Cada pareja activa mejora un 6 % la vida, el poder y la defensa de ambos en combate. Las variantes también cuentan.',15,HEX.tenue);
+  t(250,137,'Cada pareja activa gana un 6 % de vida, poder y defensa. Ganar juntos en cualquier modo lo sube a un 8 % (10 victorias) y a un 10 % (30).',15,HEX.tenue);
   const filtro = s.filtroVinculo || 'todos';
   const lista = grupos.filter(g => filtro === 'todos' || (filtro === 'faltan' ? !g.completo : g[filtro]));
   const total = Math.max(1,Math.ceil(lista.length/5)), pag = Math.min(s.paginas.vinculos || 0,total-1);
@@ -50,7 +52,7 @@ export function mostrarVinculos(s,guardar) {
       t(x+30,y,DATA.personajes[id].nombre,15,cartas[j].length ? HEX.tinta : HEX.tenue).setOrigin(0,0.5);
     }
     t(687,y-24,v.nombre,15,activo ? HEX.oro : HEX.hielo);
-    t(687,y+2,'Victorias de liga   ·   ' + victorias,14,HEX.tenue);
+    t(687,y+2,lazo(victorias),14,HEX.tenue);
     if (completo) {
       b(1110,y,238,activo ? 'En el equipo' : disponible ? 'Proponer equipo' : 'No disponible',() => {
         if (!proponer(e,v,id => s.mediaDe(id))) return;

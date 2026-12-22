@@ -1,7 +1,17 @@
 import { DATA, esDeLaObra } from './data.js';
+import { modsDe, bonoLazos } from './progreso.js';
+import { combateAbandonado } from './pendiente.js';
 
 const T = DATA.torre;
 export const CLAVE_TORRE = 'gremio_torre';
+/** Grupo que sube: uno de los tres prestados o el tuyo, tal como estaba al empezar el ascenso. */
+export const grupoDe = e => e.propio || T.grupos[e.grupo];
+export function grupoGremio(e) {
+  if (e?.titulares?.length !== 5) return null;
+  const mods = modsDe(e);
+  return { nombre:e.nombre, estilo:'Tus cinco titulares, con sus niveles, hechizos y reliquias.', formacion:e.formacion,
+    cartas:[...e.titulares], mods:Object.fromEntries(e.titulares.map(id=>[id,mods[id] || {}])), lazos:bonoLazos(e) };
+}
 export const esJefe = piso => piso % T.intervalo === 0;
 const tomar = (lista,azar) => lista.splice(Math.floor(azar()*lista.length),1)[0];
 
@@ -34,13 +44,13 @@ function preparar(e,azar) {
 }
 
 export function torreNueva(grupo,azar = Math.random) {
-  const e = { grupo, piso:1, intentos:T.vidas, reliquias:{}, derrotas:0, rondas:0 };
+  const e = { ...(typeof grupo === 'object' ? { propio:grupo } : { grupo }), piso:1, intentos:T.vidas, reliquias:{}, derrotas:0, rondas:0 };
   preparar(e,azar);
   return e;
 }
 
 export function configurarTorre(e,simular = false) {
-  const g = T.grupos[e.grupo];
+  const g = grupoDe(e);
   const extra = {...g.extra};
   let sello = 100, coste = 100, nivel = g.nivel || 0;
   for (const r of T.reliquias) {
@@ -52,11 +62,13 @@ export function configurarTorre(e,simular = false) {
   }
   const mods = Object.fromEntries(g.cartas.map(id => {
     const stats = DATA.personajes[id].stats;
-    const ajustes = Object.fromEntries(Object.entries(extra).map(([k,v]) => [k,Math.max(1-stats[k],v)]));
-    return [id,{ nivel, extra:ajustes }];
+    const m = g.mods?.[id] || {}, suma = {...m.extra};
+    for (const [k,v] of Object.entries(extra)) suma[k] = (suma[k] || 0) + v;
+    const ajustes = Object.fromEntries(Object.entries(suma).map(([k,v]) => [k,Math.max(1-stats[k],v)]));
+    return [id,{ nivel:nivel + (m.nivel || 0), extra:ajustes, ...(m.habilidades ? { habilidades:m.habilidades } : {}) }];
   }));
   return { modo:'torre', simular, nombre:g.nombre, titulares:g.cartas, formacion:g.formacion, mods,
-    bonus:{ sello:sello/100,coste:coste/100 }, rival:e.rivales[e.puerta],
+    bonus:{ sello:sello/100,coste:coste/100,...(g.lazos ? { lazos:g.lazos } : {}) }, rival:e.rivales[e.puerta],
     musica:esJefe(e.piso) ? 'jefe' : 'combate', arena:{fase:Math.min(5,Math.floor(e.piso/T.intervalo))} };
 }
 
@@ -111,7 +123,7 @@ function completarBotin(e,azar) {
 export function reanudarTorre(partida,data,azar = Math.random) {
   const e = partida.actual;
   if (!e || e.fase==='fin') return;
-  if (!T.grupos[e.grupo] || !Number.isInteger(e.piso) || e.piso<1) {
+  if (!grupoDe(e)?.cartas?.every(id=>DATA.personajes[id]) || !Number.isInteger(e.piso) || e.piso<1) {
     delete partida.actual;
     return;
   }
@@ -122,8 +134,11 @@ export function reanudarTorre(partida,data,azar = Math.random) {
   for (const r of T.reliquias) if (Object.hasOwn(e.reliquias,r.id)) e.reliquias[r.id] = copias(e,r);
   if (e.intentos<=0) e.fase='fin';
   if (e.fase==='combate') {
-    delete e.cortes;
-    resultadoTorre(e,data?.resultado || 'R',data?.rondas,azar);
+    // Como en los demás modos, la primera interrupción de cada planta se perdona.
+    if (data?.resultado || combateAbandonado(e)) {
+      delete e.cortes;
+      resultadoTorre(e,data?.resultado || 'R',data?.rondas,azar);
+    } else e.fase='puertas';
   }
   if (e.fase==='botin') completarBotin(e,azar);
   else if (e.fase!=='fin') {

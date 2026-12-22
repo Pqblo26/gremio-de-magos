@@ -113,6 +113,10 @@ Inicial a elegir en todos los modos (vitrina común, `tarjeta.js vitrina()`): **
 - Portada con "Continuar" si hay partida empezada.
 - **Paso de los años** en la historia: idea del concepto v3, no implementada del todo.
 
+### 3.5 bis. Los modos alimentan al gremio (`core/progreso.js`, `data/progreso.json`, `interfaz/progreso.js`)
+
+Decisión de Pablo (22-12): los modos viven dentro de Historia, suben de nivel a los personajes y se ayudan entre sí. Viaje = experiencia, Examen = pergaminos de hechizo, Torre = reliquias, Semanal = cristales y experiencia. Cada modo llama a `premiar()`, que abre `gremio_historia`, suma y guarda. `modDe(e, id)` devuelve los mods con la reliquia puesta: úsalo siempre que enseñes o hagas combatir a alguien del gremio. El reparto exacto lo propuso Claude y Pablo aún no lo ha probado.
+
 ### 3.6 Gacha / banners (`core/gacha.js`, `core/cristales.js`, `banners.json`)
 
 - **Cristales de maná**: moneda global (compartida entre modos, `gremio_cristales`). Se ganan: victoria de liga 60, fin de temporada 200 + 25·puesto, Examen 30/200, Viaje 15/80/300.

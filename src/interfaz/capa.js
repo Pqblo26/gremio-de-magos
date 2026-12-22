@@ -85,6 +85,8 @@ export function arteDe(id) {
   return (c.origen || 'obra') === 'obra' && I[c.base] ? [c.base, I[c.base]] : null;
 }
 export const nombre = (id) => DATA.personajes[id].nombre;
+/** Tamaño de letra para que un nombre largo quepa en una línea: tam vale hasta `cabe` letras. */
+export const letra = (id, tam, cabe) => `${Math.min(tam, tam * cabe / nombre(id).length).toFixed(2)}`;
 export const mediaBase = (id) => media(DATA.personajes[id].stats);
 
 // Ilustraciones vivas: el pelo y la ropa se mueven con el viento desplazando píxeles enteros.
@@ -172,17 +174,18 @@ function encuadrar() {
 }
 export const ROL3 = { vanguardia: 'VAN', media: 'MED', retaguardia: 'RET' };
 /** Cromo pequeño de una carta. */
-export const cromo = (scene, id, med, w, atributos = '') => { const c = DATA.personajes[id], v = c.origen && c.origen !== 'obra'; return `<button class="cromo r-${v ? 'promo' : c.rareza}" style="--w:${w}rem" data-ficha="${id}" ${atributos}><b>${med}</b><i>${ROL3[c.rol]}</i><span class="cara">${retrato(scene, id, w * .86, 'transparent', 'position:absolute;left:0;top:0;height:100%', 30)}</span><u>${t(c.nombre)}</u></button>`; };
+export const cromo = (scene, id, med, w, atributos = '') => { const c = DATA.personajes[id], v = c.origen && c.origen !== 'obra'; return `<button class="cromo r-${v ? 'promo' : c.rareza}" style="--w:${w}rem" data-ficha="${id}" ${atributos}><b>${med}</b><i>${ROL3[c.rol]}</i><span class="cara">${retrato(scene, id, w * .86, 'transparent', 'position:absolute;left:0;top:0;height:100%', 30)}</span><u style="font-size:${letra(id, 1.95, 13)}em">${t(c.nombre)}</u></button>`; };
 export const barrah = (p) => `<div class="barrah"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
 
 const COLST = { vida: ['Vida', 220, '#5fd35a'], poder: ['Poder', 60, '#ff8a4a'], defensa: ['Defensa', 60, '#4aa3f0'], velocidad: ['Velocidad', 110, '#ffc93c'], control: ['Control', 60, '#b98aff'] };
 /** Barras de atributos. extra = mejoras permanentes; nivel = +8 % por nivel. */
 export const atributos = (id, m = {}) => Object.entries(COLST).map(([k, [n, max, c]]) => { const v = Math.round((DATA.personajes[id].stats[k] + (m.extra?.[k] || 0)) * (1 + .08 * (m.nivel || 0))); return `<div class="st"><span>${n}</span><i><b style="width:${Math.min(100, v / max * 100)}%;background:${c}"></b></i><u>${v}</u></div>`; }).join('');
+export const icoHechizo = (h) => ICOH[DATA.habilidades[h].tipo] || 'baston';
 const ICOH = { heal: 'corazon', barrier: 'murallas', buff: 'estofado', strike: 'espadas', dash: 'espadas', taunt: 'murallas' };
 /** Botones de hechizos: al pulsarlos, su descripción sale en #hzd. */
-export function hechizos(id) {
+export function hechizos(id, m = {}) {
   const c = DATA.personajes[id];
-  return `<div class="hz">${c.habilidades.concat(c.firma || []).map((h) => { const q = DATA.habilidades[h], firma = h === c.firma; return `<button data-a="hechizo:${h}" class="${firma ? 'firma' : ''}">${ico(firma ? 'corona' : ICOH[q.tipo] || 'baston', 2.8)}<span>${t(q.nombre)}</span></button>`; }).join('')}</div>`;
+  return `<div class="hz">${(m.habilidades || c.habilidades).concat(c.firma || []).map((h) => { const q = DATA.habilidades[h], firma = h === c.firma; return `<button data-a="hechizo:${h}" class="${firma ? 'firma' : ''}">${ico(firma ? 'corona' : ICOH[q.tipo] || 'baston', 2.8)}<span>${t(q.nombre)}</span></button>`; }).join('')}</div>`;
 }
 export function verHechizo(h, b) {
   const q = DATA.habilidades[h];

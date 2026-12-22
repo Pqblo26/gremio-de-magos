@@ -1,3 +1,4 @@
+import { modDe } from './progreso.js';
 import { DATA } from './data.js';
 import { texto, boton, COL, HEX, panel } from './ui.js';
 import { tarjeta } from './tarjeta.js';
@@ -27,7 +28,7 @@ export function mostrarEscuela(s,guardar) {
   const pag = s.paginas.escuela || 0, total = Math.ceil(lista.length / 4);
   lista.slice(4*pag,4*pag+4).forEach((id,i) => {
     const y = 347 + i*76, c = trayectoria(e,id);
-    s.add2(tarjeta(s,409,y,318,66,id,{compacta:true,escala:2.4,marcada:id === e.mentor,...e.mods[id]}));
+    s.add2(tarjeta(s,409,y,318,66,id,{compacta:true,escala:2.4,marcada:id === e.mentor,...modDe(e,id)}));
     t(581,y-29,'T' + c.inicio + '   ·   ' + c.edad + ' años' + (c.veterano ? '   ·   Veterano' : '') + '   ·   +' + c.puntos + ' ' + c.stat,16,HEX.oro);
     t(581,y+1,c.partidos + ' PJ   ·   ' + c.victorias + ' victorias   ·   ' + c.encargos + ' encargos   ·   ' + c.clases + ' clases',15,HEX.tenue);
     const estado = e.mentor === id ? 'Enseñando' : e.titulares.includes(id) ? 'Titular' :

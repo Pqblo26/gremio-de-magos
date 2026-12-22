@@ -1,7 +1,8 @@
 import { volverAldea } from '../core/salida.js';
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
-import { CLAVE_TORRE, configurarTorre, esJefe, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
+import { CLAVE_TORRE, configurarTorre, esJefe, grupoDe, grupoGremio, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
+import { premiar, premioTorre } from '../core/progreso.js';
 import { boton, COL, HEX, panel, texto, banda } from '../core/ui.js';
 import { busto } from '../core/sprites.js';
 import { fondo, entrada } from '../core/fondos.js';
@@ -26,7 +27,10 @@ export class TorreScene extends Phaser.Scene {
     } catch { this.partida ??= {}; }
     if (!this.partida || typeof this.partida!=='object' || Array.isArray(this.partida)) this.partida={};
     if (this.partida.actual) {
+      const e = this.partida.actual, peleaba = e.fase === 'combate';
       reanudarTorre(this.partida,data);
+      this.interrumpida = peleaba && e.fase === 'puertas' && !data?.resultado;
+      if (peleaba && e.fase === 'botin') e.ganancia = premiar(premioTorre(e.piso,configurarTorre(e).titulares));
       this.guardar();
     }
     this.mostrar();
@@ -63,14 +67,14 @@ export class TorreScene extends Phaser.Scene {
     this.b(1140,45,190,'A la aldea',() => volverAldea(this));
     if (!e || e.fase === 'fin') return this.inicio(e);
     this.t(640,104,'Planta ' + e.piso + (esJefe(e.piso) ? '   ·   Guardián' : '') +
-      '      /      Intentos ' + e.intentos + ' de ' + T.vidas + '      /      ' + T.grupos[e.grupo].nombre,22,HEX.oro);
+      '      /      Intentos ' + e.intentos + ' de ' + T.vidas + '      /      ' + grupoDe(e).nombre,22,HEX.oro);
     if (e.fase === 'botin') this.botin(e);
     else this.puertas(e);
   }
 
   inicio(e) {
     this.t(640,119,e ? 'Fin del ascenso   ·   ' + (e.piso-1) + ' plantas superadas en ' + e.rondas + ' rondas' : 'Elige una expedición',26,HEX.oro);
-    this.t(640,172,'Guardián cada cinco plantas. Perder, empatar o cerrar en combate gasta un intento.',18);
+    this.t(640,172,'Guardián cada cinco plantas. Perder o empatar gasta un intento. Si cierras el juego en combate, se perdona una vez por planta.',18);
     T.grupos.forEach((g,i) => {
       const x = 236+i*404;
       this.add2(panel(this,x,390,386,356));
@@ -82,7 +86,12 @@ export class TorreScene extends Phaser.Scene {
         this.partida.actual = torreNueva(i); this.guardar(); this.mostrar();
       },true);
     });
-    this.t(640,624,'Pulsa un personaje para leer sus técnicas. Las reliquias duran hasta que termines este ascenso.',16,HEX.tenue);
+    let gremio = null;
+    try { gremio = grupoGremio(JSON.parse(localStorage.getItem('gremio_historia'))); } catch { /* sin partida */ }
+    if (gremio) this.b(640,664,420,'Subir con ' + gremio.nombre,() => {
+      this.partida.actual = torreNueva(gremio); this.guardar(); this.mostrar();
+    },true);
+    this.t(640,614,'Pulsa un personaje para leer sus técnicas. Las reliquias duran hasta que termines este ascenso.',16,HEX.tenue);
   }
 
   puertas(e) {
@@ -101,6 +110,7 @@ export class TorreScene extends Phaser.Scene {
     this.add2(panel(this,308,526,574,156));
     this.add2(panel(this,926,526,606,156));
     this.grupo(cfg.titulares,308,516,106,cfg.mods);
+    if (this.interrumpida) this.t(640,130,'Combate interrumpido. Puedes repetirlo, pero otra interrupción en esta planta contará como derrota.',14,HEX.oro);
     this.t(926,478,'Reliquias del grupo',19,HEX.oro);
     const lista = T.reliquias.filter(r => e.reliquias[r.id]).map(r => r.nombre + ' ×' + e.reliquias[r.id]);
     this.t(926,536,lista.join('   ·   ') || 'Vence para conseguir tu primera reliquia.',15,HEX.hielo,580);
@@ -121,7 +131,8 @@ export class TorreScene extends Phaser.Scene {
   }
 
   botin(e) {
-    this.t(640,173,'Planta superada. Elige una recompensa.',24);
+    this.t(640,163,'Planta superada. Elige una recompensa.',24);
+    if (e.ganancia?.length) this.t(640,196,e.ganancia.join('   ·   '),17,HEX.vida);
     e.botin.forEach((id,i) => {
       const r = T.reliquias.find(r => r.id === id), x = 240 + 400*i;
       this.add2(panel(this,x,385,366,336,COL.panel,r.jefe ? COL.oro : COL.borde));

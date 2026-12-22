@@ -59,7 +59,7 @@ export async function probarPartidas() {
   await esperar(()=>escena('TurnBattle'),'Torre sin Historia');
   await ir('TurnBattle','Title');
   await ir('Title','Torre');
-  comprobar(ascenso.partida.actual.intentos===vidas-1,'Abandono de Torre sin registrar');
+  comprobar(ascenso.partida.actual.intentos===vidas && ascenso.partida.actual.cortes===1,'Primera interrupción de Torre sin perdonar');
   pulsar(ascenso,'Retirarse');
   pulsar(ascenso,'Terminar ascenso');
   await ir('Torre','Title');
@@ -380,13 +380,26 @@ export async function probarPartidas() {
   await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
   pulsar(semanal,'A la aldea');
   await esperar(() => escena('Historia')?.tab === 'plaza','regresar a la aldea');
+  // Los modos ya jugados han traído experiencia y pergaminos: se gastan en Mejorar.
+  const hg = escena('Historia');
+  comprobar(hg.e.bolsa?.exp >= 38 && hg.e.bolsa.pergaminos.length === 3,'Premios del Viaje y del Examen para el gremio');
+  hg.navegar('progreso');
+  const elegido = hg.pr.id, media0 = hg.mediaDe(elegido);
+  tocar('subir');
+  comprobar(hg.e.mods[elegido].nivel >= 1 && hg.mediaDe(elegido) > media0,'Subir de nivel');
+  tocar('leer');
+  document.querySelector('#capa [data-a^="aprender:"]:not(:disabled)').click();
+  tocar('hueco:0');
+  document.querySelector('#capa [data-a^="poner:"]').click();
+  comprobar(hg.e.bolsa.pergaminos.length === 2 && hg.e.mods[elegido].habilidades,'Aprender un hechizo');
+  hg.navegar('plaza');
   tocar('lugar:Torre sin fin');
   tocar('modo:3');
   comprobar(html('volver') && html('paso:0'),'Entrada de la Torre');
   tocar('entrar');
   await esperar(() => escena('Torre'),'subir a la Torre desde la aldea');
   const torre = escena('Torre');
-  comprobar(torre.partida.actual.grupo === 0,'Grupo elegido en la aldea');
+  comprobar(torre.partida.actual.propio?.cartas.length === 5,'Subir con tu gremio');
   pulsar(torre,'Elegir ruta');
   const puerta = torre.partida.actual.rivales[1].nombre;
   await ir('Torre','Title');

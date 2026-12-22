@@ -347,3 +347,18 @@ Las cuatro llegaron a Aureole. En la última, Frieren perdió contra Revolte, co
 - `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md` recogen regresiones y relevo.
 
 Desarrollo solicitado de Viaje completo. Pendiente de revisión humana por Pablo. Probar una partida antigua, omitir la primera historia y comparar en la tercera era la previsión de Qual con y sin reliquias. En la cuarta, cancelar el desvío y comprobar que sigue disponible Macht. Si hace falta ajustar, empezar por los valores del JSON y repetir `node --test` y `npm run build`. Mantener la PR abierta. E01 espera a que Pablo integre V01 y confirme el relevo.
+
+## 22-12-2026 · Claude · Los modos suben de nivel al gremio
+
+- Nuevo `progreso`: niveles con experiencia, pergaminos, reliquias permanentes y lazos por victorias. Pantalla **Mejorar** (HTML) desde Sede y Equipo.
+- La Torre se puede subir con tu gremio y perdona la primera interrupción de cada planta, como los demás modos.
+- Rivales de élite de la liga más fuertes desde la segunda temporada (6/8/12 y 6/9/12 → 8/13/17 y 8/14/18, tope 12 → 20). Puesto medio con `node pruebas/historia.js 8 4242`:
+
+| Perfil | T1 | T2 | T3 | T4 | Títulos T2–T4 |
+|---|---|---|---|---|---|
+| Normal, solo liga | 10,5 | 8,3 | 7,7 | 6,2 | 0 % |
+| Normal y modos | 8,6 | 4,9 | 4,4 | 3,9 | 0 % |
+| Experto, solo liga | 7,5 | 4,1 | 3,8 | 3,8 | 0 % |
+| Experto y modos | 5,8 | 2,4 | 2,2 | 1,5 | 21, 21 y 67 % |
+
+El simulador reparte los premios de los modos como una cantidad fija por temporada; no juega esos modos.

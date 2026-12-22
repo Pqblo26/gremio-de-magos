@@ -25,6 +25,7 @@ import { pergamino, consumir } from '../core/pergaminos.js';
 import { mostrarPergaminos } from '../core/estuche.js';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
+import { premiar, premioExamen } from '../core/progreso.js';
 import { texto, boton, COL, HEX, panel, banda } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
@@ -294,7 +295,10 @@ export class ExamenScene extends Phaser.Scene {
     consumir(e, res);
     if (res === 'L') {
       e.ronda++;
-      if (!e.simulacro) e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
+      if (!e.simulacro) {
+        e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
+        e.gremio = premiar(premioExamen(e.ronda, e.ronda >= DATA.examen.pruebas.length, e.titulares));
+      }
       if (e.ronda >= DATA.examen.pruebas.length) {
         if (!e.simulacro) e.cristales += ganarCristales(CRISTALES.examenAprobado);
         e.fase = 'fin';
@@ -334,7 +338,8 @@ export class ExamenScene extends Phaser.Scene {
   pantallaRecompensa() {
     const e = this.e;
     this.cabecera('¡Prueba superada!', 'Puedes mirar los fichajes y hechizos antes de elegir. Las opciones se mantienen hasta la próxima prueba.');
-    if (e.meritos?.[e.ronda-1]) this.add2(texto(this,640,138,'Reto superado · +1 crédito para Retos y lecciones',20,HEX.vida).setOrigin(0.5));
+    const logros = [...(e.meritos?.[e.ronda-1] ? ['Reto superado · +1 crédito para Retos y lecciones'] : []), ...(e.gremio?.length ? ['Tu gremio: ' + e.gremio.join(', ')] : [])];
+    if (logros.length) this.add2(texto(this,640,138,logros.join('   /   '),logros.length > 1 ? 16 : 20,HEX.vida).setOrigin(0.5));
     this.add2(texto(this,640,435,'Fichar y copiar en el mismo examen permite elegir una práctica conjunta con un suplente en la mesa táctica.',15,HEX.hielo).setOrigin(0.5));
     const lleno = e.plantel.length >= MAX_PLANTEL;
     const valor = n => Math.round(e.titulares.reduce((s,id) => s + mediaCon(id,(e.mods[id]?.nivel || 0)+n,e.mods[id]?.extra),0)/5);
@@ -499,7 +504,7 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(boton(this,1150,44,190,42,'Ver acta',()=>mostrarActa(this),{size:16}));
     const titulo = e.simulacro ? 'Fin del simulacro' : e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
     this.add2(texto(this, 640, 130, titulo, 48, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
-    this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5${e.cristales ? ` · +${e.cristales} cristales de maná para los banners` : ''}`, 24).setOrigin(0.5));
+    this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5${e.cristales ? ` · +${e.cristales} cristales de maná para los banners` : ''}${e.ganado && e.gremio?.length ? ` · ${e.gremio.join(' · ')}` : ''}`, 20).setOrigin(0.5));
     e.plantel.forEach((id, i) => {
       const col = i % 4, fila = Math.floor(i / 4);
       this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel }));

@@ -1,3 +1,4 @@
+import { modDe } from './progreso.js';
 import { DATA } from './data.js';
 import { texto, boton, panel, COL, HEX } from './ui.js';
 import { busto } from './sprites.js';
@@ -29,7 +30,7 @@ export function mostrarEquipos(s,guardar) {
         if (!DATA.personajes[id]) return;
         const x = 469+j*110;
         const img = s.add2(busto(s,x,y-24,id,84,66,0.7));
-        img.setInteractive({useHandCursor:true}).on('pointerdown',() => abrirFicha(s,id,{mods:e.mods[id]}));
+        img.setInteractive({useHandCursor:true}).on('pointerdown',() => abrirFicha(s,id,{mods:modDe(e,id)}));
         const nombre = t(x,y+17,DATA.personajes[id].nombre,14).setOrigin(0.5);
         if (nombre.width > 105) nombre.setScale(105/nombre.width);
       });

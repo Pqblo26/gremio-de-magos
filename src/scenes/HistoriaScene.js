@@ -51,6 +51,8 @@ import { mostrarPlaza } from '../interfaz/aldea.js';
 import { mostrarModo } from '../interfaz/modo.js';
 import { mostrarFundar } from '../interfaz/fundar.js';
 import { mostrarEquipo } from '../interfaz/equipo.js';
+import { mostrarProgreso } from '../interfaz/progreso.js';
+import { modDe, modsDe } from '../core/progreso.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -197,7 +199,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (this.tab === 'modo' ? !this.modo : !disponible(this.e, this.tab)) this.tab = 'plaza';
       this.actualizarCarruajes();
       // Plaza, entrada a los modos y equipo son pantallas HTML con su propio fondo vivo.
-      const html = { plaza: () => mostrarPlaza(this), modo: () => mostrarModo(this, this.modo), alineacion: () => mostrarEquipo(this, guardar) }[this.tab];
+      const html = { plaza: () => mostrarPlaza(this), modo: () => mostrarModo(this, this.modo), alineacion: () => mostrarEquipo(this, guardar), progreso: () => mostrarProgreso(this, guardar) }[this.tab];
       if (html) { this.lugar = null; this.escenario.removeAll(true); return html(); }
     }
     if (!this.e) return this.pantallaNueva();
@@ -298,7 +300,7 @@ export class HistoriaScene extends Phaser.Scene {
     }).filter(Boolean);
   }
 
-  mediaDe(id) { const m = this.e.mods[id]; return mediaCon(id, m?.nivel, m?.extra); }
+  mediaDe(id) { const m = modDe(this.e, id); return mediaCon(id, m?.nivel, m?.extra); }
   mediaEquipo(ids, mods) { return ids.reduce((s, id) => s + mediaCon(id, mods[id]?.nivel, mods[id]?.extra), 0) / Math.max(1, ids.length); }
 
   // ===== Marco =====
@@ -350,7 +352,7 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const grupos = [
       ['Sede', { sede:'Resumen', agenda:'Agenda', blason:'Escudo', estrategia:'Estrategia', ordenes:'Órdenes automáticas' }],
-      ['Equipo', { alineacion:'Alineación', equipos:'Mis equipos', vinculos:'Vínculos', despensa:'Despensa', escuela:'Trayectorias' }],
+      ['Equipo', { alineacion:'Alineación', progreso:'Mejorar', equipos:'Mis equipos', vinculos:'Vínculos', despensa:'Despensa', escuela:'Trayectorias' }],
       ['Liga', { liga:'Clasificación', calendario:'Calendario', copa:'Copa', lideres:'Líderes', temporada:'Temporada' }],
       ['Edificios', { aldea:'Edificios', obras:'Obras públicas', encargos:'Encargos' }],
       ['Viajeros', { carruaje:'Carruaje', busqueda:'Buscar viajeros', banners:'Banners' }],
@@ -398,7 +400,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, 'Sede del gremio', 30, HEX.oro));
 
     const pos = this.clasificacion().findIndex((f) => f.i === 0) + 1;
-    const medL = Math.round(this.mediaEquipo(e.titulares, e.mods));
+    const medL = Math.round(this.mediaEquipo(e.titulares, modsDe(e)));
     this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
 
     // Próxima batalla: escudo contra escudo
@@ -482,7 +484,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(img);
       this.animSede.push(this.tweens.add({ targets: img, y: 677, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
       this.add2(texto(this, cx, 688, DATA.personajes[id].nombre, 14, HEX.tinta).setOrigin(0.5, 0));
-      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
+      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: modDe(e, id), tiene: true }));
     });
   }
 
@@ -810,11 +812,11 @@ export class HistoriaScene extends Phaser.Scene {
       const tw = this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       img.once('destroy', () => tw.remove());
       const clic = this.add.rectangle(cx, cy - 90, Math.min(200, paso), 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
+      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: modDe(e, id), tiene: e.plantel.includes(id) }); });
       this.add2(clic);
       const tieneTxt = e.plantel.includes(id) ? `\nDespertar ${e.mods[id]?.despertar || 0}/${GACHA.despertarMax}` : '';
       this.add2(texto(this, cx, cy + 4, carta.nombre, 17, HEX.oro, { stroke: '#2a2042', strokeThickness: 4 }).setOrigin(0.5, 0));
-      const detalle = this.add2(texto(this, cx, cy + 26, `Media ${mediaCon(id, 0, e.mods[id]?.extra)} · ${DATA.escuelas.escuelas[carta.escuela].nombre}${tieneTxt}`, 12, HEX.tinta, { align:'center', stroke: '#2a2042', strokeThickness: 3 }).setOrigin(0.5, 0));
+      const detalle = this.add2(texto(this, cx, cy + 26, `Media ${this.mediaDe(id)} · ${DATA.escuelas.escuelas[carta.escuela].nombre}${tieneTxt}`, 12, HEX.tinta, { align:'center', stroke: '#2a2042', strokeThickness: 3 }).setOrigin(0.5, 0));
       detalle.setScale(Math.min(1,(paso-8)/detalle.width,32/detalle.height));
     });
     // Tiradas
@@ -869,7 +871,7 @@ export class HistoriaScene extends Phaser.Scene {
         const img = escalar(this.add.image(0, 30, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
         ilustrar(img, p.id, w - 24, 130);
         img.setInteractive({ useHandCursor: true }).on('pointerdown', () =>
-          abrirFicha(this, p.id, { mods: this.e.mods[p.id], tiene: this.e.plantel.includes(p.id) }));
+          abrirFicha(this, p.id, { mods: modDe(this.e, p.id), tiene: this.e.plantel.includes(p.id) }));
         c.add(img);
         c.add(texto(this, 0, 40, carta.nombre, 17, HEX.oro).setOrigin(0.5, 0));
         c.add(texto(this, 0, 62, p.tipo === 'variante' ? carta.variante : RAREZA[carta.rareza].nombre, 12, p.tipo === 'variante' ? '#ff9ae0' : RAREZA[carta.rareza].color).setOrigin(0.5, 0));
@@ -935,7 +937,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (rot.width > tw - 10) rot.setScale((tw - 10) / rot.width);
       if (c.origen !== 'obra') this.add2(this.add.rectangle(cx + tw / 2 - 10, cy - th / 2 + 10, 8, 8, 0xff8ad8));
       const clic = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });
+      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: modDe(e, id), tiene: si }); });
       this.add2(clic);
     });
   }
@@ -953,7 +955,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.paginaPlantel(e.plantel, 'despensa', 582).forEach((id, i) => {
         const col = i % 4, fila = Math.floor(i / 4);
         this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
-          escala: 3, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra,
+          escala: 3, nivel: e.mods[id]?.nivel, extra: modDe(e, id).extra,
           onClick: () => {
             if (e.oro < precio) {
               this.comida = null;

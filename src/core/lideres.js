@@ -1,3 +1,4 @@
+import { modsDe } from './progreso.js';
 import { DATA } from './data.js';
 import { texto, boton, panel, COL, HEX, FILA } from './ui.js';
 import { telon } from './fondos.js';
@@ -27,7 +28,7 @@ export function mostrarLideres(s) {
     const pos = lista.findIndex(f => f[k] === r[k])+1;
     t(273,y,pos + '.º',16,r[k] === max ? HEX.oro : color).setOrigin(0,0.5);
     const img = s.add2(busto(s,343,y,r.id,46,42));
-    const mods = r.gremio === 0 ? e.mods : e.gremios[r.gremio-1].mods;
+    const mods = r.gremio === 0 ? modsDe(e) : e.gremios[r.gremio-1].mods;
     img.setInteractive({useHandCursor:true}).on('pointerdown',() => abrirFicha(s,r.id,{mods:mods[r.id]}));
     const c = DATA.personajes[r.id];
     const nombre = c.nombre + (c.origen !== 'obra' ? ' · ' + c.variante : '');

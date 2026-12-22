@@ -41,7 +41,7 @@ export function reserva(e, id) {
   return [...conocidas].filter(h => !activas.includes(h));
 }
 
-function sustituir(e, id, indice, nueva) {
+export function sustituir(e, id, indice, nueva) {
   const habilidades = [...tecnicas(e,id)];
   const archivo = [...reserva(e,id).filter(h => h !== nueva), habilidades[indice]];
   habilidades[indice] = nueva;

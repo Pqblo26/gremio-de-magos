@@ -7,6 +7,7 @@ import { cristales } from '../core/cristales.js';
 import { disponible, apertura, novedad } from '../core/descubrimiento.js';
 import { candidatos } from '../core/busqueda.js';
 import { bannersActivos } from '../core/gacha.js';
+import { modDe, pendientes } from '../core/progreso.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { MODOS, COLOR } from './modos.js';
 
@@ -43,6 +44,10 @@ function avisos(e, scene) {
   if (e.oferta) l.push(['Posada', 'Hay viajeros en la Posada esperando una respuesta.']); else if (e.carruajes.listos && candidatos(e).length) l.push(['Posada', 'Ha llegado un carruaje a la Posada. Yo miraría quién viene.']);
   if (e.busqueda?.restantes === 0) l.push(['Posada', 'El viajero que buscabas ya está en la Posada.']);
   if (e.titulares.length < 5) l.push(['Sede', 'Faltan titulares. Sin cinco no se puede jugar la jornada.']); else if (disponible(e, 'entreno') && !e.entrenado) l.push(['Sede', 'Hoy todavía no habéis entrenado. Se hace en la Sede y sale gratis.']);
+  const P = pendientes(e);
+  if (P.nivel) l.push(['Sede', 'Tienes experiencia de sobra para que un titular suba de nivel. Está en Sede, Mejorar.']);
+  if (P.pergaminos) l.push(['Sede', `Queda${P.pergaminos === 1 ? ' un pergamino' : `n ${P.pergaminos} pergaminos`} sin leer. Me encanta aprender hechizos.`]);
+  if (P.reliquias) l.push(['Sede', 'Hay una reliquia de la Torre que no lleva nadie.']);
   if (e.regresoReciente) l.push(['Encargos', 'Los del encargo han vuelto con la recompensa.']); else if (disponible(e, 'encargos') && !e.encargos?.activo) l.push(['Encargos', 'El tablón de encargos está libre. Puedes mandar a dos suplentes.']);
   if (e.obraReciente) l.push(['Sede', 'Ha terminado una obra de la aldea.']);
   if (bannersActivos().length && cristales() >= 160) l.push(['Fuente de los deseos', `Tienes ${cristales().toLocaleString('es-ES')} cristales. En la Fuente puedes probar suerte.`]);
@@ -71,7 +76,7 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
       escena: (n) => scene.scene.start(n), modo: (i) => scene.abrirModo(+i),
       'cerrar-toast': (_, b) => { scene.aviso = null; b.remove(); },
       lugar: (n, b) => globo(L.find((l) => l[0] === n), b), cerrar: () => { ui.querySelector('#globo').innerHTML = ''; },
-      saluda: (id, b) => { b.querySelector('.bocadillo')?.remove(); b.insertAdjacentHTML('beforeend', `<span class="bocadillo"><b class="t">${t(nombre(id))}</b>Media ${mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra)}</span>`); setTimeout(() => b.querySelector('.bocadillo')?.remove(), 1800); },
+      saluda: (id, b) => { b.querySelector('.bocadillo')?.remove(); b.insertAdjacentHTML('beforeend', `<span class="bocadillo"><b class="t">${t(nombre(id))}</b>${e.mods[id]?.nivel ? `Nivel ${e.mods[id].nivel} · ` : ''}Media ${mediaCon(id, e.mods[id]?.nivel, modDe(e, id).extra)}</span>`); setTimeout(() => b.querySelector('.bocadillo')?.remove(), 1800); },
       hora: () => { guardar({ hora: noche ? 'dia' : 'noche' }); mostrarPlaza(scene); },
       avisos: () => { if (ui.querySelector('.habla0')) return hablar([], 0); ui.querySelector('.avisa .aviso')?.remove(); hablar(A, 0); },
       calla: () => hablar([], 0), sigue: () => hablar(charla, paso + 1),
@@ -98,7 +103,7 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
     const an = 36 * u, x = Math.max(2 * u, Math.min(W - an - 2 * u, r.left + r.width / 2 - an / 2));
     const boton2 = (nom, i, acc, id) => { const si = !id || disponible(e, id); return `<button class="btn chico" data-a="${acc}" ${si ? '' : 'disabled'}>${ico(i, 3)}${si ? nom : `Jornada ${apertura(e, id)}`}</button>`; };
     const cuerpo = l.cerrado ? `<p class="premio">${ico('temporada', 2.8)}<b>Se abre en la jornada ${l.cerrado}</b></p>`
-      : a === 'sede' ? `<div class="cuatro">${boton2('Jornada', 'sede', 'ir:sede')}${boton2('Equipo', 'alineacion', 'ir:alineacion')}${boton2('Colección', 'coleccion', 'ir:coleccion', 'coleccion')}${boton2('Edificios', 'plaza', 'ir:aldea')}${boton2('Liga', 'liga', 'ir:liga')}${boton2('Aula', 'grimorio', 'escena:Aula')}</div>`
+      : a === 'sede' ? `<div class="cuatro">${boton2('Jornada', 'sede', 'ir:sede')}${boton2('Equipo', 'alineacion', 'ir:alineacion')}${boton2('Colección', 'coleccion', 'ir:coleccion', 'coleccion')}${boton2('Mejorar', 'entreno', 'ir:progreso')}${boton2('Edificios', 'plaza', 'ir:aldea')}${boton2('Liga', 'liga', 'ir:liga')}${boton2('Aula', 'grimorio', 'escena:Aula')}${boton2('Vínculos', 'corazon', 'ir:vinculos', 'vinculos')}</div>`
         : `<p class="premio">${ico(M ? M.ico : 'corona', 2.8)}<b>${t(M ? M.p : estado)}</b></p><button class="btn ver" data-a="${M ? `modo:${a}` : `ir:${a}`}">Entrar</button>`;
     const caja = ui.querySelector('#globo');
     caja.innerHTML = `<div class="abs panel globo" style="left:${x}px;top:0;${M ? `--c:${COLOR[a][0]};--d:${COLOR[a][1]}` : ''}">${M ? `<span class="foto px" style="background-image:url(assets/fondos/${M.f}.png)"></span>` : ''}<button class="abs cerrar" data-a="cerrar" aria-label="Cerrar">×</button><b class="t" style="font-size:3rem;display:block">${n}</b><p>${t(M ? M.d : frase)}</p>${cuerpo}</div>`;

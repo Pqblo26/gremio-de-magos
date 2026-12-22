@@ -1,5 +1,6 @@
 import { DATA, esDeLaObra } from './data.js';
 import { ganarCristales } from './cristales.js';
+import { premiar } from './progreso.js';
 
 const CLAVE = 'gremio_semanal';
 const LUNES = Date.UTC(1970,0,5);
@@ -104,10 +105,10 @@ export function puntuar(previo,d) {
 export function registrarSemanal(d) {
   const semana = d.cfg.semana;
   if (d.cfg.sinRegistro) return 'Sin almacenamiento. No se pudo registrar el desafío.';
-  let ficha, premio;
+  let ficha, premio, previa;
   try {
     const datos = registros();
-    const previa = datos[semana] || {};
+    previa = datos[semana] || {};
     const intento = d.cfg.intento;
     if (intento && (intento > previa.intentos || intento <= (previa.ultimoCierre || 0)))
       return 'Desafío semanal   ·   Intento ya registrado';
@@ -120,6 +121,9 @@ export function registrarSemanal(d) {
     localStorage.setItem(CLAVE,JSON.stringify(datos));
   } catch { return 'Sin almacenamiento. No se pudo registrar el desafío.'; }
   ganarCristales(premio);
-  return 'Desafío semanal   ·   ' + (premio ? '+' + premio + ' cristales' : 'Intento ' + ficha.intentos) +
+  // La experiencia va con los mismos premios, así que también se cobra una vez por semana.
+  const X = DATA.progreso.exp.semanal, exp = (ficha.ganado && !previa.ganado ? X.victoria : 0) + (ficha.reto && !previa.reto ? X.reto : 0);
+  const gremio = exp ? premiar({ exp }) : [];
+  return 'Desafío semanal   ·   ' + (premio ? ['+' + premio + ' cristales',...gremio].join('   ·   ') : 'Intento ' + ficha.intentos) +
     (ficha.rondas ? '   ·   Récord ' + ficha.rondas + ' rondas' : '');
 }

@@ -1,3 +1,4 @@
+import { modDe } from './progreso.js';
 import { DATA } from './data.js';
 import { texto, boton, panel, COL, HEX } from './ui.js';
 import { tarjeta, ROL } from './tarjeta.js';
@@ -10,7 +11,7 @@ const nombres = ids => ids.map(id => DATA.personajes[id]?.nombre || id).join(' y
 export function mostrarTablon(s, guardar) {
   const e = s.e, activo = e.encargos?.activo, ultimo = e.encargos?.ultimo;
   const t = (x,y,msg,size = 16,color = HEX.tinta) => s.add2(texto(s,x,y,msg,size,color));
-  const card = (x,y,id,opts = {}) => s.add2(tarjeta(s,x,y,318,64,id,{ compacta:true, escala:2.4, ...e.mods[id], ...opts }));
+  const card = (x,y,id,opts = {}) => s.add2(tarjeta(s,x,y,318,64,id,{ compacta:true, escala:2.4, ...modDe(e,id), ...opts }));
   t(250,86,'Tablón de encargos',28,HEX.oro);
   t(1228,96,'Completados  ·  ' + (e.encargos?.completados || 0),17,HEX.hielo).setOrigin(1,0);
   if (activo) {
