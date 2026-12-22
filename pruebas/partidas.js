@@ -23,6 +23,9 @@ export async function probarPartidas() {
   };
   function objetos(c) { return [c, ...(c.list || []).flatMap(objetos)]; }
   function pulsar(s, texto) {
+    // Las secciones que ya son HTML se pulsan por el rótulo del botón.
+    const w = s.scene?.key === 'Historia' && [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].find(x => x.textContent.trim() === texto && !x.disabled);
+    if (w) return w.click();
     const b = objetos(s.capa).find(o => o.label?.text.replaceAll('\u200C','') === texto && o.activo);
     comprobar(b, 'No se encuentra ' + texto);
     b.rect.emit('pointerdown');
@@ -69,7 +72,7 @@ export async function probarPartidas() {
   comprobar(h.tab === 'plaza' && html('lugar:Encargos').classList.contains('cerrado') && html('lugar:Viaje al norte'),'Plaza de la fundación');
   tocar('lugar:Sede');
   tocar('ir:sede');
-  const visible = nombre => objetos(h.capa).some(o => o.label?.text === nombre);
+  const visible = nombre => objetos(h.capa).some(o => o.label?.text === nombre) || [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].some(x => x.textContent.trim() === nombre);
   comprobar(!visible('Agenda') && !visible('Colección'), 'Primera jornada guiada');
   pulsar(h,'Viajeros');
   pulsar(h,'Banners');

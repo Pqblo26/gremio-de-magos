@@ -365,6 +365,7 @@ El simulador reparte los premios de los modos como una cantidad fija por tempora
 - **Banners** en HTML (`src/interfaz/banners.js`): escaparate con el personaje elegido en grande y su ficha, garantía con barra y cartas que se giran al tirar. Mismas reglas, precios y probabilidades.
 - **Guía del gremio** (`src/interfaz/guia.js`), desde la aldea: siete temas, con los números sacados de los datos. Los consejos de la primera visita vuelven a salir en Equipo, Mejorar y Banners.
 - **Música**: fundidos al cambiar de pista, cada una sigue por donde iba y calla con la pestaña escondida.
+- **Sede, Liga y Posada** en HTML (`src/interfaz/sede.js`, `liga.js`, `posada.js`) con marco común (`marco.js`: menú, barra y avisos). Los viajeros bajan del carruaje boca abajo y se giran. Mismas reglas.
 - **Reto semanal**: 120 + 80 cristales (antes 50 + 25, menos de una tirada).
 
 ## 22-12 · Letra lisa en los datos

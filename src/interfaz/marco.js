@@ -1,0 +1,45 @@
+// Marco común de las secciones del gremio: barra de arriba y menú de la izquierda.
+import { pintar, ico, t } from './capa.js';
+import { disponible } from '../core/descubrimiento.js';
+import { cristales } from '../core/cristales.js';
+import { candidatos } from '../core/busqueda.js';
+import { escudo, COLOR_PROPIO } from '../core/escudos.js';
+
+/** Secciones del gremio y sus pestañas. Lo usan este marco y el menú de las pantallas de Phaser. */
+export const GRUPOS = [
+  ['Sede', { sede: 'Resumen', agenda: 'Agenda', blason: 'Escudo', estrategia: 'Estrategia', ordenes: 'Órdenes automáticas' }],
+  ['Equipo', { alineacion: 'Alineación', progreso: 'Mejorar', equipos: 'Mis equipos', vinculos: 'Vínculos', despensa: 'Despensa', escuela: 'Trayectorias' }],
+  ['Liga', { liga: 'Clasificación', calendario: 'Calendario', copa: 'Copa', lideres: 'Líderes', temporada: 'Temporada' }],
+  ['Edificios', { aldea: 'Edificios', obras: 'Obras públicas', encargos: 'Encargos' }],
+  ['Viajeros', { carruaje: 'Carruaje', busqueda: 'Buscar viajeros', banners: 'Banners' }],
+  ['Colección', { coleccion: 'Colección' }],
+];
+export const avisosMenu = (e) => [
+  (e.oferta || (e.carruajes.listos && candidatos(e).length)) && (e.oferta ? 'Viajeros esperando' : 'Carruaje listo'),
+  e.regresoReciente && 'Encargo de vuelta', e.obraReciente && 'Obra terminada', e.busqueda?.restantes === 0 && 'Viajero en la posada',
+].filter(Boolean);
+
+/** Escudo de un gremio como imagen. i = 0 es el tuyo. */
+export function urlEscudo(scene, i) {
+  const e = scene.e, g = e.gremios[i - 1];
+  return scene.textures.getBase64(g ? escudo(scene, g.nombre, g.color, { propio: false, simbolo: undefined }) : escudo(scene, e.nombre, e.blason?.color || COLOR_PROPIO, { propio: true, simbolo: e.blason?.simbolo }));
+}
+export const blason = (scene, i, s) => `<span class="px bla0" style="width:${s}rem;height:${s * 9 / 8}rem;background-image:url(${urlEscudo(scene, i)})"></span>`;
+
+/** Pinta una sección: título, chips sueltos, contenido (a la derecha del menú) y sus acciones. */
+export function pintarSeccion(scene, titulo, chips, html, { acciones = {}, clase = '', quieta = false } = {}) {
+  const e = scene.e, tab = scene.tab;
+  const menu = GRUPOS.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => {
+    const ids = Object.keys(p), si = ids.includes(tab), sub = ids.filter((k) => disponible(e, k));
+    return `<button data-a="ir:${ids[0]}" class="${si ? 'si' : ''}">${ico(ids[0], 3)}<b class="t">${n}</b></button>${si && sub.length > 1 ? `<div>${sub.map((k) => `<button data-a="ir:${k}" class="t ${k === tab ? 'si' : ''}">${p[k]}</button>`).join('')}</div>` : ''}`;
+  }).join('');
+  return pintar(scene, `<div class="abs velo0"></div>
+    <div class="chips"><b class="tit" style="font-size:4.4rem">${titulo}</b>${chips.filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('')}
+      <span class="barraeq" style="align-items:center"><span class="chip" title="Oro">${ico('oro', 2.8)}${e.oro.toLocaleString('es-ES')}</span><span class="chip" title="Cristales de maná">${ico('cristal', 2.8)}${cristales().toLocaleString('es-ES')}</span><button class="btn chico" data-a="ir:plaza">Volver a la aldea</button></span></div>
+    <nav class="abs menu0">${menu}${avisosMenu(e).map((a) => `<em>${a}</em>`).join('')}</nav>
+    <div class="abs seccion0">${html}</div>
+    ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}`, {
+    quieta, clase: `seccion ${clase}`,
+    acciones: { ir: (k) => scene.navegar(k), 'cerrar-toast': (_, b) => { scene.aviso = null; b.remove(); }, ...acciones },
+  });
+}
