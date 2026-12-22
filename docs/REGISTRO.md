@@ -1,5 +1,17 @@
 # Registro de desarrollo
 
+## 22 de diciembre de 2026 · Remodelación gráfica completa
+
+Claude · rama `claude/project-thread-0wwzbx` · Encargo de Pablo: rehacer gráficos, interfaz y menús, todo menos los personajes.
+
+- **Escenarios**: 33 pinturas en pixel art (secciones, eras del Viaje, batallas, mapa del mundo) hechas con PixelLab y retocadas por código. Sin personajes ni material del anime. Sustituyen a `dibujoArena.js`, que se retira.
+- **Interfaz**: pergamino, cuero, oro y esmalte (`docs/ESTILO.md`). El texto elige la tinta según el fondo.
+- **Aldea** con edificios nuevos que cambian con el nivel y la fase, carruaje, 32 iconos, sello de cristal y círculo mágico.
+- **Viaje**: mapa nuevo con el camino que recorre la ficha. **Combates**: el campo cambia con el modo, la era, la aldea y el rival; crónica de la ronda; hechizos en pixel art.
+- Fuentes propias en el repositorio: ya no dependen de internet.
+- **Sin cambios** de reglas, equilibrio ni partidas guardadas. El único dato nuevo es `arena.casa` y `arena.era` al empezar un combate, y solo sirve para elegir el fondo.
+- Pruebas: 99 de Node, compilación, y `pruebas/navegador.js` (30 jornadas, Viaje de 16 etapas, Examen y arranque sin conexión).
+
 ## Torre y Semanal · referencia previa desde e38b8cc
 
 `node pruebas/torre-semanal.js 26012 150 312` tarda unos 7 s. Cada perfil juega 450 ascensos equilibrados entre grupos y 312 semanas desde la 2900, con cuatro combates independientes por semana. El motor de turnos controla los dos bandos. La meta es completar la primera vuelta de guardianes. El piso alcanzado incluye el de la derrota y se limita a 15. Los porcentajes de paso se calculan sobre todos los ascensos.

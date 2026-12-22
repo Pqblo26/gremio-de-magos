@@ -1,5 +1,5 @@
 // Se ejecuta tras Vite: los nombres de JS ya incluyen la huella de la versión.
-// Solo se precarga el juego básico. Ilustraciones, música y fuentes son opcionales.
+// Solo se precarga el juego básico. Las ilustraciones y la música son opcionales.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ const dist = 'dist';
 const rutas = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter(e => e.isFile())
   .map(e => join(e.parentPath, e.name).replaceAll('\\', '/').slice(dist.length + 1))
-  .filter(p => /^(index\.html|manifest\.webmanifest|icon-\d+\.png|assets\/[^/]+\.(js|css)|assets\/sprites\/[^/]+\.png)$/.test(p))
+  .filter(p => /^(index\.html|manifest\.webmanifest|icon-\d+\.png|assets\/[^/]+\.(js|css)|assets\/(sprites|fondos)\/[^/]+\.png|assets\/(aldea|iconos)\.(png|json)|assets\/fuentes\/[^/]+\.woff2)$/.test(p))
   .sort();
 if (!rutas.includes('index.html') || !rutas.some(p => p.endsWith('.js'))) throw Error('Compilación incompleta');
 const hash = createHash('sha256');

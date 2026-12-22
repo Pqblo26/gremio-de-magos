@@ -29,5 +29,5 @@ export function amistoso(e,jornada,idx) {
   const local = e.calendario[jornada].some(([a,b]) => a === 0 && b === idx);
   return { modo:'amistoso', nombre:e.nombre, blason:e.blason, rival:e.gremios[idx-1],
     formacion:e.formacion, titulares:[...e.titulares], ...prepararPartido(e,local),
-    fecha:jornada, arena:{fase:local ? e.aldea.fase : 3} };
+    fecha:jornada, arena:{fase:local ? e.aldea.fase : 3,casa:local} };
 }

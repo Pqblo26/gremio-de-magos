@@ -45,16 +45,17 @@ export function mostrarTemporada(s,guardar) {
     }).setActivo(pagina + d >= 0 && pagina + d < total));
     t(1135,438,(pagina + 1) + '/' + total).setOrigin(0.5);
   }
+  s.add2(panel(s,240,462,1018,212,COL.panel,COL.borde,1,0));
   const fila = (y,datos,col) => datos.forEach((v,i) => {
     const x = [255,330,410,486,608,724,877,966,1250];
     const celda = t(x[i],y,String(v),15,col);
     const ancho = x[i+1]-x[i]-6;
     if (celda.width > ancho) celda.setScale(ancho/celda.width);
   });
-  fila(466,['Año','Puesto','Pts','G / E / P','KO','Objetivo','Prima','Campeón · pulsa la fila'],HEX.tenue);
+  fila(472,['Año','Puesto','Pts','G / E / P','KO','Objetivo','Prima','Campeón · pulsa la fila'],HEX.tenue);
   historial.slice(pagina*5,pagina*5+5).forEach((r,i) => {
     const y = 500 + i * 32;
-    if (i % 2 === 0) s.add2(s.add.rectangle(749,y+10,1008,30,COL.panel2));
+    if (i % 2 === 0) s.add2(s.add.rectangle(749,y+10,994,30,0xdcc697));
     fila(y,[r.temporada,r.puesto + '.º',r.pts,[r.g,r.empates,r.p].join(' / '),r.kf + ' – ' + r.kc,r.objetivo,r.prima,r.campeon],r.puesto === 1 ? HEX.oro : HEX.tinta);
     const zona = s.add2(s.add.rectangle(749,y+10,1008,30,COL.oro,0.001).setInteractive({useHandCursor:true}));
     zona.on('pointerdown',() => verPremios(s,r));

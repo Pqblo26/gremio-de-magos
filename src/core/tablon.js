@@ -33,9 +33,9 @@ export function mostrarTablon(s, guardar) {
   lista.forEach((o,i) => {
     const x = 250 + i * 330;
     s.add2(panel(s,x,135,318,151,COL.panel,o === m ? COL.oro : COL.borde,0.98,0));
-    t(x+14,145,o.nombre,18,HEX.oro);
-    t(x+14,174,o.descripcion,14).setWordWrapWidth(290);
-    t(x+14,214,pago(o),16,HEX.vida);
+    t(x+26,146,o.nombre,18,HEX.oro);
+    t(x+18,174,o.descripcion,14).setWordWrapWidth(284);
+    t(x+18,214,pago(o),16,HEX.vida);
     s.add2(boton(s,x+159,260,288,34,(m === o ? 'Elegido' : 'Elegir') + ' · ' + tiempo(o.duracion),() => {
       s.contrato = o.id; s.mostrar();
     },{ size:15, fill:m === o ? 0x3a3218 : COL.panel2 }));

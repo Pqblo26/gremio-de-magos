@@ -13,7 +13,7 @@ export function mostrarGuia(s, pagina = 0) {
   DATA.examen.guia[pagina].apartados.forEach((a,i)=>{
     const y = 247+i*147;
     s.add2(panel(s,640,y,1184,138));
-    s.add2(s.add.image(119,y,icono(s,a.icono)).setScale(4));
+    s.add2(s.add.image(119,y,icono(s,a.icono)).setScale(2));
     s.add2(texto(s,184,y-48,a.titulo,21,HEX.oro));
     s.add2(texto(s,184,y-12,a.texto,16,HEX.tinta,{wordWrap:{width:1010},lineSpacing:3}));
   });

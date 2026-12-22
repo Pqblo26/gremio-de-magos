@@ -18,7 +18,7 @@ const game = new Phaser.Game({
   parent: 'game',
   width: 1280,
   height: 720,
-  backgroundColor: '#111527',
+  backgroundColor: '#1a1210',
   // Sin pixelArt global: así el texto se suaviza. Los sprites pixelados usan filtro NEAREST.
   pixelArt: false,
   antialias: true,

@@ -43,11 +43,12 @@ export function mostrarBusqueda(s,guardar) {
   lista.slice(4*pag,4*pag+4).forEach((id,i) => {
     const y = 294+i*84, c = condiciones(e,id), enOferta = e.oferta?.includes(id);
     const rango = RAREZA[DATA.personajes[id].rareza];
-    s.add2(tarjeta(s,417,y,333,74,id,{compacta:true,escala:2.5,onClick:() => abrirFicha(s,id)}));
+    s.add2(panel(s,748,y,1008,80,0xe2cd9f));
+    s.add2(tarjeta(s,417,y,333,70,id,{compacta:true,escala:2.5,onClick:() => abrirFicha(s,id)}));
     t(609,y-27,rango.nombre + '   ·   ' + c.precio + ' oro   ·   ' + c.jornadas + ' jornadas',16,rango.color);
     t(609,y+2,c.contacto ? 'Contacto   ·   ' + DATA.personajes[c.contacto].nombre : 'Sin contactos',15,c.contacto ? HEX.vida : HEX.tenue);
     const ok = e.aldea.edificios.posada >= c.posada;
-    b(1113,y,240,enOferta ? 'En el carruaje' : ok ? 'Iniciar búsqueda' : 'Requiere posada ' + c.posada,() => {
+    b(1122,y,232,enOferta ? 'En el carruaje' : ok ? 'Iniciar búsqueda' : 'Requiere posada ' + c.posada,() => {
       if (!buscar(e,id)) return;
       s.cancelarBusqueda = false; dibujar();
     },ok).setActivo(ok && !enOferta);

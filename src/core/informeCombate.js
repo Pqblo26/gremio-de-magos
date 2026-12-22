@@ -1,4 +1,5 @@
 import { texto, boton, panel, COL, HEX } from './ui.js';
+import { telon } from './fondos.js';
 import { DATA } from './data.js';
 import { texturaDe, escalar } from './sprites.js';
 
@@ -7,7 +8,7 @@ export function mostrarEstadisticas(s,nombres,stats) {
   const capa = s.add.container(0,0).setDepth(110);
   const add = o => { capa.add(o); return o; };
   const t = (x,y,msg,size = 16,color = HEX.tinta) => add(texto(s,x,y,msg,size,color));
-  add(s.add.rectangle(640,360,1280,720,0x080c1a,0.98).setInteractive());
+  add(telon(s,'biblioteca'));
   t(68,29,'Informe de combate',30,HEX.oro);
   const cerrar = () => capa.destroy();
   add(boton(s,1115,51,190,42,'Cerrar informe',cerrar,{size:16}));
@@ -21,7 +22,7 @@ export function mostrarEstadisticas(s,nombres,stats) {
     columnas.forEach(([label],k) => t(486+130*k,y+28,label,15,HEX.tenue).setOrigin(0.5));
     stats[lado].detalle.forEach((f,j) => {
       const cy = y+69+37*j;
-      if (!(j%2)) add(s.add.rectangle(640,cy,1122,36,COL.panel2));
+      if (!(j%2)) add(s.add.rectangle(640,cy,1122,36,0xdcc697));
       if (DATA.personajes[f.id]) add(escalar(s.add.image(105,cy,texturaDe(s,f.id)),2.1));
       t(137,cy,DATA.personajes[f.id]?.nombre || f.id,16).setOrigin(0,0.5);
       columnas.forEach(([,k],n) => {

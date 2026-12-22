@@ -15,7 +15,7 @@ export function mostrarPergaminos(s,guardar) {
     const x = 240 + 400 * i;
     const activo = pergamino(e) === p, usado = e.usados?.includes(p.id);
     s.add2(panel(s,x,331,366,408,COL.panel,activo ? COL.oro : COL.borde));
-    s.add2(s.add.image(x,191,icono(s,p.icono)).setScale(5).setAlpha(usado ? 0.4 : 1));
+    s.add2(s.add.image(x,191,icono(s,p.icono)).setScale(2).setAlpha(usado ? 0.4 : 1));
     const linea = (y,msg,size,color) => s.add2(texto(s,x,y,msg,size,color,{wordWrap:{width:308},align:'center',lineSpacing:4}).setOrigin(0.5,0));
     linea(245,p.nombre,24,usado ? HEX.tenue : HEX.oro);
     linea(297,p.texto,18,HEX.tinta);

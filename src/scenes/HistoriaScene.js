@@ -4,16 +4,16 @@ import { disponible, novedad } from '../core/descubrimiento.js';
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
-import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
-import { tarjeta, vitrina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
+import { texto, boton, COL, HEX, panel, marco, barra, barraMarco, cinta, separador, zona, mezcla, cantoneras, FILA } from '../core/ui.js';
+import { tarjeta, vitrina, hornacina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
   ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
 } from '../core/aldea.js';
-import { dibujarAldea, animarAldea } from '../core/dibujoAldea.js';
+import { pintarAldea } from '../core/dibujoAldea.js';
+import { fondo, entrada, ambiente } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaSala, texturaCarruaje } from '../core/dibujoArena.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
@@ -116,8 +116,9 @@ export class HistoriaScene extends Phaser.Scene {
     data = recogerPendiente('copa', recogerPendiente('historia', data));
     this.e = cargar();
     if (this.e) asegurarAldea(this.e);
-    this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
-    this.g = this.add.graphics();
+    entrada(this);
+    this.escenario = this.add.container(0, 0);
+    this.lugar = null;
     this.capa = this.add.container(0, 0);
     this.tab = 'sede';
     this.aviso = null;
@@ -164,9 +165,29 @@ export class HistoriaScene extends Phaser.Scene {
 
   add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
 
+  /** Cada sección ocurre en un sitio distinto del gremio. */
+  ponerEscenario() {
+    const LUGAR = {
+      sede: 'sede', agenda: 'sede', blason: 'sede', estrategia: 'biblioteca', ordenes: 'biblioteca',
+      alineacion: 'patio', equipos: 'patio', vinculos: 'posada', despensa: 'cocina', escuela: 'aula',
+      liga: 'liga', calendario: 'liga', copa: 'liga', lideres: 'liga', temporada: 'liga',
+      aldea: 'sur', obras: 'sur', encargos: 'posada', carruaje: 'posada', busqueda: 'posada', banners: 'santuario', coleccion: 'biblioteca',
+    };
+    const lugar = !this.e ? 'titulo' : this.e.finTemporada ? 'liga' : LUGAR[this.tab] || 'sede';
+    if (this.lugar === lugar && this.escenario.list.length) return;
+    const viejo = this.escenario.list.length ? this.escenario.list[0] : null;
+    this.lugar = lugar;
+    const nuevo = fondo(this, lugar, { velo: ['sede', 'santuario', 'titulo'].includes(lugar) ? 0 : 0.18 });
+    this.escenario.add(nuevo);
+    if (viejo) {
+      nuevo.setAlpha(0);
+      this.tweens.add({ targets: nuevo, alpha: 1, duration: 260, onComplete: () => viejo.destroy() });
+    }
+  }
+
   mostrar() {
     musica(this.e && ['aldea', 'banners'].includes(this.tab) ? this.tab : 'gremio');
-    if (this.relojAldea) { this.relojAldea.remove(); this.relojAldea = null; }
+    this.ponerEscenario();
     (this.animSede || []).forEach((t) => t.remove());
     this.animSede = [];
     this.capa.removeAll(true);
@@ -296,21 +317,33 @@ export class HistoriaScene extends Phaser.Scene {
   // ===== Marco =====
   barraSuperior() {
     const e = this.e;
-    this.add2(this.add.rectangle(640, 34, 1280, 68, COL.panel, 0.95));
+    // Barra de cuero con filo de oro y huecos para los recursos
+    const g = this.add2(this.add.graphics());
+    g.fillStyle(0x24130c, 1).fillRect(0, 0, 1280, 70).fillStyle(COL.cuero, 1).fillRect(0, 0, 1280, 62);
+    g.fillStyle(0x6f4a30, 1).fillRect(0, 0, 1280, 2).fillStyle(0x4a2e1e, 1).fillRect(0, 56, 1280, 6);
+    g.fillStyle(0xe2b04a, 1).fillRect(0, 64, 1280, 2).fillStyle(0xa8702a, 1).fillRect(0, 66, 1280, 2);
+    g.fillStyle(0x120a06, 0.3).fillRect(0, 70, 1280, 4);
+    zona(g, 0, 0, 1280, 70, COL.cuero);
+    const hueco = (hx, w) => {
+      g.fillStyle(0x24130c, 1).fillRect(hx, 14, w, 38).fillStyle(0x8a6038, 1).fillRect(hx + 2, 16, w - 4, 34).fillStyle(0x2c1b12, 1).fillRect(hx + 4, 18, w - 8, 30);
+      zona(g, hx, 14, w, 38, 0x2c1b12);
+    };
     const mensaje = this.aviso && this.tab !== 'sede' && this.tab !== 'alineacion';
-    const nombre = this.add2(texto(this, 24, 34, mensaje ? this.aviso : e.nombre,
-      mensaje ? 15 : 25, mensaje ? HEX.vida : HEX.oro, mensaje ? {wordWrap:{width:395}} : {}).setOrigin(0,0.5));
-    nombre.setScale(Math.min(1,396/nombre.width,60/nombre.height));
-    this.add2(texto(this, 470, 34, 'Historia', 19, HEX.tenue).setOrigin(0.5));
-
-    this.add2(texto(this, 560, 22, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 20));
-    this.add2(this.add.image(872, 35, icono(this, 'oro')).setScale(2));
-    const oro = this.add2(texto(this,892,34,e.oro.toLocaleString('es-ES'),20,HEX.oro).setOrigin(0,0.5));
+    if (!mensaje) this.add2(this.add.image(34, 33, escudo(this, e.nombre, e.blason?.color || COLOR_PROPIO, { propio: true, simbolo: e.blason?.simbolo })).setScale(2.5));
+    const nombre = this.add2(texto(this, mensaje ? 24 : 66, 33, mensaje ? this.aviso : e.nombre,
+      mensaje ? 15 : 25, mensaje ? HEX.vida : HEX.oro, mensaje ? {wordWrap:{width:480}} : {}).setOrigin(0,0.5));
+    nombre.setScale(Math.min(1,(mensaje ? 480 : 420)/nombre.width,54/nombre.height));
+    hueco(520, 290);
+    this.add2(texto(this, 665, 33, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 18).setOrigin(0.5));
+    hueco(826, 130);
+    this.add2(this.add.image(848, 33, icono(this, 'oro')));
+    const oro = this.add2(texto(this,872,33,e.oro.toLocaleString('es-ES'),19,HEX.oro).setOrigin(0,0.5));
     if (oro.width > 78) oro.setScale(78 / oro.width);
-    this.add2(this.add.image(992, 35, icono(this, 'cristal')).setScale(2));
-    const saldo = this.add2(texto(this,1012,34,cristales().toLocaleString('es-ES'),20,'#8ad0f0').setOrigin(0,0.5));
-    if (saldo.width > 102) saldo.setScale(102 / saldo.width);
-    this.add2(boton(this, 1190, 34, 140, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+    hueco(970, 130);
+    this.add2(this.add.image(992, 33, icono(this, 'cristal')));
+    const saldo = this.add2(texto(this,1014,33,cristales().toLocaleString('es-ES'),19,'#8ad0f0').setOrigin(0,0.5));
+    if (saldo.width > 80) saldo.setScale(80 / saldo.width);
+    this.add2(boton(this, 1190, 33, 140, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
   }
 
   navegar(tab) {
@@ -332,20 +365,23 @@ export class HistoriaScene extends Phaser.Scene {
       ['Viajeros', { carruaje:'Carruaje', busqueda:'Buscar viajeros', banners:'Banners' }],
       ['Colección', { coleccion:'Colección' }],
     ];
+    this.add2(panel(this, 8, 78, 224, 634, COL.cueroOscuro, 0xa87646, 1, 0));
     const acceso = (id, nombre, y, activo, principal) => {
-      const b = boton(this,120,y,principal ? 208 : 198,principal ? 44 : 39,nombre,
-        () => this.navegar(id), {size:principal ? 18 : 15, fill:activo ? 0x3a3218 : principal ? COL.panel2 : COL.panel,
+      const b = boton(this,120,y,principal ? 204 : 188,principal ? 46 : 38,nombre,
+        () => this.navegar(id), {size:principal ? 18 : 15, fill:activo ? COL.esmalte : principal ? COL.cuero : 0x4a2f20,
           icono:principal ? icono(this,id) : undefined});
       if (activo) b.setBorde(COL.oro);
       this.add2(b);
     };
-    grupos.filter(([,tabs]) => disponible(e,Object.keys(tabs)[0])).forEach(([nombre, tabs], i) => {
+    const abiertos = grupos.filter(([,tabs]) => disponible(e,Object.keys(tabs)[0]));
+    const yLista = 107 + abiertos.length * 49;
+    abiertos.forEach(([nombre, tabs], i) => {
       const activo = Object.hasOwn(tabs,this.tab);
-      acceso(Object.keys(tabs)[0],nombre,99+i*49,activo,true);
+      acceso(Object.keys(tabs)[0],nombre,109+i*49,activo,true);
       const visibles = Object.entries(tabs).filter(([id]) => disponible(e,id));
       if (activo && visibles.length > 1) {
-        this.add2(this.add.rectangle(120,382,184,2,COL.borde));
-        visibles.forEach(([id,t],j) => acceso(id,t,412+j*44,this.tab === id,false));
+        this.add2(separador(this,28,yLista-14,184,0xc08a4a));
+        visibles.forEach(([id,t],j) => acceso(id,t,yLista+20+j*42,this.tab === id,false));
       }
     });
     const avisos = [];
@@ -353,8 +389,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (e.regresoReciente) avisos.push('Encargo de vuelta');
     if (e.obraReciente) avisos.push('Obra terminada');
     if (e.busqueda?.restantes === 0) avisos.push('Viajero en la posada');
-    avisos.forEach((v,i) => this.add2(texto(this,120,628+i*22,v,15,HEX.vida,
-      {stroke:'#0b0e1c',strokeThickness:3}).setOrigin(0.5)));
+    avisos.forEach((v,i) => this.add2(texto(this,120,694-(avisos.length-1-i)*20,v,14,HEX.vida).setOrigin(0.5)));
   }
 
   rivalDeJornada() {
@@ -383,12 +418,12 @@ export class HistoriaScene extends Phaser.Scene {
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
     this.add2(panel(this, x + 250, 300, 500, 240, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, x + 20, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
+    this.add2(texto(this, x + 24, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
     const lado = (cx, nombre, color, propio, media) => {
-      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
-      const rotulo = this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 154 } }).setOrigin(0.5, 0));
+      this.add2(this.add.image(cx, 256, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
+      const rotulo = this.add2(texto(this, cx, 298, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 154 } }).setOrigin(0.5, 0));
       rotulo.setScale(Math.min(1, 154 / rotulo.width, 36 / rotulo.height));
-      this.add2(texto(this, cx, 330, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
+      this.add2(texto(this, cx, 334, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
     };
     lado(x + 110, e.nombre, e.blason?.color || COLOR_PROPIO, true, medL);
     lado(x + 390, g.nombre, g.color, false, medR);
@@ -404,7 +439,7 @@ export class HistoriaScene extends Phaser.Scene {
     const ex = x + 540;
     this.add2(panel(this, ex + 230, 300, 460, 240, COL.panel, COL.borde, 0.92));
     const entrenar = disponible(e,'entreno');
-    this.add2(texto(this, ex + 20, 192, entrenar ? 'Entrenamiento de la jornada' : 'Tu primera jornada', 20, HEX.oro));
+    this.add2(texto(this, ex + 24, 198, entrenar ? 'Entrenamiento de la jornada' : 'Tu primera jornada', 20, HEX.oro));
     if (e.titulares.length !== 5) {
       this.add2(texto(this, ex + 20, 236, 'Completa los cinco puestos en Alineación para entrenar y jugar la jornada.', 16, HEX.tenue, { wordWrap: { width: 410 } }));
       this.add2(boton(this, ex + 230, 340, 230, 46, 'Completar equipo', () => { this.tab = 'alineacion'; this.mostrar(); }));
@@ -430,7 +465,7 @@ export class HistoriaScene extends Phaser.Scene {
 
     // Últimos resultados, con una ficha de color por resultado
     this.add2(panel(this, x + 250, 496, 500, 128, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, x + 20, 442, 'Últimos resultados', 18, HEX.oro));
+    this.add2(texto(this, x + 24, 446, 'Últimos resultados', 18, HEX.oro));
 
     if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Aún no habéis jugado ninguna batalla esta temporada.', 15, HEX.tenue));
     e.ultimos.slice(0, 3).forEach((t, i) => {
@@ -442,20 +477,20 @@ export class HistoriaScene extends Phaser.Scene {
     });
     // Carruaje
     this.add2(panel(this, x + 770, 496, 460, 128, COL.panel, COL.borde, 0.92));
-    this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(3));
-    this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
-    this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
+    this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(1.5));
+    this.add2(texto(this, x + 620, 448, 'Carruaje de viajeros', 18, HEX.oro));
+    this.add2(texto(this, x + 620, 474, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
     if (e.oferta || (e.carruajes.listos && candidatos(e).length)) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
 
     // Tus titulares, de pie en la sala
     const n = e.titulares.length;
     e.titulares.forEach((id, i) => {
       const cx = x + 500 + (i - (n - 1) / 2) * 180;
-      this.add2(this.add.ellipse(cx, 640, 70, 12, 0x000000, 0.35));
-      const img = escalar(this.add.image(cx, 642, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
+      this.add2(this.add.ellipse(cx, 668, 80, 12, 0x000000, 0.4));
+      const img = escalar(this.add.image(cx, 670, texturaDe(this, id)).setOrigin(0.5, 1), 6.6);
       this.add2(img);
-      this.animSede.push(this.tweens.add({ targets: img, y: 638, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
-      this.add2(texto(this, cx, 646, DATA.personajes[id].nombre, 14, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 0));
+      this.animSede.push(this.tweens.add({ targets: img, y: 667, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
+      this.add2(texto(this, cx, 680, DATA.personajes[id].nombre, 14, HEX.tinta).setOrigin(0.5, 0));
       img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
     });
   }
@@ -469,22 +504,18 @@ export class HistoriaScene extends Phaser.Scene {
     const fase = FASES[a.fase];
     this.add2(texto(this, x, 84, fase.nombre, 30, HEX.oro));
     this.add2(texto(this, x + 200, 94, `${a.habitantes.toLocaleString('es-ES')} habitantes · ${sumaNiveles(a)} niveles de edificios · máximo nivel ${nivelMaximo(a)} por edificio`, 16, HEX.tenue));
-    // Dibujo de la aldea
-    const g = this.add.graphics();
-    const info = dibujarAldea(g, x, 130, 600, 340, a, e.nombre);
-    this.add2(g);
-    // Aldeanos y humo en una capa propia, recortada al marco del dibujo
-    const vida = this.add.container(0, 0);
-    this.add2(vida);
-    this.relojAldea = animarAldea(this, (o) => vida.add(o), x, 130, a, info);
-    const mascara = this.make.graphics().fillRect(x, 130, 600, 340);
-    vida.setMask(mascara.createGeometryMask());
-    vida.on('destroy', () => mascara.destroy());
+    // La aldea pintada, con su marco; un clic la abre a pantalla completa
+    this.add2(panel(this, x - 8, 122, 616, 344, COL.cueroOscuro, 0xd9a441, 1, 0));
+    this.add2(pintarAldea(this, a, { x: x - 20, y: 130 }));
     const mg = this.add.graphics();
-    const borde = (gx, gy, gw, gh, t, c) => mg.fillStyle(c, 1).fillRect(gx, gy, gw, t).fillRect(gx, gy + gh - t, gw, t).fillRect(gx, gy, t, gh).fillRect(gx + gw - t, gy, t, gh);
-    borde(x - 6, 124, 612, 352, 3, 0x0a0c18);
-    borde(x - 3, 127, 606, 346, 3, COL.borde);
+    // Tapa lo que sobresale del cuadro por los lados y vuelve a dibujar el marco
+    mg.fillStyle(0x24130c, 1).fillRect(x - 22, 128, 22, 332).fillRect(x + 600, 128, 22, 332);
     this.add2(mg);
+    this.add2(this.marcoCuadro(x - 8, 122, 616, 344));
+    this.add2(cinta(this, x + 300, 140, 300, 34, COL.esmalte));
+    const rotulo = this.add2(texto(this, x + 300, 140, e.nombre, 17, HEX.tinta).setOrigin(0.5));
+    rotulo.setScale(Math.min(1, 270 / rotulo.width));
+    this.add2(boton(this, x + 524, 436, 136, 34, 'Ver en grande', () => this.verAldea(), { size: 14 }));
     // Progreso a la siguiente fase
     const falta = faltaParaFase(a);
     const py = 492;
@@ -493,9 +524,8 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, py, `Para ser ${sig.nombre}: ${sig.habitantes.toLocaleString('es-ES')} habitantes y ${sig.niveles} niveles de edificios`, 16, HEX.oro));
       const gb = this.add.graphics();
       const f1 = Math.min(1, a.habitantes / sig.habitantes), f2 = Math.min(1, sumaNiveles(a) / sig.niveles);
-      gb.fillStyle(0x0b0e1c, 1).fillRect(x, py + 30, 290, 12).fillRect(x + 310, py + 30, 290, 12);
-      gb.fillStyle(COL.vida, 1).fillRect(x, py + 30, 290 * f1, 12);
-      gb.fillStyle(COL.oro, 1).fillRect(x + 310, py + 30, 290 * f2, 12);
+      barraMarco(gb, x + 16, py + 32, 268, 12, f1, COL.vida);
+      barraMarco(gb, x + 316, py + 32, 268, 12, f2, 0xd9a441);
       this.add2(gb);
       this.add2(texto(this, x, py + 46, falta.habitantes ? `Faltan ${falta.habitantes.toLocaleString('es-ES')} habitantes` : 'Habitantes: ¡listo!', 13, HEX.tenue));
       this.add2(texto(this, x + 310, py + 46, falta.niveles ? `Faltan ${falta.niveles} niveles` : 'Edificios: ¡listo!', 13, HEX.tenue));
@@ -512,7 +542,7 @@ export class HistoriaScene extends Phaser.Scene {
       const y = 128 + i * 94;
       const n = nivel(a, b.id);
       this.add2(panel(this, bx + 190, y + 44, 380, 88, COL.panel, n ? COL.borde : 0x2a3160, 0.95));
-      this.add2(this.add.image(bx + 30, y + 26, icono(this, b.id)).setScale(2).setAlpha(n ? 1 : 0.55));
+      this.add2(this.add.image(bx + 30, y + 26, icono(this, b.id)).setAlpha(n ? 1 : 0.55));
       this.add2(texto(this, bx + 52, y + 13, b.nombre, 17, n ? HEX.oro : HEX.tinta));
       this.add2(texto(this, bx + 366, y + 15, n ? `${'★'.repeat(n)}${'☆'.repeat(Math.max(0, nivelMaximo(a) - n))}` : 'En ruinas', 13, n ? HEX.oro : HEX.tenue).setOrigin(1, 0));
       this.add2(texto(this, bx + 14, y + 42, n ? efecto(b.id, n) : b.desc, 13, n ? HEX.tinta : HEX.tenue, { wordWrap: { width: 232 } }));
@@ -530,6 +560,28 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(bt);
       if (n && !max) this.add2(texto(this, bx + 14, y + 64, `→ ${efecto(b.id, n + 1)}`, 12, '#9aa2c8'));
     });
+  }
+
+  /** Marco de cuadro: cuero, oro y cantoneras, con el centro hueco. */
+  marcoCuadro(x, y, w, h) {
+    const g = this.add.graphics();
+    const lado = (m, t, c) => g.fillStyle(c, 1).fillRect(x + m, y + m, w - 2 * m, t).fillRect(x + m, y + h - m - t, w - 2 * m, t).fillRect(x + m, y + m, t, h - 2 * m).fillRect(x + w - m - t, y + m, t, h - 2 * m);
+    lado(0, 2, 0x24130c); lado(2, 4, 0x8a5a34); lado(2, 2, 0xb98250); lado(6, 2, 0xe2b04a); lado(8, 2, 0x24130c);
+    return cantoneras(g, x, y, w, h);
+  }
+
+  /** La aldea a pantalla completa. */
+  verAldea() {
+    sfx('ok');
+    const c = this.add.container(0, 0).setDepth(950);
+    c.add(this.add.rectangle(640, 360, 1280, 720, 0x24130c, 1).setInteractive());
+    c.add(pintarAldea(this, this.e.aldea, { x: 0, y: 0, escala: 2 }));
+    const g = this.add.graphics();
+    g.fillStyle(0x24130c, 1).fillRect(0, 656, 1280, 64).fillStyle(0xe2b04a, 1).fillRect(0, 656, 1280, 2).fillStyle(0x5b3a26, 1).fillRect(0, 660, 1280, 60);
+    zona(g, 0, 656, 1280, 64, 0x5b3a26);
+    c.add(g);
+    c.add(texto(this, 30, 688, `${this.e.nombre} · ${FASES[this.e.aldea.fase].nombre} · ${this.e.aldea.habitantes.toLocaleString('es-ES')} habitantes`, 22, HEX.oro).setOrigin(0, 0.5));
+    c.add(boton(this, 1160, 688, 180, 42, 'Volver', () => c.destroy(), { size: 17 }));
   }
 
   // ===== Alineación =====
@@ -575,8 +627,8 @@ export class HistoriaScene extends Phaser.Scene {
     const bx = x - 6, by = 166, bw = 366, bh = 506;
     this.add2(panel(this, bx, by, bw, bh, 0x1c2a3a, COL.borde, 0.95, 0));
     const tab = this.add2(this.add.graphics());
-    tab.lineStyle(2, 0x3a5070, 0.8);
-    [['Vanguardia', 0.22], ['Media', 0.52], ['Retaguardia', 0.8]].forEach(([t, f]) => {
+    tab.lineStyle(2, 0xa88450, 0.8);
+    [['Vanguardia', 0.312], ['Media', 0.561], ['Retaguardia', 0.782]].forEach(([t, f]) => {
       const yy = by + bh * f;
       tab.lineBetween(bx + 14, yy + 34, bx + bw - 14, yy + 34);
       this.add2(texto(this, bx + 16, yy - 48, t, 12, '#6a86aa'));
@@ -665,7 +717,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.clasificacion().forEach((f, k) => {
       const y = 166 + k * 30;
       const yo = f.i === 0;
-      if (yo) this.add2(this.add.rectangle(x + 393, y + 10, 790, 28, 0x3a3218, 0.9));
+      if (yo) this.add2(this.add.rectangle(x + 395, y + 10, 796, 28, FILA));
       const col = k < 1 ? HEX.oro : k >= 13 ? HEX.mal : HEX.tinta;
       const vals = [`${k + 1}`, this.nombreGremio(f.i), f.pj, f.g, f.e, f.p, `${f.kf}-${f.kc}`, f.kf - f.kc, f.pts];
       vals.forEach((v, j) => {
@@ -687,7 +739,7 @@ export class HistoriaScene extends Phaser.Scene {
       const y = 185 + k * 83;
       const rival = this.nombreGremio(a || b);
       const actual = j === e.jornada;
-      if (actual) this.add2(this.add.rectangle(cx, y + 29, 184, 76, 0x3a3218));
+      if (actual) this.add2(this.add.rectangle(cx, y + 29, 182, 76, FILA));
       rotulo(y, 'J' + (j + 1) + ' · ' + (a === 0 ? 'En casa' : 'Fuera') + (j < e.jornada ? ' · Jugada' : ''), 13, actual ? HEX.oro : HEX.tenue);
       rotulo(y + 21, rival, 15, actual ? HEX.oro : HEX.tinta);
     }
@@ -758,8 +810,8 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, 270, disponibles.length ? 'Llegan hasta tres viajeros. Si quedan pocas cartas por reunir, pueden venir menos. Ficha gratis o recibe oro al despedir.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
       // El carruaje aparcado en la puerta si hay alguno esperando; si no, su silueta en camino.
       const listo = e.carruajes.listos > 0;
-      const coche = this.add2(this.add.image(x + 520, 640, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
-      if (!listo) coche.setTint(0x0b0e1c).setAlpha(0.55);
+      const coche = this.add2(this.add.image(x + 520, 640, 'aldea_atlas', 'carruaje').setScale(2).setOrigin(0.5, 1));
+      if (!listo) coche.setTint(0x2a1c30).setAlpha(0.6);
       else this.animSede.push(this.tweens.add({ targets: coche, y: 637, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
       this.add2(texto(this, x + 520, 652, listo ? `¡${e.carruajes.listos} esperando en la posada!` : 'En camino…', 16, listo ? HEX.oro : HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 0));
       return;
@@ -790,7 +842,7 @@ export class HistoriaScene extends Phaser.Scene {
   /** Llega el carruaje: entra por la izquierda, se abre la puerta y bajan los viajeros uno a uno. */
   animarCarruaje(x) {
     const e = this.e;
-    const coche = this.add2(this.add.image(-200, 600, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
+    const coche = this.add2(this.add.image(-260, 600, 'aldea_atlas', 'carruaje').setScale(2).setOrigin(0.5, 1));
     sfx('construir');
     this.tweens.add({ targets: coche, y: 596, yoyo: true, repeat: 5, duration: 110 });
     // Cada llegada tiene su propio ciclo de vida, incluso al cambiar rápido de pestaña.
@@ -848,18 +900,24 @@ export class HistoriaScene extends Phaser.Scene {
     if (prox.length) this.add2(texto(this, x + 110 + activos.length * 232 - 100, 134, `Próximamente: ${prox.map((k) => `${k.nombre.replace('Collab: ', '')} (${k.fecha || 'por anunciar'})`).join(' · ')}`, 12, HEX.tenue, { wordWrap: { width: 1000 - activos.length * 232 } }));
     // Escaparate del banner
     const px0 = x - 4, py0 = 180, pw = 1004, ph = 316;
-    const fondo = this.add.graphics();
-    const bandas = 15;
-    for (let i = 0; i < bandas; i++) fondo.fillStyle(mezclaCol(tonoOscuro(colB), 0x0b0e1c, i / bandas), 1).fillRect(px0, py0 + (ph / bandas) * i, pw, ph / bandas + 1);
-    for (let i = 0; i < 40; i++) {
-      const sx = px0 + ((i * 97) % pw), sy = py0 + ((i * 53) % (ph - 20));
-      fondo.fillStyle(i % 3 ? 0xffffff : colB, 0.35 + (i % 4) * 0.12).fillRect(Math.round(sx / 4) * 4, Math.round(sy / 4) * 4, 4, 4);
+    const cielo = this.add.graphics();
+    const bandas = 26, alto = Math.ceil(ph / bandas);
+    for (let i = 0; i < bandas; i++) cielo.fillStyle(mezcla(mezcla(colB, 0x1a1030, 0.62), mezcla(colB, 0x120a1c, 0.88), i / bandas), 1).fillRect(px0, py0 + alto * i, pw, alto);
+    for (let i = 0; i < 90; i++) {
+      const sx = px0 + ((i * 97 + i * i * 13) % pw), sy = py0 + ((i * 53 + i * i * 7) % (ph - 70));
+      cielo.fillStyle(i % 3 ? 0xffffff : colB, 0.3 + (i % 5) * 0.14).fillRect(Math.round(sx / 2) * 2, Math.round(sy / 2) * 2, i % 7 ? 2 : 4, i % 7 ? 2 : 4);
     }
-    this.add2(fondo);
-    const bordeG = this.add.graphics();
-    bordeG.fillStyle(0x0a0c18, 1).fillRect(px0 - 6, py0 - 6, pw + 12, 6).fillRect(px0 - 6, py0 + ph, pw + 12, 6).fillRect(px0 - 6, py0, 6, ph).fillRect(px0 + pw, py0, 6, ph);
-    bordeG.fillStyle(colB, 1).fillRect(px0 - 3, py0 - 3, pw + 6, 3).fillRect(px0 - 3, py0 + ph, pw + 6, 3).fillRect(px0 - 3, py0, 3, ph).fillRect(px0 + pw, py0, 3, ph);
-    this.add2(bordeG);
+    // Colinas del horizonte y suelo
+    for (let i = 0; i < pw / 4; i++) {
+      const h1 = 60 + Math.sin(i * 0.05) * 16 + Math.sin(i * 0.13 + 1) * 8, h2 = 44 + Math.sin(i * 0.035 + 2) * 9;
+      cielo.fillStyle(mezcla(colB, 0x140c1e, 0.78), 1).fillRect(px0 + i * 4, py0 + ph - Math.round((h1 + 30) / 2) * 2, 4, Math.round((h1 + 30) / 2) * 2);
+      cielo.fillStyle(mezcla(colB, 0x100818, 0.9), 1).fillRect(px0 + i * 4, py0 + ph - Math.round((h2 + 34) / 2) * 2, 4, Math.round((h2 + 34) / 2) * 2);
+    }
+    zona(cielo, px0, py0, pw, ph, mezcla(colB, 0x120a1c, 0.85));
+    this.add2(cielo);
+    const nieve = this.add2(this.add.container(0, 0));
+    ambiente(this, nieve, b.id.includes('navidad') ? 'nieve' : 'mana', [px0, py0, pw, ph]);
+    this.add2(this.marcoCuadro(px0 - 10, py0 - 10, pw + 20, ph + 20));
     this.add2(texto(this, px0 + 24, py0 + 16, b.nombre, 34, HEX.oro, { stroke: '#000000', strokeThickness: 5 }));
     this.add2(texto(this, px0 + 26, py0 + 62, b.lema, 16, HEX.tinta, { stroke: '#000000', strokeThickness: 3 }));
     const n = b.personajes.length, paso = (pw - 100) / n, escala = n > 6 ? 7 : n > 4 ? 10 : 11;
@@ -872,9 +930,9 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(img);
       const tw = this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       img.once('destroy', () => tw.remove());
-      const zona = this.add.rectangle(cx, cy - 90, Math.min(200, paso), 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-      zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
-      this.add2(zona);
+      const clic = this.add.rectangle(cx, cy - 90, Math.min(200, paso), 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
+      this.add2(clic);
       const tieneTxt = e.plantel.includes(id) ? `\nDespertar ${e.mods[id]?.despertar || 0}/${GACHA.despertarMax}` : '';
       this.add2(texto(this, cx, cy + 4, carta.nombre, 17, HEX.oro, { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5, 0));
       const detalle = this.add2(texto(this, cx, cy + 26, `Media ${mediaCon(id, 0, e.mods[id]?.extra)} · ${DATA.escuelas.escuelas[carta.escuela].nombre}${tieneTxt}`, 12, HEX.tinta, { align:'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0));
@@ -925,9 +983,8 @@ export class HistoriaScene extends Phaser.Scene {
       const carta = p.id ? DATA.personajes[p.id] : null;
       const colR = p.tipo === 'variante' ? 0xff8ad8 : carta ? RAREZA[carta.rareza].col : 0x4a5078;
       const g = this.add.graphics();
-      g.fillStyle(0x0a0c18, 1).fillRect(-w / 2, -h / 2, w, h);
-      g.fillStyle(colR, 1).fillRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6);
-      g.fillStyle(p.tipo === 'variante' ? 0x2a1838 : COL.panel2, 1).fillRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14);
+      marco(g, -w / 2, -h / 2, w, h, p.tipo === 'variante' ? 0x3a1f4a : COL.panel2, colR);
+      if (carta) hornacina(g, -w / 2 + 14, -h / 2 + 14, w - 28, 134, parseInt(DATA.escuelas.escuelas[carta.escuela].color.slice(1), 16), colR);
       c.add(g);
       if (carta) {
         const img = escalar(this.add.image(0, 30, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
@@ -938,7 +995,7 @@ export class HistoriaScene extends Phaser.Scene {
         c.add(texto(this, 0, 40, carta.nombre, 17, HEX.oro).setOrigin(0.5, 0));
         c.add(texto(this, 0, 62, p.tipo === 'variante' ? carta.variante : RAREZA[carta.rareza].nombre, 12, p.tipo === 'variante' ? '#ff9ae0' : RAREZA[carta.rareza].color).setOrigin(0.5, 0));
       } else {
-        c.add(this.add.image(0, -20, icono(this, 'oro')).setScale(5));
+        c.add(this.add.image(0, -20, icono(this, 'oro')).setScale(2));
         c.add(texto(this, 0, 40, 'Bolsa de oro', 17, HEX.oro).setOrigin(0.5, 0));
       }
       c.add(texto(this, 0, 86, p.texto, 13, p.estado === 'nueva' || p.estado === 'despertar' ? HEX.vida : HEX.tenue, { align: 'center', wordWrap: { width: w - 20 } }).setOrigin(0.5, 0));
@@ -980,6 +1037,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (id === filtro) b.setBorde(COL.oro);
       this.add2(b);
     });
+    this.add2(panel(this, x - 12, 174, 1026, 8 + 88 * Math.ceil(lista.length / 14) + 14, COL.panel, COL.borde, 1, 0));
     const porFila = 14, tw = 68, th = 84;
     lista.forEach(([id, c], i) => {
       const cx = x + 34 + (i % porFila) * (tw + 4), cy = 226 + Math.floor(i / porFila) * (th + 4);
@@ -987,17 +1045,19 @@ export class HistoriaScene extends Phaser.Scene {
       const rar = RAREZA[c.rareza] || RAREZA.bronce;
       const g = this.add.graphics();
       g.fillStyle(0x0a0c18, 1).fillRect(cx - tw / 2, cy - th / 2, tw, th);
-      g.fillStyle(si ? (c.origen === 'obra' ? rar.col : 0xff8ad8) : 0x34407a, 1).fillRect(cx - tw / 2 + 2, cy - th / 2 + 2, tw - 4, th - 4);
-      g.fillStyle(si ? COL.panel2 : 0x141831, 1).fillRect(cx - tw / 2 + 5, cy - th / 2 + 5, tw - 10, th - 10);
+      g.fillStyle(si ? (c.origen === 'obra' ? rar.col : 0xff8ad8) : 0x7a5636, 1).fillRect(cx - tw / 2 + 2, cy - th / 2 + 2, tw - 4, th - 4);
+      g.fillStyle(si ? COL.panel2 : 0xbfa274, 1).fillRect(cx - tw / 2 + 4, cy - th / 2 + 4, tw - 8, th - 8);
+      zona(g, cx - tw / 2, cy - th / 2, tw, th, si ? COL.panel2 : 0xbfa274);
       this.add2(g);
-      const img = escalar(this.add.image(cx, cy + 12, texturaDe(this, id)).setOrigin(0.5, 1), 3.8);
-      if (!si) img.setTint(0x000000).setTintMode(Phaser.TintModes.FILL).setAlpha(0.55);
+      const img = escalar(this.add.image(cx, cy + 16, texturaDe(this, id)).setOrigin(0.5, 1), 3.8);
+      if (!si) img.setTint(0x5a3c24).setTintMode(Phaser.TintModes.FILL).setAlpha(0.75);
       this.add2(img);
-      this.add2(texto(this, cx, cy + 15, c.nombre, 10, si ? HEX.tinta : HEX.tenue, { align: 'center', wordWrap: { width: tw - 6 } }).setOrigin(0.5, 0));
+      const rot = this.add2(texto(this, cx, cy + 24, c.nombre, 11, si ? HEX.tinta : HEX.tenue).setOrigin(0.5));
+      if (rot.width > tw - 10) rot.setScale((tw - 10) / rot.width);
       if (c.origen !== 'obra') this.add2(this.add.rectangle(cx + tw / 2 - 10, cy - th / 2 + 10, 8, 8, 0xff8ad8));
-      const zona = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-      zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });
-      this.add2(zona);
+      const clic = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });
+      this.add2(clic);
     });
   }
 
@@ -1008,7 +1068,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, 'Despensa', 30, HEX.oro));
     if (this.comida) {
       const c = this.comida;
-      this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre.toLowerCase()}? (${c.desc})`, 17));
+      this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre[0].toLowerCase()}${c.nombre.slice(1)}? (${c.desc})`, 17));
       const precio = this.precioComida(c);
       this.add2(boton(this, x + 900, 136, 140, 36, 'Cancelar', () => { this.comida = null; this.mostrar(); }, { size: 14 }));
       this.paginaPlantel(e.plantel, 'despensa', 582).forEach((id, i) => {
@@ -1035,7 +1095,7 @@ export class HistoriaScene extends Phaser.Scene {
       const y = 200 + i * 80;
       this.add2(panel(this, x + 380, y + 20, 760, 68, COL.panel2, COL.borde, 0.95));
       const ic = icono(this, c.id);
-      if (ic) this.add2(this.add.image(x + 46, y + 20, ic).setScale(3));
+      if (ic) this.add2(this.add.image(x + 44, y + 20, ic).setScale(1.5));
       this.add2(texto(this, x + 86, y, c.nombre, 20, HEX.oro));
       this.add2(texto(this, x + 86, y + 28, c.desc, 15, HEX.tenue));
       const precio = this.precioComida(c);
@@ -1053,7 +1113,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.scene.start('TurnBattle', {
       modo: 'historia', simular, blason: e.blason, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
       banquillo, rival: g, ...prepararPartido(e, local),
-      arena: { fase: local ? e.aldea.fase : 3 },
+      arena: { fase: local ? e.aldea.fase : 3, casa: local },
     });
   }
 
@@ -1243,7 +1303,7 @@ export class HistoriaScene extends Phaser.Scene {
       const f = cl[k];
       const top = 450 - alto;
       const gg = this.add2(this.add.graphics());
-      marco(gg, cx - 78, top, 156, alto + 2, 0x3a3f5a, col);
+      marco(gg, cx - 78, top, 156, alto + 2, 0xcdb892, col);
       this.add2(texto(this, cx, top + 14, `${k + 1}.º`, 26, HEX.tinta).setOrigin(0.5, 0));
       const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setOrigin(0.5, 1).setScale(5));
       if (k === 0) this.animSede.push(this.tweens.add({ targets: esc, y: top - 14, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));

@@ -3,7 +3,7 @@ import { DATA } from '../core/data.js';
 import { CLAVE_TORRE, configurarTorre, esJefe, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
 import { boton, COL, HEX, panel, texto } from '../core/ui.js';
 import { texturaDe, escalar } from '../core/sprites.js';
-import { texturaSala } from '../core/dibujoArena.js';
+import { fondo, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
@@ -16,7 +16,8 @@ export class TorreScene extends Phaser.Scene {
   create(data) {
     data = recogerPendiente('torre', data);
     musica('torre');
-    this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
+    entrada(this);
+    fondo(this,'torre',{velo:0.15});
     this.capa = this.add.container(0,0);
     try {
       const texto = localStorage.getItem(CLAVE_TORRE);
@@ -95,10 +96,12 @@ export class TorreScene extends Phaser.Scene {
         e.puerta = i; this.guardar(); this.mostrar();
       },activo);
     });
-    this.grupo(cfg.titulares,308,509,106,cfg.mods);
-    this.t(904,472,'Reliquias del grupo',19,HEX.oro);
+    this.add2(panel(this,308,526,574,156));
+    this.add2(panel(this,926,526,606,156));
+    this.grupo(cfg.titulares,308,516,106,cfg.mods);
+    this.t(926,478,'Reliquias del grupo',19,HEX.oro);
     const lista = T.reliquias.filter(r => e.reliquias[r.id]).map(r => r.nombre + ' ×' + e.reliquias[r.id]);
-    this.t(904,536,lista.join('   ·   ') || 'Vence para conseguir tu primera reliquia.',15,HEX.hielo,580);
+    this.t(926,536,lista.join('   ·   ') || 'Vence para conseguir tu primera reliquia.',15,HEX.hielo,580);
     const jugar = simular => {
       if (e.fase !== 'puertas') return;
       e.fase = 'combate'; this.guardar();
@@ -120,7 +123,7 @@ export class TorreScene extends Phaser.Scene {
     e.botin.forEach((id,i) => {
       const r = T.reliquias.find(r => r.id === id), x = 240 + 400*i;
       this.add2(panel(this,x,385,366,336,COL.panel,r.jefe ? COL.oro : COL.borde));
-      this.add2(this.add.image(x,292,icono(this,r.icono)).setScale(5));
+      this.add2(this.add.image(x,292,icono(this,r.icono)).setScale(2));
       this.t(x,365,r.nombre,23,HEX.oro);
       this.t(x,411,r.texto,18,HEX.vida,332);
       this.b(x,489,260,'Recoger',() => { if (recoger(e,id)) { this.guardar(); this.mostrar(); } },true);

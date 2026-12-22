@@ -3,23 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1124">
+<meta name="theme-color" content="#1a1210">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Gremio de magos</title>
 <meta name="claude:search" content="Prototipo jugable de un juego de fans en pixel art inspirado en Frieren: gestiona un gremio de magos con su aldea y su liga de combates por turnos 5 contra 5, haz el viaje al norte a lo largo de cuatro eras en las que tus compañeros envejecen, o supera las pruebas del examen de magos en combates en tiempo real.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;background:#0e1124;overflow:hidden}
+  /* Fuentes propias (licencia OFL): el juego no depende de servicios externos. */
+  @font-face{font-family:"Nunito";font-weight:600;font-display:swap;src:url("./assets/fuentes/nunito-latin-600-normal.woff2") format("woff2")}
+  @font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url("./assets/fuentes/nunito-latin-700-normal.woff2") format("woff2")}
+  @font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url("./assets/fuentes/nunito-latin-800-normal.woff2") format("woff2")}
+  @font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url("./assets/fuentes/cinzel-latin-700-normal.woff2") format("woff2")}
+  html,body{margin:0;height:100%;background:#1a1210;overflow:hidden}
   #game{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#e8bd5e;font:700 24px "Nunito",system-ui,sans-serif}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;color:#f3dfb0;
+    font:700 34px "Cinzel",Georgia,serif;background:radial-gradient(circle at 50% 45%,#3a271a,#1a1210 70%)}
+  #loading small{font:700 16px "Nunito",system-ui,sans-serif;color:#d8c19a}
+  #barra{width:320px;height:14px;background:#2a1a12;border:4px solid #b98a4a;outline:4px solid #24130c;image-rendering:pixelated}
+  #relleno{height:100%;width:0;background:linear-gradient(#8fc0ff 30%,#3f74c8 30% 75%,#2c5296 75%)}
 </style>
 </head>
 <body>
-<div id="loading">Cargando el gremio...</div>
+<div id="loading">Gremio de magos<div id="barra"><div id="relleno"></div></div><small>Preparando el grimorio…</small></div>
 <div id="game"></div>
 <script type="module" src="./src/main.js"></script>
 </body>

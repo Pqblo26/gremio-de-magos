@@ -28,7 +28,7 @@ export function mostrarCartas(s,guardar) {
     return;
   }
   s.add2(panel(s,62,107,1156,225,COL.panel,COL.borde,1,0));
-  s.add2(s.add.image(114,151,icono(s,'encargos')).setScale(3));
+  s.add2(s.add.image(114,151,icono(s,'encargos')).setScale(1.5));
   t(156,132,cap.titulo,26,HEX.oro);
   t(910,142,'Año ' + e.anos + '   ·   ' + e.oro + ' oro   ·   ' + e.intentos + ' intentos',16,HEX.hielo);
   const anterior = decision(e,i-1);

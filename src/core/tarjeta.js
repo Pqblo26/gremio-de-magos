@@ -1,7 +1,7 @@
 // Tarjeta de personaje reutilizable (menús del examen y del gremio).
 import { DATA, media } from './data.js';
 import { texturaDe, escalar, ilustrar } from './sprites.js';
-import { texto, COL, HEX, marco, boton, panel } from './ui.js';
+import { texto, COL, HEX, marco, boton, panel, mezcla, tono, zona } from './ui.js';
 
 export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
 export const RAREZA = {
@@ -16,6 +16,21 @@ export function mediaCon(id, nivel = 0, extra = null) {
   const base = DATA.personajes[id].stats;
   const s = extra ? Object.fromEntries(Object.entries(base).map(([k, v]) => [k, v + (extra[k] || 0)])) : base;
   return Math.min(99, Math.round(media(s) * (1 + 0.08 * nivel)));
+}
+
+/** Hornacina para el retrato: fondo del color de la escuela con luz, suelo y ribete de la rareza. */
+export function hornacina(g, x, y, w, h, color, borde) {
+  const P = 2, osc = mezcla(color, 0x1c1016, 0.72), cl = mezcla(color, 0x2a1c26, 0.42);
+  g.fillStyle(0x24130c, 1).fillRect(x, y, w, h);
+  g.fillStyle(borde, 1).fillRect(x + P, y + P, w - 2 * P, h - 2 * P);
+  g.fillStyle(0x24130c, 1).fillRect(x + 2 * P, y + 2 * P, w - 4 * P, h - 4 * P);
+  const ix = x + 3 * P, iy = y + 3 * P, iw = w - 6 * P, ih = h - 6 * P, n = Math.max(1, Math.floor(ih / 6));
+  for (let i = 0; i < n; i++) g.fillStyle(mezcla(osc, cl, i / n), 1).fillRect(ix, iy + i * 6, iw, i === n - 1 ? ih - 6 * i : 6);
+  g.fillStyle(mezcla(cl, 0xfff0d0, 0.25), 0.35);
+  for (let i = 0; i < 3; i++) g.fillRect(ix + iw * (0.18 + i * 0.27), iy, iw * 0.12, ih - 14);
+  g.fillStyle(mezcla(osc, 0x000000, 0.25), 1).fillRect(ix, iy + ih - 14, iw, 14).fillStyle(tono(cl, 0.15), 1).fillRect(ix, iy + ih - 14, iw, P);
+  zona(g, x, y, w, h, osc);
+  return g;
 }
 
 /**
@@ -33,12 +48,16 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   pintar(borde);
   const variante = carta.origen && carta.origen !== 'obra';
   const franja = scene.add.rectangle(-w / 2 + 9, 0, 5, h - 24, variante ? 0xff8ad8 : rar.col).setOrigin(0, 0.5);
+  const grande = h >= 150 && !opts.compacta;
   const escala = opts.escala || 4;
-  const img = escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
-  const tx = -w / 2 + 32 + 12 * escala;
+  const nicho = h < 180 && opts.detalle ? 96 : 118;
+  const img = grande
+    ? escalar(scene.add.image(-w / 2 + 16 + nicho / 2, -h / 2 + 16 + nicho - 14, texturaDe(scene, id)).setOrigin(0.5, 1), nicho > 100 ? 6.8 : 5.2)
+    : escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
+  const tx = grande ? -w / 2 + 30 + nicho : -w / 2 + 32 + 12 * escala;
   const esc = DATA.escuelas.escuelas[carta.escuela];
   const nivel = opts.nivel || 0;
-  const k = Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
+  const k = grande ? 1.25 : Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
   const etiqueta = opts.compacta && (variante || id.endsWith('_inicio')) ? ' · ' + carta.variante : '';
   const nombre = carta.nombre + etiqueta + (nivel ? `  nv ${nivel}` : '');
   const linea3 = `${esc.nombre} · ${variante ? 'Variante' : rar.nombre}${opts.extra && opts.despertar ? ` · Despertar ${opts.despertar}` : ''}`;
@@ -65,17 +84,17 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
       while (t.width > ancho + (opts.numero ? 20 : 0) && s.length > 4) { s = s.slice(0, -1); t.setText(`${s.trimEnd()}…`); }
     }
   });
-  c.add([g, r, franja, img, ...lineas]);
+  if (grande) {
+    franja.setVisible(false);
+    const n = scene.add.graphics();
+    hornacina(n, -w / 2 + 16, -h / 2 + 16, nicho, nicho, parseInt(esc.color.slice(1), 16), variante ? 0xff8ad8 : rar.col);
+    c.add([g, r, n, img, ...lineas]);
+  } else c.add([g, r, franja, img, ...lineas]);
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
   if (opts.detalle) {
-    const d = texto(scene, -w / 2 + 16, h / 2 - 12, opts.detalle, 12, HEX.tenue, { wordWrap: { width: w - 30 } }).setOrigin(0, 1);
+    const d = texto(scene, -w / 2 + (grande ? 28 : 18), h / 2 - (grande ? 15 : 12), opts.detalle, 13, HEX.tenue, { wordWrap: { width: w - (grande ? 52 : 36) } }).setOrigin(0, 1);
+    if (grande && d.height > h - nicho - 38) d.setScale(Math.max(0.8, (h - nicho - 38) / d.height));
     c.add(d);
-    if (h >= 150) {
-      // Tarjeta grande: el personaje sube y una línea separa el texto de abajo
-      img.y = Math.min(0, -h / 2 + 12 + 7 * escala);
-      c.add(scene.add.rectangle(-w / 2 + 16, h / 2 - 18 - d.height, w - 32, 2, COL.borde).setOrigin(0, 0.5));
-      franja.setSize(5, h / 2 - 24 - d.height + h / 2 - 12).setY(-h / 2 + 12).setOrigin(0, 0);
-    }
   }
   if (opts.onClick) {
     r.setInteractive({ useHandCursor: true });
@@ -107,15 +126,18 @@ export function vitrina(scene, cx, id, opts = {}) {
   const cy = opts.cy ?? 450;
   const k = scene.add.container(0, 0);
   k.add(panel(scene, cx, cy, 360, 380, COL.panel, (RAREZA[c.rareza] || RAREZA.bronce).col, 0.95));
-  k.add(scene.add.ellipse(cx, cy - 12, 120, 18, 0x000000, 0.35));
+  const ng = scene.add.graphics();
+  hornacina(ng, cx - 164, cy - 176, 328, 178, parseInt(DATA.escuelas.escuelas[c.escuela].color.slice(1), 16), (RAREZA[c.rareza] || RAREZA.bronce).col);
+  k.add(ng);
+  k.add(scene.add.ellipse(cx, cy - 12, 120, 14, 0x000000, 0.4));
   const img = escalar(scene.add.image(cx, cy - 10, texturaDe(scene, id)).setOrigin(0.5, 1), 11);
   k.add(img);
-  ilustrar(img, id, 308, 168);
-  const tw = scene.tweens.add({ targets: img, y: cy - 16, duration: 1000 + (cx % 7) * 40, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  ilustrar(img, id, 308, 160);
+  const tw = scene.tweens.add({ targets: img, y: cy - 14, duration: 1000 + (cx % 7) * 40, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   img.once('destroy', () => tw.remove());
-  k.add(texto(scene, cx, cy + 2, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));
-  k.add(texto(scene, cx, cy + 36, `Media ${mediaCon(id)} · ${ROL[c.rol]}`, 16, HEX.tinta).setOrigin(0.5, 0));
-  k.add(texto(scene, cx, cy + 60, resumenHabilidades(id) + (opts.nota ? `\n${opts.nota}` : ''), 13, HEX.tenue, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+  k.add(texto(scene, cx, cy + 6, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));
+  k.add(texto(scene, cx, cy + 40, `Media ${mediaCon(id)} · ${ROL[c.rol]}`, 16, HEX.tinta).setOrigin(0.5, 0));
+  k.add(texto(scene, cx, cy + 63, resumenHabilidades(id) + (opts.nota ? `\n${opts.nota}` : ''), 13, HEX.tenue, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
   if (opts.onClick) k.add(boton(scene, cx, cy + 148, 200, 46, opts.textoBoton || `Elegir a ${c.nombre}`, opts.onClick, { fill: 0x3a3218, size: 17 }));
   if (opts.onFicha) img.setInteractive({ useHandCursor: true }).on('pointerdown', opts.onFicha);
   return k;

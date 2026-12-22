@@ -1,5 +1,5 @@
-// Iconos de 16 × 16 en pixel art para menús, edificios y recursos.
-// Se pintan una vez en un lienzo y se muestran ampliados (×2 o ×3) con filtro NEAREST.
+// Iconos de 36 × 36 en pixel art para menús, edificios y recursos (hoja public/assets/iconos.png).
+// Si la hoja no carga, se usan los dibujos sencillos de 16 × 16 de este archivo, ampliados al doble.
 
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
@@ -11,11 +11,25 @@ const C = {
   blanco: 0xf8f8ff, paja: 0xd8c088, pajaO: 0xa88a50, rosa: 0xe07a9a,
 };
 
+// Orden de los iconos en la hoja, de 8 en 8
+const HOJA = ['plaza', 'posada', 'entreno', 'iglesia', 'murallas', 'biblioteca', 'sede', 'alineacion', 'liga', 'carruaje', 'coleccion', 'temporada', 'encargos', 'despensa', 'espadas', 'rayo',
+  'ruinas', 'farolillo', 'calavera', 'oro', 'cristal', 'banners', 'estofado', 'crepes', 'te', 'pan', 'grimorio', 'habitantes', 'baston', 'corazon', 'pocion', 'corona'];
+const ALIAS = { aldea: 'plaza' };
+
 function lienzo(scene, clave, dibujar) {
   const k = `ico_${clave}`;
   if (scene.textures.exists(k)) return k;
-  const tex = scene.textures.createCanvas(k, 16, 16);
+  const tex = scene.textures.createCanvas(k, 36, 36);
   const ctx = tex.getContext();
+  const n = HOJA.indexOf(clave);
+  if (n >= 0 && scene.textures.exists('hoja_iconos')) {
+    ctx.drawImage(scene.textures.get('hoja_iconos').getSourceImage(), (n % 8) * 36, Math.floor(n / 8) * 36, 36, 36, 0, 0, 36, 36);
+    tex.refresh();
+    tex.setFilter(1);
+    return k;
+  }
+  ctx.translate(2, 2);
+  ctx.scale(2, 2);
   const p = {
     r(x, y, w, h, c) { ctx.fillStyle = hex(c); ctx.fillRect(x, y, w, h); return p; },
     px(x, y, c) { return p.r(x, y, 1, 1, c); },
@@ -276,10 +290,11 @@ const DIBUJOS = {
   },
 };
 
-export const ICONOS = Object.keys(DIBUJOS);
+export const ICONOS = [...new Set([...HOJA, ...Object.keys(DIBUJOS)])];
 
 /** Crea (una vez) la textura del icono y devuelve su clave, o null si no existe. */
 export function icono(scene, id) {
+  id = ALIAS[id] || id;
   const d = DIBUJOS[id];
-  return d ? lienzo(scene, id, d) : null;
+  return d || HOJA.includes(id) ? lienzo(scene, id, d || (() => {})) : null;
 }

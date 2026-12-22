@@ -216,10 +216,13 @@ src/core/
   tarjeta.js                Tarjeta de personaje y vitrina de iniciales
   sprites.js                Qué textura usa cada personaje (PNG o placeholder)
   placeholders.js           Sprites provisionales generados desde 'aspecto'
-  dibujoArena.js            Escenarios pixel art procedurales (lienzo 320 px ×4, NEAREST)
-  iconos.js                 Iconos 16×16 procedurales
+  fondos.js                 Escenarios pintados de public/assets/fondos (640×360 ×2) y partículas de ambiente
+  mapaViaje.js              Curva del camino, paradas y medallas del mapa del Viaje
+  hudCombate.js             Listón de cuero de los combates y qué campo toca en cada batalla (campoDe)
+  pixelFx.js / circuloMagico.js  Formas de los hechizos en pixel art
+  iconos.js                 Iconos 36×36 de public/assets/iconos.png (respaldo procedural 16×16)
   escudos.js                Escudos de gremio procedurales
-  ui.js                     Texto, botones, marcos y paneles pixel (ui.marco/panel)
+  ui.js                     Texto con tinta automática, botones, marcos, cintas y paneles (ui.marco/panel)
   consejos.js               Consejos de primera visita
   sonido.js / opcionesSonido.js  Efectos Web Audio, música de archivos y música generada
 src/data/                   TODO el contenido (ver §6)
@@ -275,7 +278,7 @@ Cada JSON empieza con un campo `_nota` que explica el formato. Léelos.
 - JavaScript ES modules, sin TypeScript, sin frameworks extra. Comentarios y nombres **en español** (como el código actual).
 - **Lógica separada del dibujo**: modelos puros en `battle/` y `core/` (aldea, viaje, gacha, cristales), escenas que solo pintan y traducen input.
 - Todo el contenido en `src/data/*.json`, accedido vía `core/data.js`.
-- Pixel art procedural: lienzos pequeños ampliados con filtro NEAREST (`dibujoArena.js`, `iconos.js`, `escudos.js`). Texto con `ui.texto` (Nunito / Cinzel), no fuentes pixel.
+- Pixel art: escenarios a 640×360 mostrados al doble y marcos sobre rejilla de 2×2, siempre con filtro NEAREST. Guía de estilo en `docs/ESTILO.md`. Texto con `ui.texto` (Nunito / Cinzel), no fuentes pixel.
 - Resolución lógica 1280×720 con `Scale.FIT`.
 - UI reutilizable en `ui.js` (botones, marcos, paneles) y `tarjeta.js` (con `opts.compacta`). Vigila que los textos no se salgan de las tarjetas.
 - Sprites mirando a la derecha; el rival se dibuja espejado.
