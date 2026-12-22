@@ -63,6 +63,9 @@ export function conVentana(abrir) {
   return c;
 }
 
+/** Vuelve a pintar sin perder por dónde iba el desplazamiento de una lista. */
+export function enSuSitio(sel, pintarOtraVez) { const y = ui.querySelector(sel)?.scrollTop || 0; pintarOtraVez(); const c = ui.querySelector(sel); if (c) c.scrollTop = y; }
+
 /** Un personaje da un consejo abajo del todo. Aguanta los refrescos de la pantalla y se va al cambiar. */
 export function bocadillo(id, frase, apagar) {
   raiz.querySelector('.consejo0')?.remove();

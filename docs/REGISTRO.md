@@ -367,6 +367,7 @@ El simulador reparte los premios de los modos como una cantidad fija por tempora
 - **Música**: fundidos al cambiar de pista, cada una sigue por donde iba y calla con la pestaña escondida.
 - **Sede, Liga y Posada** en HTML (`src/interfaz/sede.js`, `liga.js`, `posada.js`) con marco común (`marco.js`: menú, barra y avisos). Los viajeros bajan del carruaje boca abajo y se giran. Mismas reglas.
 - **Edificios, Mercado, Colección y fin de temporada** en HTML. En Edificios la aldea pintada ocupa la pantalla (la dibuja Phaser debajo de la capa). El Mercado deja elegir primero la comida y luego a quién, y pide confirmar con «Comprar».
+- **Encargos, Copa, Calendario, Agenda, Estrategia y Órdenes** en HTML (`encargos.js`, `copa.js`, `preparar.js`), y también **Escudo, Trayectorias y Obras** (`gremio.js`), **Mis equipos, Vínculos y Buscar viajeros** (`parejas.js`), **Temporada y Líderes** (`palmares.js`). Ya no queda ninguna sección del gremio en Phaser. Las listas se desplazan en vez de ir por páginas. Mismas reglas.
 - **Reto semanal**: 120 + 80 cristales (antes 50 + 25, menos de una tirada).
 
 ## 22-12 · Letra lisa en los datos

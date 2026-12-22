@@ -3,46 +3,33 @@ import { disponible } from '../core/descubrimiento.js';
 // el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
-import { SOBRA } from '../core/pantalla.js';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
-import { texto, boton, COL, HEX, panel, marco, separador, zona } from '../core/ui.js';
-import { tarjeta, mediaCon } from '../core/tarjeta.js';
-import {
-  FASES, aldeaNueva, asegurarAldea, nivel, comprobarFase, ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje } from '../core/aldea.js';
+import { mediaCon } from '../core/tarjeta.js';
+import { FASES, aldeaNueva, asegurarAldea, nivel, comprobarFase, ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje } from '../core/aldea.js';
 import { fondo, entrada } from '../core/fondos.js';
-import { icono } from '../core/iconos.js';
 import { musica, sfx } from '../core/sonido.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar } from '../core/gacha.js';
-import { escudo, COLOR_PROPIO } from '../core/escudos.js';
-import { consejo } from '../core/consejos.js';
 import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { ausente, avanzarEncargo } from '../core/encargos.js';
-import { mostrarTemporada } from '../core/palmares.js';
 import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
-import { mostrarEscuela } from '../core/escuela.js';
-import { mostrarBlason } from '../core/heraldica.js';
-import { mostrarLideres } from '../core/lideres.js';
-import { mostrarEquipos } from '../core/misEquipos.js';
-import { mostrarVinculos } from '../core/album.js';
 import { contarVinculos } from '../core/vinculos.js';
-import { mostrarBusqueda } from '../core/posada.js';
 import { candidatos, avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
 import { registrarCruce } from '../core/actas.js';
 import { cerrarCopa } from '../core/copa.js';
 import { rendimiento, terminarObra } from '../core/obras.js';
-import { mostrarObras } from '../core/obrasPublicas.js';
 import { archivar, objetivo, progreso } from '../core/temporada.js';
 import { prepararPartido } from '../core/planes.js';
 import { resolverBatalla } from '../battle/TurnBattle.js';
-import { quitar } from '../interfaz/capa.js';
 import { mostrarPlaza } from '../interfaz/aldea.js';
 import { mostrarModo } from '../interfaz/modo.js';
 import { mostrarFundar } from '../interfaz/fundar.js';
 import { mostrarEquipo } from '../interfaz/equipo.js';
 import { mostrarProgreso } from '../interfaz/progreso.js';
 import { mostrarBanners } from '../interfaz/banners.js';
-import { GRUPOS, avisosMenu } from '../interfaz/marco.js';
+import { mostrarBlason, mostrarEscuela, mostrarObras } from '../interfaz/gremio.js';
+import { mostrarEquipos, mostrarVinculos, mostrarBusqueda } from '../interfaz/parejas.js';
+import { mostrarTemporada, mostrarLideres } from '../interfaz/palmares.js';
 import { mostrarSede } from '../interfaz/sede.js';
 import { mostrarLiga } from '../interfaz/liga.js';
 import { mostrarEncargos } from '../interfaz/encargos.js';
@@ -61,7 +48,6 @@ const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 const HORAS_CARRUAJE = 6;
 const MAX_CARRUAJES = 2;
 const NOMBRES = ['Gremio de la Aldea', 'Gremio del Alba', 'Gremio de la Flor Azul', 'Gremio del Viejo Puente', 'Gremio de Mil Años', 'Gremio del Campo de Flores'];
-const ROLES = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
 const STATS = { poder: 'Poder', defensa: 'Defensa', velocidad: 'Velocidad', control: 'Control', vida: 'Vida' };
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -128,12 +114,10 @@ export class HistoriaScene extends Phaser.Scene {
     if (this.e) asegurarAldea(this.e);
     entrada(this);
     this.escenario = this.add.container(0, 0);
-    this.lugar = null;
     this.capa = this.add.container(0, 0);
     this.tab = data?.tab || 'plaza';
     this.modo = null;
     this.aviso = null;
-    this.paginas = {};
     this.expedicion = []; this.contrato = null;
     this.filtroRol = 'todos';
     this.cambio = null;
@@ -176,21 +160,6 @@ export class HistoriaScene extends Phaser.Scene {
 
   add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
 
-  /** Cada sección ocurre en un sitio distinto del gremio. */
-  ponerEscenario() {
-    const LUGAR = {
-      sede: 'sede', agenda: 'sede', blason: 'sede', estrategia: 'biblioteca', ordenes: 'biblioteca',
-      alineacion: 'patio', equipos: 'patio', vinculos: 'posada', despensa: 'cocina', escuela: 'aula',
-      liga: 'liga', calendario: 'liga', copa: 'liga', lideres: 'liga', temporada: 'liga',
-      aldea: 'sur', obras: 'sur', encargos: 'posada', carruaje: 'posada', busqueda: 'posada', banners: 'santuario', coleccion: 'biblioteca',
-    };
-    const lugar = this.e.finTemporada ? 'liga' : LUGAR[this.tab] || 'sede';
-    if (this.lugar === lugar && this.escenario.list.length) return;
-    this.lugar = lugar;
-    this.escenario.removeAll(true);
-    this.escenario.add(fondo(this, lugar));
-  }
-
   mostrar({ quieta = false } = {}) {
     musica(this.e && ['aldea', 'banners'].includes(this.tab) ? this.tab : 'gremio');
     (this.animSede || []).forEach((t) => t.remove());
@@ -204,22 +173,17 @@ export class HistoriaScene extends Phaser.Scene {
         sede: () => mostrarSede(this, guardar), liga: () => mostrarLiga(this), carruaje: () => mostrarPosada(this),
         aldea: () => mostrarEdificios(this, guardar, { quieta }), despensa: () => mostrarMercado(this, guardar), coleccion: () => mostrarColeccion(this),
         encargos: () => mostrarEncargos(this, guardar), copa: () => mostrarCopa(this, guardar), calendario: () => mostrarCalendario(this),
-        agenda: () => mostrarAgenda(this), estrategia: () => mostrarEstrategia(this, guardar), ordenes: () => mostrarOrdenes(this, guardar) }[this.tab];
-      if (html) { this.lugar = null; this.escenario.removeAll(true); html(); return consejoCapa(this, this.tab); }
+        agenda: () => mostrarAgenda(this), estrategia: () => mostrarEstrategia(this, guardar), ordenes: () => mostrarOrdenes(this, guardar),
+        temporada: () => mostrarTemporada(this, guardar), lideres: () => mostrarLideres(this), blason: () => mostrarBlason(this, guardar), equipos: () => mostrarEquipos(this, guardar), escuela: () => mostrarEscuela(this, guardar),
+        vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), obras: () => mostrarObras(this, guardar) }[this.tab];
+      this.escenario.removeAll(true); html(); return consejoCapa(this, this.tab);
     }
     if (!this.e) return this.pantallaNueva();
-    if (this.e.finTemporada) { this.lugar = null; this.escenario.removeAll(true); return mostrarFinTemporada(this, guardar); }
-    quitar();
-    this.ponerEscenario();
-    this.barraSuperior();
-    this.menuLateral();
-    ({  temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), lideres: () => mostrarLideres(this), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), obras: () => mostrarObras(this, guardar) })[this.tab]();
-    const k = consejo(this, this.tab, this.e.inicial);
-    if (k) this.add2(k);
+    this.escenario.removeAll(true); mostrarFinTemporada(this, guardar);
   }
 
   // ===== Partida nueva =====
-  pantallaNueva() { this.lugar = null; this.escenario.removeAll(true); mostrarFundar(this, INICIALES, NOMBRES); }
+  pantallaNueva() { this.escenario.removeAll(true); mostrarFundar(this, INICIALES, NOMBRES); }
 
   fundar(inicial) {
     const bases = [DATA.personajes[inicial].base];
@@ -302,74 +266,15 @@ export class HistoriaScene extends Phaser.Scene {
   mediaDe(id) { const m = modDe(this.e, id); return mediaCon(id, m?.nivel, m?.extra); }
   mediaEquipo(ids, mods) { return ids.reduce((s, id) => s + mediaCon(id, mods[id]?.nivel, mods[id]?.extra), 0) / Math.max(1, ids.length); }
 
-  // ===== Marco =====
-  barraSuperior() {
-    const e = this.e;
-    // Barra de cuero con filo de oro y huecos para los recursos
-    const g = this.add2(this.add.graphics());
-    const { x: X, y: Y, w: W } = SOBRA;
-    g.fillStyle(0x2a2042, 1).fillRect(X, Y, W, 70 - Y).fillStyle(COL.cuero, 1).fillRect(X, Y, W, 62 - Y);
-    g.fillStyle(0x3a2d63, 1).fillRect(X, 0, W, 2).fillStyle(0x3a2d63, 1).fillRect(X, 56, W, 6);
-    g.fillStyle(0xffc93c, 1).fillRect(X, 64, W, 2).fillStyle(0xffc93c, 1).fillRect(X, 66, W, 2);
-    g.fillStyle(0x2a2042, 0.3).fillRect(X, 70, W, 4);
-    zona(g, X, Y, W, 70 - Y, COL.cuero);
-    const hueco = (hx, w) => {
-      g.fillStyle(0x2a2042, 1).fillRect(hx, 14, w, 38).fillStyle(0xe6cf9c, 1).fillRect(hx + 2, 16, w - 4, 34).fillStyle(0x2a2042, 1).fillRect(hx + 4, 18, w - 8, 30);
-      zona(g, hx, 14, w, 38, 0x2a2042);
-    };
-    const mensaje = this.aviso && this.tab !== 'sede';
-    if (!mensaje) this.add2(this.add.image(34, 33, escudo(this, e.nombre, e.blason?.color || COLOR_PROPIO, { propio: true, simbolo: e.blason?.simbolo })).setScale(2.5));
-    const nombre = this.add2(texto(this, mensaje ? 24 : 66, 33, mensaje ? this.aviso : e.nombre,
-      mensaje ? 15 : 25, mensaje ? HEX.vida : HEX.oro, mensaje ? {wordWrap:{width:480}} : {}).setOrigin(0,0.5));
-    nombre.setScale(Math.min(1,(mensaje ? 480 : 420)/nombre.width,54/nombre.height));
-    hueco(520, 290);
-    this.add2(texto(this, 665, 33, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 18).setOrigin(0.5));
-    hueco(826, 130);
-    this.add2(this.add.image(848, 33, icono(this, 'oro')));
-    const oro = this.add2(texto(this,872,33,e.oro.toLocaleString('es-ES'),19,HEX.oro).setOrigin(0,0.5));
-    if (oro.width > 78) oro.setScale(78 / oro.width);
-    hueco(970, 130);
-    this.add2(this.add.image(992, 33, icono(this, 'cristal')));
-    const saldo = this.add2(texto(this,1014,33,cristales().toLocaleString('es-ES'),19,'#8ad0f0').setOrigin(0,0.5));
-    if (saldo.width > 80) saldo.setScale(80 / saldo.width);
-    this.add2(boton(this, 1186, 33, 160, 40, 'A la aldea', () => this.navegar('plaza'), { size: 16 }));
-  }
-
   /** Entrada a otro modo: 1 Viaje, 2 Examen, 3 Torre, 4 Semanal, 5 Arena online. */
   abrirModo(i) { this.modo = i; this.modoSel = null; this.navegar('modo'); }
 
   navegar(tab) {
     Object.assign(this, { tab, aviso: null, expedicion: [], contrato: null, cambio: null,
       muestra: null, propuesta: null, sobrescribir: null, cancelarBusqueda: false,
-      rondaCopa: null, pareja: null, fecha: this.e.jornada, filtroVinculo: 'todos' });
-    if (['vinculos','escuela','lideres'].includes(tab)) this.paginas[tab] = 0;
+      rondaCopa: null, pareja: null, fecha: this.e.jornada, anio: null, filtroVinculo: 'todos' });
     if (tab === 'lideres') { this.categoria = 'kos'; this.propios = false; }
     this.mostrar();
-  }
-
-  menuLateral() {
-    const e = this.e;
-    this.add2(panel(this, 8, 78, 224, 634, COL.cueroOscuro, 0xe6cf9c, 1, 0));
-    const acceso = (id, nombre, y, activo, principal) => {
-      const b = boton(this,120,y,principal ? 204 : 188,principal ? 46 : 38,nombre,
-        () => this.navegar(id), {size:principal ? 18 : 15, fill:activo ? COL.esmalte : principal ? COL.cuero : 0x4a2f20,
-          icono:principal ? icono(this,id) : undefined});
-      if (activo) b.setBorde(COL.oro);
-      this.add2(b);
-    };
-    const abiertos = GRUPOS.filter(([,tabs]) => disponible(e,Object.keys(tabs)[0]));
-    const yLista = 107 + abiertos.length * 49;
-    abiertos.forEach(([nombre, tabs], i) => {
-      const activo = Object.hasOwn(tabs,this.tab);
-      acceso(Object.keys(tabs)[0],nombre,109+i*49,activo,true);
-      const visibles = Object.entries(tabs).filter(([id]) => disponible(e,id));
-      if (activo && visibles.length > 1) {
-        this.add2(separador(this,28,yLista-14,184,0xc08a4a));
-        visibles.forEach(([id,t],j) => acceso(id,t,yLista+20+j*42,this.tab === id,false));
-      }
-    });
-    const avisos = avisosMenu(e);
-    avisos.forEach((v,i) => this.add2(texto(this,120,694-(avisos.length-1-i)*20,v,14,HEX.vida).setOrigin(0.5)));
   }
 
   rivalDeJornada() {
