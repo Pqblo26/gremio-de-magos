@@ -50,8 +50,10 @@ export async function probarPartidas() {
   pulsar(h,'Paso libre');
   pulsar(h,'Empezar obra');
   comprobar(h.e.oro === 100 && h.e.aldea.construccion.restantes === 3,'Inicio del puente');
+  pulsar(h,'Liga');
   pulsar(h,'Temporada');
   pulsar(h,'Elegir Cazadores');
+  pulsar(h,'Aldea');
   pulsar(h,'Encargos');
   for (const x of [409,739]) {
     const carta = h.capa.list.find(o => o.x === x && o.y === 397 && o.list);
@@ -104,7 +106,7 @@ export async function probarPartidas() {
   await esperar(() => escena('Historia')?.tab === 'copa','cuadro actualizado');
   comprobar(h.e.jornada === 0 && h.e.encargos.activo.restantes === 1 && !h.e.copa.enJuego,'La Copa avanzó la liga');
   pulsar(h,'Sede');
-  pulsar(h,'Estrategia · Equilibrio');
+  pulsar(h,'Estrategia');
   pulsar(h,'Órdenes automáticas');
   pulsar(h,'Asedio');
   pulsar(h,'Prudente');
@@ -128,6 +130,7 @@ export async function probarPartidas() {
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
+  pulsar(h,'Liga');
   pulsar(h,'Calendario');
   pulsar(h,'1');
   pulsar(h,'Ver estadísticas');
@@ -152,6 +155,7 @@ export async function probarPartidas() {
   comprobar(h.e.aldea.obras.puente === 'paso','Inauguración del puente');
   h.tab = 'aldea'; h.mostrar();
   h.tab = 'sede'; h.mostrar();
+  pulsar(h,'Liga');
   pulsar(h,'Temporada');
   comprobar(h.e.historial[0].objetivo === 'Cazadores' && h.e.historial[0].servicios === 1,'Archivo anual');
   comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');
@@ -161,6 +165,7 @@ export async function probarPartidas() {
   pulsar(h,'Líderes de liga');
   pulsar(h,'Mi gremio');
   pulsar(h,'Sede');
+  pulsar(h,'Equipo');
   pulsar(h,'Trayectorias');
   pulsar(h,'Enseñar');
   const profe = h.e.mentor;
