@@ -24,7 +24,7 @@ export async function probarPartidas() {
   function objetos(c) { return [c, ...(c.list || []).flatMap(objetos)]; }
   function pulsar(s, texto) {
     // Las secciones que ya son HTML se pulsan por el rótulo del botón.
-    const w = s.scene?.key === 'Historia' && [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].find(x => x.textContent.trim() === texto && !x.disabled);
+    const w = s.scene?.key === 'Historia' && [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].find(x => [x.textContent.trim(), x.querySelector('b')?.textContent].includes(texto) && !x.disabled);
     if (w) return w.click();
     const b = objetos(s.capa).find(o => o.label?.text.replaceAll('\u200C','') === texto && o.activo);
     comprobar(b, 'No se encuentra ' + texto);
@@ -92,8 +92,7 @@ export async function probarPartidas() {
   delete h.e.descubrimiento;
   h.navegar('sede');
   pulsar(h,'Agenda');
-  const aviso = h.capa.list.find(o => o.x === 494 && o.y === 223 && o.input?.enabled);
-  aviso.emit('pointerdown');
+  document.querySelector('#capa .agenda0 [data-a="ir:sede"]').click();
   comprobar(h.tab === 'sede','Acceso al entrenamiento desde agenda');
   pulsar(h,'Escudo');
   pulsar(h,'Luna');
@@ -109,9 +108,10 @@ export async function probarPartidas() {
   pulsar(h,'Elegir Cazadores');
   pulsar(h,'Edificios');
   pulsar(h,'Encargos');
-  for (const x of [409,739]) {
-    const carta = h.capa.list.find(o => o.x === x && o.y === 397 && o.list);
-    carta.list.find(o => o.input?.enabled).emit('pointerdown');
+  for (let i = 0; i < 2; i++) {
+    const bases = h.expedicion.map(id => window.__DATA.personajes[id].base);
+    const libre = [...document.querySelectorAll('#capa .cinta0 [data-a^="quien:"]')].map(x => x.dataset.a.slice(6)).find(id => !bases.includes(window.__DATA.personajes[id].base));
+    tocar('quien:' + libre);
   }
   pulsar(h,'Enviar suplentes');
   h.alinearAuto();
@@ -192,7 +192,7 @@ export async function probarPartidas() {
   pulsar({capa:h.children},'Cerrar informe');
   pulsar(h,'30');
   comprobar(h.fecha === 29 && h.e.jornada === 1,'Consulta de una fecha futura');
-  pulsar(h,'Volver');
+  h.navegar('sede');
   comprobar(!h.e.plan,'Plan de jornada consumido');
   comprobar(h.e.encargos.completados === 1 && !h.e.encargos.activo, 'Regreso del encargo');
   for (let i = 1; i < 30; i++) {

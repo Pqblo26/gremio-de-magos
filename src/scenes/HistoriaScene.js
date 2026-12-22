@@ -18,22 +18,16 @@ import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
 import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { ausente, avanzarEncargo } from '../core/encargos.js';
-import { mostrarTablon } from '../core/tablon.js';
-import { mostrarEstrategia } from '../core/estrategia.js';
 import { mostrarTemporada } from '../core/palmares.js';
 import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
 import { mostrarEscuela } from '../core/escuela.js';
 import { mostrarBlason } from '../core/heraldica.js';
-import { mostrarCopa } from '../core/cuadro.js';
-import { mostrarAgenda } from '../core/agendaVista.js';
-import { mostrarOrdenes } from '../core/tacticas.js';
 import { mostrarLideres } from '../core/lideres.js';
 import { mostrarEquipos } from '../core/misEquipos.js';
 import { mostrarVinculos } from '../core/album.js';
 import { contarVinculos } from '../core/vinculos.js';
 import { mostrarBusqueda } from '../core/posada.js';
 import { candidatos, avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
-import { mostrarCalendario } from '../core/calendario.js';
 import { registrarCruce } from '../core/actas.js';
 import { cerrarCopa } from '../core/copa.js';
 import { rendimiento, terminarObra } from '../core/obras.js';
@@ -51,6 +45,9 @@ import { mostrarBanners } from '../interfaz/banners.js';
 import { GRUPOS, avisosMenu } from '../interfaz/marco.js';
 import { mostrarSede } from '../interfaz/sede.js';
 import { mostrarLiga } from '../interfaz/liga.js';
+import { mostrarEncargos } from '../interfaz/encargos.js';
+import { mostrarCopa, mostrarCalendario } from '../interfaz/copa.js';
+import { mostrarAgenda, mostrarEstrategia, mostrarOrdenes } from '../interfaz/preparar.js';
 import { mostrarEdificios } from '../interfaz/edificios.js';
 import { mostrarMercado } from '../interfaz/mercado.js';
 import { mostrarColeccion } from '../interfaz/coleccion.js';
@@ -205,7 +202,9 @@ export class HistoriaScene extends Phaser.Scene {
       // Plaza, entrada a los modos y equipo son pantallas HTML con su propio fondo vivo.
       const html = { plaza: () => mostrarPlaza(this), modo: () => mostrarModo(this, this.modo), alineacion: () => mostrarEquipo(this, guardar), progreso: () => mostrarProgreso(this, guardar), banners: () => mostrarBanners(this), guia: () => mostrarGuia(this),
         sede: () => mostrarSede(this, guardar), liga: () => mostrarLiga(this), carruaje: () => mostrarPosada(this),
-        aldea: () => mostrarEdificios(this, guardar, { quieta }), despensa: () => mostrarMercado(this, guardar), coleccion: () => mostrarColeccion(this) }[this.tab];
+        aldea: () => mostrarEdificios(this, guardar, { quieta }), despensa: () => mostrarMercado(this, guardar), coleccion: () => mostrarColeccion(this),
+        encargos: () => mostrarEncargos(this, guardar), copa: () => mostrarCopa(this, guardar), calendario: () => mostrarCalendario(this),
+        agenda: () => mostrarAgenda(this), estrategia: () => mostrarEstrategia(this, guardar), ordenes: () => mostrarOrdenes(this, guardar) }[this.tab];
       if (html) { this.lugar = null; this.escenario.removeAll(true); html(); return consejoCapa(this, this.tab); }
     }
     if (!this.e) return this.pantallaNueva();
@@ -214,7 +213,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.ponerEscenario();
     this.barraSuperior();
     this.menuLateral();
-    ({  encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), agenda: () => mostrarAgenda(this), ordenes: () => mostrarOrdenes(this, guardar), lideres: () => mostrarLideres(this), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    ({  temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), lideres: () => mostrarLideres(this), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), obras: () => mostrarObras(this, guardar) })[this.tab]();
     const k = consejo(this, this.tab, this.e.inicial);
     if (k) this.add2(k);
   }
