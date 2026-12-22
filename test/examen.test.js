@@ -12,6 +12,9 @@ const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
 const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
 const honor = await vite.ssrLoadModule('/src/core/honorExamen.js');
 const seleccion = await vite.ssrLoadModule('/src/core/seleccionExamen.js');
+const oral = await vite.ssrLoadModule('/src/core/oralExamen.js');
+const { resolverDuelo, TECNICAS, multEscuela } = await vite.ssrLoadModule('/src/battle/rules.js');
+
 function partida() {
   const titulares = ['fern_inicio', 'stark', 'eisen', 'land', 'sein'];
   return {
@@ -178,6 +181,7 @@ test('El honor exige aprobar y solo permite un resultado, sin alterar la partida
     const e = { ...partida(), fase:'fin', ronda:5, cristales:350 };
     assert.equal(honor.iniciarHonor(e,h.id),null);
     e.ganado=true;
+    if (h.aciertos) e.oral = Array.from({length:h.aciertos},()=>({correcta:true}));
     const antes=structuredClone(e);
     const cfg=honor.iniciarHonor(e,h.id);
     assert.ok(cfg.rival.titulares.every(id=>DATA.personajes[id].origen==='obra'));
@@ -261,4 +265,46 @@ test('Solo apoya un suplente. Los efectos de lección, apoyo, pergamino y reto n
   assert.equal(meritos.prepararPrueba(e).bonus.coste,0.8*0.92);
   tactica.aplicarEquipo(e,e.titulares,'2-2-1');
   assert.equal(meritos.prepararPrueba(e).bonus.coste,0.8);
+});
+
+test('Las preguntas se apoyan en el motor y solo una de las tres respuestas es válida', () => {
+  const e = { ...partida(), inicial:'fern_inicio', fase:'hub' };
+  const id = nombre => TECNICAS.find(t=>t.nombre===nombre).id;
+  const escuela = nombre => Object.keys(DATA.escuelas.escuelas).find(k=>DATA.escuelas.escuelas[k].nombre===nombre);
+  for (const [ronda,modelo] of DATA.examen.oral.entries()) {
+    e.ronda = ronda;
+    for (const rival of Object.keys(DATA.personajes)) {
+      e.ultimoRival = { titulares:[rival] };
+      const q = oral.pregunta(e);
+      assert.equal(new Set(q.opciones).size,3);
+      assert.ok(!q.texto.includes('{') && !q.explicacion.includes('{'));
+      const correctas = q.opciones.filter(op => {
+        if (modelo.tipo==='ataque') return multEscuela(escuela(op),escuela(q.rival))>1;
+        if (modelo.tipo==='defensa') return multEscuela(escuela(q.rival),escuela(op))<1;
+        if (modelo.tipo==='cadena') assert.equal(resolverDuelo(id(q.rival),id(q.pista),1,99),'L');
+        return resolverDuelo(id(op),id(q.rival),1,99)==='L';
+      });
+      assert.deepEqual(correctas,[q.solucion]);
+    }
+  }
+});
+
+test('El oral conserva errores al recargar y el cuarto acierto abre el duelo secreto solo tras aprobar', () => {
+  const e = { ...partida(), inicial:'stark_inicio', fase:'hub', ultimoRival:{titulares:['aura','fern']} };
+  for (let ronda=0; ronda<5; ronda++) {
+    e.ronda=ronda;
+    const q=oral.pregunta(e);
+    assert.ok(!oral.responder(e,'otra'));
+    assert.ok(oral.responder(e,ronda ? q.solucion : q.opciones.find(o=>o!==q.solucion)));
+    const vuelta=JSON.parse(JSON.stringify(e));
+    assert.deepEqual(oral.pregunta(vuelta),q);
+    assert.ok(!oral.responder(vuelta,q.solucion));
+    assert.equal(oral.aciertos(vuelta),ronda);
+    assert.equal(honor.iniciarHonor(e,'catedra'),null);
+  }
+  e.ganado=true;
+  e.fase='fin';
+  e.ronda=5;
+  assert.equal(honor.iniciarHonor({...e,oral:{}},'catedra'),null);
+  assert.ok(honor.iniciarHonor(e,'catedra'));
 });

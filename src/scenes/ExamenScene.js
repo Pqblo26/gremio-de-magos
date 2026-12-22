@@ -8,6 +8,8 @@ import { registrarIntento, honorDe, cerrarHonor, prepararHonor } from '../core/h
 import { mostrarHonor, mostrarActa } from '../core/vistaHonorExamen.js';
 import { candidatos, buscarAlternativa, alternar, afinidades } from '../core/seleccionExamen.js';
 import { mostrarGrimorio } from '../core/grimorioExamen.js';
+import { mostrarOral } from '../core/vistaOralExamen.js';
+import { aciertos } from '../core/oralExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
@@ -208,6 +210,9 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     const p = DATA.examen.pruebas[e.ronda];
     this.cabecera(`${p.nombre} (${e.ronda + 1}/5)`, p.desc);
+    const oral = e.oral?.[e.ronda];
+    this.add2(boton(this,546,40,152,40,oral ? `Oral · ${aciertos(e)}/5` : 'Prueba oral',()=>mostrarOral(this,guardar),
+      {size:16,fill:oral?.correcta ? 0x315544 : COL.panel2}));
     this.add2(boton(this,714,40,164,40,'Ver acta',()=>mostrarActa(this),{size:16}));
     const elegido = pergamino(e);
     const etiqueta = elegido ? 'Equipado · ' + elegido.nombre : 'Pergaminos · ' + (DATA.pergaminos.length - (e.usados?.length || 0));

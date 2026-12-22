@@ -1,5 +1,6 @@
 import { DATA } from './data.js';
 import { prepararHonor, iniciarHonor } from './honorExamen.js';
+import { aciertos, minimoOral } from './oralExamen.js';
 import { texto, boton, panel, HEX, COL } from './ui.js';
 import { texturaDe, escalar } from './sprites.js';
 
@@ -9,20 +10,23 @@ const resultado = { L:'Victoria', R:'Derrota', empate:'Empate' };
 export function mostrarHonor(s, guardar, elegido = null) {
   s.limpiar();
   s.cabecera('Prueba de honor', 'Un duelo opcional con tus cinco titulares finales, sin banquillo ni pergaminos. Conservas el aprobado. Solo hay una oportunidad.');
-  DATA.examen.honor.forEach((h,i) => {
-    const x = 240 + 400*i;
+  const opciones = DATA.examen.honor.filter(h => prepararHonor(s.e,h.id));
+  const secreto = opciones.length === 4;
+  opciones.forEach((h,i) => {
+    const x = secreto ? 175+310*i : 240+400*i;
     const rival = prepararHonor(s.e,h.id).rival;
-    const b = boton(s,x,328,380,420,'',()=>mostrarHonor(s,guardar,h));
+    const b = boton(s,x,328,secreto ? 300 : 380,420,'',()=>mostrarHonor(s,guardar,h));
     if (elegido === h) b.setBorde(COL.oro);
-    b.add(texto(s,0,-169,h.nombre,22,HEX.oro).setOrigin(0.5));
-    b.add(texto(s,0,-127,h.texto,16,HEX.tinta,{align:'center',wordWrap:{width:330}}).setOrigin(0.5,0));
-    rival.titulares.forEach((id,j) => b.add(escalar(s.add.image(-128+j*64,-6,texturaDe(s,id)),4)));
-    b.add(texto(s,0,41,nombres(rival.titulares),15,HEX.tenue,{align:'center',wordWrap:{width:338}}).setOrigin(0.5,0));
+    b.add(texto(s,0,-169,h.nombre,secreto ? 19 : 22,HEX.oro).setOrigin(0.5));
+    b.add(texto(s,0,-127,h.texto,secreto ? 14 : 16,HEX.tinta,{align:'center',wordWrap:{width:secreto ? 264 : 330}}).setOrigin(0.5,0));
+    rival.titulares.forEach((id,j) => b.add(escalar(s.add.image((j-2)*(secreto ? 52 : 64),0,texturaDe(s,id)),4)));
+    b.add(texto(s,0,41,nombres(rival.titulares),15,HEX.tenue,{align:'center',wordWrap:{width:secreto ? 264 : 338}}).setOrigin(0.5,0));
     b.add(texto(s,0,116,rival.formacion + (h.nivel ? ' · Nivel '+h.nivel : ' · Tus niveles'),17,HEX.hielo).setOrigin(0.5));
     b.add(texto(s,0,163,h.distincion,18,HEX.vida).setOrigin(0.5));
     s.add2(b);
   });
-  s.add2(texto(s,640,568,'Solo se juega por la distinción. No se conceden cristales adicionales.',17,HEX.tenue).setOrigin(0.5));
+  const pista = secreto ? 'Has desbloqueado la Última lección.' : `Rival secreto · Requiere ${minimoOral} aciertos en la prueba oral.`;
+  s.add2(texto(s,640,568,pista + ' No se conceden cristales adicionales.',17,HEX.tenue).setOrigin(0.5));
   s.add2(boton(s,220,644,258,54,'Volver',()=>s.mostrar()));
   s.add2(boton(s,800,644,656,54,elegido ? 'Desafiar · '+elegido.nombre : 'Elige un rival',()=>{
     const cfg = iniciarHonor(s.e,elegido.id);
@@ -35,7 +39,7 @@ export function mostrarHonor(s, guardar, elegido = null) {
 export function mostrarActa(s) {
   const e = s.e;
   s.limpiar();
-  s.cabecera('Acta del examen', 'Se registra el último intento oficial de cada prueba. Los ensayos no cuentan.');
+  s.cabecera('Acta del examen', `Prueba oral · ${aciertos(e)} aciertos. Se registra el último intento oficial de cada prueba. Los ensayos no cuentan.`);
   DATA.examen.pruebas.forEach((p,i) => {
     const fila = e.acta?.[i], y = 150+i*99;
     s.add2(panel(s,640,y,1190,94));
@@ -44,7 +48,7 @@ export function mostrarActa(s) {
       s.add2(texto(s,314,y-10,i < e.ronda ? 'Superada sin datos anteriores' : 'Sin intentos registrados',17,HEX.tenue));
       return;
     }
-    s.add2(texto(s,68,y,`${resultado[fila.resultado]} · ${fila.intentos} intento(s)`,15,HEX.hielo));
+    s.add2(texto(s,68,y,`${resultado[fila.resultado]} · ${fila.intentos} ${fila.intentos === 1 ? 'intento' : 'intentos'}`,15,HEX.hielo));
     s.add2(texto(s,310,y-30,`${fila.rival} · ${fila.formacion} · ${nombres(fila.titulares)}`,16));
     const detalles = [fila.reto, fila.pergamino, fila.premio].filter(Boolean).join(' · ');
     s.add2(texto(s,310,y+2,detalles || 'Sin reto ni pergamino',15,HEX.tenue));

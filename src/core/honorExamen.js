@@ -1,5 +1,6 @@
 import { DATA } from './data.js';
 import { retoActual } from './meritosExamen.js';
+import { aciertos } from './oralExamen.js';
 import { pergamino } from './pergaminos.js';
 
 export const honorDe = id => DATA.examen.honor.find(h => h.id === id);
@@ -19,7 +20,7 @@ export function registrarIntento(e, resultado) {
 
 export function prepararHonor(e, id) {
   const h = honorDe(id);
-  if (!h || !e.ganado || e.fase !== 'fin' || e.honor || e.ronda !== DATA.examen.pruebas.length ||
+  if (!h || aciertos(e) < (h.aciertos || 0) || !e.ganado || e.fase !== 'fin' || e.honor || e.ronda !== DATA.examen.pruebas.length ||
       e.titulares?.length !== 5) return null;
   const rival = { nombre: h.nombre, titulares: [...(h.titulares || e.titulares)],
     formacion: h.formacion || e.formacion, bonus: h.bonus };
