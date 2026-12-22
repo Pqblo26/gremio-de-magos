@@ -11,3 +11,8 @@ export function disponible(e, id) {
 export function novedad(e) {
   return e.descubrimiento && etapas.find(p => p.temporada === e.temporada && p.jornada === e.jornada + 1)?.aviso;
 }
+
+export function apertura(e,id) {
+  const etapa = etapas.find(p => p.abre.includes(id));
+  return e.descubrimiento && etapa?.temporada === e.temporada ? etapa.jornada : 1;
+}

@@ -12,7 +12,7 @@ export function mostrarBusqueda(s,guardar) {
   t(250,86,'Buscar viajeros',28,HEX.oro);
   b(1136,105,217,'Volver al carruaje',() => { s.tab = 'carruaje'; s.mostrar(); });
   t(250,135,'Posada de nivel ' + e.aldea.edificios.posada + '   ·   Puedes buscar a un viajero a la vez. Solo pagas al fichar.',17,HEX.hielo);
-  t(250,166,'Una amistad en el gremio acorta la espera en una jornada. Las cartas promocionales quedan fuera de la búsqueda.',15,HEX.tenue);
+  t(250,166,'Si ya conoces a un aliado del viajero, llegará una jornada antes. Aquí no se buscan cartas promocionales.',15,HEX.tenue);
   if (actual) {
     const id = actual.id, enOferta = e.oferta?.includes(id);
     s.add2(panel(s,746,388,938,335));
@@ -30,7 +30,7 @@ export function mostrarBusqueda(s,guardar) {
       if (s.cancelarBusqueda) { delete e.busqueda; s.cancelarBusqueda = false; dibujar(); }
       else { s.cancelarBusqueda = true; s.mostrar(); }
     });
-    t(299,594,'La espera no caduca. Si consigues esta carta por otro medio, la búsqueda termina sin coste.',16,HEX.tenue);
+    t(299,594,'El viajero te esperará. Si consigues su carta antes de ficharlo, la búsqueda termina gratis.',16,HEX.tenue);
     return;
   }
   const rol = s.rolBusqueda || 'todos';

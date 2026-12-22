@@ -82,7 +82,7 @@ export function efecto(id, n) {
       const p = probCarruaje({ edificios: { posada: n } });
       return `Carruaje: oro ${Math.round(p.oro * 100)} %, leyenda ${(p.leyenda * 100).toFixed(1).replace('.', ',')} %`;
     }
-    case 'entreno': return `Entrenar da +${DATA.aldea.foco[n]} al foco y +${DATA.aldea.vida[n]} de vida`;
+    case 'entreno': return `Entreno +${DATA.aldea.foco[n].toLocaleString('es-ES')} · Vida +${DATA.aldea.vida[n].toLocaleString('es-ES')}`;
     case 'iglesia': return `Comidas un ${8 * n} % más baratas`;
     case 'murallas': return `Sello +${8 * n} % de vida en casa`;
     case 'biblioteca': return `Hechizos un ${5 * n} % más baratos`;

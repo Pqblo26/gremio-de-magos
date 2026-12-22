@@ -199,12 +199,13 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, 180, 80, 'Tu aldea quedó arrasada por los demonios. Fundas un gremio para reconstruirla\ny competir en la Liga de la Asociación.', 17, HEX.tenue));
     this.add2(boton(this, 1180, 50, 130, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
     this.add2(texto(this, 180, 140, 'Nombre:', 20));
-    this.add2(texto(this, 270, 140, this.nombre, 20, HEX.oro));
+    const nombre = this.add2(texto(this, 270, 140, this.nombre, 20, HEX.oro));
+    if (nombre.width > 270) nombre.setScale(270 / nombre.width);
     this.add2(boton(this, 640, 152, 170, 36, 'Cambiar nombre', () => {
       this.nombre = NOMBRES[(NOMBRES.indexOf(this.nombre) + 1) % NOMBRES.length];
       this.pantallaNueva();
     }, { size: 14 }));
-    this.add2(texto(this, 640, 236, 'Elige tu inicial. Empieza flojo y crece contigo.', 22, HEX.oro, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    this.add2(texto(this, 640, 236, 'Elige a quien fundará el gremio contigo.', 22, HEX.oro, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
     INICIALES.forEach((id, i) => {
       this.add2(vitrina(this, 240 + i * 400, id, { onClick: () => this.fundar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
     });
@@ -304,9 +305,11 @@ export class HistoriaScene extends Phaser.Scene {
 
     this.add2(texto(this, 560, 22, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 20));
     this.add2(this.add.image(872, 35, icono(this, 'oro')).setScale(2));
-    this.add2(texto(this, 892, 22, `${e.oro.toLocaleString('es-ES')}`, 20, HEX.oro));
+    const oro = this.add2(texto(this,892,34,e.oro.toLocaleString('es-ES'),20,HEX.oro).setOrigin(0,0.5));
+    if (oro.width > 78) oro.setScale(78 / oro.width);
     this.add2(this.add.image(992, 35, icono(this, 'cristal')).setScale(2));
-    this.add2(texto(this, 1012, 22, `${cristales().toLocaleString('es-ES')}`, 20, '#8ad0f0'));
+    const saldo = this.add2(texto(this,1012,34,cristales().toLocaleString('es-ES'),20,'#8ad0f0').setOrigin(0,0.5));
+    if (saldo.width > 102) saldo.setScale(102 / saldo.width);
     this.add2(boton(this, 1190, 34, 140, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
   }
 
@@ -346,7 +349,7 @@ export class HistoriaScene extends Phaser.Scene {
       }
     });
     const avisos = [];
-    if (e.oferta || e.carruajes.listos) avisos.push(e.oferta ? 'Viajeros esperando' : 'Carruaje listo');
+    if (e.oferta || (e.carruajes.listos && candidatos(e).length)) avisos.push(e.oferta ? 'Viajeros esperando' : 'Carruaje listo');
     if (e.regresoReciente) avisos.push('Encargo de vuelta');
     if (e.obraReciente) avisos.push('Obra terminada');
     if (e.busqueda?.restantes === 0) avisos.push('Viajero en la posada');
@@ -383,8 +386,8 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x + 20, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
     const lado = (cx, nombre, color, propio, media) => {
       this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
-      const rotulo = this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 177 } }).setOrigin(0.5, 0));
-      rotulo.setScale(Math.min(1, 177 / rotulo.width, 36 / rotulo.height));
+      const rotulo = this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 154 } }).setOrigin(0.5, 0));
+      rotulo.setScale(Math.min(1, 154 / rotulo.width, 36 / rotulo.height));
       this.add2(texto(this, cx, 330, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
     };
     lado(x + 110, e.nombre, e.blason?.color || COLOR_PROPIO, true, medL);
@@ -392,7 +395,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x + 250, 236, 'VS', 34, HEX.tinta).setOrigin(0.5));
     this.add2(texto(this, x + 250, 272, local ? 'En casa' : 'Fuera', 15, local ? HEX.vida : HEX.hielo).setOrigin(0.5));
     this.add2(texto(this, x + 250, 292, `Formación ${g.formacion}`, 13, HEX.tenue).setOrigin(0.5));
-    if (local && nivel(e.aldea, 'murallas')) this.add2(texto(this, x + 250, 310, `Murallas: sello +${8 * nivel(e.aldea, 'murallas')} %`, 13, HEX.vida).setOrigin(0.5));
+    if (local && nivel(e.aldea, 'murallas')) this.add2(texto(this, x + 250, 310, `Sello +${8 * nivel(e.aldea, 'murallas')} %`, 13, HEX.vida).setOrigin(0.5));
     this.add2(boton(this, x + 90, 384, 150, 46, 'Jugar', () => this.jugar(false), { fill: 0x3a3218, size: 20 }).setActivo(e.titulares.length === 5));
     this.add2(boton(this, x + 250, 384, 150, 46, 'Ver simulación', () => this.jugar(true), { size: 15 }).setActivo(e.titulares.length === 5));
     this.add2(boton(this, x + 410, 384, 150, 46, 'Resultado rápido', () => this.rapido(), { size: 15 }).setActivo(e.titulares.length === 5));
@@ -410,14 +413,16 @@ export class HistoriaScene extends Phaser.Scene {
     } else if (e.entrenado) {
       this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
     } else {
-      const pts = puntosEntreno(e.aldea);
-      this.add2(texto(this, ex + 20, 226, `Elige un foco: tus 5 titulares ganan +${pts} en esa estadística.`, 15, HEX.tenue, { wordWrap: { width: 420 } }));
+      const pts = puntosEntreno(e.aldea).toLocaleString('es-ES');
+      const vida = vidaEntreno(e.aldea);
+      const extra = vida ? ' y +' + vida.toLocaleString('es-ES') + ' de vida' : '';
+      this.add2(texto(this, ex + 20, 226, `Los cinco titulares ganan +${pts} en el atributo elegido${extra}.`, 15, HEX.tenue, { wordWrap: { width: 420 } }));
       const focos = [['poder', 'Puntería de Zoltraak'], ['defensa', 'Aguantar la barrera'], ['control', 'Meditar ocultando maná'], ['velocidad', 'Esquivar como Stark']];
       focos.forEach(([st, t], i) => {
         this.add2(boton(this, ex + 120 + (i % 2) * 220, 300 + Math.floor(i / 2) * 58, 210, 48, `${t}\n+${pts} ${STATS[st]}`, () => {
           this.entrenar(st);
           guardar(e);
-          this.aviso = `Entrenamiento hecho: +${pts} de ${STATS[st].toLowerCase()} para tus titulares.`;
+          this.aviso = `Tus titulares ganan +${pts} de ${STATS[st].toLowerCase()}${extra}.`;
           this.mostrar();
         }, { size: 13 }));
       });
@@ -440,7 +445,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(3));
     this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
     this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
-    if (e.oferta || e.carruajes.listos) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
+    if (e.oferta || (e.carruajes.listos && candidatos(e).length)) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
 
     // Tus titulares, de pie en la sala
     const n = e.titulares.length;
@@ -495,7 +500,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, py + 46, falta.habitantes ? `Faltan ${falta.habitantes.toLocaleString('es-ES')} habitantes` : 'Habitantes: ¡listo!', 13, HEX.tenue));
       this.add2(texto(this, x + 310, py + 46, falta.niveles ? `Faltan ${falta.niveles} niveles` : 'Edificios: ¡listo!', 13, HEX.tenue));
     } else {
-      this.add2(texto(this, x, py, '¡Tu aldea es la capital del reino! Ya no puede crecer más.', 16, HEX.oro));
+      this.add2(texto(this, x, py, 'Tu aldea ya es la capital del reino. Has alcanzado la última fase.', 16, HEX.oro));
     }
     this.add2(panel(this, x - 12, py + 70, 624, 62, COL.panel, COL.borde, 0.9, 0));
     if (disponible(e,'obras')) this.add2(texto(this,x+10,py+87,a.construccion ? 'Obra en curso · ' + a.construccion.restantes + ' jornadas' : 'Sin obras en curso',15,HEX.hielo));
@@ -729,6 +734,7 @@ export class HistoriaScene extends Phaser.Scene {
   textoCarruaje() {
     const c = this.e.carruajes;
     if (this.e.oferta) return 'Tienes viajeros pendientes de recibir.';
+    if (!candidatos(this.e).length) return 'Ya has reunido a todos los viajeros disponibles.';
     if (c.listos) return `¡Hay ${c.listos} carruaje${c.listos > 1 ? 's' : ''} esperando en la posada!`;
     const falta = HORAS_CARRUAJE * 3600 * 1000 - (Date.now() - c.ultimo);
     const min = Math.max(1, Math.ceil(falta / 60000)), h = Math.floor(min / 60), m = min % 60;
@@ -749,7 +755,7 @@ export class HistoriaScene extends Phaser.Scene {
         if (!this.recibirCarruaje()) return;
         guardar(e); this.animCarruaje = true; this.mostrar();
       }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0 && disponibles.length > 0));
-      this.add2(texto(this, x, 270, disponibles.length ? 'Cada carruaje trae hasta 3 aventureros nuevos. Puedes aceptarlos o despedirlos a cambio de oro.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
+      this.add2(texto(this, x, 270, disponibles.length ? 'Llegan hasta tres viajeros. Si quedan pocas cartas por reunir, pueden venir menos. Ficha gratis o recibe oro al despedir.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
       // El carruaje aparcado en la puerta si hay alguno esperando; si no, su silueta en camino.
       const listo = e.carruajes.listos > 0;
       const coche = this.add2(this.add.image(x + 520, 640, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
@@ -827,7 +833,7 @@ export class HistoriaScene extends Phaser.Scene {
     const activos = bannersActivos();
     if (this.premiosGacha) return this.mostrarPremios(x);
     this.add2(texto(this, x, 84, 'Banners', 30, HEX.oro));
-    this.add2(texto(this, x + 150, 96, 'Variantes de temporada que solo salen aquí. Se tira con cristales de maná.', 15, HEX.tenue));
+    this.add2(texto(this, x + 150, 96, 'Usa cristales de maná para conseguir variantes exclusivas de temporada.', 15, HEX.tenue));
     if (!activos.length) { this.add2(texto(this, x, 160, 'Ahora mismo no hay ningún banner abierto.', 18)); return; }
     const b = activos.find((k) => k.id === this.bannerSel) || activos[0];
     this.bannerSel = b.id;
@@ -841,7 +847,7 @@ export class HistoriaScene extends Phaser.Scene {
     const prox = GACHA.banners.filter((k) => k.abierto === false);
     if (prox.length) this.add2(texto(this, x + 110 + activos.length * 232 - 100, 134, `Próximamente: ${prox.map((k) => `${k.nombre.replace('Collab: ', '')} (${k.fecha || 'por anunciar'})`).join(' · ')}`, 12, HEX.tenue, { wordWrap: { width: 1000 - activos.length * 232 } }));
     // Escaparate del banner
-    const px0 = x - 4, py0 = 180, pw = 1004, ph = 300;
+    const px0 = x - 4, py0 = 180, pw = 1004, ph = 316;
     const fondo = this.add.graphics();
     const bandas = 15;
     for (let i = 0; i < bandas; i++) fondo.fillStyle(mezclaCol(tonoOscuro(colB), 0x0b0e1c, i / bandas), 1).fillRect(px0, py0 + (ph / bandas) * i, pw, ph / bandas + 1);
@@ -878,7 +884,7 @@ export class HistoriaScene extends Phaser.Scene {
     const cr = cristales();
     const y0 = py0 + ph + 28;
     this.add2(texto(this, x, y0, textoProbabilidades(), 14, HEX.tenue));
-    this.add2(texto(this, x, y0 + 24, `Variante segura en ${faltanGarantia(e, b)} tiradas en este banner. Si repites variante, se despierta (+estadísticas, hasta ${GACHA.despertarMax}).`, 14, HEX.tenue));
+    this.add2(texto(this, x, y0 + 24, `Variante garantizada en ${faltanGarantia(e, b)} tiradas o menos. Las repetidas mejoran sus atributos hasta el despertar ${GACHA.despertarMax}.`, 14, HEX.tenue));
     const t1 = boton(this, x + 160, y0 + 92, 300, 56, `Tirar ×1 · ${GACHA.coste}`, () => this.tirarBanner(b, 1), { size: 20, fill: 0x22344a, icono: icono(this, 'cristal'), sonido: false }).setActivo(cr >= GACHA.coste);
     const t10 = boton(this, x + 490, y0 + 92, 300, 56, `Tirar ×10 · ${GACHA.coste10}`, () => this.tirarBanner(b, 10), { size: 20, fill: 0x3a3218, icono: icono(this, 'cristal'), sonido: false }).setActivo(cr >= GACHA.coste10);
     this.add2(t1); this.add2(t10);
@@ -1225,7 +1231,7 @@ export class HistoriaScene extends Phaser.Scene {
     const premio = this.premioLiga(pos);
     this.add2(texto(this, 640, 62, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 6 }).setOrigin(0.5));
     const premioCr = CRISTALES.finTemporada(pos);
-    this.add2(texto(this, 640, 116, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro y ${premioCr} cristales`, 20, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    this.add2(texto(this, 640, 116, `Puesto ${pos}.º   ·   Premio de liga   ·   ${premio} de oro y ${premioCr} cristales`, 20, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
     const { prima, valor } = progreso(e);
     this.add2(panel(this, 160, 319, 260, 182));
     this.add2(texto(this, 160, 263, objetivo(e).nombre, 22, HEX.oro).setOrigin(0.5));
@@ -1241,7 +1247,8 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, cx, top + 14, `${k + 1}.º`, 26, HEX.tinta).setOrigin(0.5, 0));
       const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setOrigin(0.5, 1).setScale(5));
       if (k === 0) this.animSede.push(this.tweens.add({ targets: esc, y: top - 14, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
-      this.add2(texto(this, cx, top - 130, this.nombreGremio(f.i), 15, f.i === 0 ? HEX.oro : HEX.tinta, { align: 'center', wordWrap: { width: 160 }, stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 1));
+      const ganador = this.add2(texto(this, cx, top - 130, this.nombreGremio(f.i), 15, f.i === 0 ? HEX.oro : HEX.tinta, { align: 'center', wordWrap: { width: 160 }, stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 1));
+      ganador.setScale(Math.min(1, 154 / ganador.width, 40 / ganador.height));
       this.add2(texto(this, cx, top + 46, `${f.pts} pts`, 15, HEX.tenue).setOrigin(0.5, 0));
     });
     // Del 4.º al 8.º, y tu puesto si quedaste más abajo
@@ -1251,9 +1258,10 @@ export class HistoriaScene extends Phaser.Scene {
     resto.forEach(([f, k], j) => {
       const y = 256 + j * 30;
       this.add2(this.add.image(1024, y + 10, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setScale(1.3));
-      this.add2(texto(this, 1044, y, `${k + 1}. ${this.nombreGremio(f.i)}`, 14, f.i === 0 ? HEX.oro : HEX.tinta, { fixedWidth: 190 }));
+      const fila = this.add2(texto(this, 1044, y, `${k + 1}. ${this.nombreGremio(f.i)}`, 14, f.i === 0 ? HEX.oro : HEX.tinta));
+      if (fila.width > 190) fila.setScale(190 / fila.width);
     });
-    this.add2(texto(this, 640, 476, 'Pasa un año. Los rivales se refuerzan y empieza una nueva temporada.', 16, HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    this.add2(texto(this, 640, 476, 'Al pasar de año, los rivales buscan fichajes y mejoran sus equipos.', 16, HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
     if (pos === 1) {
       this.animSede.push(this.time.addEvent({ delay: 120, loop: true, callback: () => {
         const c = this.add2(this.add.rectangle(Phaser.Math.Between(60, 1220), -10, 6, 6, Phaser.Utils.Array.GetRandom([0xe8bd5e, 0x9fd0f0, 0xf2e8d0])));

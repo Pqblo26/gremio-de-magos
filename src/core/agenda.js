@@ -26,7 +26,7 @@ export function agenda(e) {
   const siguiente = o.metas[p.grado];
   anadir('temporada',o.nombre + ' · ' + p.valor,
     (siguiente ? o.unidad + ' para el siguiente tramo · ' + (siguiente - p.valor) : 'Meta de oro conseguida') +
-    (e.jornada < 5 ? '. Puedes cambiar hasta la J5.' : '. Prima actual · ' + p.prima + ' oro.'),e.jornada === 4);
+    (e.jornada < 5 ? '. Puedes cambiar hasta la jornada 5.' : '. Prima actual · ' + p.prima + ' oro.'),e.jornada === 4);
   const m = e.encargos?.activo;
   anadir('encargos',m ? m.nombre : 'Tablón libre',m ? 'Regreso en ' + m.restantes + ' jornadas · ' + m.oro + ' oro y ' + m.habitantes + ' habitantes.' :
     'Elige dos suplentes y consigue oro o habitantes.');
@@ -34,6 +34,6 @@ export function agenda(e) {
   if (obra) anadir('obras','Obra en marcha',DATA.obras.find(v => v.id === obra.id).nombre + ' · Quedan ' + obra.restantes + ' jornadas.');
   const mejoras = DATA.aldea.edificios.filter(v => disponible(e,v.id) && puedeMejorar(e.aldea,v.id,e.oro));
   if (mejoras.length) anadir('aldea','Aldea · ' + mejoras.length + ' mejoras posibles','Tienes oro para mejorar al menos un edificio.');
-  anadir('estrategia','Estrategia · ' + planActual(e).nombre,'Consulta las escuelas del rival y prepara las órdenes automáticas.');
+  anadir('estrategia','Estrategia · ' + planActual(e).nombre,'Revisa las ventajas de cada escuela y da órdenes al equipo.');
   return lista.filter(v => disponible(e,v.tab)).sort((a,b) => Number(b.urgente)-Number(a.urgente));
 }

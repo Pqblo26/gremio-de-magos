@@ -1,5 +1,6 @@
 {
   "_nota": "Liga de la Asociación de Magos. 15 gremios rivales; 'nivel' sube sus estadísticas un 8 % por nivel y 'rarezas' decide de qué cartas se forman.",
+  "_nivelesAnterioresH02": [1,0,0,1,0,1,1,2,0,1,1,0,1,1,2],
   "_progresion": "Niveles por gremio de la segunda a la cuarta temporada. Después suben un nivel cada dos temporadas hasta el tope y siguen buscando mejores fichajes.",
   "progresion": { "tope": 12, "fichajes": 1 },
   "premios": { "L": 240, "empate": 135, "R": 80 },
