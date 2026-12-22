@@ -1,12 +1,13 @@
 // Escena de batalla: dibuja el modelo Battle y traduce ratón y teclado en órdenes.
 import Phaser from 'phaser';
+import { SOBRA } from '../core/pantalla.js';
 import { DATA } from '../core/data.js';
-import { texturaDe, texturaSello, escalar, figuraCombate } from '../core/sprites.js';
-import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES, panel, zona, cinta } from '../core/ui.js';
+import { texturaSello, figuraCombate, ponerBusto } from '../core/sprites.js';
+import { texto, boton, barra, sinLig, COL, HEX, FUENTE, nitidez, panel, zona, cinta } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaFondo, ambiente, entrada } from '../core/fondos.js';
+import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
 import { bola, anillo, trazo, rayoPx } from '../core/pixelFx.js';
 import { listonHUD } from '../core/hudCombate.js';
 
@@ -65,7 +66,7 @@ export class BattleScene extends Phaser.Scene {
     entrada(this);
     const esc = { bosque: 'bosque', mazmorra: 'mazmorra', plaza: 'plaza', torre: 'mazmorra', santuario: 'santuario' }[this.cfg.escenario] || 'bosque';
     const lugar = this.add.container(0, 0).setDepth(0);
-    const img = this.add.image(0, 0, texturaFondo(this, `cenital_${esc}`)).setOrigin(0).setScale(2);
+    const img = cubrir(this.add.image(0, 0, texturaFondo(this, `cenital_${esc}`)));
     if (this.cfg.escenario === 'torre') img.setTint(0xb8c4ff);
     lugar.add(img);
     ambiente(this, lugar, { bosque: 'luciernagas', mazmorra: 'brasas', plaza: 'petalos', santuario: 'mana' }[esc], [CAMPO.x, CAMPO.y, CAMPO.w, CAMPO.h]);
@@ -109,7 +110,7 @@ export class BattleScene extends Phaser.Scene {
   // ===== Panel inferior del personaje seleccionado =====
   crearPanel() {
     const y = 672;
-    panel(this, 640, y, 1280, 96, COL.panel, COL.borde, 1).setDepth(20);
+    panel(this, 640, y + 500, SOBRA.w, 1096, COL.panel, COL.borde, 1).setDepth(20);
     this.pRetrato = this.add.image(54, y, '__DEFAULT').setScale(3.2).setDepth(21);
     this.pNombre = texto(this, 92, y - 38, '', 18, HEX.oro).setDepth(21);
     this.pInfo = texto(this, 92, y - 14, '', 13, HEX.tenue).setDepth(21);
@@ -143,7 +144,7 @@ export class BattleScene extends Phaser.Scene {
       this.botonesHab.forEach((b) => { b.label.setText(''); b.cd.clear(); });
       return;
     }
-    escalar(this.pRetrato.setVisible(true).setTexture(texturaDe(this, u.id)), 3.2);
+    ponerBusto(this.pRetrato.setVisible(true), u.id, 72, 76);
     const esc = DATA.escuelas.escuelas[u.carta.escuela];
     this.pNombre.setText(`${u.carta.nombre} · media ${u.media}${u.nivel ? ` · nv ${u.nivel}` : ''}`);
     this.pInfo.setText(`${esc.nombre} · ${u.rol}${u.fueraDeRol ? ' (fuera de rol)' : ''}${u.oculto ? ` · oculto ${u.cargas} cargas` : ''}`);
@@ -504,7 +505,7 @@ export class BattleScene extends Phaser.Scene {
     while (b.textos.length) {
       const t = b.textos.shift();
       if (this.textosFlotantes.length > 40) continue;
-      const obj = this.add.text(t.x, t.y, sinLig(t.s), { fontFamily: FUENTE, fontStyle: '800', fontSize: '17px', color: t.color, stroke: '#000', strokeThickness: 4, resolution: RES }).setOrigin(0.5).setDepth(30);
+      const obj = this.add.text(t.x, t.y, sinLig(t.s), { fontFamily: FUENTE, fontStyle: '800', fontSize: '17px', color: t.color, stroke: '#000', strokeThickness: 4, resolution: nitidez() }).setOrigin(0.5).setDepth(30);
       this.textosFlotantes.push(obj);
       this.tweens.add({
         targets: obj, y: t.y - 30, alpha: 0, duration: 900,

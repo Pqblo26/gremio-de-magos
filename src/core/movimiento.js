@@ -1,3 +1,4 @@
+import { pixelar } from './pantalla.js';
 import { DATA } from './data.js';
 
 // Cada ficha corresponde a una cuadrícula de 64 px sin margen.
@@ -32,7 +33,7 @@ function cargar(texturas,f) {
         if (!valida(f,png.naturalWidth,png.naturalHeight)) return resolve(null);
         try {
           const t = texturas.addSpriteSheet(k,png,{frameWidth:64,frameHeight:64});
-          t.setFilter(1);
+          pixelar(t);
           resolve(k);
         } catch { resolve(null); }
       };

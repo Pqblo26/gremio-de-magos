@@ -1,6 +1,7 @@
 // Sprites provisionales: se generan a partir de una cuadrícula y la paleta 'aspecto'
 // de cada personaje. Cuando Pablo ponga un PNG en public/assets/sprites y lo apunte en
 // src/data/sprites.json, se usará ese PNG en lugar de esto.
+import { pixelar } from './pantalla.js';
 
 const HUMANO = [
   '...HHHHHH...',
@@ -57,7 +58,7 @@ export function crearPlaceholder(scene, key, aspecto) {
     });
   });
   tex.refresh();
-  tex.setFilter(1); // NEAREST: píxeles nítidos
+  pixelar(tex); // NEAREST: píxeles nítidos
 }
 
 /** Cristal del sello (placeholder). */
@@ -86,5 +87,5 @@ export function crearSello(scene, key, color) {
   p(3, 21, 1, 3, '#3a2010'); p(20, 21, 1, 3, '#3a2010');
   p(10, 20, 4, 5, '#3a2010'); p(11, 21, 2, 3, c(0.7)); p(11, 21, 1, 1, '#ffffff');
   tex.refresh();
-  tex.setFilter(1);
+  pixelar(tex);
 }

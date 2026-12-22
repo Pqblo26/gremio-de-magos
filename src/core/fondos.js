@@ -1,5 +1,6 @@
 // Escenarios pintados en pixel art (640×360, se ven al doble) y su ambiente: pétalos, luciérnagas, nieve…
 // Los archivos están en public/assets/fondos/. Si falta alguno, se dibuja un cielo sencillo en su lugar.
+import { pixelar, vista, alCambiarVista } from './pantalla.js';
 import { P_UI, mezcla } from './ui.js';
 
 const PANTALLAS = ['titulo', 'sede', 'biblioteca', 'patio', 'liga', 'santuario', 'posada', 'sur', 'bosque', 'paramo', 'nieve', 'examen', 'torre', 'semanal', 'aula', 'cocina', 'valle', 'mapa'];
@@ -31,16 +32,39 @@ function reserva(scene, key, w = 640, h = 360) {
 
 export function texturaFondo(scene, key, w, h) {
   if (!scene.textures.exists(key)) return reserva(scene, key, w, h);
-  scene.textures.get(key).setFilter(1);
+  pixelar(scene.textures.get(key));
   return key;
 }
 
-/** Pinta un escenario a pantalla completa. opts.velo oscurece (0-1); opts.ambiente anima; opts.y desplaza. */
+/**
+ * Agranda un dibujo lo justo para que tape toda la ventana, sin bordes. El dibujo se apoya en la
+ * línea y = base (por defecto, el borde de abajo del diseño) y se recorta por donde sobra.
+ */
+export function cubrir(img, base = null) {
+  alCambiarVista(img, (v) => {
+    const alto = base === null ? v.h : base - v.y0, abajo = base === null ? v.y1 : base;
+    img.setOrigin(0.5, 1).setPosition(640, abajo).setScale(Math.max(2, v.w / img.width, alto / img.height));
+  });
+  return img;
+}
+
+/** Prolonga un dibujo de 1280×720 con su reflejo por los cuatro lados: para mapas con cosas colocadas encima. */
+export function prolongar(scene, img) {
+  const c = scene.add.container(0, 0);
+  for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+    if (!i && !j) continue;
+    c.add(scene.add.image(i * 1280, j * 720, img.texture.key).setOrigin(0).setScale(2).setFlip(!!i, !!j).setTint(0xb8b0b8));
+  }
+  c.add(img);
+  return c;
+}
+
+/** Pinta un escenario a pantalla completa. opts.velo oscurece (0-1); opts.ambiente anima. */
 export function fondo(scene, nombre, opts = {}) {
   const c = scene.add.container(0, 0);
-  const img = scene.add.image(0, opts.y || 0, texturaFondo(scene, `fondo_${nombre}`)).setOrigin(0).setScale(2);
+  const img = cubrir(scene.add.image(0, 0, texturaFondo(scene, `fondo_${nombre}`)));
   c.add(img);
-  if (opts.velo) c.add(scene.add.rectangle(640, 360, 1280, 720, opts.colorVelo ?? 0x1a0f0a, opts.velo));
+  if (opts.velo) c.add(scene.add.rectangle(640, 360, 4000, 3120, opts.colorVelo ?? 0x1a0f0a, opts.velo));
   if (opts.ambiente !== false) ambiente(scene, c, opts.ambiente || AMBIENTE[nombre] || 'polvo');
   c.imagen = img;
   return c;
@@ -64,7 +88,7 @@ const TIPOS = {
 };
 
 /** Partículas lentas de ambiente dentro de un contenedor. zona = [x, y, w, h]. */
-export function ambiente(scene, cont, tipo, area = [0, 0, 1280, 720]) {
+export function ambiente(scene, cont, tipo, area = [vista.x0, vista.y0, vista.w, vista.h]) {
   const T = TIPOS[tipo];
   if (!T) return null;
   const g = scene.add.graphics();
@@ -110,6 +134,6 @@ export function entrada(scene, ms = 260) {
 /** Fondo a pantalla completa para ventanas que tapan la escena. Recoge los clics. */
 export function telon(scene, nombre = 'biblioteca', velo = 0.5) {
   const c = fondo(scene, nombre, { velo });
-  c.addAt(scene.add.rectangle(640, 360, 1280, 720, 0x1a1210, 0.02).setInteractive(), 0);
+  c.addAt(scene.add.rectangle(640, 360, 4000, 3120, 0x1a1210, 0.02).setInteractive(), 0);
   return c;
 }

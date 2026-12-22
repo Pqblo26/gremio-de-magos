@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { CLAVE_TORRE, configurarTorre, esJefe, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
 import { boton, COL, HEX, panel, texto } from '../core/ui.js';
-import { texturaDe, escalar } from '../core/sprites.js';
+import { busto } from '../core/sprites.js';
 import { fondo, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
 import { abrirFicha } from '../core/ficha.js';
@@ -46,7 +46,7 @@ export class TorreScene extends Phaser.Scene {
   grupo(ids,x,y,paso,mods = {}) {
     ids.forEach((id,i) => {
       const px = x + (i-2)*paso;
-      const img = escalar(this.add.image(px,y,texturaDe(this,id)),paso > 76 ? 4.5 : 3.7);
+      const img = busto(this,px,y-4,id,Math.min(84,paso-8),76,0.62);
       this.add2(img.setInteractive({useHandCursor:true}).on('pointerdown',() => abrirFicha(this,id,{mods:mods[id]})));
       const nombre = this.t(px,y+47,DATA.personajes[id].nombre,13,HEX.tenue,paso+6);
       if (nombre.height > 36) nombre.setFontSize(11);

@@ -27,7 +27,7 @@ import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
-import { texturaDe, escalar } from '../core/sprites.js';
+import { busto } from '../core/sprites.js';
 import { musica } from '../core/sonido.js';
 import { fondo, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
@@ -241,7 +241,7 @@ export class ExamenScene extends Phaser.Scene {
     r.titulares.forEach((id, i) => {
       const y = 316 + i * 52;
       const c = DATA.personajes[id];
-      this.add2(escalar(this.add.image(px + 44, y, texturaDe(this, id)), 3));
+      this.add2(busto(this, px + 44, y, id, 48, 46));
       this.add2(texto(this, px + 76, y - 18, `${c.nombre}  ·  ${ROL[c.rol]}  ·  media ${mediaCon(id, r.mods[id]?.nivel, r.mods[id]?.extra)}`, 15));
       this.add2(texto(this, px + 76, y + 2, resumenHabilidades(id), 12, HEX.tenue, { wordWrap: { width: 400 } }));
     });

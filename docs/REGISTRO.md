@@ -1,5 +1,17 @@
 # Registro de desarrollo
 
+## 22 de diciembre de 2026 · Pantalla completa, sonido y personajes más grandes
+
+Claude · rama `claude/project-thread-0wwzbx` · Primeras quejas de Pablo tras probar la remodelación.
+
+- **Pantalla completa** (`src/core/pantalla.js`): el lienzo ocupa toda la ventana a su resolución real y el diseño de 1280×720 queda centrado. Lo que sobra lo llenan el escenario y las bandas. Se adapta al cambiar el tamaño de la ventana.
+- **Sonido**: volumen exacto de 0 a 100, con barra, botones y número escrito a mano. La música intenta sonar al cargar; si el navegador lo impide, la portada pide un clic.
+- **Personajes más grandes** en Sede, Equipo y combates por turnos. Las listas usan la cara de cerca (`busto`) en lugar del cuerpo entero.
+- **Examen, Viaje y Nuevo gremio**: ilustraciones más grandes y con píxeles iguales.
+- Fuera los 14 mp3 repetidos de la raíz. Los del juego siguen en `public/musica/`.
+- **Sin cambios** de reglas, equilibrio ni partidas guardadas.
+- Pruebas: 99 de Node, compilación, `pruebas/navegador.js`, y capturas a 1918×914, 1366×768, 1280×720 y 1024×768.
+
 ## 22 de diciembre de 2026 · Remodelación gráfica completa
 
 Claude · rama `claude/project-thread-0wwzbx` · Encargo de Pablo: rehacer gráficos, interfaz y menús, todo menos los personajes.

@@ -1,8 +1,8 @@
 // Pantalla de título: elegir modo.
 import Phaser from 'phaser';
-import { texto, boton, COL, HEX, marco, FUENTE_TITULO, RES, P_UI } from '../core/ui.js';
+import { texto, boton, COL, HEX, marco, FUENTE_TITULO, nitidez, P_UI } from '../core/ui.js';
 import { texturaDe, escalar } from '../core/sprites.js';
-import { musica } from '../core/sonido.js';
+import { musica, sfx } from '../core/sonido.js';
 import { abrirOpcionesSonido } from '../core/opcionesSonido.js';
 import { fondo, ambiente, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
@@ -10,7 +10,7 @@ import { icono } from '../core/iconos.js';
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
-  create() {
+  create({ pedirClic = false } = {}) {
     musica('titulo');
     entrada(this, 500);
     fondo(this, 'titulo', { ambiente: false });
@@ -26,6 +26,7 @@ export class TitleScene extends Phaser.Scene {
 
     this.logo(640, 82);
 
+    this.menu = [];
     const modos = [
       ['Historia: tu gremio', 'Funda un gremio, haz crecer la aldea y gana la liga.', () => this.scene.start('Historia')],
       ['Viaje al norte', 'Cuatro eras hasta Aureole. El tiempo también viaja.', () => this.scene.start('Viaje')],
@@ -46,9 +47,35 @@ export class TitleScene extends Phaser.Scene {
     const iconos = ['liga', 'farolillo', 'rayo', 'ruinas', 'temporada', 'espadas'];
     modos.forEach(([t, d, fn], i) => this.modo(i, t, d, fn, iconos[i], seguir[i]));
 
-    boton(this, 1010, 692, 200, 38, 'Aula de combate', () => this.scene.start('Aula'), { size: 16 });
-    boton(this, 1190, 692, 140, 38, 'Sonido', () => abrirOpcionesSonido(this), { size: 16 });
-    texto(this, 760, 692, 'Juego de fans sin ánimo de lucro · 0.6', 13, HEX.tenue).setOrigin(0.5);
+    this.menu.push(
+      boton(this, 1010, 692, 200, 38, 'Aula de combate', () => this.scene.start('Aula'), { size: 16 }),
+      boton(this, 1190, 692, 140, 38, 'Sonido', () => abrirOpcionesSonido(this), { size: 16 }),
+      texto(this, 760, 692, 'Juego de fans sin ánimo de lucro · 0.7', 13, HEX.tenue).setOrigin(0.5));
+    if (pedirClic) this.esperarClic(); else this.entrar();
+  }
+
+  /** Primera pulsación: abre el menú y deja que el navegador ponga la música. */
+  esperarClic() {
+    for (const o of this.menu) o.setVisible(false);
+    const t = texto(this, 640, 560, 'Pulsa para empezar', 34, HEX.oro).setOrigin(0.5);
+    this.tweens.add({ targets: t, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    const seguir = () => {
+      this.input.off('pointerup', seguir); this.input.keyboard.off('keydown', seguir);
+      if (!t.active) return;
+      t.destroy(); sfx('ok');
+      for (const o of this.menu) o.setVisible(true);
+      this.entrar();
+    };
+    this.input.on('pointerup', seguir); this.input.keyboard.on('keydown', seguir);
+  }
+
+  /** Las placas entran una detrás de otra. */
+  entrar() {
+    this.menu.slice(0, 6).forEach((c, i) => {
+      const x = c.x;
+      c.setAlpha(0).setX(x - 60);
+      this.tweens.add({ targets: c, alpha: 1, x, duration: 320, delay: 120 + i * 60, ease: 'Cubic.Out' });
+    });
   }
 
   /** Placa de un modo de juego: hoja de pergamino con sello de cuero e icono. */
@@ -68,14 +95,12 @@ export class TitleScene extends Phaser.Scene {
     c.add(texto(this, -w / 2 + 88, -27, titulo, 22, HEX.oro));
     c.add(texto(this, -w / 2 + 88, 3, desc, 15, HEX.tinta, { wordWrap: { width: w - 110 } }));
     if (empezado) c.add(texto(this, w / 2 - 22, -23, 'Continuar', 15, HEX.vida).setOrigin(1, 0));
-    // Entran una detrás de otra
-    c.setAlpha(0).setX(x - 60);
-    this.tweens.add({ targets: c, alpha: 1, x, duration: 320, delay: 120 + i * 60, ease: 'Cubic.Out' });
+    this.menu.push(c);
   }
 
   /** Rótulo del juego con relleno dorado y adornos. */
   logo(x, y) {
-    const estilo = { fontFamily: FUENTE_TITULO, fontStyle: '700', fontSize: '78px', resolution: RES, padding: { x: 10, y: 10 } };
+    const estilo = { fontFamily: FUENTE_TITULO, fontStyle: '700', fontSize: '78px', resolution: nitidez(), padding: { x: 10, y: 10 } };
     this.add.text(x, y + 7, 'Gremio de magos', { ...estilo, color: '#2a130a', stroke: '#2a130a', strokeThickness: 14 }).setOrigin(0.5).setAlpha(0.55);
     const t = this.add.text(x, y, 'Gremio de magos', { ...estilo, color: '#ffe7a8', stroke: '#3a1a0e', strokeThickness: 10 }).setOrigin(0.5);
     const d = t.context.createLinearGradient(0, 20, 0, 100);

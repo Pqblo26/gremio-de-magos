@@ -1,17 +1,19 @@
 // Piezas comunes de la interfaz de los combates: el listón de cuero de arriba y el lugar de cada batalla.
+import { SOBRA } from './pantalla.js';
 import { COL, zona, P_UI } from './ui.js';
 
 /** Banda de cuero con filo de oro pegada al borde superior y placa central para el reloj o la ronda. */
 export function listonHUD(scene, alto, placa = 300) {
   const g = scene.add.graphics().setDepth(20), P = P_UI;
-  g.fillStyle(0x120a06, 0.3).fillRect(0, alto + 4, 1280, 4);
-  g.fillStyle(0x24130c, 1).fillRect(0, 0, 1280, alto + 4).fillStyle(COL.cuero, 1).fillRect(0, 0, 1280, alto - 4);
-  g.fillStyle(0x6f4a30, 1).fillRect(0, 0, 1280, P).fillStyle(0x4a2e1e, 1).fillRect(0, alto - 10, 1280, 6);
-  g.fillStyle(0xe2b04a, 1).fillRect(0, alto - 2, 1280, P).fillStyle(0xa8702a, 1).fillRect(0, alto, 1280, P);
+  const { x: X, y: Y, w: W } = SOBRA;
+  g.fillStyle(0x120a06, 0.3).fillRect(X, alto + 4, W, 4);
+  g.fillStyle(0x24130c, 1).fillRect(X, Y, W, alto + 4 - Y).fillStyle(COL.cuero, 1).fillRect(X, Y, W, alto - 4 - Y);
+  g.fillStyle(0x6f4a30, 1).fillRect(X, 0, W, P).fillStyle(0x4a2e1e, 1).fillRect(X, alto - 10, W, 6);
+  g.fillStyle(0xe2b04a, 1).fillRect(X, alto - 2, W, P).fillStyle(0xa8702a, 1).fillRect(X, alto, W, P);
   // Costuras
   g.fillStyle(0x7d5638, 1);
-  for (let x = 8; x < 1280; x += 16) g.fillRect(x, 4, 8, P);
-  zona(g, 0, 0, 1280, alto, COL.cuero);
+  for (let x = X + 8; x < X + W; x += 16) g.fillRect(x, 4, 8, P);
+  zona(g, X, Y, W, alto - Y, COL.cuero);
   if (placa) {
     const x = 640 - placa / 2, h = alto + 8;
     g.fillStyle(0x24130c, 1).fillRect(x - 2, 0, placa + 4, h - 2).fillRect(x + 4, h - 2, placa - 8, 4);

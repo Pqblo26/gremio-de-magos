@@ -58,6 +58,14 @@ for (const ev of ['pointerdown', 'keydown']) {
   }, { capture: true });
 }
 
+/** ¿Puede sonar ya la música o el navegador espera a que el jugador pulse algo? */
+export async function puedeSonar() {
+  if (!iniciar()) return true; // sin audio no hay nada que esperar
+  if (ctx.state === 'running') return true;
+  await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 200))]);
+  return ctx.state === 'running';
+}
+
 export function opciones() { return { ...conf }; }
 export function cambiar(clave, valor) { conf[clave] = valor; guardar(); aplicarVolumen(); }
 
@@ -149,14 +157,17 @@ export function musica(nombre) {
   parar();
   pista = nombre;
   if (!nombre) return;
-  if (!iniciar() || ctx.state !== 'running') { pendiente = nombre; pista = null; return; }
+  if (!url && (!iniciar() || ctx.state !== 'running')) { pendiente = nombre; pista = null; return; }
   if (url) {
     const audio = audioArchivo = new Audio(url);
     audio.loop = !SIN_BUCLE.has(nombre);
     audio.volume = conf.mudo ? 0 : conf.musica;
     // Si el archivo no se puede cargar, suena la música generada
     audio.onerror = () => { if (audioArchivo === audio) { audioArchivo = null; generar(nombre); } };
-    audio.play().catch(() => {});
+    // Si el navegador aún no deja sonar nada, queda pendiente del primer clic o tecla
+    audio.play().catch((e) => {
+      if (e?.name === 'NotAllowedError' && audioArchivo === audio) { audioArchivo = null; pista = null; pendiente = nombre; }
+    });
   } else generar(nombre);
 }
 

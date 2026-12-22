@@ -2,7 +2,7 @@ import { disponible as abierto } from './descubrimiento.js';
 import { DATA } from './data.js';
 import { estadoVinculo, proponer } from './vinculos.js';
 import { boton, texto, panel, COL, HEX } from './ui.js';
-import { escalar, texturaDe } from './sprites.js';
+import { busto } from './sprites.js';
 import { tarjeta } from './tarjeta.js';
 import { abrirFicha } from './ficha.js';
 import { condiciones, buscar } from './busqueda.js';
@@ -44,7 +44,7 @@ export function mostrarVinculos(s,guardar) {
     s.add2(panel(s,746,y,993,71,COL.panel,activo ? COL.oro : COL.borde));
     for (const [j,base] of [v.a,v.b].entries()) {
       const id = cartas[j][0] || base, x = 289+j*209;
-      const img = s.add2(escalar(s.add.image(x,y,texturaDe(s,id)),2.9));
+      const img = s.add2(busto(s,x-4,y,id,62,60));
       img.setInteractive({useHandCursor:true}).on('pointerdown',() => abrirFicha(s,id,{tiene:!!cartas[j].length}));
       if (!cartas[j].length) img.setAlpha(0.45);
       t(x+30,y,DATA.personajes[id].nombre,15,cartas[j].length ? HEX.tinta : HEX.tenue).setOrigin(0,0.5);

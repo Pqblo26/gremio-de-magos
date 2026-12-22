@@ -1,5 +1,5 @@
 // Mapa del Viaje: el camino pintado en fondo_mapa (640×360, se ve al doble), sus paradas y las medallas.
-import { texturaFondo } from './fondos.js';
+import { texturaFondo, prolongar } from './fondos.js';
 import { zona } from './ui.js';
 
 // Curva del camino en píxeles del dibujo. El tercer dato marca una parada; cada cuatro paradas hay un jefe.
@@ -37,7 +37,7 @@ export function tramo(a, b) {
   return res;
 }
 
-export const dibujarMapa = (scene) => scene.add.image(0, 0, texturaFondo(scene, 'fondo_mapa')).setOrigin(0).setScale(2);
+export const dibujarMapa = (scene) => prolongar(scene, scene.add.image(0, 0, texturaFondo(scene, 'fondo_mapa')).setOrigin(0).setScale(2));
 
 /** Medalla redonda de pixel art. dibujo: 'v' (hecho), 'x' (jefe) o nada. r en píxeles de interfaz de 2. */
 export function medalla(g, x, y, r, color, dibujo = '') {

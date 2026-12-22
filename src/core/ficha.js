@@ -18,7 +18,7 @@ export function abrirFicha(scene, id, opts = {}) {
   const m = opts.mods || {};
   const rar = RAREZA[carta.rareza] || RAREZA.bronce;
   const c = scene.add.container(0, 0).setDepth(1000);
-  const velo = scene.add.rectangle(640, 360, 1280, 720, 0x05060e, 0.78).setInteractive();
+  const velo = scene.add.rectangle(640, 360, 4000, 3120, 0x05060e, 0.78).setInteractive();
   c.add(velo);
   c.add(panel(scene, 640, 370, 1080, 620, COL.panel, rar.col, 1));
 
@@ -34,7 +34,7 @@ export function abrirFicha(scene, id, opts = {}) {
     // Solo se muestra el botón cuando se ha cargado la ilustración real.
     const ampliar = () => {
       const vista = scene.add.container(0, 0).setDepth(1100);
-      const fondo = scene.add.rectangle(640, 360, 1280, 720, 0x1a100a, 0.96).setInteractive();
+      const fondo = scene.add.rectangle(640, 360, 4000, 3120, 0x1a100a, 0.96).setInteractive();
       const grande = scene.add.image(640, 328, img.texture.key);
       grande.setScale(Math.min(3, 780 / grande.width, 530 / grande.height));
       const volver = () => vista.destroy();
@@ -96,6 +96,6 @@ export function abrirFicha(scene, id, opts = {}) {
 
   const cerrar = () => { c.destroy(); opts.alCerrar?.(); };
   c.add(boton(scene, 1060, 640, 180, 46, 'Cerrar', cerrar, { size: 17, fill: 0x3a3218 }));
-  velo.on('pointerdown', (p) => { if (p.x < 100 || p.x > 1180 || p.y < 60 || p.y > 680) cerrar(); });
+  velo.on('pointerdown', (p) => { if (p.worldX < 100 || p.worldX > 1180 || p.worldY < 60 || p.worldY > 680) cerrar(); });
   return c;
 }

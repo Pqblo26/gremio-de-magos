@@ -1,3 +1,4 @@
+import { pixelar } from './pantalla.js';
 /** Círculo mágico en blanco y grises (se tiñe con el color del hechizo), visto en perspectiva. 96×36 px. */
 export function texturaCirculoMagico(scene) {
   const key = 'circulo_magico_px', W = 96, H = 36;
@@ -20,6 +21,6 @@ export function texturaCirculoMagico(scene) {
     px(x, y, 1); px(x + 1, y, 1); if (i % 2) px(x, y - 1, 1); if (i % 3 === 0) px(x + 1, y + 1, 1);
   }
   tex.refresh();
-  tex.setFilter(1);
+  pixelar(tex);
   return key;
 }

@@ -2,7 +2,7 @@ import { DATA } from './data.js';
 import { prepararHonor, iniciarHonor } from './honorExamen.js';
 import { aciertos, minimoOral } from './oralExamen.js';
 import { texto, boton, panel, HEX, COL } from './ui.js';
-import { texturaDe, escalar } from './sprites.js';
+import { busto } from './sprites.js';
 
 const nombres = ids => ids.map(id => DATA.personajes[id].nombre).join(', ');
 const resultado = { L:'Victoria', R:'Derrota', empate:'Empate' };
@@ -19,7 +19,7 @@ export function mostrarHonor(s, guardar, elegido = null) {
     if (elegido === h) b.setBorde(COL.oro);
     b.add(texto(s,0,-169,h.nombre,secreto ? 19 : 22,HEX.oro).setOrigin(0.5));
     b.add(texto(s,0,-127,h.texto,secreto ? 14 : 16,HEX.tinta,{align:'center',wordWrap:{width:secreto ? 264 : 330}}).setOrigin(0.5,0));
-    rival.titulares.forEach((id,j) => b.add(escalar(s.add.image((j-2)*(secreto ? 52 : 64),0,texturaDe(s,id)),4)));
+    rival.titulares.forEach((id,j) => b.add(busto(s,(j-2)*(secreto ? 54 : 68),0,id,secreto ? 52 : 64,64)));
     b.add(texto(s,0,41,nombres(rival.titulares),15,HEX.tenue,{align:'center',wordWrap:{width:secreto ? 264 : 338}}).setOrigin(0.5,0));
     b.add(texto(s,0,116,rival.formacion + (h.nivel != null ? ' · Nivel '+h.nivel : ' · Tus niveles'),17,HEX.hielo).setOrigin(0.5));
     b.add(texto(s,0,163,h.distincion,18,HEX.vida).setOrigin(0.5));
