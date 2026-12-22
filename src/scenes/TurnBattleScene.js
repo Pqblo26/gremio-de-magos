@@ -5,12 +5,13 @@ import Phaser from 'phaser';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { DATA } from '../core/data.js';
 import { texturaDe, texturaSello, escalar, esPng, figuraCombate } from '../core/sprites.js';
-import { texto, boton, barra, COL, HEX, marco, panel, cinta, zona, FILA } from '../core/ui.js';
+import { texto, boton, barra, COL, HEX, marco, panel, zona, FILA, FUENTE } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
 import { texturaFondo, ambiente, entrada, telon } from '../core/fondos.js';
 import { listonHUD, campoDe } from '../core/hudCombate.js';
+import { discoPx, aroPx, orbePx, rayoPx, anillo } from '../core/pixelFx.js';
 import { texturaCirculoMagico } from '../core/circuloMagico.js';
 
 const SUELO = 300; // línea media de los pies en el escenario
@@ -103,8 +104,8 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const u of this.b.unidades) {
       const p = pos.get(u);
       const key = texturaDe(this, u.id);
-      const sombra = this.add.ellipse(p.x, p.y, 70, 16, 0x000000, 0.42).setDepth(p.y / 100 + 2);
-      const aura = this.add.ellipse(p.x, p.y, 90, 24, 0xe8bd5e, 0).setDepth(p.y / 100 + 2);
+      const sombra = discoPx(this, p.x, p.y, 36, 0x120a06, 0.45, 9).setDepth(p.y / 100 + 2);
+      const aura = this.add.image(p.x, p.y + 2, texturaCirculoMagico(this)).setTint(0xffd97a).setAlpha(0).setDepth(p.y / 100 + 2);
       const img = figuraCombate(this, p.x, p.y + 4, u.id, ALTO_PERSONAJE).setOrigin(0.5, 1).setDepth(p.y / 100 + 3);
       if (u.equipo === 'R' && esPng(key)) img.setFlipX(true);
       img.setInteractive({ useHandCursor: true, pixelPerfect: false });
@@ -124,7 +125,7 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const lado of ['L', 'R']) {
       const s = this.b.sellos[lado];
       const x = lado === 'L' ? 62 : 1218, y = 330;
-      const glow = this.add.ellipse(x, y + 72, 90, 22, lado === 'L' ? 0x6f9cff : 0xee6b6b, 0.25).setDepth(5);
+      const glow = discoPx(this, x, y + 72, 46, lado === 'L' ? 0x6f9cff : 0xee6b6b, 0.35, 11).setDepth(5);
       const img = this.add.image(x, y, texturaSello(this, lado)).setScale(3).setDepth(5);
       this.tweens.add({ targets: img, y: y - 10, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
       const barras = this.add.graphics().setDepth(6);
@@ -205,7 +206,7 @@ export class TurnBattleScene extends Phaser.Scene {
     orden.forEach((u, i) => {
       const x = x0 + i * 30;
       const marco = this.add.rectangle(x, 48, 26, 24, u.equipo === 'L' ? COL.esmalte : COL.granate).setStrokeStyle(2, i ? 0xb98a4a : 0xffe29a).setDepth(21);
-      const ic = escalar(this.add.image(x, 52, texturaDe(this, u.id)), 1.5).setOrigin(0.5, 1).setDepth(22).setY(58);
+      const ic = escalar(this.add.image(x, 52, texturaDe(this, u.id)), 1.5).setOrigin(0.5, 1).setDepth(22).setY(72);
       ic.setCrop(0, 0, ic.width, ic.height * 0.55);
       if (u.equipo === 'R' && esPng(ic.texture.key)) ic.setFlipX(true);
       this.ordenIconos.push(marco, ic);
@@ -213,7 +214,13 @@ export class TurnBattleScene extends Phaser.Scene {
     if (orden.length) this.ordenIconos.push(texto(this, x0 - 24, 40, 'Orden', 12, HEX.tenue).setOrigin(1, 0).setDepth(21));
   }
 
-  log(s, color = HEX.tinta) { this.tLog.setText(s).setColor(color); }
+  log(s, color = HEX.tinta) {
+    this.tLog.setText(s).setColor(color);
+    if (this.modo !== 'animando') return;
+    // Lo que va pasando en la ronda queda escrito en el panel del menú
+    this.cronica = [...(this.cronica || []), s].slice(-7);
+    this.tCronica.setText(this.cronica.map((l) => (l.length > 48 ? `${l.slice(0, 46)}…` : l)).join('\n'));
+  }
 
   // ===================== Panel inferior =====================
   crearPanel() {
@@ -240,6 +247,7 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const f of this.filas) f.mini.setCrop(0, 0, f.mini.width, f.mini.height * 0.7);
     this.tMenuTitulo = texto(this, 598, PANEL_Y + 15, '', 15, HEX.tenue).setDepth(22);
     this.opciones = [];
+    this.tCronica = texto(this, 598, PANEL_Y + 40, '', 13, HEX.tinta, { lineSpacing: 3 }).setDepth(22).setVisible(false);
     this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 4 }).setDepth(22);
     this.tInfo = texto(this, 946, PANEL_Y + 100, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
     this.bAuto = boton(this, 1015, PANEL_Y + 166, 160, 40, 'Turno automático', () => this.turnoAuto(), { size: 13 }).setDepth(22);
@@ -283,6 +291,7 @@ export class TurnBattleScene extends Phaser.Scene {
   lista(titulo, items) {
     for (const o of this.opciones) { o.t.destroy(); o.s?.destroy(); o.z.destroy(); }
     this.tMenuTitulo.setText(titulo);
+    this.tCronica.setVisible(false);
     this.items = items;
     this.opciones = items.map((it, i) => {
       const y = PANEL_Y + 40 + i * 25;
@@ -417,7 +426,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   marcarActual() {
     const u = this.actual;
-    for (const [w, v] of this.vista) v.aura.setFillStyle(0xe8bd5e, w === u ? 0.35 : 0);
+    for (const [w, v] of this.vista) v.aura.setAlpha(w === u ? 0.85 : 0);
     if (u) {
       const v = this.vista.get(u);
       this.flechaTurno.setPosition(v.x, v.y - v.img.displayHeight - 4).setVisible(true);
@@ -576,8 +585,10 @@ export class TurnBattleScene extends Phaser.Scene {
     this.modo = 'animando';
     this.actual = null;
     this.marcarActual();
-    this.lista('', []);
-    this.tDesc.setText('');
+    this.lista(`Crónica de la ronda ${Math.min(this.b.ronda, MAX_RONDAS)}`, []);
+    this.cronica = [];
+    this.tCronica.setText('').setVisible(true);
+    this.tDesc.setText('Cada mago actúa por orden de velocidad. Con «Velocidad» pasas más deprisa las animaciones.');
     this.tInfo.setText('');
     if (!this.dueloLocal) this.b.accionesIA('R', this.acciones);
     if (this.cfg.simular) this.b.accionesIA('L', this.acciones);
@@ -758,7 +769,7 @@ export class TurnBattleScene extends Phaser.Scene {
     sfx('ko');
     v.resp.stop();
     v.img.setTint(0x777788);
-    v.aura.setFillStyle(0, 0);
+    v.aura.setAlpha(0);
     await this.tw({ targets: v.img, angle: o.equipo === 'L' ? -80 : 80, alpha: 0.35, y: v.y + 10, duration: 420, ease: 'Quad.In' });
     v.sombra.setAlpha(0.15);
     this.refrescarUnidades();
@@ -766,59 +777,63 @@ export class TurnBattleScene extends Phaser.Scene {
 
   // ===================== Efectos =====================
   flotar(x, y, s, color, size = 22) {
-    const t = texto(this, x, y, s, size, color, { stroke: '#000', strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
+    const t = texto(this, x, y, s, size, color, { stroke: '#1c100a', strokeThickness: 6, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 120 / this.vel, ease: 'Back.Out' });
     return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => t.destroy());
   }
 
   destello(x, y, color, r) {
-    const c = this.add.circle(x, y, r * 0.4, color, 0.8).setDepth(35);
-    const w = this.add.circle(x, y, r * 0.2, 0xffffff, 0.9).setDepth(36);
+    const c = discoPx(this, x, y, r * 0.4, color, 0.8).setDepth(35);
+    const w = discoPx(this, x, y, r * 0.2, 0xffffff, 0.9).setDepth(36);
     this.tweens.add({ targets: [c, w], scale: 2.4, alpha: 0, duration: 260 / this.vel, onComplete: () => { c.destroy(); w.destroy(); } });
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      const p = this.add.rectangle(x, y, 5, 5, color).setDepth(36);
+      const p = this.add.rectangle(x, y, i % 2 ? 4 : 6, i % 2 ? 4 : 6, i % 3 ? color : 0xffffff).setDepth(36);
       this.tweens.add({ targets: p, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.7, alpha: 0, duration: 320 / this.vel, onComplete: () => p.destroy() });
     }
   }
 
   async proyectil(x0, y0, x1, y1, color, r) {
-    const p = this.add.circle(x0, y0, r, color).setDepth(34);
-    const n = this.add.circle(x0, y0, r * 0.5, 0xffffff).setDepth(35);
+    const p = orbePx(this, x0, y0, r, color).setDepth(34);
+    this.tweens.add({ targets: p, scale: 1.18, yoyo: true, repeat: -1, duration: 70 });
     const estela = this.time.addEvent({ delay: 25, loop: true, callback: () => {
-      const t = this.add.circle(p.x, p.y, r * 0.8, color, 0.5).setDepth(33);
+      const lado = 4 + Math.round(Math.random() * 3) * 2;
+      const t = this.add.rectangle(p.x + (Math.random() - 0.5) * r, p.y + (Math.random() - 0.5) * r * 1.6, lado, lado, Math.random() < 0.25 ? 0xffffff : color, 0.75).setDepth(33);
       this.tweens.add({ targets: t, scale: 0.2, alpha: 0, duration: 220, onComplete: () => t.destroy() });
     } });
-    await this.tw({ targets: [p, n], x: x1, y: y1, duration: 320, ease: 'Linear' });
+    await this.tw({ targets: p, x: x1, y: y1, duration: 320, ease: 'Linear' });
     estela.remove();
-    p.destroy(); n.destroy();
+    this.tweens.killTweensOf(p);
+    p.destroy();
   }
 
   async rayo(x0, y0, x1, y1, color) {
     const g = this.add.graphics().setDepth(34);
-    const carga = this.add.circle(x0, y0, 6, color, 0.9).setDepth(35);
+    const carga = orbePx(this, x0, y0, 6, color).setDepth(35);
     await this.tw({ targets: carga, scale: 3, duration: 220 });
     const o = { k: 0 };
     await this.tw({ targets: o, k: 1, duration: 160, onUpdate: () => {
       g.clear();
       const x = x0 + (x1 - x0) * o.k, y = y0 + (y1 - y0) * o.k;
-      g.lineStyle(18, color, 0.35).lineBetween(x0, y0, x, y);
-      g.lineStyle(8, color, 0.9).lineBetween(x0, y0, x, y);
-      g.lineStyle(3, 0xffffff, 1).lineBetween(x0, y0, x, y);
+      rayoPx(g, x0, y0, x, y, 10, color);
     } });
     // Pequeña actualización manual por si onUpdate no se llamó
     g.clear();
-    g.lineStyle(18, color, 0.35).lineBetween(x0, y0, x1, y1);
-    g.lineStyle(8, color, 0.9).lineBetween(x0, y0, x1, y1);
-    g.lineStyle(3, 0xffffff, 1).lineBetween(x0, y0, x1, y1);
+    rayoPx(g, x0, y0, x1, y1, 12, color);
+    // Chispas a lo largo del rayo
+    for (let i = 0; i < 12; i++) {
+      const k = Math.random(), px = x0 + (x1 - x0) * k, py = y0 + (y1 - y0) * k;
+      const c = this.add.rectangle(px, py, 4, 4, i % 3 ? color : 0xffffff).setDepth(35);
+      this.tweens.add({ targets: c, x: px + (Math.random() - 0.5) * 40, y: py + (Math.random() - 0.5) * 70, alpha: 0, duration: 420 / this.vel, onComplete: () => c.destroy() });
+    }
     this.tweens.add({ targets: [g, carga], alpha: 0, duration: 380 / this.vel, delay: 120 / this.vel, onComplete: () => { g.destroy(); carga.destroy(); } });
   }
 
   async explosion(x, y, r, color) {
-    const marca = this.add.ellipse(x, y + 30, r * 2, r * 0.6).setStrokeStyle(3, color, 0.9).setDepth(4);
+    const marca = aroPx(this, x, y + 30, r, color, 0.9, 4, r * 0.3).setDepth(4);
     await this.tw({ targets: marca, scale: 1.1, yoyo: true, duration: 180 });
-    const c = this.add.circle(x, y, r * 0.3, color, 0.75).setDepth(34);
-    const w = this.add.circle(x, y, r * 0.15, 0xffffff, 0.9).setDepth(35);
+    const c = discoPx(this, x, y, r * 0.3, color, 0.75).setDepth(34);
+    const w = discoPx(this, x, y, r * 0.15, 0xffffff, 0.9).setDepth(35);
     this.cameras.main.shake(160 / this.vel, 0.006);
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2;
@@ -840,19 +855,20 @@ export class TurnBattleScene extends Phaser.Scene {
 
   cupula(v) {
     if (!v) return;
-    const c = this.add.ellipse(v.x, v.y - 45, 100, 120).setStrokeStyle(3, 0x9fd0f0, 1).setFillStyle(0x9fd0f0, 0.15).setDepth(34).setScale(0.3);
+    const c = discoPx(this, v.x, v.y - 45, 52, 0x9fd0f0, 0.2, 62).setDepth(34).setScale(0.3);
+    anillo(c, 0, 0, 52, 0x9fd0f0, 1, 4, 62); anillo(c, 0, 0, 44, 0xe8f6ff, 0.35, 2, 54);
     this.tweens.add({ targets: c, scale: 1, duration: 260 / this.vel, ease: 'Back.Out' });
     this.tweens.add({ targets: c, alpha: 0, delay: 600 / this.vel, duration: 300 / this.vel, onComplete: () => c.destroy() });
   }
 
   burbuja(v, color) {
-    const c = this.add.ellipse(v.x, v.y - 45, 90, 110).setStrokeStyle(2, color, 0.9).setDepth(34);
+    const c = aroPx(this, v.x, v.y - 45, 46, color, 0.9, 4, 56).setDepth(34);
     this.tweens.add({ targets: c, scale: 1.3, alpha: 0, duration: 500 / this.vel, onComplete: () => c.destroy() });
   }
 
   onda(x, y, color) {
     for (let k = 0; k < 3; k++) {
-      const c = this.add.circle(x, y, 20).setStrokeStyle(3, color, 0.9).setDepth(34);
+      const c = aroPx(this, x, y, 20, color, 0.9, 2).setDepth(34);
       this.tweens.add({ targets: c, scale: 4, alpha: 0, delay: (k * 120) / this.vel, duration: 450 / this.vel, onComplete: () => c.destroy() });
     }
   }
@@ -869,7 +885,7 @@ export class TurnBattleScene extends Phaser.Scene {
   async cutIn(u, nombre) {
     sfx('firma');
     const lado = u.equipo === 'L' ? 1 : -1;
-    const velo = this.add.rectangle(640, 300, 1280, 600, 0x000000, 0).setDepth(50);
+    const velo = this.add.rectangle(640, PANEL_Y / 2 - 2, 1280, PANEL_Y - 4, 0x120a06, 0).setDepth(50);
     const banda = this.add.rectangle(640, 280, 1280, 150, u.equipo === 'L' ? COL.esmalte : COL.granate, 1).setDepth(51).setScale(1, 0);
     const borde = this.add.graphics().setDepth(52);
     for (const y of [202, 350]) borde.fillStyle(0x24130c, 1).fillRect(0, y - 2, 1280, 12).fillStyle(0xe2b04a, 1).fillRect(0, y, 1280, 4).fillStyle(0xa8702a, 1).fillRect(0, y + 4, 1280, 4);

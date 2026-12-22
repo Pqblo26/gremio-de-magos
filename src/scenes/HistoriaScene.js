@@ -1068,7 +1068,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 90, 'Despensa', 30, HEX.oro));
     if (this.comida) {
       const c = this.comida;
-      this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre.toLowerCase()}? (${c.desc})`, 17));
+      this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre[0].toLowerCase()}${c.nombre.slice(1)}? (${c.desc})`, 17));
       const precio = this.precioComida(c);
       this.add2(boton(this, x + 900, 136, 140, 36, 'Cancelar', () => { this.comida = null; this.mostrar(); }, { size: 14 }));
       this.paginaPlantel(e.plantel, 'despensa', 582).forEach((id, i) => {

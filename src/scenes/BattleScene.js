@@ -7,6 +7,7 @@ import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
 import { texturaFondo, ambiente, entrada } from '../core/fondos.js';
+import { bola, anillo, trazo, rayoPx } from '../core/pixelFx.js';
 import { listonHUD } from '../core/hudCombate.js';
 
 const ESCALA = 3;
@@ -390,14 +391,14 @@ export class BattleScene extends Phaser.Scene {
     }
     // Barreras
     for (const ba of b.barreras) {
-      g.fillStyle(ba.equipo === 'L' ? 0x9fd0f0 : 0xffb0b0, 0.14).fillCircle(ba.x, ba.y, ba.radio);
-      g.lineStyle(2, ba.equipo === 'L' ? 0x9fd0f0 : 0xffb0b0, Math.min(1, ba.t)).strokeCircle(ba.x, ba.y, ba.radio);
+      const cb = ba.equipo === 'L' ? 0x9fd0f0 : 0xffb0b0;
+      bola(g, ba.x, ba.y, ba.radio, cb, 0.16); anillo(g, ba.x, ba.y, ba.radio, cb, Math.min(1, ba.t), 4);
     }
     // Áreas a punto de estallar
     for (const a of b.areas) {
       const c = Phaser.Display.Color.HexStringToColor(a.color).color;
-      g.lineStyle(2, c, 0.8).strokeCircle(a.x, a.y, a.radio);
-      g.fillStyle(c, 0.12 + 0.25 * (1 - a.t / a.t0)).fillCircle(a.x, a.y, a.radio * (1 - a.t / a.t0));
+      anillo(g, a.x, a.y, a.radio, c, 0.9, 4);
+      bola(g, a.x, a.y, a.radio * (1 - a.t / a.t0), c, 0.14 + 0.25 * (1 - a.t / a.t0));
     }
     // Sombras, órdenes y selección
     for (const u of b.unidades) {
@@ -406,8 +407,8 @@ export class BattleScene extends Phaser.Scene {
       if (img.gesto !== u.gesto) { img.gesto = u.gesto; img.atacar?.(this.velocidad); }
       if (img.anims.isPlaying) img.anims.timeScale = this.pausa || u.ko ? 0 : this.velocidad;
       if (u.ko) { img.setVisible(false); continue; }
-      g.fillStyle(0x000000, 0.3).fillEllipse(u.x, u.y + 6, 30, 10);
-      if (u === this.sel) g.lineStyle(3, COL.oro, 1).strokeEllipse(u.x, u.y + 6, 40, 16);
+      bola(g, u.x, u.y + 6, 16, 0x120a06, 0.4, 5);
+      if (u === this.sel) { anillo(g, u.x, u.y + 6, 24, 0x24130c, 0.8, 6, 10); anillo(g, u.x, u.y + 6, 24, 0xffd97a, 1, 4, 10); }
       if (u.equipo === 'L' && u.orden && !this.cfg.simular) {
         g.lineStyle(2, COL.hielo, 0.6);
         if (u.orden.tipo === 'camino') {
@@ -438,8 +439,8 @@ export class BattleScene extends Phaser.Scene {
     }
     // Proyectiles
     for (const pr of b.proyectiles) {
-      gt.fillStyle(Phaser.Display.Color.HexStringToColor(pr.color).color, 1).fillCircle(pr.x, pr.y, pr.radio);
-      gt.fillStyle(0xffffff, 0.8).fillCircle(pr.x, pr.y, pr.radio * 0.45);
+      const c = Phaser.Display.Color.HexStringToColor(pr.color).color;
+      bola(gt, pr.x, pr.y, pr.radio * 1.9, c, 0.25); bola(gt, pr.x, pr.y, pr.radio * 1.1, c, 1); bola(gt, pr.x, pr.y, pr.radio * 0.6, 0xffffff, 0.95);
     }
     // Barras de vida y maná, cargas y estados
     for (const u of b.unidades) {
@@ -449,7 +450,7 @@ export class BattleScene extends Phaser.Scene {
       const verMana = u.equipo === 'L' || !u.oculto;
       if (verMana) barra(gt, x, y + 6, 36, 3, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
       if (u.oculto) {
-        gt.lineStyle(2, COL.hielo, 0.5 + 0.3 * Math.sin(this.time.now / 200)).strokeCircle(u.x, u.y - 14, 26);
+        anillo(gt, u.x, u.y - 14, 26, 0xb79aff, 0.5 + 0.3 * Math.sin(this.time.now / 200), 2);
         if (u.equipo === 'L') for (let k = 0; k < u.cargas; k++) gt.fillStyle(COL.hielo, 1).fillRect(x + k * 9, y - 7, 7, 4);
       }
       if (u.aturdido > 0) gt.fillStyle(0xffffff, 1).fillCircle(u.x - 8 + Math.sin(this.time.now / 100) * 6, y - 10, 2.5);
@@ -471,26 +472,25 @@ export class BattleScene extends Phaser.Scene {
       switch (f.tipo) {
         case 'rayo': {
           const c = Phaser.Display.Color.HexStringToColor(f.color).color;
-          gt.lineStyle(f.ancho * a, c, 0.9).lineBetween(f.x1, f.y1, f.x2, f.y2);
-          gt.lineStyle(f.ancho * 0.35 * a, 0xffffff, 1).lineBetween(f.x1, f.y1, f.x2, f.y2);
+          rayoPx(gt, f.x1, f.y1, f.x2, f.y2, f.ancho * a, c);
           break;
         }
         case 'estela': {
           const c = Phaser.Display.Color.HexStringToColor(f.color).color;
-          gt.lineStyle(10 * a, c, 0.6).lineBetween(f.x1, f.y1, f.x2, f.y2);
+          trazo(gt, f.x1, f.y1, f.x2, f.y2, 10 * a, c, 0.6);
           break;
         }
         case 'explosion': case 'onda': {
           const c = Phaser.Display.Color.HexStringToColor(f.color).color;
-          gt.lineStyle(4, c, a).strokeCircle(f.x, f.y, f.radio * (1.2 - a * 0.4));
-          if (f.tipo === 'explosion') gt.fillStyle(c, 0.35 * a).fillCircle(f.x, f.y, f.radio);
+          if (f.tipo === 'explosion') { bola(gt, f.x, f.y, f.radio, c, 0.35 * a); bola(gt, f.x, f.y, f.radio * 0.55 * a, 0xffffff, 0.5 * a); }
+          anillo(gt, f.x, f.y, f.radio * (1.2 - a * 0.4), c, a, 6);
           break;
         }
-        case 'tajo': gt.lineStyle(3, 0xffffff, a).lineBetween(f.x - 12, f.y - 22, f.x + 12, f.y - 2); break;
-        case 'impacto': gt.fillStyle(0xffffff, a).fillCircle(f.x, f.y - 14, 18 * a); break;
-        case 'bloqueo': gt.fillStyle(0x9fd0f0, a).fillCircle(f.x, f.y, 10); break;
-        case 'cura': gt.lineStyle(3, 0x7be3a0, a).strokeCircle(f.x, f.y - 14, 24 * (1.5 - a)); break;
-        case 'ko': gt.fillStyle(0xee6b6b, a * 0.6).fillCircle(f.x, f.y - 14, 30 * (1.4 - a)); break;
+        case 'tajo': trazo(gt, f.x - 14, f.y - 26, f.x + 14, f.y, 4, 0xffffff, a); break;
+        case 'impacto': bola(gt, f.x, f.y - 14, 18 * a, 0xffffff, a); anillo(gt, f.x, f.y - 14, 26 * (1.3 - a), 0xffe29a, a, 4); break;
+        case 'bloqueo': bola(gt, f.x, f.y, 10, 0x9fd0f0, a); break;
+        case 'cura': anillo(gt, f.x, f.y - 14, 24 * (1.5 - a), 0x7be3a0, a, 4); break;
+        case 'ko': bola(gt, f.x, f.y - 14, 30 * (1.4 - a), 0xee6b6b, a * 0.6); break;
         case 'firma':
           if (!f.anunciada) { f.anunciada = true; this.mostrarAnuncio(f.nombre); this.cameras.main.shake(250, 0.006); }
           break;
