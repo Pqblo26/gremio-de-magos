@@ -54,11 +54,7 @@ En navegadores compatibles, abre la web de GitHub Pages y elige **Instalar** o *
 
 ## Sonido
 
-Los efectos se generan en el navegador. La música tiene tres niveles, de más a menos prioridad:
-
-1. La que cada jugador carga en **Sonido** (pantalla de título). Se guarda solo en su navegador.
-2. Los archivos de `public/musica/` que aparezcan en `public/musica/pistas.json` (ver `public/musica/LEEME.md`).
-3. La música original generada por el juego.
+Los efectos se generan en el navegador. Para la música, si en `public/musica/` hay un archivo con el nombre de la pista (`titulo.mp3`, `combate.mp3`…), suena ese; si no, la música original generada por el juego. La lista de pistas está en `public/musica/LEEME.md`.
 
 ## Desarrollo
 

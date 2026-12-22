@@ -221,11 +221,11 @@ src/core/
   escudos.js                Escudos de gremio procedurales
   ui.js                     Texto, botones, marcos y paneles pixel (ui.marco/panel)
   consejos.js               Consejos de primera visita
-  sonido.js / opcionesSonido.js  Efectos Web Audio, música generada, música propia (IndexedDB)
+  sonido.js / opcionesSonido.js  Efectos Web Audio, música de archivos y música generada
 src/data/                   TODO el contenido (ver §6)
 public/assets/sprites/      Sprites chibi 64×64 (<id>.png) + LEEME.md
 public/assets/ilustraciones/ Ilustraciones recortadas al contenido (<id>.png)
-public/musica/              pistas.json + LEEME.md (música propia, vacío en el repo)
+public/musica/              LEEME.md con la lista de pistas; los archivos los pone Pablo
 .github/workflows/pages.yml Despliegue
 ```
 
@@ -238,7 +238,7 @@ public/musica/              pistas.json + LEEME.md (música propia, vacío en el
 | `gremio_examen`, `gremio_examen_record` | Partida y récord del Examen |
 | `gremio_cristales` | Cristales de maná (global) |
 | `gremio_consejos` | Consejos ya vistos / desactivados |
-| `gremio_audio`, `gremio_musica` | Volúmenes y música (la música propia va en IndexedDB) |
+| `gremio_audio` | Volúmenes |
 | `gremio_menu`, `gremio_vel_turnos` | Preferencias de menú y velocidad de turnos |
 
 **Si cambias el formato de una partida guardada, migra las partidas viejas** (los amigos de Pablo ya juegan); no las rompas.
@@ -279,7 +279,7 @@ Cada JSON empieza con un campo `_nota` que explica el formato. Léelos.
 - Resolución lógica 1280×720 con `Scale.FIT`.
 - UI reutilizable en `ui.js` (botones, marcos, paneles) y `tarjeta.js` (con `opts.compacta`). Vigila que los textos no se salgan de las tarjetas.
 - Sprites mirando a la derecha; el rival se dibuja espejado.
-- Música: prioridad 1) la que carga el jugador en "Sonido" (IndexedDB, solo su navegador) > 2) archivos en `public/musica/` listados en `pistas.json` (pistas: titulo, gremio, aldea, viaje, combate, jefe, examen, victoria, derrota) > 3) música generada. Propuesta de temas que se le dio a Pablo: Main Theme, In Times of Peace, Zoltraak, First-Class Mage…
+- Música: archivos de `public/musica/` con el nombre de la pista (lista y temas propuestos en su `LEEME.md`) > música generada. `vite.config.js` detecta los archivos al compilar.
 
 ---
 
