@@ -6,6 +6,9 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, wa
 after(() => vite.close());
 const premios = await vite.ssrLoadModule('/src/core/recompensasExamen.js');
 
+const tactica = await vite.ssrLoadModule('/src/core/tacticaExamen.js');
+const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
+const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
 function partida() {
   const titulares = ['fern_inicio', 'stark', 'eisen', 'land', 'sein'];
   return {
@@ -70,4 +73,39 @@ test('Puede enseñar a un suplente sin modificar la carta original', () => {
   assert.ok(premios.copiar(e, premios.compararCopia(e, 'aura', 2)));
   assert.equal(e.mods.aura.habilidades[2], hechizo);
   assert.ok(!originales.includes(hechizo));
+});
+
+
+test('La mesa coincide con los puestos y vínculos del motor en todas las formaciones', () => {
+  const e = partida();
+  const rivales = DATA.examen.pruebas.at(-1).fijo.titulares;
+  for (const formacion of Object.keys(DATA.formaciones)) {
+    const plan = tactica.analizarEquipo(e.titulares, formacion, rivales);
+    const b = new Battle({ simular: true, L: { cartas: e.titulares, formacion }, R: { cartas: rivales, formacion } });
+    assert.deepEqual(plan.filas.map(f => [f.id, f.rol, f.fuera, f.aliados.length]),
+      b.aliados('L').map(u => [u.id, u.rol, u.fueraDeRol, u.vinculos.length]));
+  }
+});
+
+test('Aplicar exige cinco miembros distintos del plantel y conserva al saliente', () => {
+  const e = partida();
+  e.fase = 'hub';
+  e.plantel.push('aura');
+  const ids = [...e.titulares.slice(0,4), 'aura'];
+  assert.ok(!tactica.aplicarEquipo(e, [...ids.slice(0,4), 'stark'], '2-2-1'));
+  assert.ok(!tactica.aplicarEquipo(e, ids, 'otra'));
+  assert.ok(tactica.aplicarEquipo(e, ids, '1-3-1'));
+  assert.deepEqual(e.titulares, ids);
+  assert.ok(e.plantel.includes('sein'));
+});
+
+test('El ensayo vuelve a la preparación incluso tras recargar, sin consumir nada', () => {
+  for (const resultado of ['L','R','empate',undefined]) {
+    const e = { ...partida(), ensayo: true, fase: 'combate', ronda: 3, vidas: 1, pergamino: 'flujo' };
+    const antes = structuredClone(e);
+    assert.ok(tactica.resolverEnsayo(e,resultado));
+    delete antes.ensayo;
+    assert.deepEqual(e, { ...antes, fase: 'hub', aviso: e.aviso });
+    assert.ok(!tactica.resolverEnsayo(e,resultado));
+  }
 });

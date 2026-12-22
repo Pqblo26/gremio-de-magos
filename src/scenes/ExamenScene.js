@@ -2,6 +2,8 @@
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, compararCopia, copiar } from '../core/recompensasExamen.js';
+import { resolverEnsayo } from '../core/tacticaExamen.js';
+import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { pergamino, efectosExamen, consumir } from '../core/pergaminos.js';
@@ -44,6 +46,7 @@ export class ExamenScene extends Phaser.Scene {
     this.fondo();
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
     // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
+    if (this.e?.fase === 'combate' && resolverEnsayo(this.e)) guardar(this.e);
     if (this.e?.fase === 'combate') {
       this.e.fase = 'hub';
       this.e.aviso = 'Prueba interrumpida. Puedes repetirla con el mismo equipo.';
@@ -209,6 +212,10 @@ export class ExamenScene extends Phaser.Scene {
       }));
     });
 
+    const completos = e.titulares.length === 5;
+    this.add2(boton(this, 150, 654, 220, 48, 'Mesa táctica', () => mostrarTactica(this, guardar), { size: 16 }).setActivo(completos));
+    this.add2(boton(this, 378, 654, 218, 48, 'Ensayo libre', () => mostrarEnsayo(this), { size: 16 }).setActivo(completos));
+
     // Panel derecho: formación y rival
     const px = 740;
     this.add2(panel(this, px + 250, 420, 500, 560, COL.panel, COL.borde, 0.92));
@@ -231,13 +238,14 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(texto(this, px + 76, y + 2, resumenHabilidades(id), 12, HEX.tenue, { wordWrap: { width: 400 } }));
     });
 
-    const listo = e.titulares.length === 5;
-    this.add2(boton(this, px + 140, 620, 230, 56, '¡A la prueba!', () => this.combatir(false), { fill: 0x3a3218, size: 22 }).setActivo(listo));
+    this.add2(boton(this, px + 140, 620, 230, 56, '¡A la prueba!', () => this.combatir(false), { fill: 0x3a3218, size: 22 }).setActivo(completos));
     this.add2(boton(this, px + 380, 620, 200, 56, 'Abandonar', () => { this.e.fase = 'fin'; this.e.abandono = true; this.terminar(); }, { size: 16 }));
   }
 
-  combatir(simular) {
+  combatir(simular, ensayo = false) {
     const e = this.e;
+    if (e.fase !== 'hub' || e.titulares.length !== 5) return;
+    if (ensayo) e.ensayo = true;
     e.fase = 'combate';
     e.aviso = null;
     guardar(e);
@@ -250,6 +258,7 @@ export class ExamenScene extends Phaser.Scene {
 
   procesarResultado(res) {
     const e = this.e;
+    if (resolverEnsayo(e, res)) { guardar(e); return; }
     consumir(e, res);
     if (res === 'L') {
       e.ronda++;
