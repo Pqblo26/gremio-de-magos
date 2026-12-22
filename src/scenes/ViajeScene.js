@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
+import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { consejo } from '../core/consejos.js';
 import { preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } from '../core/campamentoViaje.js';
 import { mostrarCampamento } from '../core/vistaCampamentoViaje.js';
@@ -35,6 +36,7 @@ export class ViajeScene extends Phaser.Scene {
   constructor() { super('Viaje'); }
 
   create(data) {
+    data = recogerPendiente('viaje', data);
     musica('viaje');
     this.add.image(0, 0, texturaPortada(this)).setOrigin(0).setScale(4);
     this.add.rectangle(0, 0, 1280, 720, 0x080a18, 0.55).setOrigin(0);
@@ -43,7 +45,15 @@ export class ViajeScene extends Phaser.Scene {
     this.leerCartas = false;
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE_VIAJE); this.e = null; }
     if (this.e && data?.resultado && this.e.fase === 'combate') this.procesarResultado(data.resultado);
-    if (this.e?.fase === 'combate') this.e.fase = 'mapa'; // se cerró el juego en mitad de un combate
+    // Se cerró el juego en mitad de un combate
+    if (this.e?.fase === 'combate') {
+      if (combateAbandonado(this.e)) this.procesarResultado('R');
+      else {
+        this.e.fase = 'mapa';
+        this.e.aviso = 'Combate interrumpido. Podéis repetirlo, pero si se interrumpe otra vez contará como derrota.';
+        guardar(this.e);
+      }
+    }
     this.mostrar();
   }
 
@@ -502,6 +512,7 @@ export class ViajeScene extends Phaser.Scene {
 
   procesarResultado(res) {
     const e = this.e;
+    delete e.cortes;
     const o = e.paradaActual || { tipo: 'combate', anos: 1 };
     const demora = demoraCombate(preparacionActiva(e));
     const frases = cerrarCampamento(e, res);

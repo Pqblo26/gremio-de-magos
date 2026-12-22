@@ -23,7 +23,7 @@ export class BattleScene extends Phaser.Scene {
     this.battle = new Battle({
       simular: data.simular,
       L: { nombre: data.nombre || 'Tu gremio', cartas: data.titulares, formacion: data.formacion, banquillo: data.banquillo || [], mods: data.mods, bonus: data.bonus },
-      R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, banquillo: rival.banquillo || [], mods: rival.mods },
+      R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, banquillo: rival.banquillo || [], mods: rival.mods, bonus: rival.bonus },
     });
     window.__battle = this.battle;
     this.velocidad = data.simular ? 4 : 1;

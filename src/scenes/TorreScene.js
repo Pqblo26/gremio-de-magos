@@ -7,12 +7,14 @@ import { texturaSala } from '../core/dibujoArena.js';
 import { icono } from '../core/iconos.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
+import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 
 const T = DATA.torre;
 export class TorreScene extends Phaser.Scene {
   constructor() { super('Torre'); }
 
   create(data) {
+    data = recogerPendiente('torre', data);
     musica('gremio');
     this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
     this.capa = this.add.container(0,0);
@@ -20,7 +22,9 @@ export class TorreScene extends Phaser.Scene {
     try { this.partida = JSON.parse(localStorage.getItem(CLAVE_TORRE)) || {}; } catch { /* En memoria */ }
     const e = this.partida.actual;
     if (e?.fase === 'combate') {
-      if (data?.resultado) resultadoTorre(e,data.resultado,data.rondas);
+      // Cerrar el juego dos veces en el mismo combate cuenta como derrota.
+      const res = data?.resultado || (combateAbandonado(e) ? 'R' : null);
+      if (res) { delete e.cortes; resultadoTorre(e,res,data?.rondas); }
       else e.fase = 'puertas';
       const pisos = e.piso - (e.fase === 'botin' ? 0 : 1);
       if (pisos > (this.partida.record || 0)) this.partida.record = pisos;

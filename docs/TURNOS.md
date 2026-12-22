@@ -1,14 +1,13 @@
 # Turnos y hoja de ruta
 
-**V01 en revisión · Cierre jugable de Viaje al norte.**
+**Reparto vigente desde el 22-12-2026.** Pablo ha parado los turnos de los dos amigos. V01 y E01 ya están juntos en `claude/correcciones`.
 
-| Orden | Responsable | Rama | Tarea | Estado |
-| --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | En revisión |
-| 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
-| 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
+| Responsable | Rama | Tarea | Ámbito |
+| --- | --- | --- | --- |
+| Codex principal | codex/historia, desde claude/correcciones | [H02 · Historia ordenada y difícil](TAREA_HISTORIA.md) | Historia y portada |
+| Claude | claude/correcciones | Fallos de Examen y Viaje, motor en tiempo real y dificultad | src/battle, Examen, Viaje, Torre, Semanal y resultado |
 
-**[E01 ampliado en revisión](https://github.com/Pqblo26/gremio-de-magos/pull/2) en equipo/examen.** La integración sigue esperando a V01. [Pruebas y relevo de E01](REGISTRO.md#e01).
+Todo va a codex/desarrollo mediante PR. Nadie toca main. Lo que sigue es el historial de los encargos anteriores.
 
 ## V01 · Encuentros en el pueblo
 

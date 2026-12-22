@@ -17,6 +17,7 @@ import { mostrarDiplomas } from '../core/vistaDiplomasExamen.js';
 import { INICIALES, ROLES, convocatoria, aspirantes, rivalDePrueba, fichajes, copias } from '../core/convocatoriaExamen.js';
 import { mostrarConvocatoria } from '../core/vistaConvocatoriaExamen.js';
 import { consejo } from '../core/consejos.js';
+import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
 import { prepararPrueba, cerrarReto, creditos, retoActual } from '../core/meritosExamen.js';
 import { pergamino, consumir } from '../core/pergaminos.js';
@@ -41,6 +42,7 @@ export class ExamenScene extends Phaser.Scene {
   constructor() { super('Examen'); }
 
   create(data) {
+    data = recogerPendiente('examen', data);
     musica('gremio');
     this.e = cargar();
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
@@ -51,9 +53,12 @@ export class ExamenScene extends Phaser.Scene {
     // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
     if (this.e?.fase === 'combate' && resolverEnsayo(this.e)) guardar(this.e);
     if (this.e?.fase === 'combate') {
-      this.e.fase = 'hub';
-      this.e.aviso = 'Prueba interrumpida. Puedes repetirla con el mismo equipo.';
-      guardar(this.e);
+      if (combateAbandonado(this.e)) this.procesarResultado('R');
+      else {
+        this.e.fase = 'hub';
+        this.e.aviso = 'Prueba interrumpida. Puedes repetirla, pero si se interrumpe otra vez contará como derrota.';
+        guardar(this.e);
+      }
     }
     this.mostrar();
   }
@@ -276,6 +281,7 @@ export class ExamenScene extends Phaser.Scene {
   procesarResultado(res) {
     const e = this.e;
     if (resolverEnsayo(e, res)) { guardar(e); return; }
+    delete e.cortes;
     registrarIntento(e, res);
     cerrarReto(e, res);
     consumir(e, res);

@@ -3,6 +3,7 @@ import { retoActual } from './meritosExamen.js';
 import { aciertos } from './oralExamen.js';
 import { practicaActiva } from './tacticaExamen.js';
 import { pergamino } from './pergaminos.js';
+import { combateAbandonado } from './pendiente.js';
 
 export const honorDe = id => DATA.examen.honor.find(h => h.id === id);
 
@@ -40,9 +41,12 @@ export function iniciarHonor(e, id) {
   return cfg;
 }
 
-// Una interrupción permite escoger de nuevo. El aprobado ya se guardó antes del duelo.
+// La primera interrupción permite escoger de nuevo y la segunda cuenta como derrota.
+// El aprobado ya se guardó antes del duelo.
 export function cerrarHonor(e, resultado) {
   if (e.fase !== 'honor' || !e.ganado) return false;
+  if (resultado) delete e.cortes;
+  else if (combateAbandonado(e)) resultado = 'R';
   if (resultado && e.honor) e.honor.resultado = resultado;
   else delete e.honor;
   e.fase = 'fin';
