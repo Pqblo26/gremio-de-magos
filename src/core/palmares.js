@@ -54,7 +54,7 @@ export function mostrarTemporada(s,guardar) {
   });
   fila(472,['Año','Puesto','Pts','G / E / P','KO','Objetivo','Prima','Campeón · pulsa la fila'],HEX.tenue);
   historial.slice(pagina*5,pagina*5+5).forEach((r,i) => {
-    const y = 502 + i * 32;
+    const y = 500 + i * 32;
     if (i % 2 === 0) s.add2(s.add.rectangle(749,y+10,994,30,0xdcc697));
     fila(y,[r.temporada,r.puesto + '.º',r.pts,[r.g,r.empates,r.p].join(' / '),r.kf + ' – ' + r.kc,r.objetivo,r.prima,r.campeon],r.puesto === 1 ? HEX.oro : HEX.tinta);
     const zona = s.add2(s.add.rectangle(749,y+10,1008,30,COL.oro,0.001).setInteractive({useHandCursor:true}));

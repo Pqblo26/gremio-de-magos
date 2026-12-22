@@ -627,8 +627,8 @@ export class HistoriaScene extends Phaser.Scene {
     const bx = x - 6, by = 166, bw = 366, bh = 506;
     this.add2(panel(this, bx, by, bw, bh, 0x1c2a3a, COL.borde, 0.95, 0));
     const tab = this.add2(this.add.graphics());
-    tab.lineStyle(2, 0x3a5070, 0.8);
-    [['Vanguardia', 0.22], ['Media', 0.52], ['Retaguardia', 0.8]].forEach(([t, f]) => {
+    tab.lineStyle(2, 0xa88450, 0.8);
+    [['Vanguardia', 0.312], ['Media', 0.561], ['Retaguardia', 0.782]].forEach(([t, f]) => {
       const yy = by + bh * f;
       tab.lineBetween(bx + 14, yy + 34, bx + bw - 14, yy + 34);
       this.add2(texto(this, bx + 16, yy - 48, t, 12, '#6a86aa'));
