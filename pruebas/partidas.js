@@ -23,6 +23,9 @@ export async function probarPartidas() {
   };
   function objetos(c) { return [c, ...(c.list || []).flatMap(objetos)]; }
   function pulsar(s, texto) {
+    // Las secciones que ya son HTML se pulsan por el rótulo del botón.
+    const w = s.scene?.key && [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].find(x => [x.textContent.trim(), x.querySelector('b')?.textContent].includes(texto) && !x.disabled);
+    if (w) return w.click();
     const b = objetos(s.capa).find(o => o.label?.text.replaceAll('\u200C','') === texto && o.activo);
     comprobar(b, 'No se encuentra ' + texto);
     b.rect.emit('pointerdown');
@@ -59,7 +62,7 @@ export async function probarPartidas() {
   await esperar(()=>escena('TurnBattle'),'Torre sin Historia');
   await ir('TurnBattle','Title');
   await ir('Title','Torre');
-  comprobar(ascenso.partida.actual.intentos===vidas-1,'Abandono de Torre sin registrar');
+  comprobar(ascenso.partida.actual.intentos===vidas && ascenso.partida.actual.cortes===1,'Primera interrupción de Torre sin perdonar');
   pulsar(ascenso,'Retirarse');
   pulsar(ascenso,'Terminar ascenso');
   await ir('Torre','Title');
@@ -69,7 +72,7 @@ export async function probarPartidas() {
   comprobar(h.tab === 'plaza' && html('lugar:Encargos').classList.contains('cerrado') && html('lugar:Viaje al norte'),'Plaza de la fundación');
   tocar('lugar:Sede');
   tocar('ir:sede');
-  const visible = nombre => objetos(h.capa).some(o => o.label?.text === nombre);
+  const visible = nombre => objetos(h.capa).some(o => o.label?.text === nombre) || [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].some(x => x.textContent.trim() === nombre);
   comprobar(!visible('Agenda') && !visible('Colección'), 'Primera jornada guiada');
   pulsar(h,'Viajeros');
   pulsar(h,'Banners');
@@ -89,8 +92,7 @@ export async function probarPartidas() {
   delete h.e.descubrimiento;
   h.navegar('sede');
   pulsar(h,'Agenda');
-  const aviso = h.capa.list.find(o => o.x === 494 && o.y === 223 && o.input?.enabled);
-  aviso.emit('pointerdown');
+  document.querySelector('#capa .agenda0 [data-a="ir:sede"]').click();
   comprobar(h.tab === 'sede','Acceso al entrenamiento desde agenda');
   pulsar(h,'Escudo');
   pulsar(h,'Luna');
@@ -101,14 +103,15 @@ export async function probarPartidas() {
   pulsar(h,'Paso libre');
   pulsar(h,'Empezar obra');
   comprobar(h.e.oro === 100 && h.e.aldea.construccion.restantes === 3,'Inicio del puente');
-  pulsar(h,'Liga');
+  h.navegar('liga');
   pulsar(h,'Temporada');
   pulsar(h,'Elegir Cazadores');
   pulsar(h,'Edificios');
   pulsar(h,'Encargos');
-  for (const x of [409,739]) {
-    const carta = h.capa.list.find(o => o.x === x && o.y === 397 && o.list);
-    carta.list.find(o => o.input?.enabled).emit('pointerdown');
+  for (let i = 0; i < 2; i++) {
+    const bases = h.expedicion.map(id => window.__DATA.personajes[id].base);
+    const libre = [...document.querySelectorAll('#capa .cinta0 [data-a^="quien:"]')].map(x => x.dataset.a.slice(6)).find(id => !bases.includes(window.__DATA.personajes[id].base));
+    tocar('quien:' + libre);
   }
   pulsar(h,'Enviar suplentes');
   h.alinearAuto();
@@ -123,7 +126,6 @@ export async function probarPartidas() {
   h.tab = 'carruaje';
   h.mostrar();
   pulsar(h,'Buscar viajeros');
-  while (!objetos(h.capa).some(o => o.label?.text === 'Iniciar búsqueda' && o.activo)) pulsar(h,'Siguiente');
   pulsar(h,'Iniciar búsqueda');
   comprobar(h.e.busqueda && !h.e.oferta,'Búsqueda independiente del carruaje');
   pulsar(h,'Cancelar búsqueda');
@@ -153,7 +155,7 @@ export async function probarPartidas() {
   copa.tw = copa.esperar = async () => {};
   await esperar(() => escena('Result'),'resultado de Copa');
   delete copa.tw; delete copa.esperar;
-  pulsar({capa:escena('Result').children},'Volver a la Copa');
+  pulsar(escena('Result'),'Volver a la Copa');
   await esperar(() => escena('Historia')?.tab === 'copa','cuadro actualizado');
   comprobar(h.e.jornada === 0 && h.e.encargos.activo.restantes === 1 && !h.e.copa.enJuego,'La Copa avanzó la liga');
   pulsar(h,'Sede');
@@ -176,9 +178,9 @@ export async function probarPartidas() {
   await esperar(() => escena('Result'), 'resultado simulado');
   delete combate.tw; delete combate.esperar;
   const resultado = escena('Result');
-  pulsar({capa:resultado.children},'Ver estadísticas');
-  pulsar({capa:resultado.children},'Cerrar informe');
-  pulsar({ capa: resultado.children }, 'Volver al gremio');
+  pulsar(resultado,'Ver estadísticas');
+  pulsar(resultado,'Cerrar informe');
+  pulsar(resultado, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
   comprobar(h.tab === 'plaza' && document.querySelector('#capa .toast'),'Resultado en la plaza');
@@ -186,10 +188,10 @@ export async function probarPartidas() {
   pulsar(h,'Calendario');
   pulsar(h,'1');
   pulsar(h,'Ver estadísticas');
-  pulsar({capa:h.children},'Cerrar informe');
+  tocar('volver');
   pulsar(h,'30');
   comprobar(h.fecha === 29 && h.e.jornada === 1,'Consulta de una fecha futura');
-  pulsar(h,'Volver');
+  h.navegar('sede');
   comprobar(!h.e.plan,'Plan de jornada consumido');
   comprobar(h.e.encargos.completados === 1 && !h.e.encargos.activo, 'Regreso del encargo');
   for (let i = 1; i < 30; i++) {
@@ -212,9 +214,9 @@ export async function probarPartidas() {
   comprobar(h.e.historial[0].objetivo === 'Cazadores' && h.e.historial[0].servicios === 1,'Archivo anual');
   comprobar(h.e.temporada === 2 && h.e.jornada === 0, 'Cambio de temporada');
   comprobar(h.e.historial[0].distinciones.length && !h.e.rendimiento,'Distinciones anuales');
-  h.capa.list.find(o => o.y === 510 && o.input?.enabled).emit('pointerdown');
-  pulsar({capa:h.children},'Cerrar palmarés');
-  pulsar(h,'Líderes de liga');
+  tocar('anio:1');
+  comprobar(document.querySelector('#capa .premios3').textContent.includes('año 1'),'Distinciones en pantalla');
+  tocar('ir:lideres');
   pulsar(h,'Mi gremio');
   pulsar(h,'Sede');
   pulsar(h,'Equipo');
@@ -269,12 +271,12 @@ export async function probarPartidas() {
   comprobar(String(h.e.titulares) === String(titulares), 'Elegir un hueco no cambia el equipo');
   tocar('entra:' + entra);
   comprobar(h.e.titulares.includes(entra) && new Set(h.e.titulares).size === 5 && titulares.filter(id => h.e.titulares.includes(id)).length === 4, 'Cambio de titular');
-  const ultima = Math.ceil(h.e.plantel.length / 16) - 1;
-  h.tab = 'despensa';
-  h.comida = window.__DATA.liga.comidas[0];
-  h.mostrar();
-  for (let i = 0; i < ultima; i++) pulsar(h, 'Siguiente');
-  comprobar(h.paginas.despensa === ultima, 'Última página de despensa');
+  h.navegar('despensa');
+  const comensal = h.e.plantel.at(-1), oroAntes = h.e.oro = 5000;
+  tocar('comida:crepes');
+  tocar('ver:' + comensal);
+  tocar('comprar');
+  comprobar(h.e.mods[comensal].extra.velocidad >= 5 && h.e.oro < oroAntes, 'Comprar en el mercado');
   const v = await ir('Historia', 'Viaje');
   const figura = () => objetos(v.capa).find(o => o.texture?.key === 'ilu_frieren' && o.input);
   await esperar(figura, 'ilustración de Frieren');
@@ -376,17 +378,30 @@ export async function probarPartidas() {
     return false;
   },'resultado semanal');
   delete duelo.tw; delete duelo.esperar;
-  pulsar({capa:escena('Result').children},'Volver al desafío');
+  pulsar(escena('Result'),'Volver al desafío');
   await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
   pulsar(semanal,'A la aldea');
   await esperar(() => escena('Historia')?.tab === 'plaza','regresar a la aldea');
+  // Los modos ya jugados han traído experiencia y pergaminos: se gastan en Mejorar.
+  const hg = escena('Historia');
+  comprobar(hg.e.bolsa?.exp >= 38 && hg.e.bolsa.pergaminos.length === 3,'Premios del Viaje y del Examen para el gremio');
+  hg.navegar('progreso');
+  const elegido = hg.pr.id, media0 = hg.mediaDe(elegido);
+  tocar('subir');
+  comprobar(hg.e.mods[elegido].nivel >= 1 && hg.mediaDe(elegido) > media0,'Subir de nivel');
+  tocar('leer');
+  document.querySelector('#capa [data-a^="aprender:"]:not(:disabled)').click();
+  tocar('hueco:0');
+  document.querySelector('#capa [data-a^="poner:"]').click();
+  comprobar(hg.e.bolsa.pergaminos.length === 2 && hg.e.mods[elegido].habilidades,'Aprender un hechizo');
+  hg.navegar('plaza');
   tocar('lugar:Torre sin fin');
   tocar('modo:3');
   comprobar(html('volver') && html('paso:0'),'Entrada de la Torre');
   tocar('entrar');
   await esperar(() => escena('Torre'),'subir a la Torre desde la aldea');
   const torre = escena('Torre');
-  comprobar(torre.partida.actual.grupo === 0,'Grupo elegido en la aldea');
+  comprobar(torre.partida.actual.propio?.cartas.length === 5,'Subir con tu gremio');
   pulsar(torre,'Elegir ruta');
   const puerta = torre.partida.actual.rivales[1].nombre;
   await ir('Torre','Title');
@@ -399,7 +414,7 @@ export async function probarPartidas() {
   planta.tw = planta.esperar = async () => {};
   await esperar(() => escena('Result'),'resultado de torre');
   delete planta.tw; delete planta.esperar;
-  pulsar({capa:escena('Result').children},'Volver a la torre');
+  pulsar(escena('Result'),'Volver a la torre');
   await esperar(() => escena('Torre'),'regreso a torre');
   if (torre.partida.actual.fase === 'botin') pulsar(torre,'Recoger');
   comprobar(torre.partida.actual.fase === 'puertas','Segunda planta o reintento');
@@ -445,7 +460,7 @@ export async function probarPartidas() {
     return false;
   },'resultado de dos jugadores');
   delete local.tw; delete local.esperar;
-  pulsar({capa:escena('Result').children},'Elegir equipos');
+  pulsar(escena('Result'),'Elegir equipos');
   await esperar(() => escena('Menu'),'elegir equipos tras duelo');
   await ir('Menu','Title');
   await ir('Title','Aula');

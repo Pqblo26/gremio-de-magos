@@ -1,0 +1,71 @@
+// Lo propio del gremio: el escudo, quién enseña en la escuela y las obras públicas.
+import { ico, t, nombre, cromo, viva, conVentana, enSuSitio } from './capa.js';
+import { pintarSeccion } from './marco.js';
+import { fondo } from '../core/fondos.js';
+import { DATA } from '../core/data.js';
+import { mediaCon, ROL } from '../core/tarjeta.js';
+import { modDe } from '../core/progreso.js';
+import { escudo, COLOR_PROPIO } from '../core/escudos.js';
+import { insignias, personalizar } from '../core/insignias.js';
+import { asignar, trayectoria, puedeEnsenar } from '../core/trayectorias.js';
+import { puedeConstruir, construir } from '../core/obras.js';
+import { abrirFicha } from '../core/ficha.js';
+import { sfx } from '../core/sonido.js';
+
+export function mostrarBlason(scene, guardar, { quieta = false } = {}) {
+  const e = scene.e, m = (scene.muestra ??= { simbolo: e.blason?.simbolo || 'estrella', color: e.blason?.color || COLOR_PROPIO }), libres = insignias(e), re = () => mostrarBlason(scene, guardar, { quieta: true });
+  if (!quieta) fondo(scene, 'sede');
+  const img = (s, w) => `<span class="px bla0" style="width:${w}rem;height:${w * 9 / 8}rem;background-image:url(${scene.textures.getBase64(escudo(scene, e.nombre, m.color, { propio: true, simbolo: s }))})"></span>`;
+  pintarSeccion(scene, 'Escudo', [`${libres.length} de ${DATA.blason.simbolos.length} insignias`], `
+    <div class="panel muestra3">${img(m.simbolo, 24)}<b class="t">${t(e.nombre)}</b><div class="tintes3">${DATA.blason.colores.map((c) => `<button data-a="color:${c}" class="${c === m.color ? 'si' : ''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+      <button class="btn ver" data-a="guardar">Guardar escudo</button><button class="btn chico" data-a="ir:sede">Cancelar</button></div>
+    <div class="insignias3">${DATA.blason.simbolos.map((s) => `<button class="panel ${s.id === m.simbolo ? 'si' : ''}" data-a="simbolo:${s.id}" ${libres.includes(s) ? '' : 'disabled'}>${img(s.id, 6.4)}<span><b class="t">${s.nombre}</b><small>${libres.includes(s) ? 'Conseguida' : s.requisito}</small></span></button>`).join('')}</div>`, {
+    quieta, clase: 'blason',
+    acciones: {
+      color: (c) => { m.color = c; re(); }, simbolo: (s) => { m.simbolo = s; re(); },
+      guardar: () => { if (!personalizar(e, m.simbolo, m.color)) return; guardar(e); sfx('construir'); scene.navegar('sede'); },
+    },
+  });
+}
+
+export function mostrarEscuela(scene, guardar, { quieta = false } = {}) {
+  const e = scene.e, R = DATA.mentoria, prof = e.mentor, c = prof && trayectoria(e, prof);
+  if (!quieta) fondo(scene, 'aula');
+  const poner = (id) => { if (!asignar(e, id)) return; guardar(e); sfx('ok'); enSuSitio('.lista3', () => mostrarEscuela(scene, guardar, { quieta: true })); };
+  const med = (q) => { const m = modDe(e, q); return mediaCon(q, m.nivel, m.extra); }, puede = new Map(e.plantel.map((q) => [q, puedeEnsenar(e, q)]));
+  const lista = [...e.plantel].sort((a, b) => (b === prof) - (a === prof) || puede.get(b) - puede.get(a) || e.carreras[b].partidos - e.carreras[a].partidos);
+  const estado = (q, x) => (e.titulares.includes(q) ? 'Es titular' : e.encargos?.activo?.grupo.includes(q) ? 'De viaje' : x.elegible ? 'Faltan suplentes' : 'En formación');
+  const fila = (q) => {
+    const x = trayectoria(e, q), boton = q === prof ? '<em class="t">Enseñando</em>' : puede.get(q) ? `<button class="btn chico ver" data-a="ensena:${q}">Enseñar</button>` : `<small>${estado(q, x)}</small>`;
+    return `<div class="${q === prof ? 'si' : ''}">${cromo(scene, q, med(q), 6.6, `data-a="ficha:${q}"`)}<span><b class="t">${t(nombre(q))}</b><small>${x.edad} años${x.veterano ? ' · Veterano' : ''}</small><small>${x.partidos} partidos, ${x.victorias} victorias, ${x.encargos} encargos y ${x.clases} clases</small></span><strong class="t">+${x.puntos} ${x.stat}</strong>${boton}</div>`;
+  };
+  pintarSeccion(scene, 'Trayectorias', [prof ? `Enseña ${t(nombre(prof))}` : 'Nadie enseña'], `
+    <div class="panel lista3">${lista.map(fila).join('')}</div>
+    <div class="derecha0"><div class="rival0">${prof ? viva(prof, 40, 'left:50%;translate:-50% 0;top:0') : `<div class="hueco3">${ico('biblioteca', 14)}</div>`}</div>
+      <div class="panel prox0">${prof ? `<small>${ROL[DATA.personajes[prof].rol]}</small><b class="t">${t(nombre(prof))}</b><p>Da <strong>+${c.puntos} de ${c.stat}</strong> a tus cinco titulares mientras enseña.</p><button class="btn chico" data-a="vuelve">Volver a competir</button>` : '<b class="t">Elige un maestro</b><p>Un suplente puede dar clase y mejorar a los cinco titulares.</p>'}
+      <p class="sub">Enseñan los veteranos, quien lleve un año o quien haya jugado ${R.partidos} partidos. El maestro no combate ni sale de encargo.</p>
+      <div class="cara1">${R.rangos.map((r) => `<div><b class="t">+${r.puntos}</b><span>${r.partidos ? `Desde ${r.partidos} partidos` : 'Al empezar'}</span></div>`).join('')}</div></div></div>`, {
+    quieta, clase: 'escuela', acciones: { ensena: poner, vuelve: () => poner(null), ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true })) },
+  });
+}
+
+export function mostrarObras(scene, guardar, { quieta = false } = {}) {
+  const e = scene.e, a = e.aldea, c = a.construccion, p = scene.propuesta;
+  if (!quieta) fondo(scene, 'sur');
+  const carta = (o) => {
+    const uso = a.obras?.[o.id], va = c?.id === o.id, puede = puedeConstruir(e, o), elegida = uso || (va && c.ruta);
+    const nota = uso ? 'Terminada' : va ? `Quedan ${c.restantes} ${c.restantes === 1 ? 'jornada' : 'jornadas'}` : a.fase < o.fase ? `Requiere ${DATA.aldea.fases[o.fase].nombre.toLowerCase()}` : c ? 'Hay otra obra en marcha' : e.oro < o.coste ? 'Falta oro' : 'Lista para empezar';
+    return `<div class="panel obra3 ${uso ? 'hecha' : va ? 'va' : ''}"><div class="cab2">${ico(o.icono, 6.4)}<span><b class="t">${t(o.nombre)}</b><small>${nota}</small></span></div>
+      ${o.rutas.map((r) => `<button data-a="ruta:${o.id}/${r.id}" class="${r.id === elegida ? 'hecho' : p?.ruta === r ? 'si' : ''}" ${puede ? '' : 'disabled'}><b class="t">${t(r.nombre)}</b><small>${t(r.texto)}</small></button>`).join('')}
+      <div class="paga0">${ico('oro', 2.6)}${o.coste}<small>${o.duracion} jornadas</small></div>${va ? `<div class="tramos0">${Array.from({ length: o.duracion }, (_, i) => `<i class="${i < o.duracion - c.restantes ? 'si' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+  };
+  const lista = p && puedeConstruir(e, p.obra);
+  pintarSeccion(scene, 'Obras públicas', [`${Object.keys(a.obras || {}).length} de ${DATA.obras.length} terminadas`], `<div class="obras3">${DATA.obras.map(carta).join('')}</div>
+    <div class="panel pie2"><p>${lista ? `<strong>${t(p.obra.nombre)}, ${t(p.ruta.nombre.toLowerCase())}.</strong> Cuesta ${p.obra.coste} de oro y el uso no se puede cambiar.` : c ? 'La construcción avanza al terminar cada jornada de liga. Solo puede haber una obra a la vez.' : 'Elige para qué servirá cada obra. El uso es permanente y empieza a notarse cuando se termina.'}</p><button class="btn ver" data-a="empezar" ${lista ? '' : 'disabled'}>Empezar obra</button></div>`, {
+    quieta, clase: 'obras',
+    acciones: {
+      ruta: (k) => { const [o, r] = k.split('/'), obra = DATA.obras.find((x) => x.id === o); scene.propuesta = { obra, ruta: obra.rutas.find((x) => x.id === r) }; mostrarObras(scene, guardar, { quieta: true }); },
+      empezar: () => { if (!construir(e, p.obra.id, p.ruta.id)) return; guardar(e); sfx('construir'); scene.navegar('aldea'); },
+    },
+  });
+}

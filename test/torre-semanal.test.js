@@ -18,7 +18,13 @@ const { guardarPendiente, recogerPendiente } = await cargar('pendiente');
 test('Torre cobra cada abandono una sola vez sin volver a sortear las puertas',()=>{
   const partida={actual:torreNueva(0,azar)}, e=partida.actual;
   const rivales=structuredClone(e.rivales);
+  // La primera interrupción se perdona; la segunda en la misma planta ya cuenta.
+  e.fase='combate';
+  reanudarTorre(partida,{},azar);
+  assert.equal(e.intentos,DATA.torre.vidas);
+  assert.equal(e.fase,'puertas');
   for (let i=1;i<=DATA.torre.vidas;i++) {
+    e.cortes=1;
     e.fase='combate';
     reanudarTorre(partida,{},azar);
     reanudarTorre(partida,{},azar);

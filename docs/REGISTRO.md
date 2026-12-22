@@ -348,6 +348,29 @@ Las cuatro llegaron a Aureole. En la última, Frieren perdió contra Revolte, co
 
 Desarrollo solicitado de Viaje completo. Pendiente de revisión humana por Pablo. Probar una partida antigua, omitir la primera historia y comparar en la tercera era la previsión de Qual con y sin reliquias. En la cuarta, cancelar el desvío y comprobar que sigue disponible Macht. Si hace falta ajustar, empezar por los valores del JSON y repetir `node --test` y `npm run build`. Mantener la PR abierta. E01 espera a que Pablo integre V01 y confirme el relevo.
 
+## 22-12-2026 · Claude · Los modos suben de nivel al gremio
+
+- Nuevo `progreso`: niveles con experiencia, pergaminos, reliquias permanentes y lazos por victorias. Pantalla **Mejorar** (HTML) desde Sede y Equipo.
+- La Torre se puede subir con tu gremio y perdona la primera interrupción de cada planta, como los demás modos.
+- Rivales de élite de la liga más fuertes desde la segunda temporada (6/8/12 y 6/9/12 → 8/13/17 y 8/14/18, tope 12 → 20). Puesto medio con `node pruebas/historia.js 8 4242`:
+
+| Perfil | T1 | T2 | T3 | T4 | Títulos T2–T4 |
+|---|---|---|---|---|---|
+| Normal, solo liga | 10,5 | 8,3 | 7,7 | 6,2 | 0 % |
+| Normal y modos | 8,6 | 4,9 | 4,4 | 3,9 | 0 % |
+| Experto, solo liga | 7,5 | 4,1 | 3,8 | 3,8 | 0 % |
+| Experto y modos | 5,8 | 2,4 | 2,2 | 1,5 | 21, 21 y 67 % |
+
+El simulador reparte los premios de los modos como una cantidad fija por temporada; no juega esos modos.
+- **Banners** en HTML (`src/interfaz/banners.js`): escaparate con el personaje elegido en grande y su ficha, garantía con barra y cartas que se giran al tirar. Mismas reglas, precios y probabilidades.
+- **Guía del gremio** (`src/interfaz/guia.js`), desde la aldea: siete temas, con los números sacados de los datos. Los consejos de la primera visita vuelven a salir en Equipo, Mejorar y Banners.
+- **Música**: fundidos al cambiar de pista, cada una sigue por donde iba y calla con la pestaña escondida.
+- **Sede, Liga y Posada** en HTML (`src/interfaz/sede.js`, `liga.js`, `posada.js`) con marco común (`marco.js`: menú, barra y avisos). Los viajeros bajan del carruaje boca abajo y se giran. Mismas reglas.
+- **Edificios, Mercado, Colección y fin de temporada** en HTML. En Edificios la aldea pintada ocupa la pantalla (la dibuja Phaser debajo de la capa). El Mercado deja elegir primero la comida y luego a quién, y pide confirmar con «Comprar».
+- **Encargos, Copa, Calendario, Agenda, Estrategia y Órdenes** en HTML (`encargos.js`, `copa.js`, `preparar.js`), y también **Escudo, Trayectorias y Obras** (`gremio.js`), **Mis equipos, Vínculos y Buscar viajeros** (`parejas.js`), **Temporada y Líderes** (`palmares.js`). Ya no queda ninguna sección del gremio en Phaser. Las listas se desplazan en vez de ir por páginas. Mismas reglas.
+- **Torre, Reto semanal, Aula y resultado del combate** en HTML (`torre.js`, `semanal.js`, `aula.js`, `resultado.js`). El resultado enseña en grande al mejor de los tuyos y el informe se abre ahí mismo. Mismas reglas. Falta pasar Viaje, Examen y el menú de duelo.
+- **Reto semanal**: 120 + 80 cristales (antes 50 + 25, menos de una tirada).
+
 ## 22-12 · Letra lisa en los datos
 
 A petición de Pablo, atributos, hechizos, premios y menú de combate dejan la letra pixel y pasan a «Grimorio Lisa»: la misma letra de fantasía sin pixelar. Las cifras se retocan en `scripts/fuente-lisa.py` porque el 1 original parecía una I. Títulos, nombres y botones siguen en pixel. De paso, el aviso «¡Ventaja de escuela!» ya no se sale del panel de combate.

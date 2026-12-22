@@ -14,6 +14,8 @@ Estado: **versión 0.5**. Batalla 5v5 en PC, 50 personajes de la obra, 15 varian
 
 ## Cómo se juega
 
+Dentro del juego, el botón **Guía** de la aldea lo explica todo por temas.
+
 ### Gremio y alineación
 
 En Historia puedes conservar todas las cartas, incluidas las promocionales. Siempre combaten cinco titulares. En **Equipo**, pulsa primero al titular que sale y después, en la reserva, a quien entra. Usa los filtros de rol o **Promos** para encontrar a alguien, y **El mejor cinco** para que se coloquen solos.
@@ -27,6 +29,16 @@ Cuando una ficha tiene ilustración, pulsa la imagen o **Ampliar ilustración** 
 Cada ronda eliges qué hace cada uno de tus cinco magos (atacar, hechizo, técnica firma, ocultar maná o defender) y después actúan todos por orden de velocidad. Gana quien rompa el sello rival, que solo se puede atacar cuando cae su vanguardia, o quien deje a todo el grupo rival fuera de combate. A las 30 rondas gana el más entero.
 
 Controles: flechas e `Intro` (o el ratón) para elegir, `Esc` para volver. "Turno automático" deja que la IA elija por los que falten y "Velocidad" acelera las animaciones.
+
+### Cómo se ayudan los modos
+
+Todo lo que ganas fuera de la liga sirve a tu gremio y se gasta en **Sede → Mejorar**:
+
+- **Viaje al norte** da experiencia para subir de nivel a quien quieras. El tope de nivel sube uno cada temporada y la experiencia se puede recuperar entera.
+- **Examen de magos** da pergaminos: un personaje aprende un hechizo nuevo y lo cambia por otro cuando quieras.
+- **Torre sin fin** da una reliquia por guardián, con más rango cuanto más arriba. Puedes subir con tu propio gremio.
+- **Reto semanal** da cristales y experiencia una vez por semana.
+- Las parejas con vínculo que ganan juntas en cualquier modo pasan del 6 % al 8 % (10 victorias) y al 10 % (30).
 
 ### Viaje al norte
 
@@ -46,7 +58,7 @@ Controles:
 
 ### Banners y cristales de maná
 
-En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (Navidad abierto; Año Nuevo, San Valentín y las collabs se abren según el calendario de `src/data/banners.json`). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. Si las primeras 49 tiradas de un banner no dan una variante, la número 50 la garantiza. El contador se reinicia al conseguirla. Una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
+En la **Fuente de los deseos** de la aldea se tira con cristales de maná para conseguir variantes de temporada (Navidad abierto; Año Nuevo, San Valentín y las collabs se abren según el calendario de `src/data/banners.json`). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen, en el Viaje y en el Reto semanal. Si las primeras 49 tiradas de un banner no dan una variante, la número 50 la garantiza. El contador se reinicia al conseguirla. Una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
 
 ## Instalar como aplicación
 

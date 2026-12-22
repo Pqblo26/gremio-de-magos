@@ -175,10 +175,10 @@ test('Desafío: lunes UTC, sorteos por rol y premios únicos aunque se mejore la
     assert.equal(puntuar({},res).premio,0);
     res.fin.ganador = 'L';
     const a = puntuar({},res);
-    assert.equal(a.premio,50);
+    assert.equal(a.premio,DATA.semanal.primera);
     res.rondas = 7; res.sellos.L = 1; res.stats.R.kos = 0; res.fin.motivo = 'sello';
     const b = puntuar(a.ficha,res);
-    assert.equal(b.premio,25);
+    assert.equal(b.premio,DATA.semanal.extra);
     assert.equal(puntuar(b.ficha,res).premio,0);
     assert.equal(b.ficha.rondas,7);
   }

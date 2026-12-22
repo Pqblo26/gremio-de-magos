@@ -1,0 +1,19 @@
+{
+  "_nota": "Lo que dan los modos al gremio. exp: puntos por logro. nivel: subir de n a n+1 cuesta paso × (n+1). El tope de nivel es topeInicial + temporada, hasta topeMaximo. Cada nivel sube un 8 % vida, poder y defensa.",
+  "topeInicial": 0,
+  "topeMaximo": 10,
+  "paso": 5,
+  "exp": {
+    "viaje": { "combate": 1, "jefe": 4, "completo": 10 },
+    "examen": { "prueba": 2, "aprobado": 5 },
+    "torre": { "planta": 1, "guardian": 2 },
+    "semanal": { "victoria": 10, "reto": 5 }
+  },
+  "pergaminos": { "desdePrueba": 3, "aprobado": 2, "opciones": 3 },
+  "reliquias": { "ids": ["brasa", "roca", "pluma", "raiz", "espejo", "rosa"], "potencia": [1, 1.5, 2], "repetida": 3 },
+  "lazos": [
+    { "victorias": 0, "nombre": "Conocidos", "bono": 0.06 },
+    { "victorias": 10, "nombre": "Compañeros", "bono": 0.08 },
+    { "victorias": 30, "nombre": "Inseparables", "bono": 0.1 }
+  ]
+}

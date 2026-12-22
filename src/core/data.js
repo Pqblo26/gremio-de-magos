@@ -25,6 +25,7 @@ import copa from '../data/copa.json';
 import aula from '../data/aula.json';
 import ordenes from '../data/ordenes.json';
 import busqueda from '../data/busqueda.json';
+import progreso from '../data/progreso.json';
 import animaciones from '../data/animaciones.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
@@ -56,6 +57,7 @@ export const DATA = {
   aula,
   ordenes,
   busqueda,
+  progreso,
   animaciones: sinNotas(animaciones),
 };
 

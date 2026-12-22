@@ -5,21 +5,24 @@ import { availableParallelism } from 'node:os';
 import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 
-const perfiles = ['Descuidado','Normal','Experto'];
+const perfiles = ['Descuidado','Normal','Experto','Normal+','Experto+'];
+// Los perfiles con «+» juegan además los otros modos: experiencia y victorias juntos por temporada, y una
+// reliquia al llegar a cada guardián. Es lo que darían unos dos viajes, dos exámenes y tres retos semanales.
+const modos = { 3:{ base:1,exp:60,guardianes:[5] }, 4:{ base:2,exp:140,guardianes:[5,10,15] } };
 const iniciales = ['frieren_inicio','fern_inicio','stark_inicio'];
 const n = Number(process.argv[2] || 20), semilla = Number(process.argv[3] || 26012);
 assert(Number.isSafeInteger(n) && n > 0 && Number.isSafeInteger(semilla) && semilla > 0);
 if (isMainThread) {
   console.time('Historia');
-  const tareas = Array.from({length:9*n},(_,i) => [i%3,Math.floor(i/3)%3,Math.floor(i/9)]);
+  const tareas = Array.from({length:15*n},(_,i) => [i%5,Math.floor(i/5)%3,Math.floor(i/15)]);
   const hilos = Math.min(6,availableParallelism());
   const filas = (await Promise.all(Array.from({length:hilos},(_,k) => new Promise((resolve,reject) => {
     const w = new Worker(new URL(import.meta.url),{argv:process.argv.slice(2),workerData:tareas.filter((_,i)=>i%hilos===k)});
     w.once('message',resolve).once('error',reject);
     w.once('exit',code => { if (code) reject(Error('Hilo interrumpido '+code)); });
   })))).flat();
-  assert.equal(filas.length,36*n);
-  console.log('Semilla',semilla,'·',9*n,'partidas · oro disponible tras premios · fase 0–5');
+  assert.equal(filas.length,60*n);
+  console.log('Semilla',semilla,'·',15*n,'partidas · oro disponible tras premios · fase 0–5');
   console.log('Perfil Inicial T Puesto Títulos Oro Fase Leyendas');
   for (const perfil of perfiles) for (const inicial of [...iniciales,'todos']) for (let t=1;t<=4;t++) {
     const grupo = filas.filter(f=>f.perfil===perfil && (inicial==='todos'||f.inicial===inicial) && f.t===t);
@@ -47,6 +50,7 @@ if (isMainThread) {
     const { costeMejora, puedeMejorar, comprobarFase } = await core('aldea');
     const { sortear, jugarCopa, cerrarCopa } = await core('copa');
     const { resolverBatalla } = await vite.ssrLoadModule('/src/battle/TurnBattle.js');
+    const { aplicarPremio, subirNivel, equipar, reliquiasDe } = await core('progreso');
     const filas = [];
     function gestionar(h,perfil) {
       const e = h.e, experto = perfil === 2, j = e.jornada;
@@ -113,7 +117,16 @@ if (isMainThread) {
       h.fundar(iniciales[i]);
       const e = h.e;
       for (let t=1;t<=4;t++) {
-        for (let j=0;j<30;j++) { gestionar(h,perfil); h.rapido(); }
+        const m = modos[perfil];
+        for (let j=0;j<30;j++) {
+          gestionar(h,m ? m.base : perfil);
+          if (m && j%6===3) {
+            aplicarPremio(e,{exp:m.exp/5,guardian:m.guardianes[Math.min(t-1,m.guardianes.length-1)],juntos:e.titulares});
+            while ([...e.titulares].sort((a,b)=>(e.mods[a]?.nivel || 0)-(e.mods[b]?.nivel || 0)).some(id=>subirNivel(e,id)));
+            reliquiasDe(e).slice(0,5).forEach((r,k)=>equipar(e,e.titulares[k],r.id));
+          }
+          h.rapido();
+        }
         assert(e.finTemporada && e.tabla.every(f=>f.pj===30));
         const puesto = h.clasificacion().findIndex(f=>f.i===0)+1;
         assert(h.renovar() && e.oro >= 0);

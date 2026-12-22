@@ -28,7 +28,7 @@ export function agenda(e) {
     (siguiente ? o.unidad + ' para el siguiente tramo · ' + (siguiente - p.valor) : 'Meta de oro conseguida') +
     (e.jornada < 5 ? '. Puedes cambiar hasta la jornada 5.' : '. Prima actual · ' + p.prima + ' oro.'),e.jornada === 4);
   const m = e.encargos?.activo;
-  anadir('encargos',m ? m.nombre : 'Tablón libre',m ? 'Regreso en ' + m.restantes + ' jornadas · ' + m.oro + ' oro y ' + m.habitantes + ' habitantes.' :
+  anadir('encargos',m ? m.nombre : 'Tablón libre',m ? 'Vuelven en ' + m.restantes + (m.restantes === 1 ? ' jornada' : ' jornadas') + ' con ' + [m.oro && m.oro + ' de oro',m.habitantes && m.habitantes + ' habitantes'].filter(Boolean).join(' y ') + '.' :
     'Elige dos suplentes y consigue oro o habitantes.');
   const obra = e.aldea.construccion;
   if (obra) anadir('obras','Obra en marcha',DATA.obras.find(v => v.id === obra.id).nombre + ' · Quedan ' + obra.restantes + ' jornadas.');

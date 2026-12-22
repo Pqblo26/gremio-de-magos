@@ -62,7 +62,7 @@ export function abrirFicha(scene, id, opts = {}) {
   const esc = DATA.escuelas.escuelas[carta.escuela];
   c.add(texto(scene, x, 82, carta.nombre, 34, HEX.oro));
   c.add(texto(scene, x, 128, carta.variante, 16, HEX.tenue));
-  c.add(texto(scene, x, 154, `${rar.nombre} · ${ROL[carta.rol]} · ${ESPECIE[carta.especie] || carta.especie} · Media ${mediaCon(id, m.nivel || 0, m.extra)}`, 16, rar.color));
+  c.add(texto(scene, x, 154, `${rar.nombre} · ${ROL[carta.rol]}${m.nivel ? ` · Nivel ${m.nivel}` : ''} · ${ESPECIE[carta.especie] || carta.especie} · Media ${mediaCon(id, m.nivel || 0, m.extra)}`, 16, rar.color));
   c.add(texto(scene, x, 180, `Escuela ${esc.nombre}: fuerte contra ${esc.fuerte.map((k) => DATA.escuelas.escuelas[k].nombre.toLowerCase()).join(' y ')}`, 14, esc.color));
 
   const g = scene.add.graphics();
@@ -80,7 +80,7 @@ export function abrirFicha(scene, id, opts = {}) {
   let y = 410;
   c.add(texto(scene, x, y, 'Técnicas', 18, HEX.oro));
   y += 28;
-  const tecnicas = [...carta.habilidades.map((h) => [h, false]), ...(carta.firma ? [[carta.firma, true]] : [])];
+  const tecnicas = [...(m.habilidades || carta.habilidades).map((h) => [h, false]), ...(carta.firma ? [[carta.firma, true]] : [])];
   for (const [h, firma] of tecnicas) {
     const hab = DATA.habilidades[h];
     c.add(texto(scene, x, y, hab.nombre, 15, firma ? HEX.oro : HEX.tinta, { dato: true }));

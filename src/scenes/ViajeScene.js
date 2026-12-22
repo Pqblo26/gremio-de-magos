@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
+import { premiar, premioViaje } from '../core/progreso.js';
 import { icono } from '../core/iconos.js';
 import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { consejo } from '../core/consejos.js';
@@ -512,6 +513,7 @@ export class ViajeScene extends Phaser.Scene {
     const e = this.e;
     delete e.cortes;
     const o = e.paradaActual || { tipo: 'combate', anos: 1 };
+    const juntos = [...e.titulares];
     const demora = demoraCombate(preparacionActiva(e));
     const frases = cerrarCampamento(e, res);
     if (o.tipo === 'secreto') {
@@ -527,6 +529,8 @@ export class ViajeScene extends Phaser.Scene {
       frases.push(...repartirVictoria(e, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
       frases.push(...pasarAnos(e, o.anos));
       avanzar(e, jefe);
+      const gremio = premiar(premioViaje(jefe, e.fase === 'fin' && e.ganado, juntos));
+      if (gremio.length) frases.push(`Para tu gremio: ${gremio.join(', ')}.`);
       if (e.fase === 'fin' && e.ganado) { e.cristales += ganarCristales(CRISTALES.viajeCompleto); frases.push(`Por llegar a Aureole: +${CRISTALES.viajeCompleto} cristales.`); }
     } else {
       e.intentos--;

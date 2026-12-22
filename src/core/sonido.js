@@ -45,7 +45,7 @@ function aplicarVolumen() {
   master.gain.value = conf.mudo ? 0 : 1;
   busMusica.gain.value = conf.musica * 0.55;
   busEfectos.gain.value = conf.efectos * 0.8;
-  if (audioArchivo) audioArchivo.volume = conf.mudo ? 0 : conf.musica;
+  nivelar();
 }
 
 // Los navegadores solo dejan sonar audio tras un gesto del jugador.
@@ -148,6 +148,32 @@ const CANCIONES = {
 
 let pista = null, pendiente = null, temporizador = null, paso = 0, siguiente = 0;
 let audioArchivo = null;
+// Fundidos: al cambiar de pista la anterior se apaga poco a poco y la nueva entra despacio. Las que
+// se repiten recuerdan por dónde iban, para que el gremio no empiece de cero tras cada batalla.
+const FUNDIDO = 700, enFundido = new Map(), porDonde = new Map();
+let relojFundido = null;
+function fundir(audio, hacia, ms = FUNDIDO) {
+  const f = enFundido.get(audio) || { v: hacia ? 0 : 1 };
+  enFundido.set(audio, Object.assign(f, { hacia, paso: 40 / ms }));
+  relojFundido ??= setInterval(() => {
+    for (const [a, x] of enFundido) {
+      x.v = x.hacia > x.v ? Math.min(x.hacia, x.v + x.paso) : Math.max(x.hacia, x.v - x.paso);
+      if (x.v === 0 && !x.hacia) { a.pause(); enFundido.delete(a); }
+      if (x.v === 1 && x.hacia) enFundido.delete(a);
+      if (a === audioArchivo || x.v) a.volume = conf.mudo ? 0 : conf.musica * x.v;
+    }
+    if (!enFundido.size) { clearInterval(relojFundido); relojFundido = null; }
+  }, 40);
+}
+function nivelar() {
+  if (audioArchivo) audioArchivo.volume = conf.mudo ? 0 : conf.musica * (enFundido.get(audioArchivo)?.v ?? 1);
+}
+// Con la pestaña escondida no suena nada; al volver, sigue donde estaba.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { audioArchivo?.pause(); ctx?.suspend().catch(() => {}); return; }
+  if (ctx && !pendiente) ctx.resume().catch(() => {});
+  if (audioArchivo && !audioArchivo.ended) audioArchivo.play().catch(() => {});
+});
 
 export function musica(nombre) {
   if (pista === nombre) return;
@@ -161,7 +187,11 @@ export function musica(nombre) {
   if (url) {
     const audio = audioArchivo = new Audio(url);
     audio.loop = !SIN_BUCLE.has(nombre);
-    audio.volume = conf.mudo ? 0 : conf.musica;
+    if (audio.loop) {
+      if (porDonde.has(url)) audio.currentTime = porDonde.get(url);
+      audio.volume = 0;
+      fundir(audio, 1);
+    } else nivelar();
     // Si el archivo no se puede cargar, suena la música generada
     audio.onerror = () => { if (audioArchivo === audio) { audioArchivo = null; generar(nombre); } };
     // Si el navegador aún no deja sonar nada, queda pendiente del primer clic o tecla
@@ -179,7 +209,12 @@ function generar(nombre) {
 
 function parar() {
   if (temporizador) { clearInterval(temporizador); temporizador = null; }
-  if (audioArchivo) { audioArchivo.pause(); audioArchivo = null; }
+  if (audioArchivo) {
+    const a = audioArchivo;
+    audioArchivo = null;
+    if (a.loop) porDonde.set(buscarArchivo(pista), a.currentTime);
+    if (a.paused) enFundido.delete(a); else fundir(a, 0);
+  }
   pista = null;
 }
 

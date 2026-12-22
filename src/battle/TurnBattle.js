@@ -59,7 +59,7 @@ export class TurnBattle {
       const vinculos = DATA.vinculos.filter((v) => (v.a === carta.base && bases.includes(v.b)) || (v.b === carta.base && bases.includes(v.a)));
       const fueraDeRol = carta.rol !== slot.rol;
       const nivel = m.nivel || 0;
-      const mult = (fueraDeRol ? 0.9 : 1) * (1 + 0.06 * vinculos.length) * (1 + 0.08 * nivel);
+      const mult = (fueraDeRol ? 0.9 : 1) * (1 + vinculos.reduce((t, v) => t + 0.06 + (eq.bonus?.lazos?.[v.a + '/' + v.b] || 0), 0)) * (1 + 0.08 * nivel);
       const hx = lado === 'L' ? slot.x : 1 - slot.x;
       this.unidades.push({
         uid: ++uid, id, carta, equipo: lado, rol: slot.rol, fila: FILA[slot.rol], fueraDeRol, vinculos, nivel,
