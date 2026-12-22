@@ -8,7 +8,7 @@
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
 
-**E01 en revisión en equipo/examen.** El orden de integración se mantiene. [Pruebas y relevo de E01](REGISTRO.md#e01).
+**Ampliación de Examen en curso en equipo/examen.** El orden de integración se mantiene. [Pruebas y relevo de E01](REGISTRO.md#e01).
 
 ## V01 · Encuentros en el pueblo
 
