@@ -39,3 +39,35 @@ test('Recupera el sorteo visible de partidas antiguas sin pisar la otra oferta',
     assert.ok(!premios.conservarOfertas(e));
   }
 });
+
+test('Compara la técnica aprendida, respeta las demás y solo permite confirmar una vez', () => {
+  const e = partida();
+  Object.assign(e, { fase: 'copiarUnidad', hechizo: 'zoltraak', ofertas: ['zoltraak', 'defensa'] });
+  e.mods.stark.habilidades = ['tajo', 'defensa', 'provocar'];
+  e.mods.fern_inicio = { habilidades: ['zoltraak', 'rafaga', 'defensa'] };
+  const antes = structuredClone(e);
+  const cambio = premios.compararCopia(e, 'stark', 1);
+  assert.equal(cambio.pierde, 'defensa');
+  assert.equal(cambio.aprende, 'zoltraak');
+  assert.equal(premios.compararCopia(e, 'fern_inicio', 1), null);
+  assert.equal(premios.compararCopia(e, 'stark', 3), null);
+  assert.equal(premios.compararCopia(e, 'aura', 0), null);
+  assert.ok(!premios.copiar(e, { ...cambio, pierde: 'tajo' }));
+  assert.deepEqual(e, antes);
+  assert.ok(premios.copiar(e, cambio));
+  assert.ok(!premios.copiar(e, cambio));
+  antes.mods.stark.habilidades[1] = 'zoltraak';
+  antes.hechizo = null;
+  assert.deepEqual(e, antes);
+});
+
+test('Puede enseñar a un suplente sin modificar la carta original', () => {
+  const e = partida();
+  e.plantel.push('aura');
+  const originales = premios.tecnicas(e, 'aura');
+  const hechizo = ['tajo', 'defensa', 'zoltraak', 'provocar'].find(h => !originales.includes(h));
+  Object.assign(e, { fase: 'copiarUnidad', hechizo, ofertas: [hechizo] });
+  assert.ok(premios.copiar(e, premios.compararCopia(e, 'aura', 2)));
+  assert.equal(e.mods.aura.habilidades[2], hechizo);
+  assert.ok(!originales.includes(hechizo));
+});

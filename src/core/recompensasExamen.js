@@ -29,3 +29,24 @@ export function fichar(e, id) {
   e.plantel.push(id);
   return true;
 }
+
+export function tecnicas(e, id) {
+  return e.mods[id]?.habilidades ?? DATA.personajes[id].habilidades;
+}
+
+export function compararCopia(e, id, indice) {
+  if (e.fase !== 'copiarUnidad' || !e.plantel.includes(id) || !e.ofertas?.includes(e.hechizo)) return null;
+  const actuales = tecnicas(e, id);
+  if (!Number.isInteger(indice) || !actuales[indice] || actuales.includes(e.hechizo)) return null;
+  return { id, indice, pierde: actuales[indice], aprende: e.hechizo };
+}
+
+export function copiar(e, cambio) {
+  const actual = compararCopia(e, cambio.id, cambio.indice);
+  if (!actual || actual.pierde !== cambio.pierde || actual.aprende !== cambio.aprende) return false;
+  const habilidades = [...tecnicas(e, cambio.id)];
+  habilidades[cambio.indice] = cambio.aprende;
+  e.mods[cambio.id] = { ...e.mods[cambio.id], habilidades };
+  e.hechizo = null;
+  return true;
+}

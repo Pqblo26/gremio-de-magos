@@ -1,7 +1,7 @@
 // Modo Examen de magos: elegir inicial, draft de 4 compañeros y cinco pruebas seguidas.
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
-import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar } from '../core/recompensasExamen.js';
+import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, compararCopia, copiar } from '../core/recompensasExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { pergamino, efectosExamen, consumir } from '../core/pergaminos.js';
@@ -384,30 +384,52 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(boton(this, 640, 440, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
   }
 
-  pantallaCopiarUnidad() {
+  pantallaCopiarUnidad(cambio = null) {
     const e = this.e;
     const h = DATA.habilidades[e.hechizo];
-    this.cabecera(`Enseñar ${h.nombre}`, 'Elige a quién y qué hechizo suyo olvida a cambio.');
+    this.cabecera(`Enseñar ${h.nombre}`, 'Pulsa una técnica para compararla. Solo se sustituye al confirmar abajo. La técnica de firma se conserva.');
     e.plantel.forEach((id, i) => {
-      const col = i % 2, fila = Math.floor(i / 2);
-      const x = 40 + col * 620, y = 120 + fila * 140;
-      const habs = e.mods[id]?.habilidades || DATA.personajes[id].habilidades;
-      this.add2(tarjeta(this, x + 150, y + 50, 290, 100, id, { escala: 4, nivel: e.mods[id]?.nivel }));
+      const x = 40 + (i % 2) * 616, y = 144 + Math.floor(i / 2) * 100;
+      const habs = tecnicas(e, id);
+      cambio ??= compararCopia(e, id, 0);
+      this.add2(tarjeta(this, x + 135, y, 270, 90, id, {
+        escala: 3, nivel: e.mods[id]?.nivel, marcada: cambio?.id === id,
+      }));
+      if (habs.includes(e.hechizo)) {
+        this.add2(texto(this, x + 298, y, 'Ya conoce esta técnica', 16, HEX.tenue).setOrigin(0, 0.5));
+        return;
+      }
       habs.forEach((hid, k) => {
-        const yaLo = habs.includes(e.hechizo);
-        const b = boton(this, x + 390, y + 16 + k * 34, 190, 30, `Olvidar ${DATA.habilidades[hid].nombre}`, () => {
-          const nuevas = [...habs];
-          nuevas[k] = e.hechizo;
-          e.mods[id] = { ...e.mods[id], habilidades: nuevas };
-          e.hechizo = null;
-          this.siguiente(`${DATA.personajes[id].nombre} ha aprendido ${h.nombre}.`);
-          guardar(e); this.mostrar();
-        }, { size: 12 });
-        b.setActivo(!yaLo);
+        const elegido = cambio?.id === id && cambio.indice === k;
+        const b = boton(this, x + 432, y + (k - 1) * 31, 304, 30, `${k + 1} · ${DATA.habilidades[hid].nombre}`, () => {
+          this.limpiar();
+          this.pantallaCopiarUnidad(compararCopia(e, id, k));
+        }, { size: 14, color: elegido ? HEX.oro : HEX.tinta });
+        if (elegido) b.setBorde(COL.oro);
         this.add2(b);
       });
     });
-    this.add2(boton(this, 1120, 690, 200, 40, 'Volver', () => { e.fase = 'copiar'; guardar(e); this.mostrar(); }, { size: 16 }));
+    if (cambio) {
+      const nombre = DATA.personajes[cambio.id].nombre;
+      const anterior = DATA.habilidades[cambio.pierde];
+      this.detalleTecnica(332, `${nombre} olvida`, anterior, HEX.mal);
+      this.detalleTecnica(948, 'Aprende', h, HEX.vida);
+      this.add2(boton(this, 800, 675, 660, 48, `Olvidar ${anterior.nombre} con ${nombre} y aprender ${h.nombre}`, () => {
+        if (!copiar(e, cambio)) return;
+        this.siguiente(`${nombre} ha aprendido ${h.nombre}.`);
+        guardar(e); this.mostrar();
+      }, { size: 15, fill: 0x315544 }));
+    } else {
+      this.add2(texto(this, 640, 563, 'Todo el grupo domina esta técnica. Vuelve y elige otra recompensa.', 19, HEX.oro).setOrigin(0.5));
+    }
+    this.add2(boton(this, 310, 675, 232, 48, 'Volver', () => { e.fase = 'copiar'; guardar(e); this.mostrar(); }, { size: 16 }));
+  }
+
+  detalleTecnica(x, titulo, h, color) {
+    this.add2(panel(this, x, 568, 584, 136));
+    this.add2(texto(this, x - 268, 515, `${titulo} · ${h.nombre}`, 19, color));
+    this.add2(texto(this, x - 268, 545, `${h.coste} maná · recarga ${h.cd} s`, 16, HEX.hielo));
+    this.add2(texto(this, x - 268, 573, h.desc, 15, HEX.tinta, { wordWrap: { width: 536 } }));
   }
 
   // ===== Fin =====
