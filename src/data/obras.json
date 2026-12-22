@@ -33,8 +33,8 @@
       {
         "id": "cosecha",
         "nombre": "Cosecha para el mercado",
-        "texto": "Recibe 28 de oro por jornada.",
-        "oro": 28
+        "texto": "Recibe 18 de oro por jornada.",
+        "oro": 18
       },
       {
         "id": "comedor",
@@ -55,8 +55,8 @@
       {
         "id": "baliza",
         "nombre": "Baliza comercial",
-        "texto": "Recibe 120 de oro al jugar fuera.",
-        "oro": 120,
+        "texto": "Recibe 70 de oro al jugar fuera.",
+        "oro": 70,
         "local": false
       },
       {

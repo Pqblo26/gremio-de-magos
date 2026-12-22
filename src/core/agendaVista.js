@@ -5,14 +5,10 @@ import { icono } from './iconos.js';
 export function mostrarAgenda(s) {
   const lista = agenda(s.e);
   const t = (x,y,msg,size = 16,col = HEX.tinta) => s.add2(texto(s,x,y,msg,size,col));
-  const ir = tab => {
-    s.cambio = null; s.aviso = null; s.expedicion = []; s.contrato = null;
-    s.cancelarBusqueda = false; s.propuesta = null; s.rondaCopa = null;
-    s.tab = tab; s.mostrar();
-  };
+  const ir = tab => s.navegar(tab);
   t(251,87,'Agenda de la jornada ' + (s.e.jornada+1),28,HEX.oro);
   s.add2(boton(s,1140,107,208,38,'Volver a sede',() => ir('sede'),{size:16}));
-  t(252,140,'En dorado, asuntos que conviene revisar antes de jugar. Pulsa una tarjeta para ir a su pantalla.',16,HEX.tenue);
+  t(252,140,'Revisa primero las tarjetas doradas. Pulsa una tarjeta para abrirla.',16,HEX.tenue);
   const iconos = { copa:'temporada', busqueda:'posada', obras:'plaza', estrategia:'espadas' };
   lista.forEach((v,i) => {
     const x = 250 + (i%2)*501, y = 179 + Math.floor(i/2)*96;
