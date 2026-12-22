@@ -55,3 +55,12 @@ export function resolverEnsayo(e, resultado) {
   e.aviso = (resumen[resultado] || 'Interrupción') + ' en el ensayo. Sin coste ni premios.';
   return true;
 }
+
+// El cambio desde la preparación quita al saliente y añade al entrante al final.
+export function compararPuestos(e, id, formacion) {
+  return e.titulares.map(sale => {
+    const ids = [...e.titulares.filter(t => t !== sale),id];
+    const plan = analizarEquipo(ids,formacion,[]);
+    return { fuera:plan.fuera, vinculos:plan.vinculos.length };
+  });
+}

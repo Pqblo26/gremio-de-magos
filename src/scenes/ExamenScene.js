@@ -2,7 +2,7 @@
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, reserva, compararCopia, copiar } from '../core/recompensasExamen.js';
-import { resolverEnsayo, practicaActiva } from '../core/tacticaExamen.js';
+import { resolverEnsayo, practicaActiva, analizarEquipo, compararPuestos } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
 import { registrarIntento, honorDe, cerrarHonor, prepararHonor } from '../core/honorExamen.js';
 import { mostrarHonor, mostrarActa } from '../core/vistaHonorExamen.js';
@@ -349,11 +349,13 @@ export class ExamenScene extends Phaser.Scene {
     e.ultimoRival = rivalDePrueba(e);
   }
 
-  pantallaFichar() {
+  pantallaFichar(formacion = null) {
     const e = this.e;
     this.cabecera('Fichar', `Grupo de ${e.plantel.length} a ${e.plantel.length + 1}/${MAX_PLANTEL} · El fichaje entra en el banquillo. Tus cinco titulares mantienen su puesto y su nivel.`);
     const comparaciones = e.ofertas.map(id => compararFichaje(e, id, mediaCon));
     const actual = comparaciones[0].actual;
+    const plan = formacion && analizarEquipo(e.titulares,formacion,[]);
+    const comparar = f => { this.limpiar(); this.pantallaFichar(f); };
     e.ofertas.forEach((id, i) => {
       const x = 240 + i * 400;
       this.add2(tarjeta(this, x, 182, 360, 166, id, { escala: 5, detalle: resumenHabilidades(id) }));
@@ -364,11 +366,22 @@ export class ExamenScene extends Phaser.Scene {
       }, { fill: 0x315544, size: 16 }));
     });
     this.add2(panel(this, 640, 490, 1160, 298));
-    this.add2(texto(this, 88, 356, `Media de titulares · ${actual}   /   ¿Cómo quedaría si hicieras un cambio en la próxima prueba?`, 20, HEX.oro));
+    const resumen = plan
+      ? `Con ${formacion} · ${plan.fuera} fuera de rol y ${plan.vinculos.length} vínculos antes del cambio. La formación solo se prueba aquí.`
+      : `Media de titulares · ${actual}   /   ¿Cómo quedaría si hicieras un cambio en la próxima prueba?`;
+    this.add2(texto(this, 88, 356, resumen, 19, HEX.oro));
     this.add2(texto(this, 88, 398, 'Sale del equipo titular', 16, HEX.tenue));
     e.ofertas.forEach((id, i) => {
       const x = 604 + i * 235;
       this.add2(texto(this, x, 410, DATA.personajes[id].nombre, 16, HEX.hielo).setOrigin(0.5));
+      if (plan) {
+        compararPuestos(e,id,formacion).forEach(({fuera,vinculos},j)=>{
+          const color = fuera > plan.fuera ? HEX.mal : fuera < plan.fuera ? HEX.vida : HEX.tinta;
+          const valor = `${fuera} fuera · ${vinculos} ${vinculos===1 ? 'vínculo' : 'vínculos'}`;
+          this.add2(texto(this,x,450+j*38,valor,15,color).setOrigin(0.5));
+        });
+        return;
+      }
       comparaciones[i].relevos.forEach((media, j) => {
         const d = media - actual;
         const valor = d ? `${media}  (${d > 0 ? '+' : ''}${d})` : `${media}  (=)`;
@@ -379,6 +392,14 @@ export class ExamenScene extends Phaser.Scene {
       const c = DATA.personajes[id];
       this.add2(texto(this, 88, 450 + j * 38, `${c.nombre} · ${ROL[c.rol]} · ${mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra)}`, 16).setOrigin(0, 0.5));
     });
+    if (plan) {
+      Object.keys(DATA.formaciones).forEach((f,i)=>{
+        const b = boton(this,112+i*105,675,98,44,f,()=>comparar(f),{size:16});
+        if (f===formacion) b.setBorde(COL.oro);
+        this.add2(b);
+      });
+    }
+    this.add2(boton(this,1010,675,356,44,plan ? 'Comparar medias' : 'Comparar roles y vínculos',()=>comparar(plan ? null : e.formacion),{size:16}));
     this.add2(boton(this, 640, 675, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
   }
 
@@ -462,7 +483,7 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(tarjeta(this, 175 + col * 310, 290 + fila * 112, 290, 100, id, { escala: 4, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel }));
     });
     const usados = (e.usados || []).map(id => DATA.pergaminos.find(p => p.id === id)?.nombre);
-    const resumen = usados.length ? 'Pergaminos utilizados · ' + usados.join(' · ') : e.ganado ? 'Distinción · Aprobado sin pergaminos' : 'Sin pergaminos utilizados';
+    const resumen = usados.length ? 'Pergaminos utilizados · ' + usados.join(' · ') : e.ganado && !e.simulacro ? 'Distinción · Aprobado sin pergaminos' : 'Sin pergaminos utilizados';
     this.add2(texto(this, 640, 490, resumen, 18, HEX.oro).setOrigin(0.5));
     if (e.honor?.resultado) {
       const h = honorDe(e.honor.id);

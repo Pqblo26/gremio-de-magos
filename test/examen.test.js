@@ -397,3 +397,18 @@ test('El sorteo de cada ronda respeta roles, identidades, nivel, rarezas y la es
     }
   }
 });
+
+test('Los quince relevos por formación anticipan los puestos y vínculos sin modificar el sorteo', () => {
+  const e=partida();
+  const antes=structuredClone(e);
+  for (const formacion of Object.keys(DATA.formaciones)) for (const id of e.ofertas) {
+    const cambios=tactica.compararPuestos(e,id,formacion);
+    cambios.forEach(({fuera,vinculos},i)=>{
+      const cartas=[...e.titulares.filter(t=>t!==e.titulares[i]),id];
+      const b=new Battle({simular:true,L:{cartas,formacion},R:{cartas:e.titulares,formacion}});
+      assert.equal(fuera,b.aliados('L').filter(u=>u.fueraDeRol).length);
+      assert.equal(vinculos,b.aliados('L').reduce((n,u)=>n+u.vinculos.length,0)/2);
+    });
+  }
+  assert.deepEqual(e,antes);
+});
