@@ -5,8 +5,8 @@ Idea: **cielo claro de fantasía**. Paneles crema con borde de tinta grueso y so
 ## Tres capas
 
 1. `#escenario` (`src/interfaz/escenario.js`): el paisaje vivo, en WebGL. Viento, agua, luces, clima, día, noche y estaciones.
-2. `#game` (Phaser, transparente): combates, ventanas y las pantallas de dentro de Viaje, Examen, Torre, Semanal y Aula.
-3. `#capa` (`src/interfaz/capa.js` + `interfaz.css`): pantallas grandes en HTML: portada, fundar, aldea, entrada a los modos, equipo, mejorar, banners, guía y mapa del Viaje. Todas las secciones del gremio son HTML y comparten el marco de `marco.js` (`pintarSeccion`: título, menú y avisos). Al repintar una lista larga, usar `enSuSitio()` para no perder el desplazamiento.
+2. `#game` (Phaser, transparente): combates, ventanas y las pantallas de dentro de Viaje y Examen.
+3. `#capa` (`src/interfaz/capa.js` + `interfaz.css`): pantallas grandes en HTML: portada, fundar, aldea, entrada a los modos, equipo, mejorar, banners, guía y mapa del Viaje. Todas las secciones del gremio son HTML y comparten el marco de `marco.js` (`pintarSeccion`: título, menú y avisos). Torre, Reto semanal y Aula usan `pintarModo`. Al repintar una lista larga, usar `enSuSitio()` para no perder el desplazamiento.
 
 Solo hay una pantalla HTML a la vez. `pintar(escena, html, { pin, acciones })` la dibuja y `quitar()` la retira. Un botón lleva `data-a="accion:argumento"`. Una ventana de Phaser se abre desde ahí con `conVentana()`. Las medidas van en rem: 128 × 72 rem caben siempre, y 1 rem son 10 unidades del diseño de Phaser.
 

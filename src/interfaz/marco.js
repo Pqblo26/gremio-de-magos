@@ -4,6 +4,7 @@ import { disponible } from '../core/descubrimiento.js';
 import { cristales } from '../core/cristales.js';
 import { candidatos } from '../core/busqueda.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
+import { volverAldea } from '../core/salida.js';
 
 /** Secciones del gremio y sus pestañas. Lo usan este marco y el menú de las pantallas de Phaser. */
 export const GRUPOS = [
@@ -41,5 +42,16 @@ export function pintarSeccion(scene, titulo, chips, html, { acciones = {}, clase
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}`, {
     quieta, clase: `seccion ${clase}`,
     acciones: { ir: (k) => scene.navegar(k), 'cerrar-toast': (_, b) => { scene.aviso = null; b.remove(); }, ...acciones },
+  });
+}
+
+/** Pantalla de dentro de un modo (Torre, Reto semanal, Aula): título arriba y el resto libre. */
+export function pintarModo(scene, titulo, chips, html, { acciones = {}, clase = '', quieta = false } = {}) {
+  return pintar(scene, `<div class="abs velo0"></div>
+    <div class="chips"><b class="tit" style="font-size:4.4rem">${titulo}</b>${chips.filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('')}<span class="barraeq"><button class="btn chico" data-a="salir">A la aldea</button></span></div>
+    <div class="abs dentro3">${html}</div>
+    ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}`, {
+    quieta, clase: `seccion ${clase}`,
+    acciones: { salir: () => volverAldea(scene), 'cerrar-toast': (_, b) => { scene.aviso = null; b.remove(); }, ...acciones },
   });
 }

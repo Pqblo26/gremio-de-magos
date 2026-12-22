@@ -6,7 +6,7 @@ import { DATA } from '../core/data.js';
 import { apertura } from '../core/descubrimiento.js';
 import { sortear, jugarCopa, resumenCopa } from '../core/copa.js';
 import { amistoso, caraACara } from '../core/actas.js';
-import { mostrarEstadisticas } from '../core/informeCombate.js';
+import { tablaCombate } from './resultado.js';
 import { abrirFicha } from '../core/ficha.js';
 
 /** Un cruce: escudo y nombre de cada lado y el marcador en medio. */
@@ -39,6 +39,6 @@ export function mostrarCalendario(scene, { quieta = false } = {}) {
     <div class="panel cuadro0">${fecha.map((p) => { const r = e.actas?.[j]?.[p[0]]; return cruce(scene, p, r ? r.ko.join(' – ') : j < e.jornada ? 'Sin acta' : 'VS', r?.ganador, !!r); }).join('')}<p class="sub">El marcador son los KO. En verde, quien ganó: se puede ganar rompiendo el sello con menos KO.</p></div>
     <div class="derecha0"><div class="rival0">${viva(rival.titulares[0], 40, 'left:50%;translate:-50% 0;top:0')}</div><div class="panel prox0"><small>Tu rival, en ${rival.formacion}</small><b class="t">${t(rival.nombre)}</b><div class="cara1">${antes}</div>${acta?.stats ? '<button class="btn chico oro" data-a="stats">Ver estadísticas</button>' : ''}<button class="btn chico azu" data-a="amistoso" ${cfg ? '' : 'disabled'}>Jugar amistoso</button><p class="sub">${cfg ? 'Sin premios y sin gastar la jornada.' : 'Necesitas cinco titulares.'}</p></div></div>`, {
     quieta, clase: 'copa calendario',
-    acciones: { dia: (k) => ir(+k), amistoso: () => scene.scene.start('TurnBattle', cfg), stats: () => conVentana(() => mostrarEstadisticas(scene, { L: e.nombre, R: rival.nombre }, acta.stats)) },
+    acciones: { dia: (k) => ir(+k), amistoso: () => scene.scene.start('TurnBattle', cfg), stats: () => pintarSeccion(scene, 'Calendario', [`Jornada ${j + 1}`], `<div class="informes3">${tablaCombate(scene, { L: e.nombre, R: rival.nombre }, acta.stats)}<button class="btn chico" data-a="volver">Volver a la jornada</button></div>`, { quieta: true, clase: 'informe', acciones: { volver: () => ir(j) } }) },
   });
 }

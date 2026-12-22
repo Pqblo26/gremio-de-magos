@@ -24,7 +24,7 @@ export async function probarPartidas() {
   function objetos(c) { return [c, ...(c.list || []).flatMap(objetos)]; }
   function pulsar(s, texto) {
     // Las secciones que ya son HTML se pulsan por el rótulo del botón.
-    const w = s.scene?.key === 'Historia' && [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].find(x => [x.textContent.trim(), x.querySelector('b')?.textContent].includes(texto) && !x.disabled);
+    const w = s.scene?.key && [...document.querySelectorAll('#capa:not([hidden]) button[data-a]')].find(x => [x.textContent.trim(), x.querySelector('b')?.textContent].includes(texto) && !x.disabled);
     if (w) return w.click();
     const b = objetos(s.capa).find(o => o.label?.text.replaceAll('\u200C','') === texto && o.activo);
     comprobar(b, 'No se encuentra ' + texto);
@@ -155,7 +155,7 @@ export async function probarPartidas() {
   copa.tw = copa.esperar = async () => {};
   await esperar(() => escena('Result'),'resultado de Copa');
   delete copa.tw; delete copa.esperar;
-  pulsar({capa:escena('Result').children},'Volver a la Copa');
+  pulsar(escena('Result'),'Volver a la Copa');
   await esperar(() => escena('Historia')?.tab === 'copa','cuadro actualizado');
   comprobar(h.e.jornada === 0 && h.e.encargos.activo.restantes === 1 && !h.e.copa.enJuego,'La Copa avanzó la liga');
   pulsar(h,'Sede');
@@ -178,9 +178,9 @@ export async function probarPartidas() {
   await esperar(() => escena('Result'), 'resultado simulado');
   delete combate.tw; delete combate.esperar;
   const resultado = escena('Result');
-  pulsar({capa:resultado.children},'Ver estadísticas');
-  pulsar({capa:resultado.children},'Cerrar informe');
-  pulsar({ capa: resultado.children }, 'Volver al gremio');
+  pulsar(resultado,'Ver estadísticas');
+  pulsar(resultado,'Cerrar informe');
+  pulsar(resultado, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
   comprobar(h.tab === 'plaza' && document.querySelector('#capa .toast'),'Resultado en la plaza');
@@ -188,7 +188,7 @@ export async function probarPartidas() {
   pulsar(h,'Calendario');
   pulsar(h,'1');
   pulsar(h,'Ver estadísticas');
-  pulsar({capa:h.children},'Cerrar informe');
+  tocar('volver');
   pulsar(h,'30');
   comprobar(h.fecha === 29 && h.e.jornada === 1,'Consulta de una fecha futura');
   h.navegar('sede');
@@ -378,7 +378,7 @@ export async function probarPartidas() {
     return false;
   },'resultado semanal');
   delete duelo.tw; delete duelo.esperar;
-  pulsar({capa:escena('Result').children},'Volver al desafío');
+  pulsar(escena('Result'),'Volver al desafío');
   await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
   pulsar(semanal,'A la aldea');
   await esperar(() => escena('Historia')?.tab === 'plaza','regresar a la aldea');
@@ -414,7 +414,7 @@ export async function probarPartidas() {
   planta.tw = planta.esperar = async () => {};
   await esperar(() => escena('Result'),'resultado de torre');
   delete planta.tw; delete planta.esperar;
-  pulsar({capa:escena('Result').children},'Volver a la torre');
+  pulsar(escena('Result'),'Volver a la torre');
   await esperar(() => escena('Torre'),'regreso a torre');
   if (torre.partida.actual.fase === 'botin') pulsar(torre,'Recoger');
   comprobar(torre.partida.actual.fase === 'puertas','Segunda planta o reintento');
@@ -460,7 +460,7 @@ export async function probarPartidas() {
     return false;
   },'resultado de dos jugadores');
   delete local.tw; delete local.esperar;
-  pulsar({capa:escena('Result').children},'Elegir equipos');
+  pulsar(escena('Result'),'Elegir equipos');
   await esperar(() => escena('Menu'),'elegir equipos tras duelo');
   await ir('Menu','Title');
   await ir('Title','Aula');
