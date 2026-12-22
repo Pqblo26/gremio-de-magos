@@ -1,11 +1,88 @@
 {
   "_nota": "Modo Examen de magos: draft de equipo y cinco pruebas seguidas. 'rarezas' es el pool del rival; 'nivel' sube sus stats un 8 % por nivel.",
+  "guia": [
+    { "titulo": "Primer examen", "apartados": [
+      { "icono": "alineacion", "titulo": "Forma un equipo de cinco", "texto": "Con la formación 2-2-1 necesitas dos vanguardias, dos medias y una retaguardia. Cuenta a tu inicial. Si una oferta no encaja, puedes buscar una alternativa del mismo rol una sola vez." },
+      { "icono": "liga", "titulo": "Supera las cinco pruebas", "texto": "La primera derrota gasta tu vida extra y la segunda acaba el examen. Un empate permite repetir. Puedes aprobar sin aceptar retos ni contestar preguntas." },
+      { "icono": "farolillo", "titulo": "Practica sin gastar", "texto": "En Ensayo libre puedes jugar contra el rival actual o ver a la IA. Para repetir todo un examen usa el código del acta en Simulacro. Los dos tipos de práctica conservan tus cristales y tu récord." }
+    ] },
+    { "titulo": "Combate", "apartados": [
+      { "icono": "espadas", "titulo": "Da órdenes con el combate en pausa", "texto": "Pulsa Espacio para parar el tiempo. Selecciona un aliado con un clic o cambia con Tab. Arrastra para trazar una ruta, pulsa un enemigo para presionarlo o el sello rival para atacarlo. Pulsa Espacio para continuar." },
+      { "icono": "rayo", "titulo": "Elige la técnica y apunta", "texto": "Usa 1, 2 o 3 para tus técnicas, R para la firma y H para ocultar el maná. Algunas técnicas se lanzan al instante y otras al pulsar un objetivo. Esc cancela el apuntado." },
+      { "icono": "murallas", "titulo": "Protege tu sello", "texto": "Ganas al romper el sello contrario o dejar a los cinco rivales fuera de combate a la vez. A los tres minutos se compara el porcentaje de vida de los sellos. Si la diferencia es menor de un punto porcentual, deciden las bajas." }
+    ] },
+    { "titulo": "Recompensas", "apartados": [
+      { "icono": "entreno", "titulo": "Elige una recompensa por victoria", "texto": "Entrenar sube un nivel a tus cinco titulares en cuanto lo pulsas. Si quieres explorar las otras opciones, mira antes Fichar y Copiar. Las ofertas no cambian al volver." },
+      { "icono": "grimorio", "titulo": "Amplía tu repertorio", "texto": "Copiar enseña una técnica rival a un miembro del grupo. La sustituida queda en su grimorio. Antes de combatir puedes intercambiarlas sin coste. Cada miembro tiene su propia reserva." },
+      { "icono": "habitantes", "titulo": "Saca partido al banquillo", "texto": "Los fichajes empiezan como suplentes. En la mesa táctica, pulsa uno para activar su apoyo. Si también has copiado, puedes añadir una práctica conjunta. Guarda ambas decisiones con Aplicar plan." }
+    ] },
+    { "titulo": "Distinciones", "apartados": [
+      { "icono": "encargos", "titulo": "Retos y lecciones", "texto": "En cada prueba previa a la final puedes añadir una dificultad. Ganar con ella concede un crédito. Usa cada crédito para especializar a un miembro. Elige Sin reto para volver a la dificultad habitual." },
+      { "icono": "biblioteca", "titulo": "Prueba oral", "texto": "Antes de cada victoria oficial puedes responder una pregunta de tácticas o escuelas. Los reintentos no renuevan la pregunta. Cuatro aciertos y el aprobado abren un duelo secreto." },
+      { "icono": "liga", "titulo": "Después del aprobado", "texto": "Elige un único duelo de honor. No habrá apoyos, prácticas conjuntas ni pergaminos. Conservas tus técnicas y lecciones. Si pierdes, mantienes el aprobado. Los diplomas se guardan en este navegador." }
+    ] }
+  ],
   "pruebas": [
     { "nombre": "Primera prueba", "desc": "Atrapar el pájaro de Stille en el bosque. Otros grupos de aspirantes no te lo pondrán fácil.", "rarezas": ["bronce"], "nivel": 0 },
     { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 1 },
     { "nombre": "Tercera prueba", "desc": "Combate entre los grupos que han llegado hasta aquí.", "rarezas": ["plata"], "nivel": 1 },
     { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 2 },
     { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 2 }
+  ],
+  "retos": [
+    [
+      { "id": "fragil", "nombre": "Cristal fino", "texto": "Tu sello empieza con un 15 % menos de vida.", "propio": { "sello": 0.85 } },
+      { "id": "bruma", "nombre": "Bruma densa", "texto": "Tus técnicas cuestan un 12 % más de maná.", "propio": { "coste": 1.12 } }
+    ],
+    [
+      { "id": "eco", "nombre": "Eco arcano", "texto": "Las técnicas rivales cuestan un 15 % menos de maná.", "rival": { "coste": 0.85 } },
+      { "id": "muralla", "nombre": "Muralla", "texto": "El sello rival empieza con un 25 % más de vida.", "rival": { "sello": 1.25 } }
+    ],
+    [
+      { "id": "caza", "nombre": "A la carrera", "texto": "Cada rival gana 7 puntos de velocidad.", "extra": { "velocidad": 7 } },
+      { "id": "hierro", "nombre": "Piel de hierro", "texto": "Cada rival gana 5 puntos de defensa.", "extra": { "defensa": 5 } }
+    ],
+    [
+      { "id": "asedio", "nombre": "Asedio", "texto": "Tu sello pierde un 15 % de vida inicial y el del rival gana un 15 %.", "propio": { "sello": 0.85 }, "rival": { "sello": 1.15 } },
+      { "id": "pulso", "nombre": "Pulso mágico", "texto": "Tus técnicas cuestan un 10 % más de maná y las rivales un 10 % menos.", "propio": { "coste": 1.1 }, "rival": { "coste": 0.9 } }
+    ]
+  ],
+  "practicas": [
+    { "id": "defensa", "nombre": "Cobertura", "texto": "Los cinco titulares ganan 12 de vida base y 5 de defensa.", "extra": { "vida": 12, "defensa": 5 } },
+    { "id": "asalto", "nombre": "Ofensiva", "texto": "Los cinco titulares ganan 4 de poder y 5 de velocidad.", "extra": { "poder": 4, "velocidad": 5 } }
+  ],
+  "apoyos": {
+    "vanguardia": { "nombre": "Fortificación", "texto": "+12 % de vida del sello", "bonus": { "sello": 1.12 } },
+    "media": { "nombre": "Concentración", "texto": "+2 de poder a los titulares", "extra": { "poder": 2 } },
+    "retaguardia": { "nombre": "Canalización", "texto": "−8 % de coste de maná", "bonus": { "coste": 0.92 } }
+  },
+  "lecciones": [
+    { "id": "impacto", "nombre": "Impacto", "texto": "+4 de poder", "extra": { "poder": 4 } },
+    { "id": "guardia", "nombre": "Guardia", "texto": "+15 de vida base y +2 de defensa", "extra": { "vida": 15, "defensa": 2 } },
+    { "id": "ritmo", "nombre": "Ritmo", "texto": "+12 de maná y +6 de velocidad", "extra": { "mana": 12, "velocidad": 6 } }
+  ],
+  "diplomas": [
+    { "id": "frieren_inicio", "nombre": "Magia antigua", "texto": "Aprueba con Frieren como inicial.", "icono": "grimorio" },
+    { "id": "fern_inicio", "nombre": "Puntería", "texto": "Aprueba con Fern como inicial.", "icono": "rayo" },
+    { "id": "stark_inicio", "nombre": "Primera línea", "texto": "Aprueba con Stark como inicial.", "icono": "espadas" },
+    { "id": "invicto", "nombre": "Sin tropiezos", "texto": "Aprueba sin gastar tu vida extra.", "icono": "murallas" },
+    { "id": "austero", "nombre": "Sin pergaminos", "texto": "Aprueba sin consumir pergaminos.", "icono": "farolillo" },
+    { "id": "oral", "nombre": "Memoria prodigiosa", "texto": "Acierta las cinco preguntas en un examen.", "icono": "biblioteca" },
+    { "id": "merito", "nombre": "Cuatro desafíos", "texto": "Supera un reto en cada una de las cuatro primeras pruebas.", "icono": "encargos" },
+    { "id": "versatil", "nombre": "Formación completa", "texto": "Aprueba tras fichar, copiar y entrenar en el mismo examen.", "icono": "alineacion" }
+  ],
+  "oral": [
+    { "tipo": "duelo", "nombre": "El primer choque", "enunciado": "En un duelo, tu oponente elige {rival}. ¿Qué técnica gana siempre contra esa elección?", "explicacion": "{solucion} vence a {rival} en su triángulo. El poder del rival no cambia esa relación." },
+    { "tipo": "ataque", "nombre": "Leer la defensa", "enunciado": "La escuela del objetivo es {rival}. ¿Qué escuela tiene ventaja al atacarle?", "explicacion": "{solucion} tiene ventaja contra {rival}. Su daño se multiplica por 1,45 antes de aplicar la defensa." },
+    { "tipo": "duelo", "nombre": "Combate cercano", "enunciado": "En el segundo triángulo del duelo, el rival usa {rival}. ¿Con qué técnica puedes derrotarlo sin depender del azar?", "explicacion": "{solucion} vence a {rival}. Repetir la elección del rival produciría un empate." },
+    { "tipo": "defensa", "nombre": "Proteger el sello", "enunciado": "Te ataca un mago de la escuela {rival}. ¿Qué escuela recibiría menos daño por afinidad?", "explicacion": "{rival} inflige un 25 % menos de daño contra {solucion} por la afinidad de escuelas." },
+    { "tipo": "cadena", "nombre": "El último contrahechizo", "enunciado": "Tu rival sabe que has usado {pista} y responde con la técnica que la vence. ¿Qué debes elegir ahora para ganar el duelo?", "explicacion": "El rival eligió {rival} para vencer a {pista}. La respuesta ganadora es {solucion}." }
+  ],
+  "honor": [
+    { "id": "espejo", "nombre": "Sala de los espejos", "texto": "Tu reflejo copia a los titulares, su formación, sus técnicas y sus mejoras. Vence con tus propias armas.", "distincion": "Dominio del reflejo", "escenario": "mazmorra" },
+    { "id": "heroes", "nombre": "El grupo del héroe", "texto": "Enfréntate a una vanguardia sólida y a los vínculos del grupo de Himmel.", "distincion": "Legado del héroe", "escenario": "bosque", "titulares": ["himmel","eisen","frieren","fern","heiter"], "formacion": "2-2-1", "nivel": 0 },
+    { "id": "sabios", "nombre": "Consejo demoníaco", "texto": "Los sabios de Macht cuentan con un sello reforzado. Su vida inicial aumenta un 20 %.", "distincion": "Azote de los sabios", "escenario": "torre", "titulares": ["revolte","schlacht","qual","solitar","macht"], "formacion": "1-3-1", "nivel": 1, "bonus": { "sello": 1.2 } },
+    { "id": "catedra", "nombre": "Última lección", "texto": "El tribunal reúne a tres generaciones de maestras. Sus técnicas cuestan un 15 % menos de maná.", "distincion": "Matrícula de honor", "escenario": "santuario", "titulares": ["kraft","serie","flamme","frieren","lernen"], "formacion": "1-3-1", "nivel": 0, "bonus": { "coste": 0.85 }, "aciertos": 4 }
   ],
   "gremiosRivales": ["Hermandad del Roble", "Círculo de Ceniza", "Torre de Cristal", "Orden del Lirio", "Gremio del Búho Blanco", "Compañía del Paso Norte", "Los Faroles de Äußerst", "Círculo de la Escarcha"]
 }

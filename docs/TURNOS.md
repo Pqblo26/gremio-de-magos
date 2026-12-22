@@ -8,6 +8,8 @@
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
 
+**[E01 ampliado en revisión](https://github.com/Pqblo26/gremio-de-magos/pull/2) en equipo/examen.** La integración sigue esperando a V01. [Pruebas y relevo de E01](REGISTRO.md#e01).
+
 ## V01 · Encuentros en el pueblo
 
 Encargo original. Añadir un encuentro opcional de dos decisiones al visitar el pueblo de Viaje. Mostrar costes y efectos. Permitir seguir sin participar. Evitar repetir el premio al recargar, respetar el envejecimiento y no saltar jefes. Conservar el reclutamiento y el correo. Limitarse a ViajeScene.js, viaje.js, módulos y JSON propios de Viaje y test/viaje.test.js, además de los dos documentos del relevo.
@@ -15,6 +17,8 @@ Encargo original. Añadir un encuentro opcional de dos decisiones al visitar el 
 [Historias, reliquias, guardianes y desenlaces](REGISTRO.md#v01-historias) · [Campamento y cuatro partidas](REGISTRO.md#v01-campamento) · [Primeras expediciones y relevos](REGISTRO.md#v01-expediciones) · [Encuentros](REGISTRO.md#v01-pueblos) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1). Siguiente turno propuesto: E01 cuando Pablo integre V01 y confirme el relevo.
 
 ## E01 · Comparación de recompensas
+
+Entregadas las comparaciones de relevos y técnicas y la ampliación autorizada por Pablo con mesa táctica, ensayos, convocatorias, grimorio, apoyos, prácticas, retos, lecciones, oral, acta, honor y diplomas. Revisar un guardado antiguo en plena copia y probar el tribunal con Fern o Stark. Pablo habilita I01 tras integrar V01 y E01.
 
 Propuesta inicial. Antes de confirmar un fichaje o una copia en el Examen, mostrar qué cambiará en el equipo o qué técnica se sustituirá. Volver sin consumir la elección ni repetir el sorteo. Mantener pergaminos, niveles y cristales. Limitarse a ExamenScene.js, módulos propios de Examen y test/examen.test.js, además de los documentos del relevo.
 
