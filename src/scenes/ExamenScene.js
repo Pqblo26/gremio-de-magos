@@ -1,6 +1,7 @@
 // Modo Examen de magos: elegir inicial, draft de 4 compañeros y cinco pruebas seguidas.
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
+import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar } from '../core/recompensasExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { pergamino, efectosExamen, consumir } from '../core/pergaminos.js';
@@ -18,7 +19,6 @@ import { CAMPO } from '../battle/Battle.js';
 const CLAVE = 'gremio_examen';
 const CLAVE_RECORD = 'gremio_examen_record';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
-const MAX_PLANTEL = 8;
 const ROLES = ['vanguardia', 'media', 'retaguardia'];
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -40,6 +40,7 @@ export class ExamenScene extends Phaser.Scene {
     musica('gremio');
     this.e = cargar();
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
+    if (this.e && conservarOfertas(this.e)) guardar(this.e);
     this.fondo();
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
     // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
@@ -331,18 +332,35 @@ export class ExamenScene extends Phaser.Scene {
 
   pantallaFichar() {
     const e = this.e;
-    this.cabecera('Fichar', 'Elige quién se une a tu grupo.');
+    this.cabecera('Fichar', `Grupo de ${e.plantel.length} a ${e.plantel.length + 1}/${MAX_PLANTEL} · El fichaje entra en el banquillo. Tus cinco titulares mantienen su puesto y su nivel.`);
+    const comparaciones = e.ofertas.map(id => compararFichaje(e, id, mediaCon));
+    const actual = comparaciones[0].actual;
     e.ofertas.forEach((id, i) => {
-      this.add2(tarjeta(this, 240 + i * 400, 300, 360, 190, id, {
-        escala: 6, detalle: resumenHabilidades(id),
-        onClick: () => {
-          e.plantel.push(id);
-          this.siguiente(`${DATA.personajes[id].nombre} se une al grupo. Ponlo de titular si quieres.`);
-          guardar(e); this.mostrar();
-        },
-      }));
+      const x = 240 + i * 400;
+      this.add2(tarjeta(this, x, 182, 360, 166, id, { escala: 5, detalle: resumenHabilidades(id) }));
+      this.add2(boton(this, x, 300, 360, 46, 'Fichar a ' + DATA.personajes[id].nombre, () => {
+        if (!fichar(e, id)) return;
+        this.siguiente(`${DATA.personajes[id].nombre} se une al grupo. Ponlo de titular si quieres.`);
+        guardar(e); this.mostrar();
+      }, { fill: 0x315544, size: 16 }));
     });
-    this.add2(boton(this, 640, 480, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
+    this.add2(panel(this, 640, 490, 1160, 298));
+    this.add2(texto(this, 88, 356, `Media de titulares · ${actual}   /   ¿Cómo quedaría si hicieras un cambio en la próxima prueba?`, 20, HEX.oro));
+    this.add2(texto(this, 88, 398, 'Sale del equipo titular', 16, HEX.tenue));
+    e.ofertas.forEach((id, i) => {
+      const x = 604 + i * 235;
+      this.add2(texto(this, x, 410, DATA.personajes[id].nombre, 16, HEX.hielo).setOrigin(0.5));
+      comparaciones[i].relevos.forEach((media, j) => {
+        const d = media - actual;
+        const valor = d ? `${media}  (${d > 0 ? '+' : ''}${d})` : `${media}  (=)`;
+        this.add2(texto(this, x, 450 + j * 38, valor, 17, d > 0 ? HEX.vida : d < 0 ? HEX.mal : HEX.tenue).setOrigin(0.5));
+      });
+    });
+    e.titulares.forEach((id, j) => {
+      const c = DATA.personajes[id];
+      this.add2(texto(this, 88, 450 + j * 38, `${c.nombre} · ${ROL[c.rol]} · ${mediaCon(id, e.mods[id]?.nivel)}`, 16).setOrigin(0, 0.5));
+    });
+    this.add2(boton(this, 640, 675, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
   }
 
   ofertasCopia() {
