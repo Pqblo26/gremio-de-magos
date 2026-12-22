@@ -1,11 +1,12 @@
 // Utilidades de interfaz compartidas por las escenas.
 // Estilo «cielo»: paneles crema con borde de tinta grueso y sombra dura, colores vivos con un
 // significado fijo (verde = adelante, amarillo = elegido, azul = información, rojo = rival) y la
-// letra pixel «Grimorio» en títulos, botones, atributos y hechizos. Las descripciones van en Nunito.
+// letra pixel «Grimorio» en títulos y botones; «Grimorio Lisa» en atributos, hechizos y premios. Las descripciones van en Nunito.
 // Los textos eligen solos la tinta que mejor se lee según lo que tengan debajo: ver «tinta automática».
 import { sfx } from './sonido.js';
 import { vista, SOBRA } from './pantalla.js';
 export const FUENTE = '"Nunito", "Segoe UI", system-ui, sans-serif';
+export const FUENTE_DATO = '"Grimorio Lisa", "Nunito", system-ui, sans-serif';
 export const FUENTE_TITULO = '"Grimorio", "Nunito", system-ui, sans-serif';
 // Resolución del texto: dos píxeles de letra por píxel real de pantalla, para que salga suave y nítida.
 export const nitidez = () => Math.min(4, Math.max(1.5, vista.k * 2));
@@ -152,15 +153,16 @@ function teñir(t, fondo) {
   t.ponerColor(tinta(t.colorBase, fondo, size >= 22));
 }
 
-/** Letra pixel para lo que se lee de un vistazo (títulos, nombres, atributos); Nunito para las frases. */
+/** Letra pixel para lo que se lee de un vistazo (títulos, nombres); `dato: true` pone Grimorio Lisa (atributos, hechizos); Nunito para las frases. */
 const esRotulo = (s, size, color) => String(s).length <= 46 && (size >= 18 || color === HEX.oro);
 
 export function texto(scene, x, y, s, size = 16, color = HEX.tinta, extra = {}) {
-  const titulo = extra.pixel ?? (size >= 26 || esRotulo(s, size, color));
-  if (titulo && size < 26) size += 1;
+  const { pixel, dato, ...estilo } = extra;
+  const titulo = !dato && (pixel ?? (size >= 26 || esRotulo(s, size, color)));
+  if (dato) size += 2; else if (titulo && size < 26) size += 1;
   const t = scene.add.text(x, y, sinLig(s), {
-    fontFamily: titulo ? FUENTE_TITULO : FUENTE, fontStyle: titulo ? '400' : '700',
-    fontSize: `${size}px`, color, resolution: nitidez(), ...extra,
+    fontFamily: dato ? FUENTE_DATO : titulo ? FUENTE_TITULO : FUENTE, fontStyle: titulo ? '400' : '700',
+    fontSize: `${size}px`, color, resolution: nitidez(), ...estilo,
   });
   const setText = t.setText.bind(t);
   t.setText = (v) => setText(Array.isArray(v) ? v.map(sinLig) : sinLig(v));

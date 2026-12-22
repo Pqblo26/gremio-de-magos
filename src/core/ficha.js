@@ -69,10 +69,10 @@ export function abrirFicha(scene, id, opts = {}) {
   Object.keys(NOMBRE_STAT).forEach((k, i) => {
     const y = 222 + i * 30;
     const base = carta.stats[k], extra = m.extra?.[k] || 0, v = base + extra;
-    c.add(texto(scene, x, y - 2, NOMBRE_STAT[k], 16, HEX.tinta, { pixel: true }));
+    c.add(texto(scene, x, y - 2, NOMBRE_STAT[k], 16, HEX.tinta, { dato: true }));
     barraMarco(g, x + 100, y + 3, 300, 12, base / MAX_STAT[k], k === 'vida' ? COL.vida : k === 'mana' ? COL.mana : 0xffc93c);
     if (extra) g.fillStyle(0xff9ae0, 1).fillRect(x + 100 + Math.min(300, (300 * base) / MAX_STAT[k]), y + 3, Math.max(0, Math.min(300 - (300 * base) / MAX_STAT[k], (300 * extra) / MAX_STAT[k])), 12);
-    c.add(texto(scene, x + 412, y - 2, extra ? `${v} (+${extra})` : String(v), 15, extra ? '#ff9ae0' : HEX.tinta));
+    c.add(texto(scene, x + 412, y - 2, extra ? `${v} (+${extra})` : String(v), 16, extra ? '#ff9ae0' : HEX.tinta, { dato: true }));
   });
   c.add(g);
 
@@ -83,7 +83,7 @@ export function abrirFicha(scene, id, opts = {}) {
   const tecnicas = [...carta.habilidades.map((h) => [h, false]), ...(carta.firma ? [[carta.firma, true]] : [])];
   for (const [h, firma] of tecnicas) {
     const hab = DATA.habilidades[h];
-    c.add(texto(scene, x, y, hab.nombre, 15, firma ? HEX.oro : HEX.tinta, { pixel: true }));
+    c.add(texto(scene, x, y, hab.nombre, 15, firma ? HEX.oro : HEX.tinta, { dato: true }));
     c.add(texto(scene, x + 190, y + 1, hab.desc, 13, HEX.tenue, { wordWrap: { width: 470 } }));
     y += 24;
   }
