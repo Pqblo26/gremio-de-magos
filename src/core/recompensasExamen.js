@@ -34,19 +34,38 @@ export function tecnicas(e, id) {
   return e.mods[id]?.habilidades ?? DATA.personajes[id].habilidades;
 }
 
+// Las técnicas originales se pueden reconstruir también en partidas anteriores.
+export function reserva(e, id) {
+  const activas = tecnicas(e,id);
+  const conocidas = new Set([...DATA.personajes[id].habilidades, ...(e.mods[id]?.archivo || [])]);
+  return [...conocidas].filter(h => !activas.includes(h));
+}
+
+function sustituir(e, id, indice, nueva) {
+  const habilidades = [...tecnicas(e,id)];
+  const archivo = [...reserva(e,id).filter(h => h !== nueva), habilidades[indice]];
+  habilidades[indice] = nueva;
+  e.mods[id] = { ...e.mods[id], habilidades, archivo };
+}
+
+export function recuperar(e, id, indice, nueva) {
+  if (e.fase !== 'hub' || !e.plantel.includes(id) || !Number.isInteger(indice) ||
+      !tecnicas(e,id)[indice] || !reserva(e,id).includes(nueva)) return false;
+  sustituir(e,id,indice,nueva);
+  return true;
+}
+
 export function compararCopia(e, id, indice) {
   if (e.fase !== 'copiarUnidad' || !e.plantel.includes(id) || !e.ofertas?.includes(e.hechizo)) return null;
   const actuales = tecnicas(e, id);
-  if (!Number.isInteger(indice) || !actuales[indice] || actuales.includes(e.hechizo)) return null;
+  if (!Number.isInteger(indice) || !actuales[indice] || actuales.includes(e.hechizo) || reserva(e,id).includes(e.hechizo)) return null;
   return { id, indice, pierde: actuales[indice], aprende: e.hechizo };
 }
 
 export function copiar(e, cambio) {
   const actual = compararCopia(e, cambio.id, cambio.indice);
   if (!actual || actual.pierde !== cambio.pierde || actual.aprende !== cambio.aprende) return false;
-  const habilidades = [...tecnicas(e, cambio.id)];
-  habilidades[cambio.indice] = cambio.aprende;
-  e.mods[cambio.id] = { ...e.mods[cambio.id], habilidades };
+  sustituir(e,cambio.id,cambio.indice,cambio.aprende);
   e.hechizo = null;
   return true;
 }

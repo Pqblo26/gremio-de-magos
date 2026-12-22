@@ -1,12 +1,13 @@
 // Modo Examen de magos: elegir inicial, draft de 4 compañeros y cinco pruebas seguidas.
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
-import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, compararCopia, copiar } from '../core/recompensasExamen.js';
+import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, reserva, compararCopia, copiar } from '../core/recompensasExamen.js';
 import { resolverEnsayo } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
 import { registrarIntento, honorDe, cerrarHonor, prepararHonor } from '../core/honorExamen.js';
 import { mostrarHonor, mostrarActa } from '../core/vistaHonorExamen.js';
 import { candidatos, buscarAlternativa, alternar, afinidades } from '../core/seleccionExamen.js';
+import { mostrarGrimorio } from '../core/grimorioExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
@@ -222,8 +223,9 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(texto(this, x, y + 22, String(i + 1), 13, HEX.tenue).setOrigin(0.5, 0));
     });
     this.add2(texto(this, 660, 118, `Vidas extra: ${e.vidas}`, 18, e.vidas ? HEX.vida : HEX.mal));
-    if (e.aviso) this.add2(texto(this, 840, 118, e.aviso, 15, HEX.hielo, { wordWrap: { width: 400 } }));
+    if (e.aviso) this.add2(texto(this, 825, 97, e.aviso, 14, HEX.hielo, { wordWrap: { width: 432 } }));
 
+    this.add2(boton(this,587,176,184,38,'Grimorio',()=>mostrarGrimorio(this,guardar),{size:16}));
     // Plantel: clic para alternar titular
     this.add2(texto(this, 40, 172, `Titulares (${e.titulares.length}/5): clic para alternar`, 18, HEX.oro));
     e.plantel.forEach((id, i) => {
@@ -444,7 +446,7 @@ export class ExamenScene extends Phaser.Scene {
   pantallaCopiarUnidad(cambio = null) {
     const e = this.e;
     const h = DATA.habilidades[e.hechizo];
-    this.cabecera(`Enseñar ${h.nombre}`, 'Pulsa una técnica para compararla. Solo se sustituye al confirmar abajo. La técnica de firma se conserva.');
+    this.cabecera(`Enseñar ${h.nombre}`, 'Compara y confirma abajo. La técnica sustituida queda en el grimorio personal. Tu firma se conserva.');
     e.plantel.forEach((id, i) => {
       const x = 40 + (i % 2) * 616, y = 144 + Math.floor(i / 2) * 100;
       const habs = tecnicas(e, id);
@@ -452,8 +454,8 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(tarjeta(this, x + 135, y, 270, 90, id, {
         escala: 3, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel, marcada: cambio?.id === id,
       }));
-      if (habs.includes(e.hechizo)) {
-        this.add2(texto(this, x + 298, y, 'Ya conoce esta técnica', 16, HEX.tenue).setOrigin(0, 0.5));
+      if (habs.includes(e.hechizo) || reserva(e,id).includes(e.hechizo)) {
+        this.add2(texto(this, x + 298, y, habs.includes(e.hechizo) ? 'Ya la tiene equipada' : 'Disponible en el grimorio', 16, HEX.tenue).setOrigin(0, 0.5));
         return;
       }
       habs.forEach((hid, k) => {
@@ -469,9 +471,9 @@ export class ExamenScene extends Phaser.Scene {
     if (cambio) {
       const nombre = DATA.personajes[cambio.id].nombre;
       const anterior = DATA.habilidades[cambio.pierde];
-      this.detalleTecnica(332, `${nombre} olvida`, anterior, HEX.mal);
+      this.detalleTecnica(332, `${nombre} guarda`, anterior, HEX.mal);
       this.detalleTecnica(948, 'Aprende', h, HEX.vida);
-      this.add2(boton(this, 800, 675, 660, 48, `Olvidar ${anterior.nombre} con ${nombre} y aprender ${h.nombre}`, () => {
+      this.add2(boton(this, 800, 675, 660, 48, `Olvidar por ahora · ${anterior.nombre}   /   Aprender · ${h.nombre}`, () => {
         if (!copiar(e, cambio)) return;
         this.siguiente(`${nombre} ha aprendido ${h.nombre}.`);
         guardar(e); this.mostrar();

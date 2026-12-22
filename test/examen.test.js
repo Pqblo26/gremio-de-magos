@@ -63,6 +63,7 @@ test('Compara la técnica aprendida, respeta las demás y solo permite confirmar
   assert.ok(premios.copiar(e, cambio));
   assert.ok(!premios.copiar(e, cambio));
   antes.mods.stark.habilidades[1] = 'zoltraak';
+  antes.mods.stark.archivo = ['golpe_relampago','defensa'];
   antes.hechizo = null;
   assert.deepEqual(e, antes);
 });
@@ -222,4 +223,21 @@ test('Sin suplentes válidos de plata no se gasta la búsqueda ni se rebaja la r
   const e = { fase:'draft', draft:3, plantel:['fern_inicio','sein','methode','lernen'], ofertas:['stoltz','land','milliarde'] };
   assert.ok(!seleccion.buscarAlternativa(e,2));
   assert.ok(!e.alternativa);
+});
+
+test('El grimorio recupera originales y copias anteriores sin duplicar ni transferir técnicas', () => {
+  const e = { ...partida(), fase:'hub' };
+  e.mods.stark.habilidades = ['tajo','defensa','provocar'];
+  assert.deepEqual(premios.reserva(e,'stark'),['golpe_relampago']);
+  assert.ok(premios.recuperar(e,'stark',1,'golpe_relampago'));
+  assert.ok(!premios.recuperar(e,'stark',2,'golpe_relampago'));
+  assert.ok(!premios.recuperar(e,'land',0,'defensa'));
+  assert.ok(!premios.recuperar(e,'stark',3,'defensa'));
+  const vuelta = JSON.parse(JSON.stringify(e));
+  assert.ok(premios.recuperar(vuelta,'stark',0,'defensa'));
+  assert.deepEqual(premios.reserva(vuelta,'stark'),['tajo']);
+  assert.equal(vuelta.mods.stark.nivel,2);
+  Object.assign(vuelta,{fase:'copiarUnidad',hechizo:'tajo',ofertas:['tajo']});
+  assert.equal(premios.compararCopia(vuelta,'stark',1),null);
+  assert.ok(!premios.recuperar(vuelta,'stark',0,'tajo'));
 });
