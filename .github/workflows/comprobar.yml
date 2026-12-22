@@ -1,0 +1,32 @@
+name: Comprobar el juego
+on:
+  push:
+    branches: [codex/desarrollo]
+  pull_request:
+    branches: [main, codex/desarrollo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node --test
+      - run: node pruebas/navegador.js
+      - run: node pruebas/equilibrio.js

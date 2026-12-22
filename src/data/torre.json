@@ -1,0 +1,223 @@
+{
+  "vidas": 3,
+  "intervalo": 5,
+  "grupos": [
+    {
+      "nombre": "Guardia del alba",
+      "estilo": "Tres vanguardias para cubrir el avance.",
+      "formacion": "3-1-1",
+      "cartas": [
+        "stark",
+        "eisen",
+        "laufen",
+        "fern",
+        "sein"
+      ]
+    },
+    {
+      "nombre": "Archivo errante",
+      "estilo": "Tres atacantes en la fila media.",
+      "formacion": "1-3-1",
+      "cartas": [
+        "richter",
+        "frieren",
+        "lawine",
+        "kanne",
+        "heiter"
+      ]
+    },
+    {
+      "nombre": "Jardín nocturno",
+      "estilo": "Dos apoyos y una pareja de magos.",
+      "formacion": "1-2-2",
+      "cartas": [
+        "kraft",
+        "ubel",
+        "land",
+        "sense",
+        "methode"
+      ]
+    }
+  ],
+  "salas": [
+    {
+      "nombre": "Puerta de cobre",
+      "texto": "El rival protege su sello con un 20 % más de vida.",
+      "bonus": {
+        "sello": 1.2
+      }
+    },
+    {
+      "nombre": "Galería del viento",
+      "texto": "El rival gana 5 de velocidad.",
+      "extra": {
+        "velocidad": 5
+      }
+    },
+    {
+      "nombre": "Archivo sumergido",
+      "texto": "Los hechizos del rival cuestan un 12 % menos.",
+      "bonus": {
+        "coste": 0.88
+      }
+    },
+    {
+      "nombre": "Patio del hielo",
+      "texto": "Cada rival gana 4 de defensa.",
+      "extra": {
+        "defensa": 4
+      }
+    },
+    {
+      "nombre": "Escalera roja",
+      "texto": "El rival gana 5 de poder y pierde 4 de defensa.",
+      "extra": {
+        "poder": 5,
+        "defensa": -4
+      }
+    },
+    {
+      "nombre": "Huerto de cristal",
+      "texto": "Cada rival tiene 12 de vida adicional.",
+      "extra": {
+        "vida": 12
+      }
+    }
+  ],
+  "jefes": [
+    {
+      "nombre": "Centinelas de ónice",
+      "texto": "Una guardia de élite con un 25 % más de sello.",
+      "bonus": {
+        "sello": 1.25
+      },
+      "formacion": "2-2-1",
+      "cartas": [
+        "revolte",
+        "linie",
+        "aura",
+        "lugner",
+        "sense"
+      ]
+    },
+    {
+      "nombre": "Círculo de ceniza",
+      "texto": "Una hechicería antigua reduce un 15 % el coste de sus técnicas.",
+      "bonus": {
+        "coste": 0.85
+      },
+      "formacion": "1-3-1",
+      "cartas": [
+        "richter",
+        "denken",
+        "fern",
+        "wirbel",
+        "lernen"
+      ]
+    },
+    {
+      "nombre": "Corte del ocaso",
+      "texto": "Los guardianes ganan 6 de poder.",
+      "extra": {
+        "poder": 6
+      },
+      "formacion": "1-2-2",
+      "cartas": [
+        "heroe_sur",
+        "flamme",
+        "serie",
+        "heiter",
+        "macht"
+      ]
+    }
+  ],
+  "reliquias": [
+    {
+      "id": "brasa",
+      "nombre": "Ascua eterna",
+      "texto": "+4 de poder",
+      "icono": "espadas",
+      "extra": {
+        "poder": 4
+      }
+    },
+    {
+      "id": "roca",
+      "nombre": "Piedra de río",
+      "texto": "+4 de defensa",
+      "icono": "murallas",
+      "extra": {
+        "defensa": 4
+      }
+    },
+    {
+      "id": "pluma",
+      "nombre": "Pluma del este",
+      "texto": "+5 de velocidad",
+      "icono": "rayo",
+      "extra": {
+        "velocidad": 5
+      }
+    },
+    {
+      "id": "raiz",
+      "nombre": "Raíz de roble",
+      "texto": "+12 de vida",
+      "icono": "aldea",
+      "extra": {
+        "vida": 12
+      }
+    },
+    {
+      "id": "espejo",
+      "nombre": "Espejo lunar",
+      "texto": "+8 de poder y −4 de defensa",
+      "icono": "cristal",
+      "extra": {
+        "poder": 8,
+        "defensa": -4
+      }
+    },
+    {
+      "id": "tinta",
+      "nombre": "Tinta azul",
+      "texto": "−8 % al coste de maná",
+      "icono": "grimorio",
+      "coste": 8,
+      "max": 4
+    },
+    {
+      "id": "amuleto",
+      "nombre": "Llave solar",
+      "texto": "+20 % de vida del sello",
+      "icono": "farolillo",
+      "sello": 20,
+      "max": 4
+    },
+    {
+      "id": "fuente",
+      "nombre": "Agua de la cima",
+      "texto": "Recupera un intento",
+      "icono": "despensa",
+      "cura": 1
+    },
+    {
+      "id": "rosa",
+      "nombre": "Rosal de hierro",
+      "texto": "+8 de defensa y −3 de velocidad",
+      "icono": "entreno",
+      "extra": {
+        "defensa": 8,
+        "velocidad": -3
+      }
+    },
+    {
+      "id": "campana",
+      "nombre": "Campana de plata",
+      "texto": "+1 nivel a todo el grupo",
+      "icono": "temporada",
+      "nivel": 1,
+      "jefe": true
+    }
+  ]
+}

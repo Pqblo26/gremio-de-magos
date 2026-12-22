@@ -1,6 +1,6 @@
 // Tarjeta de personaje reutilizable (menús del examen y del gremio).
 import { DATA, media } from './data.js';
-import { texturaDe, escalar } from './sprites.js';
+import { texturaDe, escalar, ilustrar } from './sprites.js';
 import { texto, COL, HEX, marco, boton, panel } from './ui.js';
 
 export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
@@ -39,7 +39,8 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const esc = DATA.escuelas.escuelas[carta.escuela];
   const nivel = opts.nivel || 0;
   const k = Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
-  const nombre = carta.nombre + (nivel ? `  nv ${nivel}` : '');
+  const etiqueta = opts.compacta && (variante || id.endsWith('_inicio')) ? ' · ' + carta.variante : '';
+  const nombre = carta.nombre + etiqueta + (nivel ? `  nv ${nivel}` : '');
   const linea3 = `${esc.nombre} · ${variante ? 'Variante' : rar.nombre}${opts.extra && opts.despertar ? ` · Despertar ${opts.despertar}` : ''}`;
   const lineas = opts.compacta
     ? [
@@ -109,6 +110,7 @@ export function vitrina(scene, cx, id, opts = {}) {
   k.add(scene.add.ellipse(cx, cy - 12, 120, 18, 0x000000, 0.35));
   const img = escalar(scene.add.image(cx, cy - 10, texturaDe(scene, id)).setOrigin(0.5, 1), 11);
   k.add(img);
+  ilustrar(img, id, 308, 168);
   const tw = scene.tweens.add({ targets: img, y: cy - 16, duration: 1000 + (cx % 7) * 40, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   img.once('destroy', () => tw.remove());
   k.add(texto(scene, cx, cy + 2, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));

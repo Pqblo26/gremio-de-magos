@@ -11,6 +11,21 @@ import aldea from '../data/village.json';
 import sprites from '../data/sprites.json';
 import banners from '../data/banners.json';
 import ilustraciones from '../data/ilustraciones.json';
+import encargos from '../data/encargos.json';
+import planes from '../data/planes.json';
+import objetivos from '../data/objetivos.json';
+import semanal from '../data/semanal.json';
+import cartasViaje from '../data/cartasViaje.json';
+import pergaminos from '../data/pergaminos.json';
+import mentoria from '../data/mentoria.json';
+import torre from '../data/torre.json';
+import blason from '../data/blason.json';
+import obras from '../data/obras.json';
+import copa from '../data/copa.json';
+import aula from '../data/aula.json';
+import ordenes from '../data/ordenes.json';
+import busqueda from '../data/busqueda.json';
+import animaciones from '../data/animaciones.json';
 
 const sinNotas = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('_')));
 
@@ -27,6 +42,21 @@ export const DATA = {
   sprites,
   banners,
   ilustraciones: sinNotas(ilustraciones),
+  encargos,
+  planes,
+  objetivos,
+  semanal,
+  cartasViaje,
+  pergaminos,
+  mentoria,
+  torre,
+  blason,
+  obras,
+  copa,
+  aula,
+  ordenes,
+  busqueda,
+  animaciones: sinNotas(animaciones),
 };
 
 /** Solo los personajes de la obra salen en carruajes, reclutas y rivales; variantes y collabs, en los banners. */

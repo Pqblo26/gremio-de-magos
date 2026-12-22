@@ -1,0 +1,74 @@
+{
+  "colores": [
+    "#3f5fc0",
+    "#ad2e42",
+    "#247059",
+    "#5e418f",
+    "#384257",
+    "#23728d",
+    "#b75326",
+    "#20182a"
+  ],
+  "simbolos": [
+    {
+      "id": "estrella",
+      "nombre": "Estrella",
+      "requisito": "Fundar el gremio"
+    },
+    {
+      "id": "llama",
+      "nombre": "Llama",
+      "requisito": "Fundar el gremio"
+    },
+    {
+      "id": "hoja",
+      "nombre": "Hoja",
+      "requisito": "Fundar el gremio"
+    },
+    {
+      "id": "luna",
+      "nombre": "Luna",
+      "requisito": "Fundar el gremio"
+    },
+    {
+      "id": "espada",
+      "nombre": "Espada",
+      "requisito": "Ganar 5 duelos de liga"
+    },
+    {
+      "id": "flor",
+      "nombre": "Flor",
+      "requisito": "Completar 5 encargos"
+    },
+    {
+      "id": "arbol",
+      "nombre": "Árbol",
+      "requisito": "Llegar a pueblo"
+    },
+    {
+      "id": "corona",
+      "nombre": "Corona",
+      "requisito": "Ganar la liga"
+    },
+    {
+      "id": "copo",
+      "nombre": "Copo",
+      "requisito": "Llegar a Aureole"
+    },
+    {
+      "id": "ojo",
+      "nombre": "Ojo",
+      "requisito": "Aprobar el Examen"
+    },
+    {
+      "id": "rayo",
+      "nombre": "Rayo",
+      "requisito": "Ganar un desafío semanal"
+    },
+    {
+      "id": "torre",
+      "nombre": "Torre",
+      "requisito": "Superar la planta 5"
+    }
+  ]
+}

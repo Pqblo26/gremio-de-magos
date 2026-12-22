@@ -31,9 +31,9 @@ const cartasObra = (rareza) => Object.entries(DATA.personajes).filter(([id, c]) 
 
 /**
  * Hace n tiradas en el banner, aplica lo obtenido a la partida y devuelve la lista de premios:
- * { tipo: 'variante' | 'carta' | 'oro', id?, oro?, estado: 'nueva' | 'despertar' | 'repetida' | 'llena', texto }
+ * { tipo: 'variante' | 'carta' | 'oro', id?, oro?, estado: 'nueva' | 'despertar' | 'repetida', texto }
  */
-export function tirar(e, banner, n, maxPlantel = 16, rnd = Math.random) {
+export function tirar(e, banner, n, rnd = Math.random) {
   const g = estadoGacha(e);
   const p = GACHA.prob;
   const premios = [];
@@ -47,13 +47,13 @@ export function tirar(e, banner, n, maxPlantel = 16, rnd = Math.random) {
     else premio = { tipo: 'oro', oro: 60 + Math.floor(rnd() * 5) * 20 };
     g.pity[banner.id] = premio.tipo === 'variante' ? 0 : pity;
     g.tiradas++;
-    aplicar(e, premio, maxPlantel);
+    aplicar(e, premio);
     premios.push(premio);
   }
   return premios;
 }
 
-function aplicar(e, premio, maxPlantel) {
+function aplicar(e, premio) {
   if (premio.tipo === 'oro') {
     e.oro += premio.oro;
     premio.estado = 'oro';
@@ -63,7 +63,7 @@ function aplicar(e, premio, maxPlantel) {
   const carta = DATA.personajes[premio.id];
   if (premio.tipo === 'variante') {
     if (!e.plantel.includes(premio.id)) {
-      e.plantel.push(premio.id); // las variantes entran aunque la plantilla esté llena
+      e.plantel.push(premio.id);
       premio.estado = 'nueva';
       premio.texto = '¡Nueva variante!';
       return;
@@ -82,17 +82,13 @@ function aplicar(e, premio, maxPlantel) {
     }
     return;
   }
-  // Carta de la obra: si ya tienes ese personaje (o no cabe), se cobra en oro.
+  // Carta de la obra: si ya tienes ese personaje, se cobra en oro.
   const bases = e.plantel.filter((id) => esDeLaObra(DATA.personajes[id])).map((id) => DATA.personajes[id].base);
   const precio = PRECIO_REPETIDA[carta.rareza] || 100;
   if (bases.includes(carta.base)) {
     e.oro += precio;
     premio.estado = 'repetida';
     premio.texto = `Repetida: +${precio} oro`;
-  } else if (e.plantel.length >= maxPlantel) {
-    e.oro += precio;
-    premio.estado = 'llena';
-    premio.texto = `Plantilla llena: +${precio} oro`;
   } else {
     e.plantel.push(premio.id);
     premio.estado = 'nueva';

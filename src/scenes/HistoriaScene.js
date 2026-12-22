@@ -7,7 +7,7 @@ import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
-  ingresosJornada, bonoSello, bonoCoste, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
+  ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
 } from '../core/aldea.js';
 import { dibujarAldea, animarAldea } from '../core/dibujoAldea.js';
 import { icono } from '../core/iconos.js';
@@ -15,14 +15,38 @@ import { musica, sfx } from '../core/sonido.js';
 import { texturaSala, texturaCarruaje } from '../core/dibujoArena.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
-import { texturaDe, escalar, ilustracionDe } from '../core/sprites.js';
+import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
+import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
+import { ausente, avanzarEncargo } from '../core/encargos.js';
+import { mostrarTablon } from '../core/tablon.js';
+import { mostrarEstrategia } from '../core/estrategia.js';
+import { mostrarTemporada } from '../core/palmares.js';
+import { altas, cerrarAnio, experiencia } from '../core/trayectorias.js';
+import { mostrarEscuela } from '../core/escuela.js';
+import { mostrarBlason } from '../core/heraldica.js';
+import { mostrarCopa } from '../core/cuadro.js';
+import { mostrarAgenda } from '../core/agendaVista.js';
+import { mostrarOrdenes } from '../core/tacticas.js';
+import { mostrarLideres } from '../core/lideres.js';
+import { mostrarEquipos } from '../core/misEquipos.js';
+import { mostrarVinculos } from '../core/album.js';
+import { contarVinculos } from '../core/vinculos.js';
+import { mostrarBusqueda } from '../core/posada.js';
+import { avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
+import { mostrarCalendario } from '../core/calendario.js';
+import { registrarCruce } from '../core/actas.js';
+import { cerrarCopa } from '../core/copa.js';
+import { rendimiento, terminarObra } from '../core/obras.js';
+import { mostrarObras } from '../core/obrasPublicas.js';
+import { archivar, objetivo, progreso } from '../core/temporada.js';
+import { prepararPartido, planActual } from '../core/planes.js';
+import { resolverBatalla } from '../battle/TurnBattle.js';
 
 const CLAVE = 'gremio_historia';
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
-const MAX_PLANTEL = 16;
 const HORAS_CARRUAJE = 6;
 const MAX_CARRUAJES = 2;
 const NOMBRES = ['Gremio de la Aldea', 'Gremio del Alba', 'Gremio de la Flor Azul', 'Gremio del Viejo Puente', 'Gremio de Mil Años', 'Gremio del Campo de Flores'];
@@ -62,7 +86,10 @@ function calendario(n = 16) {
   }
   // En la ida, tu gremio empieza contra los rivales más flojos y acaba contra los más fuertes.
   const rivalDe = (j) => { const [a, b] = j.find(([x, y]) => x === 0 || y === 0); return a === 0 ? b : a; };
-  ida.sort((p, q) => fuerzaGremio(rivalDe(p)) - fuerzaGremio(rivalDe(q)));
+  // Elegir el desempate una sola vez: el comparador debe ser estable al ordenar.
+  const fuerza = ida.map(j => [rivalDe(j), fuerzaGremio(rivalDe(j))]);
+  const porRival = new Map(fuerza);
+  ida.sort((p, q) => porRival.get(rivalDe(p)) - porRival.get(rivalDe(q)));
   return [...ida, ...ida.map((j) => j.map(([a, b]) => [b, a]))];
 }
 
@@ -85,6 +112,7 @@ export class HistoriaScene extends Phaser.Scene {
 
   create(data) {
     this.input.mouse?.disableContextMenu();
+    data = recogerPendiente('copa', recogerPendiente('historia', data));
     this.e = cargar();
     if (this.e) asegurarAldea(this.e);
     this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
@@ -92,9 +120,44 @@ export class HistoriaScene extends Phaser.Scene {
     this.capa = this.add.container(0, 0);
     this.tab = 'sede';
     this.aviso = null;
-    if (this.e) this.migrarCartas();
+    this.paginas = {};
+    this.expedicion = []; this.contrato = null;
+    this.filtroRol = 'todos';
+    this.cambio = null;
+    this.premiosGacha = null;
+    this.comida = null;
+    if (this.e) {
+      this.migrarCartas();
+      revisarBusqueda(this.e);
+      altas(this.e);
+      if (this.e.mentor && !this.e.plantel.includes(this.e.mentor)) delete this.e.mentor;
+      this.revisarOferta();
+    }
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
-    if (this.e) this.actualizarCarruajes();
+    else if (this.e?.enJuego) {
+      if (combateAbandonado(this.e)) this.cerrarJornada('R');
+      else {
+        this.e.enJuego = false;
+        this.aviso = 'Batalla interrumpida. Puedes repetirla, pero si se interrumpe otra vez contará como derrota.';
+        guardar(this.e);
+      }
+    }
+    if (this.e && data?.amistoso && this.e.calendario[data.fecha]) {
+      this.tab = 'calendario'; this.fecha = data.fecha;
+      this.aviso = 'Amistoso terminado. Tu jornada y tu plan siguen disponibles.';
+    }
+    if (this.e?.copa?.enJuego) {
+      this.rondaCopa = null; this.tab = 'copa';
+      if (data?.eliminatoria === this.e.copa.enJuego) {
+        this.aviso = cerrarCopa(this.e, data.eliminatoria, data.copa);
+      } else if (combateAbandonado(this.e.copa)) {
+        this.aviso = cerrarCopa(this.e, this.e.copa.enJuego, 'R');
+      } else {
+        delete this.e.copa.enJuego;
+        this.aviso = 'Copa interrumpida. Puedes repetir la eliminatoria, pero otra interrupción contará como derrota.';
+      }
+      guardar(this.e);
+    }
     this.mostrar();
   }
 
@@ -108,12 +171,15 @@ export class HistoriaScene extends Phaser.Scene {
     this.capa.removeAll(true);
     if (!this.e) return this.pantallaNueva();
     if (this.e.finTemporada) return this.pantallaFinTemporada();
+    this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
-    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa() })[this.tab]();
-    if (this.aviso) {
+    ({ sede: () => this.pSede(), aldea: () => this.pAldea(), alineacion: () => this.pAlineacion(), liga: () => this.pLiga(), carruaje: () => this.pCarruaje(), banners: () => this.pBanners(), coleccion: () => this.pColeccion(), despensa: () => this.pDespensa(), encargos: () => mostrarTablon(this, guardar), estrategia: () => mostrarEstrategia(this, guardar), temporada: () => mostrarTemporada(this, guardar), escuela: () => mostrarEscuela(this, guardar), blason: () => mostrarBlason(this, guardar), copa: () => mostrarCopa(this, guardar), agenda: () => mostrarAgenda(this), ordenes: () => mostrarOrdenes(this, guardar), lideres: () => mostrarLideres(this), equipos: () => mostrarEquipos(this, guardar), vinculos: () => mostrarVinculos(this, guardar), busqueda: () => mostrarBusqueda(this, guardar), calendario: () => mostrarCalendario(this), obras: () => mostrarObras(this, guardar) })[this.tab]();
+    if (this.aviso && this.tab !== 'alineacion') {
       this.add2(panel(this, 750, 690, 1000, 40, 0x2a3a2a, COL.vida, 0.95));
-      this.add2(texto(this, 750, 690, this.aviso, 16, HEX.vida).setOrigin(0.5));
+      const aviso = texto(this, 750, 690, this.aviso, 16, HEX.vida, { wordWrap: { width: 970 }, align: 'center' }).setOrigin(0.5);
+      if (aviso.height > 36) aviso.setScale(36 / aviso.height);
+      this.add2(aviso);
     }
     const k = consejo(this, this.tab, this.e.inicial);
     if (k) this.add2(k);
@@ -163,6 +229,7 @@ export class HistoriaScene extends Phaser.Scene {
       gremios, calendario: calendario(), tabla: Array.from({ length: 16 }, filaVacia),
       aldea: aldeaNueva(), carruajes: { listos: 0, ultimo: Date.now() }, oferta: null, entrenado: false, ultimos: [], enJuego: false,
     };
+    altas(this.e);
     this.alinearAuto();
     guardar(this.e);
     this.tab = 'sede';
@@ -211,7 +278,7 @@ export class HistoriaScene extends Phaser.Scene {
   alinearAuto() {
     const e = this.e;
     const slots = DATA.formaciones[e.formacion];
-    const libres = [...e.plantel].sort((a, b) => this.mediaDe(b) - this.mediaDe(a));
+    const libres = e.plantel.filter(id => !ausente(e, id)).sort((a, b) => this.mediaDe(b) - this.mediaDe(a));
     e.titulares = slots.map((s) => {
       let i = libres.findIndex((id) => DATA.personajes[id].rol === s.rol);
       if (i < 0) i = 0;
@@ -226,7 +293,11 @@ export class HistoriaScene extends Phaser.Scene {
   barraSuperior() {
     const e = this.e;
     this.add2(this.add.rectangle(640, 34, 1280, 68, COL.panel, 0.95));
-    this.add2(texto(this, 24, 16, e.nombre, 28, HEX.oro, { fontFamily: '"Cinzel", Georgia, serif' }));
+    const nombre = this.add2(texto(this, 24, 34, e.nombre, 28, HEX.oro, { fontFamily: '"Cinzel", Georgia, serif' }).setOrigin(0,0.5));
+    if (nombre.width > 376) nombre.setScale(376/nombre.width);
+    this.add2(boton(this,474,34,132,39,'Agenda',() => {
+      this.tab = 'agenda'; this.aviso = null; this.mostrar();
+    },{size:16,fill:this.tab === 'agenda' ? 0x3a3218 : COL.panel2}));
     this.add2(texto(this, 560, 22, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 20));
     this.add2(this.add.image(872, 35, icono(this, 'oro')).setScale(2));
     this.add2(texto(this, 892, 22, `${e.oro.toLocaleString('es-ES')}`, 20, HEX.oro));
@@ -237,9 +308,9 @@ export class HistoriaScene extends Phaser.Scene {
 
   menuLateral() {
     const c = this.e.carruajes.listos;
-    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa']];
+    const tabs = [['sede', 'Sede'], ['aldea', `Aldea · ${FASES[this.e.aldea.fase].nombre}`], ['alineacion', 'Alineación'], ['liga', 'Liga'], ['carruaje', `Carruaje${c ? ` (${c})` : ''}`], ['banners', 'Banners'], ['coleccion', 'Colección'], ['despensa', 'Despensa'], ['encargos', this.e.encargos?.activo ? 'Encargos · ' + this.e.encargos.activo.restantes : 'Encargos'], ['temporada', 'Temporada']];
     tabs.forEach(([id, t], i) => {
-      const b = boton(this, 120, 118 + i * 62, 200, 50, t, () => { this.tab = id; this.aviso = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
+      const b = boton(this, 120, 111 + i * 60, 200, 49, t, () => { this.tab = id; this.aviso = null; this.expedicion = []; this.contrato = null; this.cambio = null; this.mostrar(); }, { size: 18, fill: id === this.tab ? 0x3a3218 : COL.panel2, icono: icono(this, id) });
       if (id === this.tab) b.setBorde(COL.oro);
       this.add2(b);
     });
@@ -258,21 +329,30 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     const x = 250;
     this.add2(texto(this, x, 90, 'Sede del gremio', 30, HEX.oro));
+    this.add2(boton(this, x + 625, 111, 214, 38, 'Escudo', () => {
+      this.muestra = null; this.tab = 'blason'; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
+    this.add2(boton(this, x + 880, 111, 240, 38, 'Trayectorias', () => {
+      this.tab = 'escuela'; this.paginas.escuela = 0; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
     const pos = this.clasificacion().findIndex((f) => f.i === 0) + 1;
     const medL = Math.round(this.mediaEquipo(e.titulares, e.mods));
-    this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}/${MAX_PLANTEL}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
+    this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
 
     // Próxima batalla: escudo contra escudo
+    this.add2(boton(this, x + 367, 111, 252, 38, 'Estrategia · ' + planActual(e).nombre, () => {
+      this.tab = 'estrategia'; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
     this.add2(panel(this, x + 250, 300, 500, 240, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, x + 20, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
     const lado = (cx, nombre, color, propio, media) => {
-      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio })).setScale(4));
+      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
       this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 190 } }).setOrigin(0.5, 0));
       this.add2(texto(this, cx, 330, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
     };
-    lado(x + 110, e.nombre, COLOR_PROPIO, true, medL);
+    lado(x + 110, e.nombre, e.blason?.color || COLOR_PROPIO, true, medL);
     lado(x + 390, g.nombre, g.color, false, medR);
     this.add2(texto(this, x + 250, 236, 'VS', 34, HEX.tinta).setOrigin(0.5));
     this.add2(texto(this, x + 250, 272, local ? 'En casa' : 'Fuera', 15, local ? HEX.vida : HEX.hielo).setOrigin(0.5));
@@ -286,7 +366,10 @@ export class HistoriaScene extends Phaser.Scene {
     const ex = x + 540;
     this.add2(panel(this, ex + 230, 300, 460, 240, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, ex + 20, 192, 'Entrenamiento de la jornada', 20, HEX.oro));
-    if (e.entrenado) {
+    if (e.titulares.length !== 5) {
+      this.add2(texto(this, ex + 20, 236, 'Completa los cinco puestos en Alineación para entrenar y jugar la jornada.', 16, HEX.tenue, { wordWrap: { width: 410 } }));
+      this.add2(boton(this, ex + 230, 340, 230, 46, 'Completar equipo', () => { this.tab = 'alineacion'; this.mostrar(); }));
+    } else if (e.entrenado) {
       this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
     } else {
       const pts = puntosEntreno(e.aldea);
@@ -310,6 +393,9 @@ export class HistoriaScene extends Phaser.Scene {
     // Últimos resultados, con una ficha de color por resultado
     this.add2(panel(this, x + 250, 496, 500, 128, COL.panel, COL.borde, 0.92));
     this.add2(texto(this, x + 20, 442, 'Últimos resultados', 18, HEX.oro));
+    this.add2(boton(this,x + 385,451,193,31,'Calendario',() => {
+      this.fecha = e.jornada; this.tab = 'calendario'; this.aviso = null; this.mostrar();
+    },{size:14}));
     if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Aún no habéis jugado ninguna batalla esta temporada.', 15, HEX.tenue));
     e.ultimos.slice(0, 3).forEach((t, i) => {
       const y = 482 + i * 26;
@@ -323,7 +409,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(3));
     this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
     this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
-    if (e.carruajes.listos) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
+    if (e.oferta || e.carruajes.listos) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
 
     // Tus titulares, de pie en la sala
     const n = e.titulares.length;
@@ -381,7 +467,12 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, py, '¡Tu aldea es la capital del reino! Ya no puede crecer más.', 16, HEX.oro));
     }
     this.add2(panel(this, x - 12, py + 70, 624, 62, COL.panel, COL.borde, 0.9, 0));
-    this.add2(texto(this, x, py + 82, 'Los habitantes llegan con cada jornada (más si ganas y si juegas en casa) y con la plaza.\nEn casa cobras taquilla según los habitantes. Al subir de fase puedes mejorar más los edificios.', 14, HEX.tenue, { lineSpacing: 4 }));
+    const obra = a.construccion;
+    const avance = obra ? 'En obras · ' + obra.restantes + ' jornadas' : 'Obras públicas';
+    this.add2(boton(this,x+121,py+101,236,42,avance,() => {
+      this.propuesta = null; this.tab = 'obras'; this.aviso = null; this.mostrar();
+    },{size:15,fill:0x3a3218}));
+    this.add2(texto(this,x+257,py+82,'Cada jornada atrae habitantes. En casa también cobras taquilla. Sube de fase para mejorar los edificios.',13,HEX.tenue,{wordWrap:{width:348}}));
     // Edificios
     const bx = x + 620;
     EDIFICIOS.forEach((b, i) => {
@@ -412,14 +503,42 @@ export class HistoriaScene extends Phaser.Scene {
   pAlineacion() {
     const e = this.e;
     const x = 250;
-    this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 30, HEX.oro));
-    this.add2(texto(this, x, 132, 'Clic en una carta para ponerla o quitarla de titular. Clic derecho: ver su ficha.', 15, HEX.tenue));
+    this.add2(texto(this, x, 90, `Alineación (${e.titulares.length}/5)`, 26, HEX.oro));
+    if (!this.cambio) this.add2(boton(this,x + 309,109,128,35,'Mis equipos',() => {
+      this.tab = 'equipos'; this.sobrescribir = null; this.aviso = null; this.mostrar();
+    },{size:15}));
+    const indicar = this.cambio ? 'Elige a quién sustituir en el tablero o pulsa Cancelar.' :
+      'Clic para alinear. Clic derecho para ver la ficha.';
+    this.add2(texto(this, x, 137, indicar, 14, this.cambio ? HEX.oro : HEX.tenue));
+    if (this.cambio) {
+      this.add2(boton(this, x + 308, 108, 116, 34, 'Cancelar', () => {
+        this.cambio = null; this.mostrar();
+      }, { size: 14 }));
+    }
+    const cambiar = sale => {
+      const i = e.titulares.indexOf(sale);
+      if (i < 0 || !this.cambio || e.titulares.includes(this.cambio)) return;
+      e.titulares[i] = this.cambio;
+      this.cambio = null;
+      guardar(e);
+      this.mostrar();
+    };
+    [['todos', 'Todos'], ...Object.entries(ROLES), ['especial', 'Promos']].forEach(([rol, titulo], i) => {
+      const activo = this.filtroRol === rol;
+      const b = boton(this, 694 + i * 126, 149, 120, 30, titulo, () => {
+        this.filtroRol = rol;
+        this.paginas.alineacion = 0;
+        this.mostrar();
+      }, { size: 13, fill: activo ? 0x3a3218 : COL.panel2 });
+      if (activo) b.setBorde(COL.oro);
+      this.add2(b);
+    });
     Object.keys(DATA.formaciones).forEach((f, i) => {
       const b = boton(this, x + 470 + i * 104, 110, 96, 38, f, () => { e.formacion = f; guardar(e); this.mostrar(); }, { size: 15 });
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); guardar(e); this.mostrar(); }, { size: 15 }));
+    this.add2(boton(this, x + 930, 110, 140, 38, 'Automática', () => { this.alinearAuto(); this.cambio = null; this.filtroRol = 'todos'; this.paginas.alineacion = 0; guardar(e); this.mostrar(); }, { size: 15 }));
 
     // Tablero: la formación vista desde arriba, la vanguardia delante
     const bx = x - 6, by = 166, bw = 366, bh = 506;
@@ -453,21 +572,40 @@ export class HistoriaScene extends Phaser.Scene {
       const c = DATA.personajes[id];
       const img = escalar(this.add.image(sx, sy + 36, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
       this.add2(img);
-      img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
+      img.setInteractive({ useHandCursor: true }).on('pointerdown', p => {
+        if (this.cambio && !p.rightButtonDown()) cambiar(id);
+        else abrirFicha(this, id, { mods: e.mods[id], tiene: true });
+      });
       const fuera = c.rol !== sl.rol;
       this.add2(texto(this, sx, sy + 38, c.nombre, 13, fuera ? HEX.mal : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 3 }).setOrigin(0.5, 0));
       this.add2(texto(this, sx, sy + 55, fuera ? `Fuera de rol (${ROLES[sl.rol]}) −10 %` : `${i + 1} · ${ROLES[sl.rol]}`, 11, fuera ? HEX.mal : HEX.tenue).setOrigin(0.5, 0));
     });
 
     // Plantilla en dos columnas
-    const orden = [...e.plantel].sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
-    orden.forEach((id, i) => {
+    const orden = e.plantel.filter(id => {
+      if (ausente(e, id)) return false;
+      const c = DATA.personajes[id];
+      if (this.filtroRol === 'especial') return !esDeLaObra(c);
+      return this.filtroRol === 'todos' || c.rol === this.filtroRol;
+    }).sort((a, b) => (e.titulares.includes(b) - e.titulares.includes(a)) || this.mediaDe(b) - this.mediaDe(a));
+    if (!orden.length) this.add2(texto(this, 930, 290, 'Aún no tienes cartas en esta categoría.', 17, HEX.tenue).setOrigin(0.5));
+    if (this.cambio) {
+      const c = DATA.personajes[this.cambio];
+      this.add2(texto(this, 420, 688, 'Entra ' + c.nombre + ' · ' + ROLES[c.rol], 15, HEX.oro).setOrigin(0.5));
+    }
+    this.paginaPlantel(orden, 'alineacion', 686).forEach((id, i) => {
       const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
       this.add2(tarjeta(this, x + 535 + col * 318, 198 + fila * 62, 310, 60, id, {
-        escala: 2.2, compacta: true, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
+        escala: 2.2, compacta: true, marcada: pos >= 0 || id === this.cambio, numero: pos >= 0 ? pos + 1 : null, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra, despertar: e.mods[id]?.despertar,
         onClick: () => {
-          if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
+          if (pos >= 0 && this.cambio) return cambiar(id);
+          if (pos >= 0) e.titulares.splice(pos, 1);
+          else if (e.titulares.length < 5) e.titulares.push(id);
+          else {
+            this.cambio = this.cambio === id ? null : id;
+            return this.mostrar();
+          }
           guardar(e); this.mostrar();
         },
         onFicha: () => abrirFicha(this, id, { mods: e.mods[id] }),
@@ -485,9 +623,15 @@ export class HistoriaScene extends Phaser.Scene {
   pLiga() {
     const x = 250;
     this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
+    this.add2(boton(this, 938, 104, 199, 38, 'Copa', () => {
+      this.rondaCopa = null; this.tab = 'copa'; this.aviso = null; this.mostrar();
+    }, { size: 16, fill: 0x3a3218 }));
+    this.add2(boton(this, 1158, 104, 190, 38, 'Analizar rival', () => {
+      this.tab = 'estrategia'; this.aviso = null; this.mostrar();
+    }, { size: 16 }));
     const cols = [['Pos', 0], ['Gremio', 50], ['PJ', 420], ['G', 470], ['E', 515], ['P', 560], ['KO', 610], ['Dif', 680], ['Pts', 740]];
     this.add2(panel(this, x - 14, 130, 818, 522, COL.panel, COL.borde, 0.9, 0));
-    this.add2(panel(this, x + 812, 150, 200, 90, COL.panel, COL.borde, 0.9, 0));
+    this.add2(panel(this, x + 812, 130, 200, 522, COL.panel, COL.borde, 0.9, 0));
     cols.forEach(([t, dx]) => this.add2(texto(this, x + dx, 140, t, 15, HEX.tenue)));
     this.clasificacion().forEach((f, k) => {
       const y = 166 + k * 30;
@@ -497,9 +641,49 @@ export class HistoriaScene extends Phaser.Scene {
       const vals = [`${k + 1}`, this.nombreGremio(f.i), f.pj, f.g, f.e, f.p, `${f.kf}-${f.kc}`, f.kf - f.kc, f.pts];
       vals.forEach((v, j) => this.add2(texto(this, x + cols[j][1] + (j === 1 ? 26 : 0), y, String(v), 15, j === 0 ? col : yo ? HEX.oro : HEX.tinta)));
       const gr = yo ? null : this.e.gremios[f.i - 1];
-      this.add2(this.add.image(x + 60, y + 10, escudo(this, this.nombreGremio(f.i), yo ? COLOR_PROPIO : gr.color, { propio: yo })).setScale(1.4));
+      this.add2(this.add.image(x + 60, y + 10, escudo(this, this.nombreGremio(f.i), yo ? this.e.blason?.color || COLOR_PROPIO : gr.color, { propio: yo, simbolo: yo ? this.e.blason?.simbolo : undefined })).setScale(1.4));
     });
-    this.add2(texto(this, x + 830, 166, 'El primero gana la liga.\nLos tres últimos pierden\nla mitad del premio.', 14, HEX.tenue));
+    const e = this.e;
+    const cx = x + 912;
+    const rotulo = (y, t, tam, color) => this.add2(texto(this, cx, y, t, tam, color,
+      { align: 'center', wordWrap: { width: 178 } }).setOrigin(0.5, 0));
+    rotulo(145, 'Calendario', 20, HEX.oro);
+    const inicio = Math.max(0, Math.min(e.jornada, e.calendario.length - 4));
+    for (let k = 0; k < 4; k++) {
+      const j = inicio + k;
+      const [a, b] = e.calendario[j].find(par => par.includes(0));
+      const y = 185 + k * 83;
+      const rival = this.nombreGremio(a || b);
+      const actual = j === e.jornada;
+      if (actual) this.add2(this.add.rectangle(cx, y + 29, 184, 76, 0x3a3218));
+      rotulo(y, 'J' + (j + 1) + ' · ' + (a === 0 ? 'En casa' : 'Fuera') + (j < e.jornada ? ' · Jugada' : ''), 13, actual ? HEX.oro : HEX.tenue);
+      rotulo(y + 21, rival, 15, actual ? HEX.oro : HEX.tinta);
+    }
+    rotulo(523, 'Victoria +3 · Empate +1', 13, HEX.hielo);
+    rotulo(551, 'Desempate por diferencia de KO y después por KO a favor.', 13, HEX.tenue);
+    rotulo(611, 'Últimos tres puestos\nMitad del premio de oro', 12, HEX.mal);
+  }
+
+  // Solo se limita el número de tarjetas visibles. No hay tope de fichajes.
+  paginaPlantel(ids, clave, y) {
+    const tam = 16;
+    const total = Math.ceil(ids.length / tam);
+    if (total <= 1) return ids;
+    const pagina = Math.min(this.paginas[clave] || 0, total - 1);
+    const ir = (n) => { this.paginas[clave] = n; this.aviso = null; this.mostrar(); };
+    this.add2(boton(this, 720, y, 140, 32, 'Anterior', () => ir(pagina - 1), { size: 14 }).setActivo(pagina > 0));
+    this.add2(texto(this, 933, y, 'Página ' + (pagina + 1) + '/' + total + ' · ' + ids.length + ' cartas', 15, HEX.oro).setOrigin(0.5));
+    this.add2(boton(this, 1150, y, 140, 32, 'Siguiente', () => ir(pagina + 1), { size: 14 }).setActivo(pagina + 1 < total));
+    return ids.slice(pagina * tam, (pagina + 1) * tam);
+  }
+
+  // Una carta obtenida en un banner puede seguir pendiente en el carruaje.
+  revisarOferta() {
+    const e = this.e;
+    if (!e.oferta) return;
+    const bases = new Set(e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
+    e.oferta = e.oferta.filter(id => !bases.has(DATA.personajes[id]?.base));
+    if (!e.oferta.length) e.oferta = null;
   }
 
   // ===== Carruaje =====
@@ -517,30 +701,39 @@ export class HistoriaScene extends Phaser.Scene {
 
   textoCarruaje() {
     const c = this.e.carruajes;
+    if (this.e.oferta) return 'Tienes viajeros pendientes de recibir.';
     if (c.listos) return `¡Hay ${c.listos} carruaje${c.listos > 1 ? 's' : ''} esperando en la posada!`;
     const falta = HORAS_CARRUAJE * 3600 * 1000 - (Date.now() - c.ultimo);
     const min = Math.max(1, Math.ceil(falta / 60000)), h = Math.floor(min / 60), m = min % 60;
-    return `El próximo llega en ${h} h ${m} min, o tras 3 jornadas jugadas. Se guardan hasta ${MAX_CARRUAJES}.`;
+    const jornadas = 3 - this.e.jornada % 3;
+    return 'El próximo llega en ' + h + ' h ' + m + ' min o tras ' + jornadas +
+      (jornadas === 1 ? ' jornada.' : ' jornadas.') + ' Se guardan hasta ' + MAX_CARRUAJES + '.';
   }
 
   pCarruaje() {
     const e = this.e;
     const x = 250;
     this.add2(texto(this, x, 90, 'Carruaje de viajeros', 30, HEX.oro));
+    const mensaje = !e.busqueda ? 'Buscar viajeros' : e.busqueda.restantes ? 'Búsqueda · ' + e.busqueda.restantes : 'Viajero disponible';
+    this.add2(boton(this,1110,107,256,40,mensaje,() => {
+      this.tab = 'busqueda'; this.cancelarBusqueda = false; this.aviso = null; this.mostrar();
+    },{size:16,fill:0x3a3218}));
     this.add2(texto(this, x, 136, this.textoCarruaje(), 17, HEX.tinta));
     if (!e.oferta) {
+      const disponibles = pool(['bronce', 'plata', 'oro', 'leyenda'], e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
       this.add2(boton(this, x + 160, 210, 300, 60, 'Recibir el carruaje', () => {
+        if (e.oferta || !e.carruajes.listos || !disponibles.length) return;
         e.carruajes.listos--;
         const bases = e.plantel.filter((id) => esDeLaObra(DATA.personajes[id])).map((id) => DATA.personajes[id].base);
         e.oferta = [];
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < Math.min(3, disponibles.length); k++) {
           const op = barajar(pool([rarezaCarruaje(e.aldea)], bases));
-          const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
+          const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0] || barajar(disponibles.filter(p => !bases.includes(DATA.personajes[p].base)))[0];
           if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
         }
         guardar(e); this.animCarruaje = true; this.mostrar();
-      }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0));
-      this.add2(texto(this, x, 270, 'Cada carruaje trae 3 aventureros. Puedes aceptarlos en el gremio o despedirlos a cambio de oro.\nNo llegan personajes que ya tengas.', 15, HEX.tenue));
+      }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0 && disponibles.length > 0));
+      this.add2(texto(this, x, 270, disponibles.length ? 'Cada carruaje trae hasta 3 aventureros nuevos. Puedes aceptarlos o despedirlos a cambio de oro.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
       // El carruaje aparcado en la puerta si hay alguno esperando; si no, su silueta en camino.
       const listo = e.carruajes.listos > 0;
       const coche = this.add2(this.add.image(x + 520, 640, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
@@ -550,40 +743,48 @@ export class HistoriaScene extends Phaser.Scene {
       return;
     }
     if (this.animCarruaje) { this.animCarruaje = false; return this.animarCarruaje(x); }
-    const lleno = e.plantel.length >= MAX_PLANTEL;
     e.oferta.forEach((id, i) => {
       const cx = x + 170 + i * 340;
-      this.add2(tarjeta(this, cx, 330, 320, 200, id, { escala: 6, detalle: resumenHabilidades(id) }));
+      this.add2(tarjeta(this, cx, 330, 320, 200, id, {
+        escala: 6, detalle: resumenHabilidades(id), onClick: () => abrirFicha(this, id, { tiene: false }),
+      }));
       const rar = DATA.personajes[id].rareza;
       this.add2(boton(this, cx - 80, 460, 150, 46, 'Aceptar', () => {
+        if (!e.oferta?.includes(id) || e.plantel.includes(id)) return;
         e.plantel.push(id); e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
+        altas(e);
         this.aviso = `${DATA.personajes[id].nombre} se une al gremio.`;
+        revisarBusqueda(e);
         guardar(e); this.mostrar();
-      }, { fill: 0x2a3a2a, size: 17 }).setActivo(!lleno));
+      }, { fill: 0x2a3a2a, size: 17 }));
       this.add2(boton(this, cx + 80, 460, 150, 46, `Despedir (+${PRECIO_DESPIDO[rar]})`, () => {
+        if (e.oferta?.[i] !== id) return;
         e.oro += PRECIO_DESPIDO[rar]; e.oferta.splice(i, 1); if (!e.oferta.length) e.oferta = null;
         guardar(e); this.mostrar();
       }, { size: 14 }));
     });
-    if (lleno) this.add2(texto(this, x, 520, `Tu plantilla está llena (${MAX_PLANTEL}). Despide a alguien para hacer sitio.`, 15, HEX.mal));
   }
 
   /** Llega el carruaje: entra por la izquierda, se abre la puerta y bajan los viajeros uno a uno. */
   animarCarruaje(x) {
     const e = this.e;
     const coche = this.add2(this.add.image(-200, 600, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
-    const polvo = [];
     sfx('construir');
     this.tweens.add({ targets: coche, y: 596, yoyo: true, repeat: 5, duration: 110 });
-    const terminar = () => { if (this.finCarruaje) return; this.finCarruaje = true; this.mostrar(); };
-    this.finCarruaje = false;
+    // Cada llegada tiene su propio ciclo de vida, incluso al cambiar rápido de pestaña.
+    const terminar = () => { if (coche.active && coche.scene) this.mostrar(); };
+    coche.once('destroy', () => {
+      this.input.off('pointerdown', terminar);
+      this.tweens.killTweensOf(coche);
+    });
     this.tweens.add({
       targets: coche, x: 560, duration: 1300, ease: 'Quad.Out',
-      onUpdate: () => { if (Math.random() < 0.3) { const d = this.add2(this.add.rectangle(coche.x - 120, 596 + Math.random() * 6, 8, 8, 0xb8a488, 0.7)); polvo.push(d); this.tweens.add({ targets: d, alpha: 0, x: d.x - 40, y: d.y - 20, duration: 600 }); } },
+      onUpdate: () => { if (coche.active && Math.random() < 0.3) { const d = this.add2(this.add.rectangle(coche.x - 120, 596 + Math.random() * 6, 8, 8, 0xb8a488, 0.7)); this.tweens.add({ targets: d, alpha: 0, x: d.x - 40, y: d.y - 20, duration: 600 }); } },
       onComplete: () => {
+        if (!coche.active || !e.oferta) return;
         e.oferta.forEach((id, i) => {
           this.time.delayedCall(250 + i * 650, () => {
-            if (this.finCarruaje) return;
+            if (!coche.active) return;
             const rar = DATA.personajes[id].rareza;
             const col = { bronce: 0xc08a5a, plata: 0xc8d0e0, oro: 0xe8bd5e, leyenda: 0xd070f0 }[rar] || 0xffffff;
             sfx(rar === 'oro' || rar === 'leyenda' ? 'firma' : rar === 'plata' ? 'magia' : 'moneda');
@@ -598,7 +799,9 @@ export class HistoriaScene extends Phaser.Scene {
       },
     });
     this.add2(texto(this, 640, 700, 'Haz clic para ver a todos', 13, HEX.tenue).setOrigin(0.5, 1));
-    this.time.delayedCall(300, () => this.input.once('pointerdown', terminar));
+    this.time.delayedCall(300, () => {
+      if (coche.active) this.input.once('pointerdown', terminar);
+    });
   }
 
   // ===== Banners (gacha) =====
@@ -642,9 +845,8 @@ export class HistoriaScene extends Phaser.Scene {
       const cx = px0 + 50 + paso * (i + 0.5), cy = py0 + 250;
       const carta = DATA.personajes[id];
       this.add2(this.add.ellipse(cx, cy, 120, 22, 0x000000, 0.35));
-      const ilu = ilustracionDe(this, id);
-      const img = ilu ? this.add.image(cx, cy, ilu).setOrigin(0.5, 1) : escalar(this.add.image(cx, cy + 6, texturaDe(this, id)).setOrigin(0.5, 1), escala);
-      if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(3, 180 / img.height, (paso - 10) / img.width)); }
+      const img = escalar(this.add.image(cx, cy, texturaDe(this, id)).setOrigin(0.5, 1), escala);
+      ilustrar(img, id, paso - 10, 168);
       this.add2(img);
       const tw = this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       img.once('destroy', () => tw.remove());
@@ -668,10 +870,18 @@ export class HistoriaScene extends Phaser.Scene {
 
   tirarBanner(b, n) {
     const e = this.e;
+    if (this.premiosGacha || ![1, 10].includes(n)) return;
+    if (!bannersActivos().includes(b)) {
+      this.aviso = 'El banner se ha cerrado. Conservas tus cristales.';
+      return this.mostrar();
+    }
     const coste = n === 10 ? GACHA.coste10 : GACHA.coste * n;
     if (!gastarCristales(coste)) return;
     sfx('magia');
-    this.premiosGacha = tirar(e, b, n, MAX_PLANTEL);
+    this.premiosGacha = tirar(e, b, n);
+    revisarBusqueda(e);
+    altas(e);
+    this.revisarOferta();
     this.premiosVistos = false;
     guardar(e);
     this.mostrar();
@@ -697,9 +907,10 @@ export class HistoriaScene extends Phaser.Scene {
       g.fillStyle(p.tipo === 'variante' ? 0x2a1838 : COL.panel2, 1).fillRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14);
       c.add(g);
       if (carta) {
-        const ilu = ilustracionDe(this, p.id);
-        const img = ilu ? this.add.image(0, 30, ilu).setOrigin(0.5, 1) : escalar(this.add.image(0, 34, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
-        if (ilu) { img.texture.setFilter(1); img.setScale(Math.min(2, 130 / img.height)); }
+        const img = escalar(this.add.image(0, 30, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
+        ilustrar(img, p.id, w - 24, 130);
+        img.setInteractive({ useHandCursor: true }).on('pointerdown', () =>
+          abrirFicha(this, p.id, { mods: this.e.mods[p.id], tiene: this.e.plantel.includes(p.id) }));
         c.add(img);
         c.add(texto(this, 0, 40, carta.nombre, 17, HEX.oro).setOrigin(0.5, 0));
         c.add(texto(this, 0, 62, p.tipo === 'variante' ? carta.variante : RAREZA[carta.rareza].nombre, 12, p.tipo === 'variante' ? '#ff9ae0' : RAREZA[carta.rareza].color).setOrigin(0.5, 0));
@@ -736,6 +947,10 @@ export class HistoriaScene extends Phaser.Scene {
     const tiene = (id) => e.plantel.includes(id) || (DATA.personajes[id].origen === 'obra' && e.plantel.some((p) => DATA.personajes[p].origen === 'obra' && DATA.personajes[p].base === DATA.personajes[id].base));
     const n = todas.filter(([id]) => tiene(id)).length;
     this.add2(texto(this, x, 84, 'Colección', 30, HEX.oro));
+    this.add2(boton(this,1100,148,290,36,'Álbum de vínculos',() => {
+      this.tab = 'vinculos'; this.filtroVinculo = 'todos'; this.paginas.vinculos = 0;
+      this.pareja = null; this.aviso = null; this.mostrar();
+    },{size:15,fill:0x3a3218}));
     this.add2(texto(this, x + 190, 96, `Tienes ${n} de ${todas.length}. Haz clic en un personaje para ver su ficha.`, 15, HEX.tenue));
     [['todos', 'Obra y variantes'], ['obra', 'De la obra'], ['variantes', 'Variantes'], ['collabs', 'Collabs']].forEach(([id, t], i) => {
       const b = boton(this, x + 80 + i * 170, 148, 160, 36, t, () => { this.filtroCol = id; this.mostrar(); }, { size: 14, fill: id === filtro ? 0x3a3218 : COL.panel2 });
@@ -773,11 +988,16 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, 136, `¿Quién se come ${c.nombre.toLowerCase()}? (${c.desc})`, 17));
       const precio = this.precioComida(c);
       this.add2(boton(this, x + 900, 136, 140, 36, 'Cancelar', () => { this.comida = null; this.mostrar(); }, { size: 14 }));
-      e.plantel.forEach((id, i) => {
+      this.paginaPlantel(e.plantel, 'despensa', 582).forEach((id, i) => {
         const col = i % 4, fila = Math.floor(i / 4);
         this.add2(tarjeta(this, x + 125 + col * 255, 210 + fila * 92, 245, 84, id, {
           escala: 3, nivel: e.mods[id]?.nivel, extra: e.mods[id]?.extra,
           onClick: () => {
+            if (e.oro < precio) {
+              this.comida = null;
+              this.aviso = 'No queda suficiente oro para esta compra.';
+              return this.mostrar();
+            }
             e.oro -= precio;
             const m = (e.mods[id] = e.mods[id] || {});
             m.extra = { ...m.extra, [c.stat]: (m.extra?.[c.stat] || 0) + c.valor };
@@ -798,7 +1018,7 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x + 86, y, c.nombre, 20, HEX.oro));
       this.add2(texto(this, x + 86, y + 28, c.desc, 15, HEX.tenue));
       const precio = this.precioComida(c);
-      this.add2(boton(this, x + 660, y + 20, 160, 44, `Comprar (${precio})`, () => { this.comida = c; this.mostrar(); }, { size: 15 }).setActivo(e.oro >= precio));
+      this.add2(boton(this, x + 660, y + 20, 160, 44, `Comprar (${precio})`, () => { this.comida = c; this.paginas.despensa = 0; this.mostrar(); }, { size: 15 }).setActivo(e.oro >= precio));
     });
   }
 
@@ -808,73 +1028,82 @@ export class HistoriaScene extends Phaser.Scene {
     const { g, local } = this.rivalDeJornada();
     e.enJuego = true;
     guardar(e);
-    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
+    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id) && !ausente(e, id)).slice(0, 3);
     this.scene.start('TurnBattle', {
-      modo: 'historia', simular, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
-      banquillo, mods: e.mods, rival: g, bonus: { sello: bonoSello(e.aldea, local), coste: bonoCoste(e.aldea) },
+      modo: 'historia', simular, blason: e.blason, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
+      banquillo, rival: g, ...prepararPartido(e, local),
       arena: { fase: local ? e.aldea.fase : 3 },
     });
   }
 
-  /** Resultado de una batalla sin jugarla, según la media de cada grupo. */
-  resultadoRapido(medA, medB) {
-    const p = 1 / (1 + Math.exp(-(medA - medB) / 3.5));
-    const r = Math.random();
-    const ganador = Math.abs(r - p) < 0.06 ? 'empate' : r < p ? 'L' : 'R';
-    const base = 18 + Math.floor(Math.random() * 10);
-    const dif = ganador === 'empate' ? 0 : 1 + Math.floor(Math.random() * 6);
-    const kosL = ganador === 'R' ? base - dif : base, kosR = ganador === 'L' ? base - dif : base;
-    return { ganador, stats: { L: { kos: Math.max(0, kosL) }, R: { kos: Math.max(0, kosR) } } };
-  }
-
   rapido() {
     const e = this.e;
-    const { g } = this.rivalDeJornada();
-    const r = this.resultadoRapido(this.mediaEquipo(e.titulares, e.mods), this.mediaEquipo(g.titulares, g.mods));
+    if (e.finTemporada || e.titulares.length !== 5) return;
+    const { g, local } = this.rivalDeJornada();
+    const r = resolverBatalla({
+      nombre: e.nombre, titulares: e.titulares, formacion: e.formacion,
+      ...prepararPartido(e, local),
+    }, g);
     e.enJuego = true;
     this.cerrarJornada(r.ganador, r.stats);
+    const motivo = { sello: 'sello roto', ko: 'equipo eliminado', tiempo: 'límite de rondas' };
+    this.aviso += ' ' + r.rondas + (r.rondas === 1 ? ' ronda' : ' rondas') + ' · ' + motivo[r.motivo] + '.';
     this.mostrar();
   }
 
-  apuntar(i, j, kosI, kosJ) {
+  apuntar(i, j, kosI, kosJ, resultado) {
     const t = this.e.tabla;
     const a = t[i], b = t[j];
     a.pj++; b.pj++;
     a.kf += kosI; a.kc += kosJ; b.kf += kosJ; b.kc += kosI;
-    if (kosI === kosJ) { a.e++; b.e++; a.pts++; b.pts++; } else if (kosI > kosJ) { a.g++; b.p++; a.pts += 3; } else { b.g++; a.p++; b.pts += 3; }
+    // Se puede romper el sello con menos bajas que el rival.
+    if (resultado === 'empate') { a.e++; b.e++; a.pts++; b.pts++; }
+    else if (resultado === 'L') { a.g++; b.p++; a.pts += 3; }
+    else { b.g++; a.p++; b.pts += 3; }
   }
 
   cerrarJornada(resultado, stats) {
     const e = this.e;
     e.enJuego = false;
+    delete e.cortes;
     const { idx, g, local } = this.rivalDeJornada();
-    // En la tabla, el ganador siempre tiene más KOs; si la batalla se ganó por sello con menos KOs, se ajusta.
-    let kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
-    if (resultado === 'L' && kl <= kr) kl = kr + 1;
-    if (resultado === 'R' && kr <= kl) kr = kl + 1;
-    if (resultado === 'empate') kr = kl;
-    this.apuntar(0, idx, kl, kr);
+    const kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
+    this.apuntar(0, idx, kl, kr, resultado);
+    registrarCruce(e,0,idx,resultado,stats);
     const premio = resultado === 'L' ? 300 : resultado === 'empate' ? 150 : 80;
     const ing = ingresosJornada(e.aldea, resultado, local);
+    const obras = rendimiento(e.aldea, local);
+    ing.oro += obras.oro; ing.habitantes += obras.habitantes;
+    const inaugurada = terminarObra(e.aldea);
     const oro = premio + ing.oro;
     e.oro += oro;
     e.aldea.habitantes += ing.habitantes;
+    const regreso = avanzarEncargo(e);
+    experiencia(e, resultado, regreso);
+    if (resultado === 'L') contarVinculos(e);
+    if (regreso) e.servicios = (e.servicios || 0) + 1;
+    const llegado = avanzarBusqueda(e);
     const nuevaFase = comprobarFase(e.aldea);
     const txt = resultado === 'L' ? 'Victoria' : resultado === 'empate' ? 'Empate' : 'Derrota';
     e.ultimos.unshift(`J${e.jornada + 1}: ${txt} contra ${g.nombre} (${kl}-${kr} en KOs) · +${oro} oro`);
     e.ultimos = e.ultimos.slice(0, 8);
-    // El resto de batallas de la jornada se resuelven por media.
+    // Los otros siete duelos usan el mismo motor y las formaciones de la liga.
     for (const [a, b] of e.calendario[e.jornada]) {
       if (a === 0 || b === 0) continue;
       const ga = e.gremios[a - 1], gb = e.gremios[b - 1];
-      const r = this.resultadoRapido(this.mediaEquipo(ga.titulares, ga.mods), this.mediaEquipo(gb.titulares, gb.mods));
-      this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos);
+      const r = resolverBatalla(ga, gb);
+      this.apuntar(a, b, r.stats.L.kos, r.stats.R.kos, r.ganador);
+      registrarCruce(e,a,b,r.ganador,r.stats);
     }
     e.jornada++;
+    delete e.plan;
     e.entrenado = false;
     if (e.jornada % 3 === 0) e.carruajes.listos = Math.min(MAX_CARRUAJES, e.carruajes.listos + 1);
     const cr = ganarCristales(CRISTALES.jornada[resultado]);
     this.aviso = `${txt} contra ${g.nombre}. +${oro} oro${ing.taquilla ? ` (taquilla ${ing.taquilla})` : ''}, +${ing.habitantes} habitantes y +${cr} cristales.`;
+    if (llegado) this.aviso += ' ' + llegado + ' espera en la posada.';
+    if (inaugurada) this.aviso += ' Obra terminada · ' + inaugurada + '.';
+    if (regreso) this.aviso += ' Encargo completado (+' + regreso.oro + ' oro, +' + regreso.habitantes + ' hab.).';
     if (nuevaFase) this.aviso = `¡Tu aldea ya es ${FASES[e.aldea.fase].nombre === 'Pueblo' ? 'un' : 'una'} ${nuevaFase}! ${this.aviso}`;
     if (e.jornada >= 30) e.finTemporada = true;
     guardar(e);
@@ -889,15 +1118,20 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, 640, 62, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 6 }).setOrigin(0.5));
     const premioCr = CRISTALES.finTemporada(pos);
     this.add2(texto(this, 640, 116, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro y ${premioCr} cristales`, 20, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    const { prima, valor } = progreso(e);
+    this.add2(panel(this, 160, 319, 260, 182));
+    this.add2(texto(this, 160, 263, objetivo(e).nombre, 22, HEX.oro).setOrigin(0.5));
+    this.add2(texto(this, 160, 313, objetivo(e).unidad + ' · ' + valor, 16).setOrigin(0.5));
+    this.add2(texto(this, 160, 366, 'Prima  +' + prima + ' oro', 19, HEX.vida).setOrigin(0.5));
     // Podio con los escudos de los tres primeros
-    const colorDe = (i) => (i === 0 ? COLOR_PROPIO : this.e.gremios[i - 1].color);
+    const colorDe = (i) => (i === 0 ? e.blason?.color || COLOR_PROPIO : this.e.gremios[i - 1].color);
     [[1, 470, 104, 0xc8d0e0], [0, 640, 140, 0xe8bd5e], [2, 810, 80, 0xc08a5a]].forEach(([k, cx, alto, col]) => {
       const f = cl[k];
       const top = 450 - alto;
       const gg = this.add2(this.add.graphics());
       marco(gg, cx - 78, top, 156, alto + 2, 0x3a3f5a, col);
       this.add2(texto(this, cx, top + 14, `${k + 1}.º`, 26, HEX.tinta).setOrigin(0.5, 0));
-      const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0 })).setOrigin(0.5, 1).setScale(5));
+      const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setOrigin(0.5, 1).setScale(5));
       if (k === 0) this.animSede.push(this.tweens.add({ targets: esc, y: top - 14, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
       this.add2(texto(this, cx, top - 130, this.nombreGremio(f.i), 15, f.i === 0 ? HEX.oro : HEX.tinta, { align: 'center', wordWrap: { width: 160 }, stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 1));
       this.add2(texto(this, cx, top + 46, `${f.pts} pts`, 15, HEX.tenue).setOrigin(0.5, 0));
@@ -908,7 +1142,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (pos > 8) resto.push([cl[pos - 1], pos - 1]);
     resto.forEach(([f, k], j) => {
       const y = 256 + j * 30;
-      this.add2(this.add.image(1024, y + 10, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0 })).setScale(1.3));
+      this.add2(this.add.image(1024, y + 10, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setScale(1.3));
       this.add2(texto(this, 1044, y, `${k + 1}. ${this.nombreGremio(f.i)}`, 14, f.i === 0 ? HEX.oro : HEX.tinta, { fixedWidth: 190 }));
     });
     this.add2(texto(this, 640, 476, 'Pasa un año. Los rivales se refuerzan y empieza una nueva temporada.', 16, HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
@@ -926,19 +1160,22 @@ export class HistoriaScene extends Phaser.Scene {
       if (pos <= 3) this.animSede.push(this.tweens.add({ targets: img, y: 670, duration: 260, yoyo: true, repeat: -1, repeatDelay: 500 + i * 80, delay: i * 110, ease: 'Quad.Out' }));
     });
     this.add2(boton(this, 640, 540, 300, 56, 'Nueva temporada', () => {
+      if (!archivar(e, pos, this.nombreGremio(cl[0].i))) return;
       e.oro += premio;
       ganarCristales(premioCr);
+      cerrarAnio(e);
       e.temporada++;
       e.jornada = 0;
       e.tabla = Array.from({ length: 16 }, filaVacia);
       e.calendario = calendario();
+      delete e.actas;
       e.finTemporada = false;
       e.ultimos = [];
       // Los rivales suben un nivel cada temporada (hasta 4).
       for (const g of e.gremios) for (const id of g.titulares) g.mods[id] = { nivel: Math.min(4, (g.mods[id]?.nivel || 0) + 1) };
       guardar(e);
       this.tab = 'sede';
-      this.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio} oro y ${premioCr} cristales de premio.`;
+      this.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio + prima} oro y ${premioCr} cristales de premio.`;
       this.mostrar();
     }, { fill: 0x3a3218, size: 22 }));
   }

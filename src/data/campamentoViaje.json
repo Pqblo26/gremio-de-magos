@@ -1,0 +1,20 @@
+{
+  "_nota": "Una preparación por era para el siguiente combate resuelto. El coste se paga al confirmar.",
+  "preparaciones": [
+    {
+      "id": "asalto", "nombre": "Filo de brasa", "icono": "espadas", "oro": 65,
+      "texto": "Templad las armas en la hoguera. Ganaréis potencia a costa de la protección.",
+      "extra": { "poder": 4, "defensa": -2 }
+    },
+    {
+      "id": "abrigo", "nombre": "Guardia de hielo", "icono": "ruinas", "oro": 85,
+      "texto": "Levantad un círculo de hielo para resistir los primeros golpes y proteger a la retaguardia.",
+      "extra": { "vida": 10, "defensa": 2 }
+    },
+    {
+      "id": "guias", "nombre": "Guías del paso", "icono": "farolillo", "oro": 60,
+      "texto": "Los guías enseñan al grupo a replegarse. Si perdéis, solo pasa el tiempo de la parada y gastáis un intento.",
+      "xp": 1, "evitaDemora": true
+    }
+  ]
+}

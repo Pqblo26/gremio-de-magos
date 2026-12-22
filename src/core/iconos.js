@@ -142,6 +142,21 @@ const DIBUJOS = {
     p.caja(4, 1, 8, 12, C.crema).r(5, 2, 6, 10, C.oro).r(6, 3, 4, 8, C.crema);
     p.r(7, 5, 2, 3, C.oroO).r(6, 6, 4, 1, C.oroO);
   },
+  temporada(p) {
+    p.caja(1, 2, 14, 6, C.oroO);
+    p.r(2, 3, 12, 3, K);
+    p.caja(3, 1, 10, 8, C.oro);
+    p.r(5, 3, 2, 4, C.crema).r(6, 8, 4, 2, C.oroO);
+    p.r(7, 10, 2, 3, C.oro);
+    p.caja(3, 12, 10, 4, C.madera);
+    p.r(6, 13, 4, 2, C.oro);
+  },
+  encargos(p) {
+    p.caja(3, 2, 10, 12, 0xf1d497);
+    p.caja(2, 1, 12, 3, C.madera);
+    p.r(5, 6, 6, 1, C.madera).r(5, 8, 4, 1, C.madera);
+    p.caja(9, 10, 5, 5, 0xc23441);
+  },
   despensa(p) {
     // Poción
     p.caja(6, 1, 4, 2, C.madera);

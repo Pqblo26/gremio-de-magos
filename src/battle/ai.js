@@ -137,6 +137,15 @@ function quizaOcultar(b, u) {
 }
 
 // ===== Comportamiento por rol =====
+/** Si nadie defiende el sello rival, media y retaguardia van a por él en vez de perseguir a nadie. */
+function contraataque(b, u, dt) {
+  if (u.rol === 'vanguardia') return false;
+  const s = b.selloRival(u.equipo);
+  if (b.enemigos(u.equipo).some((e) => dist(e, s) < 380) || enemigoMasCercano(b, u, 120)) return false;
+  atacarSello(b, u, dt);
+  return true;
+}
+
 function vanguardia(b, u, dt) {
   const propio = b.selloPropio(u.equipo);
   // Defender el sello si hay un enemigo cerca y soy el vanguardia más cercano.
@@ -231,6 +240,7 @@ export function decidir(b, u, dt) {
     }
   }
 
+  if (contraataque(b, u, dt)) return;
   if (u.rol === 'vanguardia') vanguardia(b, u, dt);
   else if (u.rol === 'media') media(b, u, dt);
   else retaguardia(b, u, dt);

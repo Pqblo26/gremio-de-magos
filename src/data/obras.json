@@ -1,0 +1,71 @@
+[
+  {
+    "id": "puente",
+    "nombre": "Puente del mercado",
+    "fase": 0,
+    "coste": 400,
+    "duracion": 3,
+    "icono": "plaza",
+    "rutas": [
+      {
+        "id": "peaje",
+        "nombre": "Puesto de peaje",
+        "texto": "Recibe 35 de oro por jornada en casa.",
+        "oro": 35,
+        "local": true
+      },
+      {
+        "id": "paso",
+        "nombre": "Paso libre",
+        "texto": "Llegan 20 habitantes por jornada.",
+        "habitantes": 20
+      }
+    ]
+  },
+  {
+    "id": "huerto",
+    "nombre": "Huerta comunal",
+    "fase": 1,
+    "coste": 850,
+    "duracion": 4,
+    "icono": "pan",
+    "rutas": [
+      {
+        "id": "cosecha",
+        "nombre": "Cosecha para el mercado",
+        "texto": "Recibe 28 de oro por jornada.",
+        "oro": 28
+      },
+      {
+        "id": "comedor",
+        "nombre": "Comedor público",
+        "texto": "Los encargos atraen 65 habitantes más.",
+        "regreso": 65
+      }
+    ]
+  },
+  {
+    "id": "faro",
+    "nombre": "Faro de la cumbre",
+    "fase": 2,
+    "coste": 1600,
+    "duracion": 5,
+    "icono": "farolillo",
+    "rutas": [
+      {
+        "id": "baliza",
+        "nombre": "Baliza comercial",
+        "texto": "Recibe 120 de oro al jugar fuera.",
+        "oro": 120,
+        "local": false
+      },
+      {
+        "id": "guia",
+        "nombre": "Luz de los viajeros",
+        "texto": "Llegan 90 habitantes al jugar fuera.",
+        "habitantes": 90,
+        "local": false
+      }
+    ]
+  }
+]

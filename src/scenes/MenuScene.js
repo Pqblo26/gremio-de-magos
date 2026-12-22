@@ -6,6 +6,7 @@ import { texturaDe, escalar } from '../core/sprites.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { musica } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
+import { elegirDuelo } from '../core/duelo.js';
 
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 const TEXTO_INICIAL = {
@@ -30,6 +31,7 @@ export class MenuScene extends Phaser.Scene {
     const previo = usaCartasRetiradas(cargar()) ? null : cargar();
     this.estado = previo && !data?.reiniciar ? previo : { inicial: null, titulares: [], formacion: '2-2-1' };
     this.fondo();
+    if (data?.duelo) return elegirDuelo(this,...data.duelo,data.local);
     if (this.estado.inicial && data?.paso !== 'inicial') this.pasoAlineacion();
     else this.pasoInicial();
   }
@@ -50,8 +52,14 @@ export class MenuScene extends Phaser.Scene {
   }
 
   // ===== Paso 1: elegir inicial =====
+  accesos() {
+    this.capa.add(boton(this,920,30,224,40,'Duelo local o IA',() => elegirDuelo(this),{size:16,fill:0x3a3218}));
+    this.capa.add(boton(this,1150,30,186,40,'Portada',() => this.scene.start('Title'),{size:16}));
+  }
+
   pasoInicial() {
     this.limpiar();
+    this.accesos();
     this.capa.add(texto(this, 640, 60, 'Gremio de magos', 52, HEX.oro).setOrigin(0.5));
     this.capa.add(texto(this, 640, 112, 'Prototipo de batalla · Elige tu inicial', 22).setOrigin(0.5));
     INICIALES.forEach((id, i) => {
@@ -79,10 +87,11 @@ export class MenuScene extends Phaser.Scene {
   // ===== Paso 2: alineación y formación =====
   pasoAlineacion() {
     this.limpiar();
+    this.accesos();
     const e = this.estado;
     const plantel = [e.inicial, ...DATA.equipos.plantillaInicial];
     this.capa.add(texto(this, 40, 24, 'Tu gremio', 36, HEX.oro));
-    this.capa.add(texto(this, 40, 70, `Elige 5 titulares (${e.titulares.length}/5). Los otros 3 son el banquillo: entran como relevo si alguien cae.`, 17, HEX.tenue));
+    this.capa.add(texto(this, 40, 70, `Elige 5 titulares (${e.titulares.length}/5). Elige la formación y el rival de práctica en Duelo local o IA.`, 17, HEX.tenue));
 
     plantel.forEach((id, i) => {
       const col = i % 2, fila = Math.floor(i / 2);

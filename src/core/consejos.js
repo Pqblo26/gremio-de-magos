@@ -7,7 +7,14 @@ import { DATA } from './data.js';
 const CLAVE = 'gremio_consejos';
 
 export const CONSEJOS = {
-  sede: 'Esta es nuestra sede. Desde aquí se juega cada jornada de liga: «Jugar» para mandar tú, «Ver simulación» para mirar y «Resultado rápido» para no esperar. Antes de cada batalla podéis entrenar una vez.',
+  encargos: 'Aquí puedes enviar dos suplentes. Elige un encargo y mira si el rol, el edificio o un vínculo mejoran el pago. No podrás alinearlos hasta que vuelvan.',
+  temporada: 'Tienes cinco jornadas para escoger el objetivo anual. Al finalizar la liga se cobra el tramo más alto que hayas alcanzado. Pulsa una temporada anterior para ver sus premios.',
+  copa: 'La Copa es opcional. Se juega en terreno neutral y no consume jornadas. Se aplican la biblioteca y el docente. Termínala antes de cerrar la liga.',
+  estrategia: 'El plan dura una jornada. Las órdenes automáticas se conservan hasta que las cambies. En Calendario puedes probarlas en amistosos sin gastar jornadas.',
+  escuela: 'Los veteranos pueden dejar temporalmente el equipo para enseñar. Elige a un suplente. Para recuperarlo pulsa Volver a competir.',
+  busqueda: 'La posada busca a un viajero concreto. No gastas oro hasta fichar y el viajero te esperará cuando llegue.',
+
+  sede: 'En Agenda verás las tareas de la jornada. En la sede puedes elegir «Jugar» para mandar tú, «Ver simulación» para mirar y «Resultado rápido» para no esperar. Antes de cada batalla podéis entrenar una vez.',
   aldea: 'La aldea está en ruinas. Con el oro de las batallas puedes construir edificios, y cada uno da una ventaja. Con habitantes y niveles, la aldea sube de fase y deja mejorar más.',
   alineacion: 'Elige 5 titulares y una formación. Cada hueco tiene un rol: si pones a alguien fuera de su rol, rinde un 10 % menos. Los personajes que se conocen forman vínculos y ganan un 6 %.',
   liga: 'Somos 16 gremios y hay 30 jornadas. El primero gana la liga y los tres últimos cobran la mitad del premio. Cada temporada los rivales se hacen más fuertes.',
