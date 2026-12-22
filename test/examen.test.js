@@ -13,6 +13,7 @@ const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
 const honor = await vite.ssrLoadModule('/src/core/honorExamen.js');
 const seleccion = await vite.ssrLoadModule('/src/core/seleccionExamen.js');
 const oral = await vite.ssrLoadModule('/src/core/oralExamen.js');
+const sorteos = await vite.ssrLoadModule('/src/core/convocatoriaExamen.js');
 const { expediente, diplomas } = await vite.ssrLoadModule('/src/core/diplomasExamen.js');
 const { resolverDuelo, TECNICAS, multEscuela } = await vite.ssrLoadModule('/src/battle/rules.js');
 
@@ -348,4 +349,51 @@ test('La práctica conjunta requiere un suplente de apoyo y haber copiado una t�
   assert.ok(tactica.aplicarEquipo(e,e.titulares,'2-2-1'));
   assert.deepEqual(meritos.prepararPrueba(e).mods.stark.extra,{poder:5,defensa:5});
   assert.equal(e.practica,undefined);
+});
+
+test('Los códigos conservan ceros iniciales y separan los sorteos sin tocar el azar global', () => {
+  assert.deepEqual(sorteos.convocatoria('0005'),{codigo:'0005',simulacro:true});
+  assert.ok(!sorteos.codigoValido('00050'));
+  assert.ok(!sorteos.codigoValido('5e02'));
+  assert.ok(!sorteos.convocatoria().simulacro);
+  assert.equal(sorteos.generador(partida(),'copiar'),Math.random);
+  for (const codigo of ['0000','1709','9999']) {
+    const e = { ...partida(), codigo, ronda:0, draft:0 };
+    const rival = sorteos.rivalDePrueba(e);
+    const draft = sorteos.aspirantes(e);
+    const guardado = structuredClone(e);
+    sorteos.fichajes(e);
+    sorteos.aspirantes({...e,draft:2});
+    assert.deepEqual(sorteos.rivalDePrueba(guardado),rival);
+    assert.deepEqual(sorteos.aspirantes(guardado),draft);
+    e.ultimoRival = rival;
+    assert.deepEqual(sorteos.copias(e),sorteos.copias(structuredClone(e)));
+    assert.deepEqual(sorteos.fichajes(e),sorteos.fichajes(guardado));
+    assert.deepEqual(sorteos.rivalDePrueba({...e,plantel:['fern_inicio']}),rival);
+  }
+});
+
+test('El sorteo de cada ronda respeta roles, identidades, nivel, rarezas y la escolta final', () => {
+  for (const inicial of sorteos.INICIALES) for (let i=0;i<24;i++) {
+    const e={codigo:String(391*i).padStart(4,'0'),plantel:[inicial]};
+    for (e.draft=0;e.draft<4;e.draft++) {
+      const ids=sorteos.aspirantes(e);
+      assert.deepEqual(ids.map(id=>DATA.personajes[id].rol),sorteos.ROLES);
+      if (e.draft===3) assert.ok(ids.every(id=>DATA.personajes[id].rareza==='plata'));
+      e.plantel.push(ids[(e.draft+i)%3]);
+    }
+    for (e.ronda=0;e.ronda<5;e.ronda++) {
+      const r=sorteos.rivalDePrueba(e);
+      const prueba=DATA.examen.pruebas[e.ronda];
+      assert.equal(new Set(r.titulares).size,5);
+      assert.ok(r.titulares.every(id=>r.mods[id].nivel===prueba.nivel));
+      if (prueba.fijo) assert.deepEqual(r.titulares,prueba.fijo.titulares);
+      if (!e.ronda) continue;
+      const fichas=sorteos.fichajes(e);
+      assert.equal(fichas.length,3);
+      assert.equal(new Set([...fichas,...e.plantel].map(id=>DATA.personajes[id].base)).size,8);
+      assert.ok(fichas.every(id=>DATA.personajes[id].origen==='obra'&&!id.endsWith('_inicio')));
+      assert.ok(fichas.filter(id=>DATA.personajes[id].rareza==='leyenda').length<=(e.ronda>2?1:0));
+    }
+  }
 });

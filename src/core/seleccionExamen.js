@@ -1,18 +1,15 @@
-import { DATA, esDeLaObra } from './data.js';
+import { DATA } from './data.js';
+import { bolsa, generador } from './convocatoriaExamen.js';
 
 export function candidatos(e, indice) {
   if (e.fase !== 'draft' || e.alternativa || !e.ofertas?.[indice]) return [];
   const rol = DATA.personajes[e.ofertas[indice]].rol;
   const ocupadas = new Set([...e.plantel,...e.ofertas].map(id => DATA.personajes[id].base));
   const rarezas = e.draft === 3 ? ['plata'] : ['bronce','plata'];
-  return Object.keys(DATA.personajes).filter(id => {
-    const c = DATA.personajes[id];
-    return esDeLaObra(c) && !id.endsWith('_inicio') && c.rol === rol &&
-      rarezas.includes(c.rareza) && !ocupadas.has(c.base);
-  });
+  return bolsa(rarezas,[...ocupadas]).filter(id => DATA.personajes[id].rol === rol);
 }
 
-export function buscarAlternativa(e, indice, rnd = Math.random) {
+export function buscarAlternativa(e, indice, rnd = generador(e,'alternativa')) {
   const opciones = candidatos(e,indice);
   if (!opciones.length) return false;
   e.alternativa = { draft:e.draft, indice, reserva:e.ofertas[indice] };

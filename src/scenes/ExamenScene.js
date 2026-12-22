@@ -12,13 +12,15 @@ import { mostrarOral } from '../core/vistaOralExamen.js';
 import { aciertos } from '../core/oralExamen.js';
 import { expediente } from '../core/diplomasExamen.js';
 import { mostrarDiplomas } from '../core/vistaDiplomasExamen.js';
+import { INICIALES, ROLES, convocatoria, aspirantes, rivalDePrueba, fichajes, copias } from '../core/convocatoriaExamen.js';
+import { mostrarConvocatoria } from '../core/vistaConvocatoriaExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
 import { prepararPrueba, cerrarReto, creditos, retoActual } from '../core/meritosExamen.js';
 import { pergamino, consumir } from '../core/pergaminos.js';
 import { mostrarPergaminos } from '../core/estuche.js';
-import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
+import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { texto, boton, COL, HEX, panel } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
@@ -30,21 +32,9 @@ import { CAMPO } from '../battle/Battle.js';
 
 const CLAVE = 'gremio_examen';
 const CLAVE_RECORD = 'gremio_examen_record';
-const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
-const ROLES = ['vanguardia', 'media', 'retaguardia'];
-
 const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
 const cargar = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
 const record = () => { try { return JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { return null; } };
-const azar = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-/** Cartas que pueden salir (ni iniciales ni personajes cuya base ya tengas). */
-function pool(rarezas, excluirBases = []) {
-  return Object.entries(DATA.personajes)
-    .filter(([id, c]) => !INICIALES.includes(id) && esDeLaObra(c) && rarezas.includes(c.rareza) && !excluirBases.includes(c.base))
-    .map(([id]) => id);
-}
 
 export class ExamenScene extends Phaser.Scene {
   constructor() { super('Examen'); }
@@ -103,6 +93,7 @@ export class ExamenScene extends Phaser.Scene {
   pantallaInicio() {
     this.cabecera('Examen de magos', 'Cinco pruebas seguidas. Si pierdes dos veces, se acaba el examen. Elige con quién te presentas.');
     const rec = record();
+    this.add2(boton(this,669,40,258,42,'Simulacro con código',()=>mostrarConvocatoria(this),{size:16}));
     this.add2(boton(this,938,40,242,42,'Mis diplomas',()=>mostrarDiplomas(this,rec),{size:16}));
     if (rec) this.add2(texto(this, 40, 96, `Tu mejor resultado: ${rec.pruebas} de 5 pruebas superadas`, 15, HEX.hielo));
     INICIALES.forEach((id, i) => {
@@ -111,34 +102,21 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(texto(this, 640, 672, 'Después elegirás 4 compañeros entre los aspirantes que se presentan. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
   }
 
-  empezar(inicial) {
+  empezar(inicial, codigo = null) {
     this.e = {
-      fase: 'draft', inicial, plantel: [inicial], titulares: [inicial], formacion: '2-2-1', mods: {},
+      ...convocatoria(codigo), fase: 'draft', inicial, plantel: [inicial], titulares: [inicial], formacion: '2-2-1', mods: {},
       ronda: 0, vidas: 1, draft: 0, ofertas: null, rivales: [], ultimoRival: null, aviso: null,
     };
-    this.nuevasOfertasDraft();
+    this.e.ofertas = aspirantes(this.e);
     guardar(this.e);
     this.mostrar();
-  }
-
-  bases() { return this.e.plantel.map((id) => DATA.personajes[id].base); }
-
-  /** Draft: una carta de cada rol para poder equilibrar el grupo. */
-  nuevasOfertasDraft() {
-    const rarezas = this.e.draft === 3 ? ['plata'] : ['bronce', 'plata'];
-    const usadas = [...this.bases()];
-    this.e.ofertas = ROLES.map((rol) => {
-      const op = barajar(pool(rarezas, usadas).filter((id) => DATA.personajes[id].rol === rol));
-      const id = op[0] || azar(pool(['bronce', 'plata'], usadas));
-      usadas.push(DATA.personajes[id].base);
-      return id;
-    });
   }
 
   // ===== Draft =====
   pantallaDraft() {
     const e = this.e;
     this.cabecera(`Forma tu grupo (${e.draft + 1}/4)`, 'Elige una carta. Una vez por examen puedes buscar una alternativa del mismo rol y comparar ambas antes de decidir.');
+    if (e.codigo) this.add2(texto(this,40,108,(e.simulacro ? 'Simulacro ' : 'Código ') + e.codigo,16,HEX.oro));
     const plazas = DATA.formaciones[e.formacion].map(p => p.rol);
     for (const t of e.titulares) {
       const i = plazas.indexOf(DATA.personajes[t].rol);
@@ -165,7 +143,7 @@ export class ExamenScene extends Phaser.Scene {
           e.plantel.push(id);
           if (e.titulares.length < 5) e.titulares.push(id);
           e.draft++;
-          if (e.draft >= 4) { e.fase = 'hub'; this.prepararRival(); } else this.nuevasOfertasDraft();
+          if (e.draft >= 4) { e.fase = 'hub'; e.ultimoRival = rivalDePrueba(e); } else e.ofertas = aspirantes(e);
           guardar(e);
           this.mostrar();
         },
@@ -182,37 +160,11 @@ export class ExamenScene extends Phaser.Scene {
     });
   }
 
-  // ===== Rival de la prueba =====
-  prepararRival() {
-    const e = this.e;
-    const p = DATA.examen.pruebas[e.ronda];
-    if (p.fijo) {
-      e.ultimoRival = { ...p.fijo, mods: this.modsNivel(p.fijo.titulares, p.nivel) };
-      return;
-    }
-    const usadas = [];
-    const roles = ['vanguardia', 'vanguardia', 'media', 'media', 'retaguardia'];
-    const tit = roles.map((rol) => {
-      const op = barajar(pool(p.rarezas, usadas).filter((id) => DATA.personajes[id].rol === rol));
-      const id = op[0] || azar(pool(p.rarezas, usadas)) || azar(pool(['bronce', 'plata', 'oro'], usadas));
-      usadas.push(DATA.personajes[id].base);
-      return id;
-    });
-    e.ultimoRival = {
-      nombre: azar(DATA.examen.gremiosRivales), titulares: tit,
-      formacion: azar(Object.keys(DATA.formaciones)), mods: this.modsNivel(tit, p.nivel),
-    };
-  }
-
-  modsNivel(ids, nivel) {
-    return Object.fromEntries(ids.map((id) => [id, { nivel }]));
-  }
-
   // ===== Hub antes de cada prueba =====
   pantallaHub() {
     const e = this.e;
     const p = DATA.examen.pruebas[e.ronda];
-    this.cabecera(`${p.nombre} (${e.ronda + 1}/5)`, p.desc);
+    this.cabecera(`${p.nombre} (${e.ronda + 1}/5)`, e.simulacro ? `Simulacro ${e.codigo} · Sin premios. ${p.desc}` : p.desc);
     const oral = e.oral?.[e.ronda];
     this.add2(boton(this,546,40,152,40,oral ? `Oral · ${aciertos(e)}/5` : 'Prueba oral',()=>mostrarOral(this,guardar),
       {size:16,fill:oral?.correcta ? 0x315544 : COL.panel2}));
@@ -323,8 +275,14 @@ export class ExamenScene extends Phaser.Scene {
     consumir(e, res);
     if (res === 'L') {
       e.ronda++;
-      e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
-      if (e.ronda >= DATA.examen.pruebas.length) { e.cristales += ganarCristales(CRISTALES.examenAprobado); e.fase = 'fin'; e.ganado = true; this.terminar(false); return; }
+      if (!e.simulacro) e.cristales = (e.cristales || 0) + ganarCristales(CRISTALES.pruebaExamen);
+      if (e.ronda >= DATA.examen.pruebas.length) {
+        if (!e.simulacro) e.cristales += ganarCristales(CRISTALES.examenAprobado);
+        e.fase = 'fin';
+        e.ganado = true;
+        this.terminar(false);
+        return;
+      }
       // Un único sorteo por victoria. Se puede inspeccionar cada opción sin gastarla.
       e.ofertasRecompensa = {};
       e.fase = 'recompensa';
@@ -346,7 +304,9 @@ export class ExamenScene extends Phaser.Scene {
   terminar(mostrar = true) {
     const e = this.e;
     const rec = record();
-    try { localStorage.setItem(CLAVE_RECORD, JSON.stringify(expediente(rec,e))); } catch { /* sin almacenamiento */ }
+    if (!e.simulacro) {
+      try { localStorage.setItem(CLAVE_RECORD, JSON.stringify(expediente(rec,e))); } catch { /* sin almacenamiento */ }
+    }
     guardar(e);
     if (mostrar) this.mostrar();
   }
@@ -360,12 +320,12 @@ export class ExamenScene extends Phaser.Scene {
     const lleno = e.plantel.length >= MAX_PLANTEL;
     const opcionesGuardadas = e.ofertasRecompensa ??= {};
     const opciones = [
-      ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = opcionesGuardadas.fichar ??= this.ofertasFichaje(); }, !lleno],
+      ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = opcionesGuardadas.fichar ??= fichajes(e); }, !lleno],
       ['Entrenar', 'Tus 5 titulares suben un nivel (+8 % de la vida, el poder y la defensa de base).', () => {
         for (const id of e.titulares) e.mods[id] = { ...e.mods[id], nivel: (e.mods[id]?.nivel || 0) + 1 };
         this.siguiente('Tus titulares han subido de nivel.');
       }, true],
-      ['Copiar hechizo', 'Como Frieren: aprende uno de los hechizos del grupo que acabas de vencer y dáselo a uno de los tuyos.', () => { e.fase = 'copiar'; e.ofertas = opcionesGuardadas.copiar ??= this.ofertasCopia(); }, true],
+      ['Copiar hechizo', 'Como Frieren: aprende uno de los hechizos del grupo que acabas de vencer y dáselo a uno de los tuyos.', () => { e.fase = 'copiar'; e.ofertas = opcionesGuardadas.copiar ??= copias(e); }, true],
     ];
     opciones.forEach(([t, d, fn, ok], i) => {
       const x = 240 + i * 400;
@@ -386,19 +346,7 @@ export class ExamenScene extends Phaser.Scene {
     if (fila) fila.premio = aviso;
     delete e.ofertasRecompensa;
     e.ofertas = null;
-    this.prepararRival();
-  }
-
-  ofertasFichaje() {
-    const r = this.e.ronda; // 1..4 tras ganar
-    const rarezas = r <= 1 ? ['bronce', 'plata'] : r === 2 ? ['plata', 'oro'] : ['plata', 'oro', 'leyenda'];
-    const op = barajar(pool(rarezas, this.bases()));
-    // Leyendas: como mucho una, y no siempre.
-    const sinLeyenda = op.filter((id) => DATA.personajes[id].rareza !== 'leyenda');
-    const leyendas = op.filter((id) => DATA.personajes[id].rareza === 'leyenda');
-    const salida = sinLeyenda.slice(0, 3);
-    if (leyendas.length && Math.random() < 0.35) salida[2] = leyendas[0];
-    return salida;
+    e.ultimoRival = rivalDePrueba(e);
   }
 
   pantallaFichar() {
@@ -432,12 +380,6 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(texto(this, 88, 450 + j * 38, `${c.nombre} · ${ROL[c.rol]} · ${mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra)}`, 16).setOrigin(0, 0.5));
     });
     this.add2(boton(this, 640, 675, 240, 44, 'Volver', () => { e.fase = 'recompensa'; guardar(e); this.mostrar(); }, { size: 16 }));
-  }
-
-  ofertasCopia() {
-    const r = this.e.ultimoRival;
-    const hs = [...new Set(r.titulares.flatMap((id) => DATA.personajes[id].habilidades))];
-    return barajar(hs).slice(0, 3);
   }
 
   pantallaCopiar() {
@@ -506,9 +448,13 @@ export class ExamenScene extends Phaser.Scene {
   // ===== Fin =====
   pantallaFin() {
     const e = this.e;
-    this.add2(boton(this,134,44,190,42,'Mis diplomas',()=>mostrarDiplomas(this,record()),{size:16}));
+    if (e.codigo) {
+      const tipo = e.simulacro ? 'Simulacro sin premios' : 'Convocatoria';
+      this.add2(texto(this,640,45,`${tipo} · ${e.codigo}`,20,HEX.hielo).setOrigin(0.5));
+    }
+    if (!e.simulacro) this.add2(boton(this,134,44,190,42,'Mis diplomas',()=>mostrarDiplomas(this,record()),{size:16}));
     this.add2(boton(this,1150,44,190,42,'Ver acta',()=>mostrarActa(this),{size:16}));
-    const titulo = e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
+    const titulo = e.simulacro ? 'Fin del simulacro' : e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
     this.add2(texto(this, 640, 130, titulo, 48, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
     this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5${e.cristales ? ` · +${e.cristales} cristales de maná para los banners` : ''}`, 24).setOrigin(0.5));
     e.plantel.forEach((id, i) => {

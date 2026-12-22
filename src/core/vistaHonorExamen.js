@@ -40,6 +40,7 @@ export function mostrarActa(s) {
   const e = s.e;
   s.limpiar();
   s.cabecera('Acta del examen', `Prueba oral · ${aciertos(e)} aciertos. Se registra el último intento oficial de cada prueba. Los ensayos no cuentan.`);
+  if (e.codigo) s.add2(texto(s,930,35,(e.simulacro ? 'Simulacro ' : 'Código ') + e.codigo,17,HEX.hielo).setOrigin(0.5));
   DATA.examen.pruebas.forEach((p,i) => {
     const fila = e.acta?.[i], y = 150+i*99;
     s.add2(panel(s,640,y,1190,94));
