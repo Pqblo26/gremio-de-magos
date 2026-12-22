@@ -14,7 +14,7 @@ export function mostrarObras(s,guardar) {
     const x = 250 + i*331;
     const uso = a.obras?.[obra.id], enCurso = c?.id === obra.id;
     s.add2(panel(s,x,176,319,389,COL.panel,uso ? COL.vida : enCurso ? COL.oro : COL.borde,1,0));
-    s.add2(s.add.image(x+44,217,icono(s,obra.icono)).setScale(3));
+    s.add2(s.add.image(x+44,217,icono(s,obra.icono)).setScale(1.5));
     t(x+83,192,obra.nombre,18,HEX.oro);
     const estado = uso ? 'Terminada' : enCurso ? 'Quedan ' + c.restantes + ' jornadas' :
       a.fase < obra.fase ? 'Requiere ' + DATA.aldea.fases[obra.fase].nombre : obra.coste + ' oro  ·  ' + obra.duracion + ' jornadas';

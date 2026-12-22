@@ -13,7 +13,7 @@ export function mostrarAgenda(s) {
   lista.forEach((v,i) => {
     const x = 250 + (i%2)*501, y = 179 + Math.floor(i/2)*96;
     s.add2(panel(s,x,y,487,88,COL.panel,v.urgente ? COL.oro : COL.borde,1,0));
-    s.add2(s.add.image(x+39,y+44,icono(s,iconos[v.tab] || v.tab)).setScale(2.4));
+    s.add2(s.add.image(x+39,y+44,icono(s,iconos[v.tab] || v.tab)).setScale(1));
     t(x+76,y+10,v.titulo,17,v.urgente ? HEX.oro : HEX.hielo);
     t(x+76,y+37,v.detalle,15).setWordWrapWidth(380);
     const zona = s.add2(s.add.rectangle(x+244,y+44,480,80,COL.oro,0.001).setInteractive({useHandCursor:true}));

@@ -120,7 +120,7 @@ export class TorreScene extends Phaser.Scene {
     e.botin.forEach((id,i) => {
       const r = T.reliquias.find(r => r.id === id), x = 240 + 400*i;
       this.add2(panel(this,x,385,366,336,COL.panel,r.jefe ? COL.oro : COL.borde));
-      this.add2(this.add.image(x,292,icono(this,r.icono)).setScale(5));
+      this.add2(this.add.image(x,292,icono(this,r.icono)).setScale(2));
       this.t(x,365,r.nombre,23,HEX.oro);
       this.t(x,411,r.texto,18,HEX.vida,332);
       this.b(x,489,260,'Recoger',() => { if (recoger(e,id)) { this.guardar(); this.mostrar(); } },true);

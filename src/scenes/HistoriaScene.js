@@ -4,16 +4,16 @@ import { disponible, novedad } from '../core/descubrimiento.js';
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
-import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, marco, barra, barraMarco, cinta, separador, zona, mezcla, cantoneras } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
   ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
 } from '../core/aldea.js';
-import { dibujarAldea, animarAldea } from '../core/dibujoAldea.js';
+import { pintarAldea } from '../core/dibujoAldea.js';
+import { fondo, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaSala, texturaCarruaje } from '../core/dibujoArena.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
@@ -116,8 +116,9 @@ export class HistoriaScene extends Phaser.Scene {
     data = recogerPendiente('copa', recogerPendiente('historia', data));
     this.e = cargar();
     if (this.e) asegurarAldea(this.e);
-    this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
-    this.g = this.add.graphics();
+    entrada(this);
+    this.escenario = this.add.container(0, 0);
+    this.lugar = null;
     this.capa = this.add.container(0, 0);
     this.tab = 'sede';
     this.aviso = null;
@@ -164,9 +165,29 @@ export class HistoriaScene extends Phaser.Scene {
 
   add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
 
+  /** Cada sección ocurre en un sitio distinto del gremio. */
+  ponerEscenario() {
+    const LUGAR = {
+      sede: 'sede', agenda: 'sede', blason: 'sede', estrategia: 'biblioteca', ordenes: 'biblioteca',
+      alineacion: 'patio', equipos: 'patio', vinculos: 'posada', despensa: 'cocina', escuela: 'aula',
+      liga: 'liga', calendario: 'liga', copa: 'liga', lideres: 'liga', temporada: 'liga',
+      aldea: 'sur', obras: 'sur', encargos: 'posada', carruaje: 'posada', busqueda: 'posada', banners: 'santuario', coleccion: 'biblioteca',
+    };
+    const lugar = !this.e ? 'titulo' : this.e.finTemporada ? 'liga' : LUGAR[this.tab] || 'sede';
+    if (this.lugar === lugar && this.escenario.list.length) return;
+    const viejo = this.escenario.list.length ? this.escenario.list[0] : null;
+    this.lugar = lugar;
+    const nuevo = fondo(this, lugar, { velo: ['sede', 'santuario', 'titulo'].includes(lugar) ? 0 : 0.18 });
+    this.escenario.add(nuevo);
+    if (viejo) {
+      nuevo.setAlpha(0);
+      this.tweens.add({ targets: nuevo, alpha: 1, duration: 260, onComplete: () => viejo.destroy() });
+    }
+  }
+
   mostrar() {
     musica(this.e && ['aldea', 'banners'].includes(this.tab) ? this.tab : 'gremio');
-    if (this.relojAldea) { this.relojAldea.remove(); this.relojAldea = null; }
+    this.ponerEscenario();
     (this.animSede || []).forEach((t) => t.remove());
     this.animSede = [];
     this.capa.removeAll(true);
@@ -296,21 +317,33 @@ export class HistoriaScene extends Phaser.Scene {
   // ===== Marco =====
   barraSuperior() {
     const e = this.e;
-    this.add2(this.add.rectangle(640, 34, 1280, 68, COL.panel, 0.95));
+    // Barra de cuero con filo de oro y huecos para los recursos
+    const g = this.add2(this.add.graphics());
+    g.fillStyle(0x24130c, 1).fillRect(0, 0, 1280, 70).fillStyle(COL.cuero, 1).fillRect(0, 0, 1280, 62);
+    g.fillStyle(0x6f4a30, 1).fillRect(0, 0, 1280, 2).fillStyle(0x4a2e1e, 1).fillRect(0, 56, 1280, 6);
+    g.fillStyle(0xe2b04a, 1).fillRect(0, 64, 1280, 2).fillStyle(0xa8702a, 1).fillRect(0, 66, 1280, 2);
+    g.fillStyle(0x120a06, 0.3).fillRect(0, 70, 1280, 4);
+    zona(g, 0, 0, 1280, 70, COL.cuero);
+    const hueco = (hx, w) => {
+      g.fillStyle(0x24130c, 1).fillRect(hx, 14, w, 38).fillStyle(0x8a6038, 1).fillRect(hx + 2, 16, w - 4, 34).fillStyle(0x2c1b12, 1).fillRect(hx + 4, 18, w - 8, 30);
+      zona(g, hx, 14, w, 38, 0x2c1b12);
+    };
     const mensaje = this.aviso && this.tab !== 'sede' && this.tab !== 'alineacion';
-    const nombre = this.add2(texto(this, 24, 34, mensaje ? this.aviso : e.nombre,
-      mensaje ? 15 : 25, mensaje ? HEX.vida : HEX.oro, mensaje ? {wordWrap:{width:395}} : {}).setOrigin(0,0.5));
-    nombre.setScale(Math.min(1,396/nombre.width,60/nombre.height));
-    this.add2(texto(this, 470, 34, 'Historia', 19, HEX.tenue).setOrigin(0.5));
-
-    this.add2(texto(this, 560, 22, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 20));
-    this.add2(this.add.image(872, 35, icono(this, 'oro')).setScale(2));
-    const oro = this.add2(texto(this,892,34,e.oro.toLocaleString('es-ES'),20,HEX.oro).setOrigin(0,0.5));
+    if (!mensaje) this.add2(this.add.image(34, 33, escudo(this, e.nombre, e.blason?.color || COLOR_PROPIO, { propio: true, simbolo: e.blason?.simbolo })).setScale(2.5));
+    const nombre = this.add2(texto(this, mensaje ? 24 : 66, 33, mensaje ? this.aviso : e.nombre,
+      mensaje ? 15 : 25, mensaje ? HEX.vida : HEX.oro, mensaje ? {wordWrap:{width:480}} : {}).setOrigin(0,0.5));
+    nombre.setScale(Math.min(1,(mensaje ? 480 : 420)/nombre.width,54/nombre.height));
+    hueco(520, 290);
+    this.add2(texto(this, 665, 33, `Temporada ${e.temporada} · Jornada ${Math.min(e.jornada + 1, 30)}/30`, 18).setOrigin(0.5));
+    hueco(826, 130);
+    this.add2(this.add.image(848, 33, icono(this, 'oro')));
+    const oro = this.add2(texto(this,872,33,e.oro.toLocaleString('es-ES'),19,HEX.oro).setOrigin(0,0.5));
     if (oro.width > 78) oro.setScale(78 / oro.width);
-    this.add2(this.add.image(992, 35, icono(this, 'cristal')).setScale(2));
-    const saldo = this.add2(texto(this,1012,34,cristales().toLocaleString('es-ES'),20,'#8ad0f0').setOrigin(0,0.5));
-    if (saldo.width > 102) saldo.setScale(102 / saldo.width);
-    this.add2(boton(this, 1190, 34, 140, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+    hueco(970, 130);
+    this.add2(this.add.image(992, 33, icono(this, 'cristal')));
+    const saldo = this.add2(texto(this,1014,33,cristales().toLocaleString('es-ES'),19,'#8ad0f0').setOrigin(0,0.5));
+    if (saldo.width > 80) saldo.setScale(80 / saldo.width);
+    this.add2(boton(this, 1190, 33, 140, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
   }
 
   navegar(tab) {
@@ -332,20 +365,23 @@ export class HistoriaScene extends Phaser.Scene {
       ['Viajeros', { carruaje:'Carruaje', busqueda:'Buscar viajeros', banners:'Banners' }],
       ['Colección', { coleccion:'Colección' }],
     ];
+    this.add2(panel(this, 8, 78, 224, 634, COL.cueroOscuro, 0xa87646, 1, 0));
     const acceso = (id, nombre, y, activo, principal) => {
-      const b = boton(this,120,y,principal ? 208 : 198,principal ? 44 : 39,nombre,
-        () => this.navegar(id), {size:principal ? 18 : 15, fill:activo ? 0x3a3218 : principal ? COL.panel2 : COL.panel,
+      const b = boton(this,120,y,principal ? 204 : 188,principal ? 46 : 38,nombre,
+        () => this.navegar(id), {size:principal ? 18 : 15, fill:activo ? COL.esmalte : principal ? COL.cuero : 0x4a2f20,
           icono:principal ? icono(this,id) : undefined});
       if (activo) b.setBorde(COL.oro);
       this.add2(b);
     };
-    grupos.filter(([,tabs]) => disponible(e,Object.keys(tabs)[0])).forEach(([nombre, tabs], i) => {
+    const abiertos = grupos.filter(([,tabs]) => disponible(e,Object.keys(tabs)[0]));
+    const yLista = 107 + abiertos.length * 49;
+    abiertos.forEach(([nombre, tabs], i) => {
       const activo = Object.hasOwn(tabs,this.tab);
-      acceso(Object.keys(tabs)[0],nombre,99+i*49,activo,true);
+      acceso(Object.keys(tabs)[0],nombre,109+i*49,activo,true);
       const visibles = Object.entries(tabs).filter(([id]) => disponible(e,id));
       if (activo && visibles.length > 1) {
-        this.add2(this.add.rectangle(120,382,184,2,COL.borde));
-        visibles.forEach(([id,t],j) => acceso(id,t,412+j*44,this.tab === id,false));
+        this.add2(separador(this,28,yLista-14,184,0xc08a4a));
+        visibles.forEach(([id,t],j) => acceso(id,t,yLista+20+j*42,this.tab === id,false));
       }
     });
     const avisos = [];
@@ -353,8 +389,7 @@ export class HistoriaScene extends Phaser.Scene {
     if (e.regresoReciente) avisos.push('Encargo de vuelta');
     if (e.obraReciente) avisos.push('Obra terminada');
     if (e.busqueda?.restantes === 0) avisos.push('Viajero en la posada');
-    avisos.forEach((v,i) => this.add2(texto(this,120,628+i*22,v,15,HEX.vida,
-      {stroke:'#0b0e1c',strokeThickness:3}).setOrigin(0.5)));
+    avisos.forEach((v,i) => this.add2(texto(this,120,694-(avisos.length-1-i)*20,v,14,HEX.vida).setOrigin(0.5)));
   }
 
   rivalDeJornada() {
@@ -442,7 +477,7 @@ export class HistoriaScene extends Phaser.Scene {
     });
     // Carruaje
     this.add2(panel(this, x + 770, 496, 460, 128, COL.panel, COL.borde, 0.92));
-    this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(3));
+    this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(1.5));
     this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
     this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
     if (e.oferta || (e.carruajes.listos && candidatos(e).length)) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
@@ -469,22 +504,18 @@ export class HistoriaScene extends Phaser.Scene {
     const fase = FASES[a.fase];
     this.add2(texto(this, x, 84, fase.nombre, 30, HEX.oro));
     this.add2(texto(this, x + 200, 94, `${a.habitantes.toLocaleString('es-ES')} habitantes · ${sumaNiveles(a)} niveles de edificios · máximo nivel ${nivelMaximo(a)} por edificio`, 16, HEX.tenue));
-    // Dibujo de la aldea
-    const g = this.add.graphics();
-    const info = dibujarAldea(g, x, 130, 600, 340, a, e.nombre);
-    this.add2(g);
-    // Aldeanos y humo en una capa propia, recortada al marco del dibujo
-    const vida = this.add.container(0, 0);
-    this.add2(vida);
-    this.relojAldea = animarAldea(this, (o) => vida.add(o), x, 130, a, info);
-    const mascara = this.make.graphics().fillRect(x, 130, 600, 340);
-    vida.setMask(mascara.createGeometryMask());
-    vida.on('destroy', () => mascara.destroy());
+    // La aldea pintada, con su marco; un clic la abre a pantalla completa
+    this.add2(panel(this, x - 8, 122, 616, 344, COL.cueroOscuro, 0xd9a441, 1, 0));
+    this.add2(pintarAldea(this, a, { x: x - 20, y: 130 }));
     const mg = this.add.graphics();
-    const borde = (gx, gy, gw, gh, t, c) => mg.fillStyle(c, 1).fillRect(gx, gy, gw, t).fillRect(gx, gy + gh - t, gw, t).fillRect(gx, gy, t, gh).fillRect(gx + gw - t, gy, t, gh);
-    borde(x - 6, 124, 612, 352, 3, 0x0a0c18);
-    borde(x - 3, 127, 606, 346, 3, COL.borde);
+    // Tapa lo que sobresale del cuadro por los lados y vuelve a dibujar el marco
+    mg.fillStyle(0x24130c, 1).fillRect(x - 22, 128, 22, 332).fillRect(x + 600, 128, 22, 332);
     this.add2(mg);
+    this.add2(this.marcoCuadro(x - 8, 122, 616, 344));
+    this.add2(cinta(this, x + 300, 140, 300, 34, COL.esmalte));
+    const rotulo = this.add2(texto(this, x + 300, 140, e.nombre, 17, HEX.tinta).setOrigin(0.5));
+    rotulo.setScale(Math.min(1, 270 / rotulo.width));
+    this.add2(boton(this, x + 524, 436, 136, 34, 'Ver en grande', () => this.verAldea(), { size: 14 }));
     // Progreso a la siguiente fase
     const falta = faltaParaFase(a);
     const py = 492;
@@ -493,9 +524,8 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, py, `Para ser ${sig.nombre}: ${sig.habitantes.toLocaleString('es-ES')} habitantes y ${sig.niveles} niveles de edificios`, 16, HEX.oro));
       const gb = this.add.graphics();
       const f1 = Math.min(1, a.habitantes / sig.habitantes), f2 = Math.min(1, sumaNiveles(a) / sig.niveles);
-      gb.fillStyle(0x0b0e1c, 1).fillRect(x, py + 30, 290, 12).fillRect(x + 310, py + 30, 290, 12);
-      gb.fillStyle(COL.vida, 1).fillRect(x, py + 30, 290 * f1, 12);
-      gb.fillStyle(COL.oro, 1).fillRect(x + 310, py + 30, 290 * f2, 12);
+      barraMarco(gb, x + 16, py + 32, 268, 12, f1, COL.vida);
+      barraMarco(gb, x + 316, py + 32, 268, 12, f2, 0xd9a441);
       this.add2(gb);
       this.add2(texto(this, x, py + 46, falta.habitantes ? `Faltan ${falta.habitantes.toLocaleString('es-ES')} habitantes` : 'Habitantes: ¡listo!', 13, HEX.tenue));
       this.add2(texto(this, x + 310, py + 46, falta.niveles ? `Faltan ${falta.niveles} niveles` : 'Edificios: ¡listo!', 13, HEX.tenue));
@@ -512,7 +542,7 @@ export class HistoriaScene extends Phaser.Scene {
       const y = 128 + i * 94;
       const n = nivel(a, b.id);
       this.add2(panel(this, bx + 190, y + 44, 380, 88, COL.panel, n ? COL.borde : 0x2a3160, 0.95));
-      this.add2(this.add.image(bx + 30, y + 26, icono(this, b.id)).setScale(2).setAlpha(n ? 1 : 0.55));
+      this.add2(this.add.image(bx + 30, y + 26, icono(this, b.id)).setAlpha(n ? 1 : 0.55));
       this.add2(texto(this, bx + 52, y + 13, b.nombre, 17, n ? HEX.oro : HEX.tinta));
       this.add2(texto(this, bx + 366, y + 15, n ? `${'★'.repeat(n)}${'☆'.repeat(Math.max(0, nivelMaximo(a) - n))}` : 'En ruinas', 13, n ? HEX.oro : HEX.tenue).setOrigin(1, 0));
       this.add2(texto(this, bx + 14, y + 42, n ? efecto(b.id, n) : b.desc, 13, n ? HEX.tinta : HEX.tenue, { wordWrap: { width: 232 } }));
@@ -530,6 +560,28 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(bt);
       if (n && !max) this.add2(texto(this, bx + 14, y + 64, `→ ${efecto(b.id, n + 1)}`, 12, '#9aa2c8'));
     });
+  }
+
+  /** Marco de cuadro: cuero, oro y cantoneras, con el centro hueco. */
+  marcoCuadro(x, y, w, h) {
+    const g = this.add.graphics();
+    const lado = (m, t, c) => g.fillStyle(c, 1).fillRect(x + m, y + m, w - 2 * m, t).fillRect(x + m, y + h - m - t, w - 2 * m, t).fillRect(x + m, y + m, t, h - 2 * m).fillRect(x + w - m - t, y + m, t, h - 2 * m);
+    lado(0, 2, 0x24130c); lado(2, 4, 0x8a5a34); lado(2, 2, 0xb98250); lado(6, 2, 0xe2b04a); lado(8, 2, 0x24130c);
+    return cantoneras(g, x, y, w, h);
+  }
+
+  /** La aldea a pantalla completa. */
+  verAldea() {
+    sfx('ok');
+    const c = this.add.container(0, 0).setDepth(950);
+    c.add(this.add.rectangle(640, 360, 1280, 720, 0x24130c, 1).setInteractive());
+    c.add(pintarAldea(this, this.e.aldea, { x: 0, y: 0, escala: 2 }));
+    const g = this.add.graphics();
+    g.fillStyle(0x24130c, 1).fillRect(0, 656, 1280, 64).fillStyle(0xe2b04a, 1).fillRect(0, 656, 1280, 2).fillStyle(0x5b3a26, 1).fillRect(0, 660, 1280, 60);
+    zona(g, 0, 656, 1280, 64, 0x5b3a26);
+    c.add(g);
+    c.add(texto(this, 30, 688, `${this.e.nombre} · ${FASES[this.e.aldea.fase].nombre} · ${this.e.aldea.habitantes.toLocaleString('es-ES')} habitantes`, 22, HEX.oro).setOrigin(0, 0.5));
+    c.add(boton(this, 1160, 688, 180, 42, 'Volver', () => c.destroy(), { size: 17 }));
   }
 
   // ===== Alineación =====
@@ -758,8 +810,8 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, 270, disponibles.length ? 'Llegan hasta tres viajeros. Si quedan pocas cartas por reunir, pueden venir menos. Ficha gratis o recibe oro al despedir.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
       // El carruaje aparcado en la puerta si hay alguno esperando; si no, su silueta en camino.
       const listo = e.carruajes.listos > 0;
-      const coche = this.add2(this.add.image(x + 520, 640, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
-      if (!listo) coche.setTint(0x0b0e1c).setAlpha(0.55);
+      const coche = this.add2(this.add.image(x + 520, 640, 'aldea_atlas', 'carruaje').setScale(2).setOrigin(0.5, 1));
+      if (!listo) coche.setTint(0x2a1c30).setAlpha(0.6);
       else this.animSede.push(this.tweens.add({ targets: coche, y: 637, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
       this.add2(texto(this, x + 520, 652, listo ? `¡${e.carruajes.listos} esperando en la posada!` : 'En camino…', 16, listo ? HEX.oro : HEX.tenue, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 0));
       return;
@@ -790,7 +842,7 @@ export class HistoriaScene extends Phaser.Scene {
   /** Llega el carruaje: entra por la izquierda, se abre la puerta y bajan los viajeros uno a uno. */
   animarCarruaje(x) {
     const e = this.e;
-    const coche = this.add2(this.add.image(-200, 600, texturaCarruaje(this)).setScale(4).setOrigin(0.5, 1));
+    const coche = this.add2(this.add.image(-260, 600, 'aldea_atlas', 'carruaje').setScale(2).setOrigin(0.5, 1));
     sfx('construir');
     this.tweens.add({ targets: coche, y: 596, yoyo: true, repeat: 5, duration: 110 });
     // Cada llegada tiene su propio ciclo de vida, incluso al cambiar rápido de pestaña.
@@ -938,7 +990,7 @@ export class HistoriaScene extends Phaser.Scene {
         c.add(texto(this, 0, 40, carta.nombre, 17, HEX.oro).setOrigin(0.5, 0));
         c.add(texto(this, 0, 62, p.tipo === 'variante' ? carta.variante : RAREZA[carta.rareza].nombre, 12, p.tipo === 'variante' ? '#ff9ae0' : RAREZA[carta.rareza].color).setOrigin(0.5, 0));
       } else {
-        c.add(this.add.image(0, -20, icono(this, 'oro')).setScale(5));
+        c.add(this.add.image(0, -20, icono(this, 'oro')).setScale(2));
         c.add(texto(this, 0, 40, 'Bolsa de oro', 17, HEX.oro).setOrigin(0.5, 0));
       }
       c.add(texto(this, 0, 86, p.texto, 13, p.estado === 'nueva' || p.estado === 'despertar' ? HEX.vida : HEX.tenue, { align: 'center', wordWrap: { width: w - 20 } }).setOrigin(0.5, 0));

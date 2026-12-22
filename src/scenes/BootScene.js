@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { cargarSprites } from '../core/sprites.js';
+import { cargarFondos } from '../core/fondos.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -7,6 +8,9 @@ export class BootScene extends Phaser.Scene {
   preload() {
     // Si falta un PNG listado, seguimos con el placeholder.
     this.load.on('loaderror', (f) => console.warn('No se pudo cargar', f.src));
+    const relleno = document.getElementById('relleno');
+    if (relleno) this.load.on('progress', (v) => { relleno.style.width = `${Math.round(v * 100)}%`; });
+    cargarFondos(this);
     cargarSprites(this);
   }
 

@@ -14,7 +14,7 @@ export function mostrarDiplomas(s, record) {
     const actual = actuales.includes(d.id), logrado = historial.includes(d.id);
     const borde = actual ? COL.vida : logrado ? COL.oro : COL.borde;
     s.add2(panel(s,x,y,390,110,COL.panel,borde));
-    s.add2(s.add.image(x-153,y,icono(s,d.icono)).setScale(3).setAlpha(logrado ? 1 : 0.35));
+    s.add2(s.add.image(x-153,y,icono(s,d.icono)).setScale(1.5).setAlpha(logrado ? 1 : 0.35));
     s.add2(texto(s,x-114,y-39,d.nombre,18,actual ? HEX.vida : logrado ? HEX.oro : HEX.tenue));
     s.add2(texto(s,x-114,y-10,d.texto,14,HEX.tinta,{wordWrap:{width:290}}));
   });

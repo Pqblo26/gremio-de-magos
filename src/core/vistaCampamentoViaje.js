@@ -15,7 +15,7 @@ export function mostrarCampamento(s, guardar, elegida = preparacionActiva(s.e)) 
     const x = 240 + 400 * i;
     const activa = registro ? registro.id === o.id : o === elegida;
     s.add2(panel(s, x, 262, 368, 308, COL.panel, activa ? COL.oro : COL.borde));
-    s.add2(s.add.image(x, 147, icono(s, o.icono)).setScale(3));
+    s.add2(s.add.image(x, 147, icono(s, o.icono)).setScale(1.5));
     linea(x, 196, o.nombre, 22, HEX.oro);
     linea(x, 254, o.texto, 16, HEX.tinta);
     const efecto = o.extra ? Object.entries(o.extra).map(([k, n]) => `${n > 0 ? '+' : ''}${n} ${k}`).join(' · ')

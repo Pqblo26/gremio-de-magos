@@ -103,7 +103,12 @@ export function texturaSello(scene, lado) {
 export const ALTO_PH = 14;
 export const ALTO_PNG = 60;
 export function esPng(key) { return typeof key === 'string' && key.startsWith('png_'); }
-export function escalaDe(key, escalaPH) { return esPng(key) ? (escalaPH * ALTO_PH) / ALTO_PNG : escalaPH; }
+// Los PNG se dejan en medios pasos (1, 1,5, 2, 2,5, 3…) para que sus píxeles no salgan desiguales.
+export function escalaDe(key, escalaPH) {
+  if (!esPng(key)) return escalaPH;
+  const s = (escalaPH * ALTO_PH) / ALTO_PNG;
+  return s < 0.9 ? s : Math.max(1, Math.round((s - 0.05) * 2) / 2);
+}
 export function escalar(img, escalaPH) { return img.setScale(escalaDe(img.texture.key, escalaPH)); }
 
 export function figuraCombate(scene,x,y,id,escala) {

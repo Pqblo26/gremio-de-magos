@@ -233,7 +233,7 @@ export class ViajeScene extends Phaser.Scene {
     const pintar = (col) => { g.clear(); marco(g, -180, -110, 360, 220, jefe ? 0x3a1e28 : COL.panel2, col, 0.95); };
     pintar(bordeBase);
     c.add([g, r]);
-    c.add(this.add.image(-146, -84, icono(this, ICONO[o.tipo])).setScale(2));
+    c.add(this.add.image(-146, -84, icono(this, ICONO[o.tipo])));
     c.add(texto(this, -124, -98, jefe ? ERAS[e.era].jefe.nombre : T.nombre, 21, jefe ? HEX.mal : HEX.oro));
     c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : '0 años', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
     c.add(texto(this, -164, -64, jefe ? ERAS[e.era].jefe.desc : T.desc, 14, HEX.tenue, { wordWrap: { width: 328 }, lineSpacing: 3 }));
