@@ -53,6 +53,7 @@ import { mostrarFundar } from '../interfaz/fundar.js';
 import { mostrarEquipo } from '../interfaz/equipo.js';
 import { mostrarProgreso } from '../interfaz/progreso.js';
 import { mostrarBanners } from '../interfaz/banners.js';
+import { mostrarGuia, consejoCapa } from '../interfaz/guia.js';
 import { modDe, modsDe } from '../core/progreso.js';
 
 const CLAVE = 'gremio_historia';
@@ -200,8 +201,8 @@ export class HistoriaScene extends Phaser.Scene {
       if (this.tab === 'modo' ? !this.modo : !disponible(this.e, this.tab)) this.tab = 'plaza';
       this.actualizarCarruajes();
       // Plaza, entrada a los modos y equipo son pantallas HTML con su propio fondo vivo.
-      const html = { plaza: () => mostrarPlaza(this), modo: () => mostrarModo(this, this.modo), alineacion: () => mostrarEquipo(this, guardar), progreso: () => mostrarProgreso(this, guardar), banners: () => mostrarBanners(this) }[this.tab];
-      if (html) { this.lugar = null; this.escenario.removeAll(true); return html(); }
+      const html = { plaza: () => mostrarPlaza(this), modo: () => mostrarModo(this, this.modo), alineacion: () => mostrarEquipo(this, guardar), progreso: () => mostrarProgreso(this, guardar), banners: () => mostrarBanners(this), guia: () => mostrarGuia(this) }[this.tab];
+      if (html) { this.lugar = null; this.escenario.removeAll(true); html(); return consejoCapa(this, this.tab); }
     }
     if (!this.e) return this.pantallaNueva();
     quitar();

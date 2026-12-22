@@ -44,7 +44,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
   }
   // Reliquias
   const rel = reliquiasDe(e), lleva = e.mods[id]?.reliquia;
-  const reli = `<b class="t" style="font-size:2.4rem">Reliquia</b> <small>una por personaje</small><div class="reli0">${rel.map((r) => { const q = portador(e, r.id); return `<button data-a="reliquia:${r.id}" class="${r.id === lleva ? 'si' : ''}">${ico(r.icono, 2.8)}<span><b class="t">${t(r.nombre)}</b><small>${t(r.texto)}</small></span>${q && q !== id ? retrato(scene, q, 2.8, '#bfe0f7') : ''}</button>`; }).join('') || '<small>Vence a un guardián de la Torre (cada cinco plantas) para conseguir la primera.</small>'}</div>`;
+  const reli = `<b class="t" style="font-size:2.4rem">Reliquia</b> <small>una por personaje</small><div class="reli0">${rel.map((r) => { const q = portador(e, r.id); return `<button data-a="reliquia:${r.id}" class="${r.id === lleva ? 'si' : ''}">${ico(r.icono, 2.8)}<span><b class="t">${t(r.nombre)}</b><small>${t(r.texto)}</small></span>${q && q !== id ? retrato(scene, q, 2.8, '#bfe0f7') : ''}</button>`; }).join('') || '<small style="white-space:normal;grid-column:1/-1">Vence a un guardián de la Torre (cada cinco plantas) para conseguir la primera.</small>'}</div>`;
 
   const orden = [...e.titulares, ...e.plantel.filter((q) => !e.titulares.includes(q)).sort((x, y) => med(y) - med(x))];
   pintar(scene, `<div class="abs velo0"></div>

@@ -48,12 +48,12 @@ export function pintar(scene, html, { pin = '', acciones = {}, clase = '', estil
   ui.className = quieta ? '' : 'en';
   ui.innerHTML = html;
   [...ui.children].forEach((e, i) => e.style.setProperty('--i', i));
-  if (!quieta) { raiz.querySelectorAll('.cortina').forEach((e) => e.remove()); const c = document.createElement('div'); c.className = 'cortina'; raiz.append(c); setTimeout(() => c.remove(), 450); }
+  if (!quieta) { raiz.querySelectorAll('.cortina,.consejo0').forEach((e) => e.remove()); const c = document.createElement('div'); c.className = 'cortina'; raiz.append(c); setTimeout(() => c.remove(), 450); }
   escenario().medir();
   animarVivas(); alMedir(encuadrar);
   return ui;
 }
-export function quitar() { if (!raiz) return; raiz.hidden = true; ui.innerHTML = ''; escenario().pin.innerHTML = ''; manejar = {}; escena = null; ajustes.clear(); }
+export function quitar() { if (!raiz) return; raiz.hidden = true; ui.innerHTML = ''; raiz.querySelector('.consejo0')?.remove(); escenario().pin.innerHTML = ''; manejar = {}; escena = null; ajustes.clear(); }
 export const visible = () => !!raiz && !raiz.hidden;
 /** Abre una ventana de Phaser encima (abrir devuelve su contenedor) y vuelve a la capa al cerrarla. */
 export function conVentana(abrir) {
@@ -61,6 +61,14 @@ export function conVentana(abrir) {
   const c = abrir();
   c.once('destroy', () => { if (escena === antes && antes) raiz.hidden = false; });
   return c;
+}
+
+/** Un personaje da un consejo abajo del todo. Aguanta los refrescos de la pantalla y se va al cambiar. */
+export function bocadillo(id, frase, apagar) {
+  raiz.querySelector('.consejo0')?.remove();
+  raiz.insertAdjacentHTML('beforeend', `<div class="consejo0 panel">${retrato(escena, id, 7.4, '#7fc4f5')}<span><b class="t">${t(nombre(id))}</b><p>${t(frase)}</p></span><span class="bt"><button class="btn chico ver">Entendido</button><button class="lnk">No más consejos</button></span></div>`);
+  const c = raiz.lastElementChild, [ok, no] = c.querySelectorAll('button');
+  ok.onclick = () => { sfx('ok'); c.remove(); }; no.onclick = () => { sfx('atras'); apagar(); c.remove(); };
 }
 
 // ===== Piezas =====

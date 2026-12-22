@@ -14,8 +14,8 @@ import { MODOS, COLOR } from './modos.js';
 const TUTO = [
   ['', 'Te doy la bienvenida a tu gremio. Es pequeño, pero todos empezamos por algún sitio. Te enseño la plaza y no te entretengo.'],
   ['Sede', 'En la Sede está tu gente. Pásate por allí para elegir a los cinco titulares y su formación.'],
-  ['Viaje al norte', 'Por esa puerta se sale hacia el norte. Es un viaje largo, y el tiempo también viaja.'],
-  ['', 'La batalla de liga te espera siempre arriba, en el botón verde. Y si me necesitas, estoy en la esquina.'],
+  ['Viaje al norte', 'Por esa puerta se sale hacia el norte. Lo que aprendas en el Viaje, el Examen y la Torre sirve para mejorar a tu gente.'],
+  ['', 'La batalla de liga te espera siempre arriba, en el botón verde. Si te pierdes, abre la Guía, y si me necesitas estoy en la esquina.'],
 ];
 const VENTANAS = [[98, 186], [127, 186], [156, 185], [127, 133], [191, 191], [124, 245], [191, 247], [21, 192], [41, 192], [451, 142], [451, 191]].map(([x, y]) => [x, y, 15]);
 const LUCES = [...VENTANAS, [4, 232, 26], [84, 232, 28], [303, 233, 24], [388, 233, 24], [505, 245, 34], [582, 245, 34], [616, 125, 24], [455, 292, 40], [610, 305, 26], [250, 92, 13]];
@@ -68,7 +68,7 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
       <span class="chip" style="margin-left:auto">${ico('oro', 2.8)}${e.oro.toLocaleString('es-ES')}</span><span class="chip">${ico('cristal', 2.8)}${cristales().toLocaleString('es-ES')}</span><button class="chip" data-a="portada">Menú</button></div>
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}
     <button class="abs avisa" data-a="avisos" aria-label="Avisos de Frieren">${retrato(scene, 'frieren', 8, '#7fc4f5')}<span class="aviso">${A.length}</span></button>
-    <button class="abs btn chico" style="right:2.4rem;bottom:2.4rem" data-a="hora">${noche ? 'Ver de día' : 'Ver de noche'}</button><div id="globo"></div>`, {
+    <div class="abs" style="right:2.4rem;bottom:2.4rem;display:flex;gap:1.4rem"><button class="btn chico azu" data-a="ir:guia">Guía</button><button class="btn chico" data-a="hora">${noche ? 'Ver de día' : 'Ver de noche'}</button></div><div id="globo"></div>`, {
     pin, quieta,
     acciones: {
       fuera: () => { ui.querySelector('#globo').innerHTML = ''; },
