@@ -11,6 +11,7 @@ const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
 const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
 const honor = await vite.ssrLoadModule('/src/core/honorExamen.js');
+const seleccion = await vite.ssrLoadModule('/src/core/seleccionExamen.js');
 function partida() {
   const titulares = ['fern_inicio', 'stark', 'eisen', 'land', 'sein'];
   return {
@@ -195,4 +196,30 @@ test('Cerrar la pestaña en la prueba de honor conserva el aprobado y permite vo
   assert.ok(honor.cerrarHonor(e));
   assert.equal(e.fase,'fin');
   assert.ok(honor.iniciarHonor(e,'heroes'));
+});
+
+test('La alternativa del reclutamiento conserva el rol, el sorteo y el límite tras recargar', () => {
+  const e = { fase:'draft', draft:3, plantel:['fern_inicio','edel','laufen','draht'], ofertas:['stoltz','land','sein'] };
+  const originales = [...e.ofertas];
+  assert.ok(seleccion.buscarAlternativa(e,1,()=>0));
+  const nueva = e.ofertas[1];
+  assert.equal(DATA.personajes[nueva].rol,'media');
+  assert.equal(DATA.personajes[nueva].rareza,'plata');
+  assert.ok(!nueva.endsWith('_inicio'));
+  assert.ok(!originales.includes(nueva));
+  const vuelta = JSON.parse(JSON.stringify(e));
+  assert.ok(!seleccion.buscarAlternativa(vuelta,0));
+  assert.ok(seleccion.alternar(vuelta,1));
+  assert.deepEqual(vuelta.ofertas,originales);
+  assert.ok(seleccion.alternar(vuelta,1));
+  assert.equal(vuelta.ofertas[1],nueva);
+  vuelta.draft++;
+  assert.ok(!seleccion.alternar(vuelta,1));
+  assert.deepEqual(seleccion.afinidades(['fern_inicio','stark_inicio'],'frieren'),['fern_inicio','stark_inicio']);
+});
+
+test('Sin suplentes válidos de plata no se gasta la búsqueda ni se rebaja la rareza', () => {
+  const e = { fase:'draft', draft:3, plantel:['fern_inicio','sein','methode','lernen'], ofertas:['stoltz','land','milliarde'] };
+  assert.ok(!seleccion.buscarAlternativa(e,2));
+  assert.ok(!e.alternativa);
 });

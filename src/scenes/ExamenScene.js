@@ -6,6 +6,7 @@ import { resolverEnsayo } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
 import { registrarIntento, honorDe, cerrarHonor, prepararHonor } from '../core/honorExamen.js';
 import { mostrarHonor, mostrarActa } from '../core/vistaHonorExamen.js';
+import { candidatos, buscarAlternativa, alternar, afinidades } from '../core/seleccionExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
@@ -131,9 +132,28 @@ export class ExamenScene extends Phaser.Scene {
   // ===== Draft =====
   pantallaDraft() {
     const e = this.e;
-    this.cabecera(`Forma tu grupo (${e.draft + 1}/4)`, 'Elige un compañero. Cada vez te ofrecen una vanguardia, una media y una retaguardia.');
+    this.cabecera(`Forma tu grupo (${e.draft + 1}/4)`, 'Elige una carta. Una vez por examen puedes buscar una alternativa del mismo rol y comparar ambas antes de decidir.');
+    const plazas = DATA.formaciones[e.formacion].map(p => p.rol);
+    for (const t of e.titulares) {
+      const i = plazas.indexOf(DATA.personajes[t].rol);
+      if (i >= 0) plazas.splice(i,1);
+    }
+    const faltan = ROLES.filter(rol => plazas.includes(rol)).map(rol => ROL[rol] + ' × ' + plazas.filter(r => r === rol).length);
+    this.add2(texto(this,640,118,`Huecos por rol en ${e.formacion} · ${faltan.join('   /   ')}`,18,HEX.hielo).setOrigin(0.5));
     e.ofertas.forEach((id, i) => {
-      this.add2(tarjeta(this, 240 + i * 400, 300, 360, 190, id, {
+      const x = 240 + i * 400;
+      const socios = afinidades(e.plantel,id).map(t => DATA.personajes[t].nombre);
+      const mensaje = socios.length ? 'Vínculo con ' + socios.join(', ') : 'Sin vínculos en tu grupo';
+      this.add2(texto(this,x,170,mensaje,15,socios.length ? HEX.vida : HEX.tenue,{align:'center',wordWrap:{width:350}}).setOrigin(0.5));
+      const a = e.alternativa;
+      const canje = a?.draft === e.draft && a.indice === i;
+      if (!a || canje) {
+        const etiqueta = canje ? 'Ver a ' + DATA.personajes[a.reserva].nombre : 'Buscar alternativa';
+        this.add2(boton(this,x,433,310,44,etiqueta,()=>{
+          if (canje ? alternar(e,i) : buscarAlternativa(e,i)) { guardar(e); this.mostrar(); }
+        },{size:16}).setActivo(canje || candidatos(e,i).length > 0));
+      }
+      this.add2(tarjeta(this, x, 300, 360, 190, id, {
         escala: 6, detalle: resumenHabilidades(id),
         onClick: () => {
           e.plantel.push(id);
@@ -145,7 +165,7 @@ export class ExamenScene extends Phaser.Scene {
         },
       }));
     });
-    this.dibujarPlantelMini(40, 450);
+    this.dibujarPlantelMini(40, 479);
   }
 
   dibujarPlantelMini(x, y) {
