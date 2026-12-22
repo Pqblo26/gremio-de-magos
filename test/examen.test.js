@@ -412,3 +412,15 @@ test('Los quince relevos por formación anticipan los puestos y vínculos sin mo
   }
   assert.deepEqual(e,antes);
 });
+
+test('El tribunal fijo varía la última pregunta según la convocatoria, sin cambiar al recargar', () => {
+  const e={inicial:'fern_inicio',ronda:4,ultimoRival:DATA.examen.pruebas[4].fijo};
+  const soluciones=new Set();
+  for (let i=0;i<60;i++) {
+    e.codigo=String(i).padStart(4,'0');
+    const q=oral.pregunta(e);
+    assert.deepEqual(q,oral.pregunta(structuredClone(e)));
+    soluciones.add(q.solucion);
+  }
+  assert.equal(soluciones.size,6);
+});

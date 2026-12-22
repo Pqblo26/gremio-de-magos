@@ -8,7 +8,7 @@ export const minimoOral = DATA.examen.honor.find(h => h.aciertos).aciertos;
 export function pregunta(e) {
   const modelo = DATA.examen.oral[e.ronda];
   const grupo = e.ultimoRival.titulares;
-  const semilla = [...[e.inicial,...grupo,e.ronda].join('/')].reduce((n,c) => (n*31+c.charCodeAt(0)) >>> 0, 0);
+  const semilla = [...[e.inicial,...grupo,e.ronda,e.codigo || ''].join('/')].reduce((n,c) => (n*31+c.charCodeAt(0)) >>> 0, 0);
   let rival, opciones, solucion, pista;
   if (modelo.tipo === 'ataque' || modelo.tipo === 'defensa') {
     const escuelas = DATA.escuelas.escuelas;
