@@ -234,18 +234,23 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(tarjeta(this, 40 + 160 + col * 340, 250 + fila * 106, 320, 96, id, {
         escala: 4, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel,
         onClick: () => {
-          if (pos >= 0) e.titulares.splice(pos, 1); else if (e.titulares.length < 5) e.titulares.push(id);
+          if (pos >= 0) e.titulares.splice(pos, 1);
+          else if (e.titulares.length < 5) {
+            e.titulares.push(id);
+            if (e.apoyo === id) delete e.apoyo;
+          }
           guardar(e); this.mostrar();
         },
       }));
     });
 
     const completos = e.titulares.length === 5;
-    this.add2(boton(this, 150, 654, 220, 48, 'Mesa táctica', () => mostrarTactica(this, guardar), { size: 16 }).setActivo(completos));
+    const mesa = e.apoyo ? 'Apoyo · ' + DATA.personajes[e.apoyo].nombre : 'Mesa táctica';
+    this.add2(boton(this, 150, 654, 220, 48, mesa, () => mostrarTactica(this, guardar), { size: 16 }).setActivo(completos));
     this.add2(boton(this, 378, 654, 218, 48, 'Ensayo libre', () => mostrarEnsayo(this), { size: 16 }).setActivo(completos));
 
     const reto = retoActual(e);
-    const etiquetaReto = reto ? reto.nombre : 'Retos y lecciones';
+    const etiquetaReto = reto ? 'Reto · ' + reto.nombre : 'Retos y lecciones';
     this.add2(boton(this,601,654,210,48,`${etiquetaReto} · ${creditos(e)}`,()=>mostrarMeritos(this,guardar),
       {size:15,fill:reto || creditos(e) ? 0x315544 : COL.panel2}));
 
@@ -258,8 +263,8 @@ export class ExamenScene extends Phaser.Scene {
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    const r = e.ultimoRival;
-    const medR = Math.round(r.titulares.reduce((s, id) => s + mediaCon(id, r.mods[id]?.nivel), 0) / 5);
+    const r = prepararPrueba(e).rival;
+    const medR = Math.round(r.titulares.reduce((s, id) => s + mediaCon(id, r.mods[id]?.nivel, r.mods[id]?.extra), 0) / 5);
     const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, e.mods[id]?.nivel, e.mods[id]?.extra), 0) / Math.max(1, e.titulares.length));
     this.add2(texto(this, px + 20, 244, `Rival: ${r.nombre}`, 20, '#ff9c9c'));
     this.add2(texto(this, px + 20, 272, `Media rival ${medR} · tu media ${medL} · formación ${r.formacion}`, 15, HEX.tenue));
@@ -267,7 +272,7 @@ export class ExamenScene extends Phaser.Scene {
       const y = 316 + i * 52;
       const c = DATA.personajes[id];
       this.add2(escalar(this.add.image(px + 44, y, texturaDe(this, id)), 3));
-      this.add2(texto(this, px + 76, y - 18, `${c.nombre}  ·  ${ROL[c.rol]}  ·  media ${mediaCon(id, r.mods[id]?.nivel)}`, 15));
+      this.add2(texto(this, px + 76, y - 18, `${c.nombre}  ·  ${ROL[c.rol]}  ·  media ${mediaCon(id, r.mods[id]?.nivel, r.mods[id]?.extra)}`, 15));
       this.add2(texto(this, px + 76, y + 2, resumenHabilidades(id), 12, HEX.tenue, { wordWrap: { width: 400 } }));
     });
 
@@ -294,7 +299,7 @@ export class ExamenScene extends Phaser.Scene {
     e.fase = 'combate';
     e.aviso = null;
     guardar(e);
-    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id)).slice(0, 3);
+    const banquillo = e.plantel.filter((id) => !e.titulares.includes(id) && id !== e.apoyo).slice(0, 3);
     this.scene.start('Battle', {
       modo: 'examen', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: e.formacion,
       banquillo, ...prepararPrueba(e), escenario: ['bosque', 'mazmorra', 'plaza', 'torre', 'santuario'][e.ronda] || 'bosque',
@@ -349,7 +354,7 @@ export class ExamenScene extends Phaser.Scene {
     const opcionesGuardadas = e.ofertasRecompensa ??= {};
     const opciones = [
       ['Fichar', lleno ? `Tu grupo está lleno (${MAX_PLANTEL}).` : 'Elige un aspirante nuevo entre tres. Cuanto más avances, mejores serán.', () => { e.fase = 'fichar'; e.ofertas = opcionesGuardadas.fichar ??= this.ofertasFichaje(); }, !lleno],
-      ['Entrenar', 'Tus 5 titulares suben un nivel (+8 % a todas sus estadísticas).', () => {
+      ['Entrenar', 'Tus 5 titulares suben un nivel (+8 % de la vida, el poder y la defensa de base).', () => {
         for (const id of e.titulares) e.mods[id] = { ...e.mods[id], nivel: (e.mods[id]?.nivel || 0) + 1 };
         this.siguiente('Tus titulares han subido de nivel.');
       }, true],

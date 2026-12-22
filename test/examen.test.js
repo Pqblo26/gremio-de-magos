@@ -241,3 +241,24 @@ test('El grimorio recupera originales y copias anteriores sin duplicar ni transf
   assert.equal(premios.compararCopia(vuelta,'stark',1),null);
   assert.ok(!premios.recuperar(vuelta,'stark',0,'tajo'));
 });
+
+test('Solo apoya un suplente. Los efectos de lección, apoyo, pergamino y reto no contaminan el guardado', () => {
+  const e = { ...partida(), fase:'hub', ronda:0, usados:[], pergamino:'temple', meritos:{}, ultimoRival:{titulares:[]} };
+  e.plantel.push('aura','himmel','heiter');
+  e.mods.stark.extra = { poder:4 };
+  assert.ok(!tactica.aplicarEquipo(e,e.titulares,'2-2-1','stark'));
+  assert.ok(tactica.aplicarEquipo(e,e.titulares,'2-2-1','aura'));
+  const deMedia = meritos.prepararPrueba(e);
+  assert.equal(deMedia.mods.stark.extra.poder,11);
+  assert.equal(deMedia.mods.aura.extra.poder,5);
+  assert.equal(e.mods.stark.extra.poder,4);
+  e.pergamino='barrera';
+  meritos.elegirReto(e,'fragil');
+  tactica.aplicarEquipo(e,e.titulares,'2-2-1','himmel');
+  assert.equal(meritos.prepararPrueba(e).bonus.sello,1.25*1.12*0.85);
+  e.pergamino='flujo';
+  tactica.aplicarEquipo(e,e.titulares,'2-2-1','heiter');
+  assert.equal(meritos.prepararPrueba(e).bonus.coste,0.8*0.92);
+  tactica.aplicarEquipo(e,e.titulares,'2-2-1');
+  assert.equal(meritos.prepararPrueba(e).bonus.coste,0.8);
+});

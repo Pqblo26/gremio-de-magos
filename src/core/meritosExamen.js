@@ -1,4 +1,5 @@
 import { DATA } from './data.js';
+import { apoyoDe } from './tacticaExamen.js';
 import { efectosExamen } from './pergaminos.js';
 
 export const retos = e => DATA.examen.retos[e.ronda] || [];
@@ -45,6 +46,14 @@ function combinar(base, factor) {
 // El rival guardado no recibe los modificadores de los ensayos ni los reintentos.
 export function prepararPrueba(e) {
   const efectos = efectosExamen(e);
+  if (e.apoyo && e.plantel.includes(e.apoyo) && !e.titulares.includes(e.apoyo)) {
+    const apoyo = apoyoDe(e.apoyo);
+    efectos.bonus = combinar(efectos.bonus, apoyo.bonus);
+    if (apoyo.extra) {
+      efectos.mods = { ...efectos.mods };
+      for (const id of e.titulares) efectos.mods[id] = sumarExtra(efectos.mods[id], apoyo.extra);
+    }
+  }
   const reto = retoActual(e);
   if (!reto) return { ...efectos, rival: e.ultimoRival };
   const rival = { ...e.ultimoRival };

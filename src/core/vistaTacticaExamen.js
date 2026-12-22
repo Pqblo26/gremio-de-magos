@@ -1,5 +1,5 @@
 import { DATA } from './data.js';
-import { analizarEquipo, aplicarEquipo } from './tacticaExamen.js';
+import { analizarEquipo, aplicarEquipo, apoyoDe } from './tacticaExamen.js';
 import { texto, boton, panel, HEX, COL } from './ui.js';
 import { ROL, mediaCon, resumenHabilidades } from './tarjeta.js';
 import { texturaDe, escalar } from './sprites.js';
@@ -9,10 +9,10 @@ const nombre = id => DATA.personajes[id].nombre;
 // El borrador se descarta al volver o salir de la escena.
 export function mostrarTactica(s, guardar) {
   const e = s.e;
-  let ids = [...e.titulares], formacion = e.formacion, sale = null;
+  let ids = [...e.titulares], formacion = e.formacion, sale = null, apoyo = e.apoyo;
   const pintar = () => {
     s.limpiar();
-    s.cabecera('Mesa táctica', 'Elige un titular y después un suplente para probar un relevo. Los cambios se guardan al aplicar el plan.');
+    s.cabecera('Mesa táctica', 'Pulsa un suplente para activar o quitar su apoyo. Para un relevo, elige primero al titular. Confirma con «Aplicar plan».');
     const { filas, fuera, vinculos } = analizarEquipo(ids, formacion, e.ultimoRival.titulares);
     Object.keys(DATA.formaciones).forEach((f,i) => {
       const b = boton(s, 100 + 130*i, 130, 120, 42, f, () => { formacion = f; pintar(); });
@@ -38,19 +38,31 @@ export function mostrarTactica(s, guardar) {
     const banco = e.plantel.filter(id => !ids.includes(id));
     if (!banco.length) s.add2(texto(s,980,182,'Al fichar podrás probar cambios aquí.',16,HEX.tenue,{wordWrap:{width:230}}));
     banco.forEach((id,i) => {
-      const b = boton(s,1100,220+i*112,280,104,'',() => {
-        ids[ids.indexOf(sale)] = id;
-        sale = null;
+      const efecto = apoyoDe(id);
+      const b = boton(s,1100,228+i*134,280,128,'',() => {
+        if (sale) {
+          ids[ids.indexOf(sale)] = id;
+          if (apoyo === id) apoyo = null;
+          sale = null;
+        } else apoyo = apoyo === id ? null : id;
         pintar();
       });
-      b.add(texto(s,-123,-38,nombre(id) + ' · ' + ROL[DATA.personajes[id].rol],14,HEX.oro));
-      b.add(texto(s,-123,-12,resumenHabilidades(id,e.mods[id]?.habilidades),13,HEX.tinta,{wordWrap:{width:246}}));
-      s.add2(b.setActivo(!!sale));
+      if (apoyo === id) b.setBorde(COL.oro);
+      b.add(texto(s,-123,-50,nombre(id),16,HEX.oro));
+      b.add(texto(s,-123,-26,ROL[DATA.personajes[id].rol],14,HEX.tenue));
+      if (sale) {
+        b.add(texto(s,-123,0,resumenHabilidades(id,e.mods[id]?.habilidades),13,HEX.tinta,{wordWrap:{width:246}}));
+      } else {
+        b.add(texto(s,-123,0,(apoyo === id ? 'Activo · ' : '') + efecto.nombre,15,HEX.vida));
+        b.add(texto(s,-123,24,efecto.texto,14,HEX.tinta));
+      }
+      s.add2(b);
     });
     s.add2(texto(s,40,590,'Fuera de rol pierdes vida, poder, defensa y velocidad. Cada vínculo aporta un 6 % de vida, poder y defensa a la pareja.',16,HEX.tenue));
+    if (apoyo) s.add2(texto(s,870,647,'Apoyo · ' + nombre(apoyo),17,HEX.vida));
     s.add2(boton(s,170,660,260,50,'Volver',()=>s.mostrar()));
     s.add2(boton(s,640,660,350,50,'Aplicar plan',()=>{
-      if (aplicarEquipo(e,ids,formacion)) { guardar(e); s.mostrar(); }
+      if (aplicarEquipo(e,ids,formacion,apoyo)) { guardar(e); s.mostrar(); }
     },{fill:0x315544}));
   };
   pintar();

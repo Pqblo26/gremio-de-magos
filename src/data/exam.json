@@ -25,6 +25,11 @@
       { "id": "pulso", "nombre": "Pulso mágico", "texto": "Tus técnicas cuestan un 10 % más de maná y las rivales un 10 % menos.", "propio": { "coste": 1.1 }, "rival": { "coste": 0.9 } }
     ]
   ],
+  "apoyos": {
+    "vanguardia": { "nombre": "Fortificación", "texto": "+12 % de vida del sello", "bonus": { "sello": 1.12 } },
+    "media": { "nombre": "Concentración", "texto": "+2 de poder a los titulares", "extra": { "poder": 2 } },
+    "retaguardia": { "nombre": "Canalización", "texto": "−8 % de coste de maná", "bonus": { "coste": 0.92 } }
+  },
   "lecciones": [
     { "id": "impacto", "nombre": "Impacto", "texto": "+4 de poder", "extra": { "poder": 4 } },
     { "id": "guardia", "nombre": "Guardia", "texto": "+15 de vida base y +2 de defensa", "extra": { "vida": 15, "defensa": 2 } },

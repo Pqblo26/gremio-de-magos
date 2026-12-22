@@ -20,9 +20,16 @@ export function analizarEquipo(ids, formacion, rivales) {
   return { filas, vinculos, fuera: filas.filter(f => f.fuera).length };
 }
 
-export function aplicarEquipo(e, ids, formacion) {
+export function apoyoDe(id) {
+  return DATA.examen.apoyos[DATA.personajes[id]?.rol];
+}
+
+export function aplicarEquipo(e, ids, formacion, apoyo = null) {
   if (e.fase !== 'hub' || !Object.hasOwn(DATA.formaciones, formacion)) return false;
   if (ids.length !== 5 || new Set(ids).size !== 5 || !ids.every(id => e.plantel.includes(id))) return false;
+  if (apoyo && (!e.plantel.includes(apoyo) || ids.includes(apoyo))) return false;
+  if (apoyo) e.apoyo = apoyo;
+  else delete e.apoyo;
   e.titulares = [...ids];
   e.formacion = formacion;
   return true;
