@@ -1,5 +1,19 @@
 # Registro de desarrollo
 
+## 22 de diciembre de 2026 · Interfaz nueva «Cielo»
+
+Claude · rama `claude/project-thread-0wwzbx` · Maqueta aprobada por Pablo y pasada al juego.
+
+- **Portada** solo con «Historia: Tu gremio». Fundar el gremio tiene pantalla propia, con nombre a elegir.
+- **La aldea es el menú**: cada lugar abre su sección o su modo. Frieren da el tutorial y los avisos y se va. De día o de noche según la hora.
+- **Entrada a cada modo**: explicación, pruebas o eras, ilustración grande con estadísticas y hechizos, y selector. La Arena online sale como «Próximamente»; desde ahí se llega al duelo local.
+- **Equipo**: titulares ilustrados en su formación, ficha, vínculos y reserva.
+- **Mapa vivo** del Viaje: viajeros, horas del día y estación según los años.
+- **Todos los menús** con el estilo nuevo y letra pixel en rótulos, estadísticas y hechizos (`docs/ESTILO.md`). Se retira Cinzel.
+- «Nuevo gremio» ya no borra la partida anterior hasta que se funda el siguiente.
+- **Sin cambios** de reglas, equilibrio ni partidas guardadas. Los premios que se anuncian son los que ya existían: los modos aún no suben de nivel al gremio.
+- Pruebas: 99 de Node, compilación, `pruebas/navegador.js` (con la portada, la aldea, los modos y el equipo nuevos), y capturas a 1918×914, 2560×1080, 1366×700 y 1024×768. Sin medir en móvil ni en un PC real.
+
 ## 22 de diciembre de 2026 · Pantalla completa, sonido y personajes más grandes
 
 Claude · rama `claude/project-thread-0wwzbx` · Primeras quejas de Pablo tras probar la remodelación.

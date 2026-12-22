@@ -128,7 +128,7 @@ Inicial a elegir en todos los modos (vitrina común, `tarjeta.js vitrina()`): **
 |---|---|---|
 | Concepto | v3 "Gremio de magos" + Viaje + Examen | Decidido |
 | Estilo | Pixel art en todo lo posible (personajes, mapas, UI). Menús actuales = prototipo, pulir "estilo PokeSoccer" | Decidido; pulido pendiente |
-| Tipografía | Nunito (texto) + Cinzel (títulos), texto a resolución ×2; sin `pixelArt` global, sprites con filtro NEAREST. Pablo se quejaba de la letra ilegible de PokeSoccer | Decidido |
+| Tipografía | Nunito (descripciones) + Grimorio Pixel (rótulos, estadísticas y hechizos), texto a resolución ×2; sin `pixelArt` global, sprites con filtro NEAREST. Pablo se quejaba de la letra ilegible de PokeSoccer | Decidido |
 | Escenario | Arena, **nunca campo de fútbol** | Decidido |
 | Combate liga/historia | 5v5 por turnos con menús | Decidido |
 | Combate examen | 5v5 tiempo real | Decidido |
@@ -194,7 +194,7 @@ index.html
 src/main.js                 Config de Phaser (lienzo a ventana completa) y lista de escenas
 src/scenes/
   BootScene.js              Carga
-  TitleScene.js             Portada y elección de modo
+  TitleScene.js             Portada (el dibujo está en interfaz/portada.js; los modos, en la aldea)
   HistoriaScene.js          Modo Historia (gremio, aldea, liga, carruaje, banners, colección, despensa) ~950 líneas
   ViajeScene.js             Modo Viaje (mapa del mundo pixel)
   ExamenScene.js            Modo Examen (draft, pruebas, recompensas)
@@ -278,7 +278,7 @@ Cada JSON empieza con un campo `_nota` que explica el formato. Léelos.
 - JavaScript ES modules, sin TypeScript, sin frameworks extra. Comentarios y nombres **en español** (como el código actual).
 - **Lógica separada del dibujo**: modelos puros en `battle/` y `core/` (aldea, viaje, gacha, cristales), escenas que solo pintan y traducen input.
 - Todo el contenido en `src/data/*.json`, accedido vía `core/data.js`.
-- Pixel art: escenarios a 640×360 mostrados al doble y marcos sobre rejilla de 2×2, siempre con filtro NEAREST. Guía de estilo en `docs/ESTILO.md`. Texto con `ui.texto` (Nunito / Cinzel), no fuentes pixel.
+- Pixel art: escenarios a 640×360 mostrados al doble y marcos sobre rejilla de 2×2, siempre con filtro NEAREST. Guía de estilo en `docs/ESTILO.md`. Texto con `ui.texto`, que elige entre Nunito y Grimorio Pixel.
 - Diseño de 1280×720 centrado en un lienzo que ocupa toda la ventana (`core/pantalla.js`).
 - UI reutilizable en `ui.js` (botones, marcos, paneles) y `tarjeta.js` (con `opts.compacta`). Vigila que los textos no se salgan de las tarjetas.
 - Sprites mirando a la derecha; el rival se dibuja espejado.

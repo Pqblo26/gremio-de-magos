@@ -27,6 +27,13 @@ export async function probarPartidas() {
     comprobar(b, 'No se encuentra ' + texto);
     b.rect.emit('pointerdown');
   }
+  // Portada, plaza, entrada a los modos y equipo son HTML: se pulsan por su acción.
+  const html = accion => document.querySelector(`#capa:not([hidden]) [data-a="${accion}"]`);
+  function tocar(accion) {
+    const b = html(accion);
+    comprobar(b && !b.disabled, 'No se encuentra la acción ' + accion);
+    b.click();
+  }
   function elegir(s, y) {
     const c = s.capa.list.find(o => o.x === 240 && o.y === y && o.list);
     const r = c?.list.find(o => o.input?.enabled);
@@ -35,6 +42,14 @@ export async function probarPartidas() {
   }
   comprobar(!window.__gremio.textures.getTextureKeys().some(k => k.startsWith('ilu_')), 'La portada precarga ilustraciones');
   comprobar(!localStorage.getItem('gremio_historia'),'Se esperaba un estreno sin gremio');
+  document.querySelector('#capa').click();
+  await esperar(() => html('historia'),'entrar en la portada');
+  tocar('historia');
+  await esperar(() => html('fundar'),'fundar el gremio');
+  tocar('ver:stark_inicio');
+  comprobar(html('fundar').textContent.includes('Stark') && !localStorage.getItem('gremio_historia'),'Elegir fundador');
+  tocar('volver');
+  await esperar(() => escena('Title') && html('historia'),'volver a la portada');
   const prestados = await ir('Title','Semanal');
   comprobar(prestados.equipo.length===5 && prestados.d.oferta.length===9,'Préstamos sin Historia');
   const ascenso = await ir('Semanal','Torre');
@@ -51,6 +66,9 @@ export async function probarPartidas() {
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
+  comprobar(h.tab === 'plaza' && html('lugar:Encargos').classList.contains('cerrado') && html('lugar:Viaje al norte'),'Plaza de la fundación');
+  tocar('lugar:Sede');
+  tocar('ir:sede');
   const visible = nombre => objetos(h.capa).some(o => o.label?.text === nombre);
   comprobar(!visible('Agenda') && !visible('Colección'), 'Primera jornada guiada');
   pulsar(h,'Viajeros');
@@ -69,7 +87,7 @@ export async function probarPartidas() {
   // Recreamos la primera jornada sin la marca de descubrimiento para el recorrido histórico.
   h.fundar('fern_inicio');
   delete h.e.descubrimiento;
-  h.mostrar();
+  h.navegar('sede');
   pulsar(h,'Agenda');
   const aviso = h.capa.list.find(o => o.x === 494 && o.y === 223 && o.input?.enabled);
   aviso.emit('pointerdown');
@@ -86,7 +104,7 @@ export async function probarPartidas() {
   pulsar(h,'Liga');
   pulsar(h,'Temporada');
   pulsar(h,'Elegir Cazadores');
-  pulsar(h,'Aldea');
+  pulsar(h,'Edificios');
   pulsar(h,'Encargos');
   for (const x of [409,739]) {
     const carta = h.capa.list.find(o => o.x === x && o.y === 397 && o.list);
@@ -95,7 +113,7 @@ export async function probarPartidas() {
   pulsar(h,'Enviar suplentes');
   h.alinearAuto();
   comprobar(h.e.encargos.activo.grupo.every(id => !h.e.titulares.includes(id)), 'Suplentes de viaje');
-  for (const tab of ['sede','aldea','alineacion','liga','carruaje','banners','coleccion','despensa']) {
+  for (const tab of ['plaza','sede','aldea','alineacion','liga','carruaje','banners','coleccion','despensa']) {
     h.tab = tab;
     h.mostrar();
   }
@@ -163,7 +181,8 @@ export async function probarPartidas() {
   pulsar({ capa: resultado.children }, 'Volver al gremio');
   await esperar(() => escena('Historia')?.e?.jornada === 1, 'guardar jornada simulada');
   const tiempos = [];
-  pulsar(h,'Liga');
+  comprobar(h.tab === 'plaza' && document.querySelector('#capa .toast'),'Resultado en la plaza');
+  tocar('ir:liga');
   pulsar(h,'Calendario');
   pulsar(h,'1');
   pulsar(h,'Ver estadísticas');
@@ -199,7 +218,7 @@ export async function probarPartidas() {
   pulsar(h,'Mi gremio');
   pulsar(h,'Sede');
   pulsar(h,'Equipo');
-  pulsar(h,'Trayectorias');
+  tocar('ir:escuela');
   pulsar(h,'Enseñar');
   const profe = h.e.mentor;
   h.alinearAuto();
@@ -229,35 +248,28 @@ export async function probarPartidas() {
   pulsar(h,'Proponer equipo');
   pulsar(h,'Aplicar alineación');
   comprobar(h.e.titulares.length === 5 && h.tab === 'alineacion','Propuesta de vínculo');
-  pulsar(h,'Mis equipos');
+  tocar('ir:equipos');
   pulsar(h,'Guardar aquí');
   pulsar(h,'Volver');
   const esquema = h.e.formacion;
-  pulsar(h,esquema === '1-3-1' ? '2-2-1' : '1-3-1');
-  pulsar(h,'Mis equipos');
+  tocar('forma:' + (esquema === '1-3-1' ? '2-2-1' : '1-3-1'));
+  comprobar(h.e.formacion !== esquema,'Cambiar formación');
+  tocar('ir:equipos');
   pulsar(h,'Usar equipo');
   comprobar(h.e.formacion === esquema,'Recuperar formación guardada');
-  h.alinearAuto();
-  h.tab = 'alineacion';
-  h.mostrar();
+  h.navegar('alineacion');
+  tocar('mejor');
+  const reserva = () => [...document.querySelectorAll('#capa [data-a^="entra:"]')].map(b => b.dataset.a.slice(6));
+  comprobar(reserva().length === h.e.plantel.length - 5, 'La reserva no enseña todas las cartas');
+  tocar('rol:especial');
+  comprobar(reserva().length && reserva().every(id => window.__DATA.personajes[id].origen !== 'obra'), 'Filtro de promociones');
+  tocar('rol:');
+  const titulares = h.e.titulares.slice(), entra = reserva()[0];
+  tocar('hueco:1');
+  comprobar(String(h.e.titulares) === String(titulares), 'Elegir un hueco no cambia el equipo');
+  tocar('entra:' + entra);
+  comprobar(h.e.titulares.includes(entra) && new Set(h.e.titulares).size === 5 && titulares.filter(id => h.e.titulares.includes(id)).length === 4, 'Cambio de titular');
   const ultima = Math.ceil(h.e.plantel.length / 16) - 1;
-  for (let i = 0; i < ultima; i++) pulsar(h, 'Siguiente');
-  comprobar(h.paginas.alineacion === ultima, 'No se llega a las últimas cartas');
-  pulsar(h, 'Anterior');
-  pulsar(h, 'Promos');
-  const titulares = h.e.titulares.slice();
-  comprobar(h.filtroRol === 'especial', 'Filtro de promociones');
-  pulsar(h, 'Todos');
-  const carta = h.capa.list.find(o => o.y === 322 && o.x === 1103);
-  const clic = objeto => objeto.list.find(o => o.input?.enabled).emit('pointerdown', { rightButtonDown: () => false });
-  clic(carta);
-  comprobar(h.cambio && String(h.e.titulares) === String(titulares), 'Seleccionar un suplente');
-  pulsar(h, 'Cancelar');
-  comprobar(!h.cambio && String(h.e.titulares) === String(titulares), 'Cancelar un cambio');
-  clic(h.capa.list.find(o => o.y === 322 && o.x === 1103));
-  const entra = h.cambio;
-  clic(h.capa.list.find(o => o.y === 198 && o.x === 785));
-  comprobar(h.e.titulares.includes(entra) && new Set(h.e.titulares).size === 5, 'Cambio de titular');
   h.tab = 'despensa';
   h.comida = window.__DATA.liga.comidas[0];
   h.mostrar();
@@ -366,10 +378,15 @@ export async function probarPartidas() {
   delete duelo.tw; delete duelo.esperar;
   pulsar({capa:escena('Result').children},'Volver al desafío');
   await esperar(() => escena('Semanal')?.marca?.intentos === 1,'marca semanal');
-  pulsar(semanal,'Portada');
-  await esperar(() => escena('Title'),'regresar a portada');
-  const torre = await ir('Title','Torre');
-  pulsar(torre,'Subir con Guardia del alba');
+  pulsar(semanal,'A la aldea');
+  await esperar(() => escena('Historia')?.tab === 'plaza','regresar a la aldea');
+  tocar('lugar:Torre sin fin');
+  tocar('modo:3');
+  comprobar(html('volver') && html('paso:0'),'Entrada de la Torre');
+  tocar('entrar');
+  await esperar(() => escena('Torre'),'subir a la Torre desde la aldea');
+  const torre = escena('Torre');
+  comprobar(torre.partida.actual.grupo === 0,'Grupo elegido en la aldea');
   pulsar(torre,'Elegir ruta');
   const puerta = torre.partida.actual.rivales[1].nombre;
   await ir('Torre','Title');
@@ -431,8 +448,7 @@ export async function probarPartidas() {
   pulsar({capa:escena('Result').children},'Elegir equipos');
   await esperar(() => escena('Menu'),'elegir equipos tras duelo');
   await ir('Menu','Title');
-  pulsar({capa:escena('Title').children},'Aula de combate');
-  await esperar(() => escena('Aula'),'aula');
+  await ir('Title','Aula');
   const aula = escena('Aula');
   pulsar(aula,'Sello');
   comprobar(!aula.res.exito,'No se protege el sello');
@@ -441,8 +457,13 @@ export async function probarPartidas() {
     pulsar(aula,nombre);
     comprobar(aula.res.exito,'Ejercicio de ' + nombre);
   }
-  pulsar(aula,'Portada');
-  await esperar(() => escena('Title'),'salir del aula');
+  pulsar(aula,'A la aldea');
+  await esperar(() => escena('Historia')?.tab === 'plaza','salir del aula');
+  // Los cinco modos abren su entrada desde la plaza.
+  for (const i of [1,2,3,4,5]) {
+    escena('Historia').abrirModo(i);
+    comprobar(html('entrar') && html('entrar').disabled === (i === 5),'Entrada del modo ' + i);
+  }
   comprobar(!errores.length, errores.join(' / '));
   return 'Jornada rápida con redibujado en Chrome · mediana ' + tiempos[14].toFixed(1) + ' ms. Liga de 30 jornadas, temporada 2, Viaje de 16 etapas y 5 pruebas de Examen completados.';
 }
