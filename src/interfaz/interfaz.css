@@ -2,7 +2,7 @@
 #escenario{position:fixed;inset:0;overflow:hidden;background:#2a2042}
 .lienzo,.pin{position:absolute;will-change:transform}.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #game{z-index:1}
-#capa{position:fixed;inset:0;z-index:2;overflow:hidden;--ink:#2a2042;--t:Grimorio,Nunito,sans-serif;color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:600;user-select:none;-webkit-user-select:none}
+#capa{position:fixed;inset:0;z-index:2;overflow:hidden;--ink:#2a2042;--t:Grimorio,Nunito,sans-serif;--dato:'Grimorio Lisa',Nunito,sans-serif;color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:600;user-select:none;-webkit-user-select:none}
 #capa[hidden]{display:none}
 :where(#capa) *{box-sizing:border-box;min-width:0}
 :where(#capa) button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:inherit}
@@ -114,13 +114,13 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .lomo:hover .lomo2{filter:brightness(1.08)}
 .barrah{position:relative;height:1.3rem;background:#1a1230;box-shadow:0 0 0 .2rem var(--ink)}.barrah i{position:absolute;inset:0;right:auto;background:#5fd35a;box-shadow:inset 0 -.35rem 0 #0003;transition:width .35s}
 .barrah.m{height:.9rem}.barrah.m i{background:#4aa3f0}.malo .barrah i{background:#ef5464}
-/* letra pixel en atributos, hechizos y premios; Nunito queda para las descripciones */
-.st{grid-template-columns:9rem 1fr 3.6rem;font-size:1.9rem;line-height:1}.st span{font-family:var(--t);font-weight:400}
-.hz button{font-family:var(--t);font-weight:400;font-size:1.65rem;line-height:1}
+/* Grimorio Lisa en atributos, hechizos y premios; Nunito queda para las descripciones */
+.st{grid-template-columns:9rem 1fr 3.6rem;font-size:2rem;line-height:1}.st span,.st u{font-family:var(--dato);font-weight:400}
+.hz button{font-family:var(--dato);font-weight:700;font-size:1.8rem;line-height:1}
 .rol0 button{font-family:var(--t);font-weight:400;font-size:1.9rem;line-height:1;padding:.5rem 1.1rem .8rem}
-.premio0{max-width:31rem}.premio0 b{font-family:var(--t);font-weight:400;font-size:2.2rem;line-height:1.05}#capa .premio0 small{font-family:var(--t);font-weight:400;font-size:1.8rem;line-height:1}
-.globo .premio{display:flex;gap:.8rem;align-items:center}.globo .premio b,.vinc b{font-family:var(--t);font-weight:400;font-size:1.9rem;line-height:1.05}
-.cromo i{font:400 1.5em/1 var(--t)}
+.premio0{max-width:31rem}.premio0 b{font-family:var(--dato);font-weight:700;font-size:2.2rem;line-height:1.05}#capa .premio0 small{font-family:var(--dato);font-weight:700;font-size:1.8rem;line-height:1}
+.globo .premio{display:flex;gap:.8rem;align-items:center}.globo .premio b,.vinc b{font-family:var(--dato);font-weight:700;font-size:1.9rem;line-height:1.05}
+.cromo i{font:700 1.6em/1 var(--dato)}
 .figura{background-size:100% 100%;animation:resp 1.7s ease-in-out infinite;transform-origin:50% 100%}
 .viva{visibility:hidden}.viva.lista{visibility:visible}
 .im{visibility:hidden}
