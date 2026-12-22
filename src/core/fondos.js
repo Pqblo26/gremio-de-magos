@@ -2,14 +2,17 @@
 // Los archivos están en public/assets/fondos/. Si falta alguno, se dibuja un cielo sencillo en su lugar.
 import { pixelar, vista, alCambiarVista } from './pantalla.js';
 import { P_UI, mezcla } from './ui.js';
+import { escenario } from '../interfaz/escenario.js';
 
-const PANTALLAS = ['titulo', 'sede', 'biblioteca', 'patio', 'liga', 'santuario', 'posada', 'sur', 'bosque', 'paramo', 'nieve', 'examen', 'torre', 'semanal', 'aula', 'cocina', 'valle', 'mapa'];
+const PANTALLAS = ['sede', 'biblioteca', 'patio', 'liga', 'santuario', 'posada', 'sur', 'bosque', 'paramo', 'nieve', 'examen', 'torre', 'semanal', 'aula', 'cocina', 'valle', 'pradera', 'puerta', 'villa', 'mundo'];
+const MASCARAS = ['examen', 'sur', 'torre', 'pradera', 'puerta', 'villa', 'mundo'];
 const CAMPOS = ['aldea', 'patio', 'coliseo', 'capital', 'sur', 'bosque', 'paramo', 'nieve', 'examen', 'torre', 'semanal'];
 const CENITALES = ['bosque', 'mazmorra', 'plaza', 'santuario'];
 
 export function cargarFondos(scene) {
   const base = 'assets/fondos/';
   for (const n of PANTALLAS) scene.load.image(`fondo_${n}`, `${base}${n}.png`);
+  for (const n of MASCARAS) scene.load.image(`mascara_${n}`, `${base}mascaras/${n}.png`);
   for (const n of CAMPOS) scene.load.image(`campo_${n}`, `${base}bt_${n}.png`);
   for (const n of CENITALES) scene.load.image(`cenital_${n}`, `${base}cen_${n}.png`);
   scene.load.image('hoja_iconos', 'assets/iconos.png');
@@ -48,32 +51,31 @@ export function cubrir(img, base = null) {
   return img;
 }
 
-/** Prolonga un dibujo de 1280×720 con su reflejo por los cuatro lados: para mapas con cosas colocadas encima. */
-export function prolongar(scene, img) {
+/**
+ * Pone un escenario vivo detrás de la escena (interfaz/escenario.js) y devuelve un contenedor con el velo.
+ * opts: velo (0-1, aclara u oscurece con colorVelo) y todo lo que admite Escenario.poner().
+ */
+export function fondo(scene, nombre, { velo = 0, colorVelo = 0x2a2042, ...op } = {}) {
+  const T = scene.textures, dibujo = (k) => (T.exists(k) ? T.get(k).getSourceImage() : null);
+  escenario().poner(nombre, dibujo(`fondo_${nombre}`) || dibujo(reserva(scene)), dibujo(`mascara_${nombre}`), { clima: CLIMAS[nombre] || 'polvo', ...op });
   const c = scene.add.container(0, 0);
-  for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
-    if (!i && !j) continue;
-    c.add(scene.add.image(i * 1280, j * 720, img.texture.key).setOrigin(0).setScale(2).setFlip(!!i, !!j).setTint(0xb8b0b8));
-  }
-  c.add(img);
+  if (velo) c.add(scene.add.rectangle(640, 360, 4000, 3120, colorVelo, velo));
   return c;
 }
 
-/** Pinta un escenario a pantalla completa. opts.velo oscurece (0-1); opts.ambiente anima. */
-export function fondo(scene, nombre, opts = {}) {
-  const c = scene.add.container(0, 0);
-  const img = cubrir(scene.add.image(0, 0, texturaFondo(scene, `fondo_${nombre}`)));
-  c.add(img);
-  if (opts.velo) c.add(scene.add.rectangle(640, 360, 4000, 3120, opts.colorVelo ?? 0x1a0f0a, opts.velo));
-  if (opts.ambiente !== false) ambiente(scene, c, opts.ambiente || AMBIENTE[nombre] || 'polvo');
-  c.imagen = img;
-  return c;
-}
-
-const AMBIENTE = {
-  titulo: 'petalos', sede: 'brasas', biblioteca: 'polvo', patio: 'hojas', liga: 'hojas', santuario: 'mana', posada: 'luciernagas', sur: 'petalos',
-  bosque: 'luciernagas', paramo: 'cenizas', nieve: 'nieve', examen: 'hojas', torre: 'chispas', semanal: 'mana', aula: 'polvo', cocina: 'brasas', valle: 'petalos',
+const CLIMAS = {
+  pradera: 'petalos', sede: 'brasas', biblioteca: 'polvo', patio: 'petalos', liga: 'petalos', santuario: 'mana', posada: 'luciernagas', sur: 'petalos',
+  bosque: 'luciernagas', paramo: 'ascuas', nieve: 'nieve', examen: 'luciernagas', torre: 'chispas', semanal: 'chispas', aula: 'polvo', cocina: 'brasas', valle: 'petalos', puerta: 'runas', villa: 'petalos',
 };
+
+/** Fondo pintado dentro de Phaser, para ventanas que tapan una escena. */
+function cuadro(scene, nombre, velo) {
+  const c = scene.add.container(0, 0);
+  c.add(cubrir(scene.add.image(0, 0, texturaFondo(scene, `fondo_${nombre}`))));
+  if (velo) c.add(scene.add.rectangle(640, 360, 4000, 3120, 0x2a2042, velo));
+  return c;
+}
+
 // n: cantidad; col: colores; vx/vy: velocidad en px/s; tam: tamaños en píxeles de interfaz; brillo: parpadea
 const TIPOS = {
   petalos: { n: 26, col: [0x8fb8ff, 0x6f9cf0, 0xc4dcff, 0xffffff], vx: [-46, -18], vy: [10, 30], tam: [1, 2], vaiven: 14 },
@@ -117,10 +119,10 @@ export function ambiente(scene, cont, tipo, area = [vista.x0, vista.y0, vista.w,
   return g;
 }
 
-/** Ventana con marco de oro a un trozo de un escenario. Recorte en píxeles del dibujo; (x, y) es la esquina en pantalla. */
+/** Ventana con marco a un trozo de un escenario. Recorte en píxeles del dibujo; (x, y) es la esquina en pantalla. */
 export function ventana(scene, nombre, [sx, sy, sw, sh], x, y) {
   const c = scene.add.container(0, 0), g = scene.add.graphics(), w = sw * 2, h = sh * 2;
-  g.fillStyle(0x24130c, 1).fillRect(x - 6, y - 6, w + 12, h + 12).fillStyle(0xb98a4a, 1).fillRect(x - 4, y - 4, w + 8, h + 8).fillStyle(0x24130c, 1).fillRect(x - 2, y - 2, w + 4, h + 4);
+  g.fillStyle(0x2a2042, 1).fillRect(x - 6, y - 6, w + 12, h + 12).fillStyle(0xe6cf9c, 1).fillRect(x - 4, y - 4, w + 8, h + 8).fillStyle(0x2a2042, 1).fillRect(x - 2, y - 2, w + 4, h + 4);
   const img = scene.add.image(x - sx * 2, y - sy * 2, texturaFondo(scene, `fondo_${nombre}`)).setOrigin(0).setScale(2).setCrop(sx, sy, sw, sh);
   c.add([g, img]);
   return c;
@@ -128,12 +130,12 @@ export function ventana(scene, nombre, [sx, sy, sw, sh], x, y) {
 
 /** Fundido de entrada corto al abrir una escena. */
 export function entrada(scene, ms = 260) {
-  scene.cameras.main.fadeIn(ms, 20, 12, 8);
+  scene.cameras.main.fadeIn(ms, 42, 32, 66);
 }
 
 /** Fondo a pantalla completa para ventanas que tapan la escena. Recoge los clics. */
-export function telon(scene, nombre = 'biblioteca', velo = 0.5) {
-  const c = fondo(scene, nombre, { velo });
-  c.addAt(scene.add.rectangle(640, 360, 4000, 3120, 0x1a1210, 0.02).setInteractive(), 0);
+export function telon(scene, nombre = 'biblioteca', velo = 0.35) {
+  const c = cuadro(scene, nombre, velo);
+  c.addAt(scene.add.rectangle(640, 360, 4000, 3120, 0x2a2042, 0.02).setInteractive(), 0);
   return c;
 }
