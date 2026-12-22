@@ -1,3 +1,4 @@
+import { disponible } from './descubrimiento.js';
 import { DATA } from './data.js';
 import { objetivo, progreso } from './temporada.js';
 import { planActual } from './planes.js';
@@ -31,8 +32,8 @@ export function agenda(e) {
     'Elige dos suplentes y consigue oro o habitantes.');
   const obra = e.aldea.construccion;
   if (obra) anadir('obras','Obra en marcha',DATA.obras.find(v => v.id === obra.id).nombre + ' · Quedan ' + obra.restantes + ' jornadas.');
-  const mejoras = DATA.aldea.edificios.filter(v => puedeMejorar(e.aldea,v.id,e.oro));
+  const mejoras = DATA.aldea.edificios.filter(v => disponible(e,v.id) && puedeMejorar(e.aldea,v.id,e.oro));
   if (mejoras.length) anadir('aldea','Aldea · ' + mejoras.length + ' mejoras posibles','Tienes oro para mejorar al menos un edificio.');
   anadir('estrategia','Estrategia · ' + planActual(e).nombre,'Consulta las escuelas del rival y prepara las órdenes automáticas.');
-  return lista.sort((a,b) => Number(b.urgente)-Number(a.urgente));
+  return lista.filter(v => disponible(e,v.tab)).sort((a,b) => Number(b.urgente)-Number(a.urgente));
 }

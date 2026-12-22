@@ -37,6 +37,18 @@ export async function probarPartidas() {
   const h = await ir('Title','Historia');
   h.nombre = 'Gremio de prueba';
   h.fundar('fern_inicio');
+  const visible = nombre => objetos(h.capa).some(o => o.label?.text === nombre);
+  comprobar(!visible('Agenda') && !visible('Colección'), 'Primera jornada guiada');
+  pulsar(h,'Viajeros');
+  pulsar(h,'Banners');
+  comprobar(h.tab === 'banners' && !visible('Buscar viajeros'), 'Banner desde la fundación');
+  pulsar(h,'Sede');
+  h.rapido();
+  comprobar(visible('Agenda') && !visible('Estrategia'), 'Desbloqueo de jornada 2');
+  // Recreamos la primera jornada sin la marca de descubrimiento para el recorrido histórico.
+  h.fundar('fern_inicio');
+  delete h.e.descubrimiento;
+  h.mostrar();
   pulsar(h,'Agenda');
   const aviso = h.capa.list.find(o => o.x === 494 && o.y === 223 && o.input?.enabled);
   aviso.emit('pointerdown');

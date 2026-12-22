@@ -1,3 +1,4 @@
+import { disponible } from './descubrimiento.js';
 import { DATA } from './data.js';
 import { estadoVinculo, proponer } from './vinculos.js';
 import { boton, texto, panel, COL, HEX } from './ui.js';
@@ -55,7 +56,7 @@ export function mostrarVinculos(s,guardar) {
         if (!proponer(e,v,id => s.mediaDe(id))) return;
         s.pareja = v; s.mostrar();
       },disponible && !activo).setActivo(disponible && !activo);
-    } else {
+    } else if (disponible(e,'busqueda')) {
       const falta = cartas[0].length ? v.b : v.a;
       const regla = condiciones(e,falta);
       const puede = !e.busqueda && !e.oferta?.includes(falta) && e.aldea.edificios.posada >= regla.posada;

@@ -1,3 +1,4 @@
+import { disponible, novedad } from '../core/descubrimiento.js';
 // Modo Historia, parte 1: tu gremio, la plantilla, el carruaje de viajeros, la despensa,
 // el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
@@ -171,6 +172,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.capa.removeAll(true);
     if (!this.e) return this.pantallaNueva();
     if (this.e.finTemporada) return this.pantallaFinTemporada();
+    if (!disponible(this.e,this.tab)) this.tab = 'sede';
     this.actualizarCarruajes();
     this.barraSuperior();
     this.menuLateral();
@@ -224,7 +226,7 @@ export class HistoriaScene extends Phaser.Scene {
     }
     const gremios = DATA.liga.gremios.map((g) => this.crearRival(g));
     this.e = {
-      version: 1, nombre: this.nombre, inicial, temporada: 1, jornada: 0, oro: 500,
+      version: 1, descubrimiento: true, nombre: this.nombre, inicial, temporada: 1, jornada: 0, oro: 500,
       plantel, titulares: [], formacion: '2-2-1', mods: {},
       gremios, calendario: calendario(), tabla: Array.from({ length: 16 }, filaVacia),
       aldea: aldeaNueva(), carruajes: { listos: 0, ultimo: Date.now() }, oferta: null, entrenado: false, ultimos: [], enJuego: false,
@@ -333,12 +335,13 @@ export class HistoriaScene extends Phaser.Scene {
       if (activo) b.setBorde(COL.oro);
       this.add2(b);
     };
-    grupos.forEach(([nombre, tabs], i) => {
+    grupos.filter(([,tabs]) => disponible(e,Object.keys(tabs)[0])).forEach(([nombre, tabs], i) => {
       const activo = Object.hasOwn(tabs,this.tab);
       acceso(Object.keys(tabs)[0],nombre,99+i*49,activo,true);
-      if (activo && Object.keys(tabs).length > 1) {
+      const visibles = Object.entries(tabs).filter(([id]) => disponible(e,id));
+      if (activo && visibles.length > 1) {
         this.add2(this.add.rectangle(120,382,184,2,COL.borde));
-        Object.entries(tabs).forEach(([id,t],j) => acceso(id,t,412+j*44,this.tab === id,false));
+        visibles.forEach(([id,t],j) => acceso(id,t,412+j*44,this.tab === id,false));
       }
     });
     const avisos = [];
@@ -369,7 +372,9 @@ export class HistoriaScene extends Phaser.Scene {
     this.add2(texto(this, x, 140, `Posición en la liga: ${pos}.º  ·  Media de tus titulares: ${medL}  ·  Plantilla: ${e.plantel.length}  ·  ${FASES[e.aldea.fase].nombre}: ${e.aldea.habitantes.toLocaleString('es-ES')} hab.`, 18));
 
     // Próxima batalla: escudo contra escudo
-    this.add2(texto(this, x + 990, 108, 'Plan · ' + planActual(e).nombre, 18, HEX.hielo).setOrigin(1,0.5));
+    const nuevo = novedad(e);
+    if (nuevo) this.add2(texto(this,x+990,108,nuevo,16,HEX.vida,{wordWrap:{width:670},align:'right'}).setOrigin(1,0.5));
+    else if (disponible(e,'estrategia')) this.add2(texto(this, x + 990, 108, 'Plan · ' + planActual(e).nombre, 18, HEX.hielo).setOrigin(1,0.5));
 
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
@@ -394,10 +399,13 @@ export class HistoriaScene extends Phaser.Scene {
     // Entrenamiento
     const ex = x + 540;
     this.add2(panel(this, ex + 230, 300, 460, 240, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, ex + 20, 192, 'Entrenamiento de la jornada', 20, HEX.oro));
+    const entrenar = disponible(e,'entreno');
+    this.add2(texto(this, ex + 20, 192, entrenar ? 'Entrenamiento de la jornada' : 'Tu primera jornada', 20, HEX.oro));
     if (e.titulares.length !== 5) {
       this.add2(texto(this, ex + 20, 236, 'Completa los cinco puestos en Alineación para entrenar y jugar la jornada.', 16, HEX.tenue, { wordWrap: { width: 410 } }));
       this.add2(boton(this, ex + 230, 340, 230, 46, 'Completar equipo', () => { this.tab = 'alineacion'; this.mostrar(); }));
+    } else if (!entrenar) {
+      this.add2(texto(this,ex+20,237,'Revisa tus cinco titulares en Equipo. Pulsa Jugar para dirigir la batalla, Ver simulación para observarla o Resultado rápido para ir al marcador.',17,HEX.tinta,{wordWrap:{width:415}}));
     } else if (e.entrenado) {
       this.add2(texto(this, ex + 20, 232, 'Ya habéis entrenado esta jornada. Vuelve tras la próxima batalla.', 16, HEX.tenue, { wordWrap: { width: 420 } }));
     } else {
@@ -494,12 +502,12 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(texto(this, x, py, '¡Tu aldea es la capital del reino! Ya no puede crecer más.', 16, HEX.oro));
     }
     this.add2(panel(this, x - 12, py + 70, 624, 62, COL.panel, COL.borde, 0.9, 0));
-    this.add2(texto(this,x+10,py+87,a.construccion ? 'Obra en curso · ' + a.construccion.restantes + ' jornadas' : 'Sin obras en curso',15,HEX.hielo));
+    if (disponible(e,'obras')) this.add2(texto(this,x+10,py+87,a.construccion ? 'Obra en curso · ' + a.construccion.restantes + ' jornadas' : 'Sin obras en curso',15,HEX.hielo));
 
     this.add2(texto(this,x+257,py+82,'Cada jornada atrae habitantes. En casa también cobras taquilla. Sube de fase para mejorar los edificios.',13,HEX.tenue,{wordWrap:{width:348}}));
     // Edificios
     const bx = x + 620;
-    EDIFICIOS.forEach((b, i) => {
+    EDIFICIOS.filter(b => disponible(e,b.id)).forEach((b, i) => {
       const y = 128 + i * 94;
       const n = nivel(a, b.id);
       this.add2(panel(this, bx + 190, y + 44, 380, 88, COL.panel, n ? COL.borde : 0x2a3160, 0.95));
@@ -646,7 +654,7 @@ export class HistoriaScene extends Phaser.Scene {
     const x = 250;
     this.add2(texto(this, x, 90, 'Liga de la Asociación de Magos', 30, HEX.oro));
 
-    this.add2(boton(this, 1158, 104, 190, 38, 'Analizar rival', () => {
+    if (disponible(this.e,'estrategia')) this.add2(boton(this, 1158, 104, 190, 38, 'Analizar rival', () => {
       this.tab = 'estrategia'; this.aviso = null; this.mostrar();
     }, { size: 16 }));
     const cols = [['Pos', 0], ['Gremio', 50], ['PJ', 420], ['G', 470], ['E', 515], ['P', 560], ['KO', 610], ['Dif', 680], ['Pts', 740]];
