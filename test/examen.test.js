@@ -2,14 +2,14 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 
-const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
+const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, configFile: false });
 after(() => vite.close());
 const premios = await vite.ssrLoadModule('/src/core/recompensasExamen.js');
 
 const tactica = await vite.ssrLoadModule('/src/core/tacticaExamen.js');
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
-const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
+const meritos = await vite.ssrLoadModule('/src/core/meritosExamen.js');
 const honor = await vite.ssrLoadModule('/src/core/honorExamen.js');
 const seleccion = await vite.ssrLoadModule('/src/core/seleccionExamen.js');
 const oral = await vite.ssrLoadModule('/src/core/oralExamen.js');
