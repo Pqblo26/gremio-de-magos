@@ -190,6 +190,8 @@ test('El honor exige aprobar y solo permite un resultado, sin alterar la partida
     if (h.id==='espejo') {
       assert.deepEqual(cfg.rival.mods,e.mods);
       assert.notEqual(cfg.rival.mods,e.mods);
+    } else {
+      for (const id of h.titulares) assert.equal(cfg.rival.mods[id].nivel,h.nivel);
     }
     assert.ok(honor.cerrarHonor(e,res));
     assert.equal(honor.iniciarHonor(e,h.id),null);

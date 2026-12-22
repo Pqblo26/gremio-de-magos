@@ -21,7 +21,7 @@ export function mostrarHonor(s, guardar, elegido = null) {
     b.add(texto(s,0,-127,h.texto,secreto ? 14 : 16,HEX.tinta,{align:'center',wordWrap:{width:secreto ? 264 : 330}}).setOrigin(0.5,0));
     rival.titulares.forEach((id,j) => b.add(escalar(s.add.image((j-2)*(secreto ? 52 : 64),0,texturaDe(s,id)),4)));
     b.add(texto(s,0,41,nombres(rival.titulares),15,HEX.tenue,{align:'center',wordWrap:{width:secreto ? 264 : 338}}).setOrigin(0.5,0));
-    b.add(texto(s,0,116,rival.formacion + (h.nivel ? ' · Nivel '+h.nivel : ' · Tus niveles'),17,HEX.hielo).setOrigin(0.5));
+    b.add(texto(s,0,116,rival.formacion + (h.nivel != null ? ' · Nivel '+h.nivel : ' · Tus niveles'),17,HEX.hielo).setOrigin(0.5));
     b.add(texto(s,0,163,h.distincion,18,HEX.vida).setOrigin(0.5));
     s.add2(b);
   });
