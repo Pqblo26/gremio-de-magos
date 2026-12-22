@@ -15,7 +15,7 @@ export class TorreScene extends Phaser.Scene {
 
   create(data) {
     data = recogerPendiente('torre', data);
-    musica('gremio');
+    musica('torre');
     this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
     this.capa = this.add.container(0,0);
     this.partida ??= {};

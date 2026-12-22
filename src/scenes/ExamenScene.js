@@ -43,7 +43,7 @@ export class ExamenScene extends Phaser.Scene {
 
   create(data) {
     data = recogerPendiente('examen', data);
-    musica('gremio');
+    musica('examen_menu');
     this.e = cargar();
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
     if (this.e && conservarOfertas(this.e)) guardar(this.e);

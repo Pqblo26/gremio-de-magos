@@ -164,7 +164,7 @@ export class HistoriaScene extends Phaser.Scene {
   add2(...objs) { objs.forEach((o) => this.capa.add(o)); return objs[0]; }
 
   mostrar() {
-    musica(this.e && this.tab === 'aldea' ? 'aldea' : 'gremio');
+    musica(this.e && ['aldea', 'banners'].includes(this.tab) ? this.tab : 'gremio');
     if (this.relojAldea) { this.relojAldea.remove(); this.relojAldea = null; }
     (this.animSede || []).forEach((t) => t.remove());
     this.animSede = [];

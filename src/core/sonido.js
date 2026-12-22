@@ -1,20 +1,15 @@
 // Sonido del juego:
 // - efectos sintetizados con Web Audio (golpes, hechizos, menús...),
 // - música original por pasos (título, gremio y combate) como respaldo,
-// - música en archivos: si public/musica/pistas.json dice que hay un archivo para una pista,
-//   suena ese archivo (lo pone el dueño del juego en la carpeta),
-// - y la opción de que cada jugador cargue su propia música desde su PC. Esos archivos
-//   se guardan solo en su navegador (IndexedDB) y mandan sobre todo lo demás.
-// Prioridad: música propia del jugador > archivo de la carpeta > música generada.
+// - música en archivos: si en public/musica hay un archivo con el nombre de la pista
+//   (titulo.mp3, gremio.mp3...), suena ese archivo.
+// Prioridad: archivo de la pista > archivo de la pista parecida > música generada.
 
 const CLAVE = 'gremio_audio';
-const PISTAS = ['titulo', 'gremio', 'aldea', 'viaje', 'combate', 'jefe', 'examen', 'victoria', 'derrota'];
-export const NOMBRE_PISTA = {
-  titulo: 'Pantalla de título', gremio: 'Gremio y menús', aldea: 'Aldea', viaje: 'Viaje al norte', combate: 'Combates por turnos', jefe: 'Jefes demonio',
-  examen: 'Examen de magos', victoria: 'Victoria', derrota: 'Derrota',
-};
+// Si estas pistas no tienen archivo, suena el de otra parecida
+const PARECIDA = { torre: 'gremio', semanal: 'gremio', aula: 'gremio', banners: 'gremio', examen_menu: 'gremio' };
 // Si una pista no tiene archivo, qué música generada la sustituye (null = silencio)
-const RESPALDO = { titulo: 'titulo', gremio: 'gremio', aldea: 'gremio', viaje: 'titulo', combate: 'combate', jefe: 'combate', examen: 'combate', victoria: null, derrota: null };
+const RESPALDO = { titulo: 'titulo', gremio: 'gremio', aldea: 'gremio', viaje: 'titulo', torre: 'gremio', semanal: 'gremio', aula: 'gremio', banners: 'gremio', examen_menu: 'gremio', combate: 'combate', jefe: 'combate', examen: 'combate', victoria: null, derrota: null };
 // Pistas que no se repiten en bucle
 const SIN_BUCLE = new Set(['victoria', 'derrota']);
 
@@ -50,7 +45,7 @@ function aplicarVolumen() {
   master.gain.value = conf.mudo ? 0 : 1;
   busMusica.gain.value = conf.musica * 0.55;
   busEfectos.gain.value = conf.efectos * 0.8;
-  if (audioPropio) audioPropio.volume = conf.mudo ? 0 : conf.musica;
+  if (audioArchivo) audioArchivo.volume = conf.mudo ? 0 : conf.musica;
 }
 
 // Los navegadores solo dejan sonar audio tras un gesto del jugador.
@@ -144,32 +139,36 @@ const CANCIONES = {
 };
 
 let pista = null, pendiente = null, temporizador = null, paso = 0, siguiente = 0;
-let audioPropio = null;
+let audioArchivo = null;
 
 export function musica(nombre) {
   if (pista === nombre) return;
+  // Si la pista nueva usa el mismo archivo, la canción sigue sin cortarse
+  const url = nombre && buscarArchivo(nombre);
+  if (url && audioArchivo && url === buscarArchivo(pista)) { pista = nombre; return; }
   parar();
   pista = nombre;
   if (!nombre) return;
   if (!iniciar() || ctx.state !== 'running') { pendiente = nombre; pista = null; return; }
-  buscarArchivo(nombre).then((url) => {
-    if (pista !== nombre) return;
-    if (url) {
-      audioPropio = new Audio(url);
-      audioPropio.loop = !SIN_BUCLE.has(nombre);
-      audioPropio.volume = conf.mudo ? 0 : conf.musica;
-      audioPropio.play().catch(() => {});
-      return;
-    }
-    if (!CANCIONES[RESPALDO[nombre]]) return;
-    paso = 0; siguiente = ctx.currentTime + 0.1;
-    temporizador = setInterval(programar, 50);
-  });
+  if (url) {
+    const audio = audioArchivo = new Audio(url);
+    audio.loop = !SIN_BUCLE.has(nombre);
+    audio.volume = conf.mudo ? 0 : conf.musica;
+    // Si el archivo no se puede cargar, suena la música generada
+    audio.onerror = () => { if (audioArchivo === audio) { audioArchivo = null; generar(nombre); } };
+    audio.play().catch(() => {});
+  } else generar(nombre);
+}
+
+function generar(nombre) {
+  if (!CANCIONES[RESPALDO[nombre]]) return;
+  paso = 0; siguiente = ctx.currentTime + 0.1;
+  temporizador = setInterval(programar, 50);
 }
 
 function parar() {
   if (temporizador) { clearInterval(temporizador); temporizador = null; }
-  if (audioPropio) { audioPropio.pause(); audioPropio = null; }
+  if (audioArchivo) { audioArchivo.pause(); audioArchivo = null; }
   pista = null;
 }
 
@@ -217,74 +216,9 @@ function programar() {
 }
 
 // ===================== Música de la carpeta public/musica =====================
-let manifiesto = null;
-function leerManifiesto() {
-  if (!manifiesto) {
-    manifiesto = fetch(`${import.meta.env.BASE_URL}musica/pistas.json`, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : {}))
-      .catch(() => ({}));
-  }
-  return manifiesto;
+// La lista { pista: archivo } la prepara vite.config.js mirando qué hay en la carpeta.
+const ARCHIVOS = typeof __MUSICA__ === 'undefined' ? {} : __MUSICA__;
+function buscarArchivo(nombre) {
+  const f = ARCHIVOS[nombre] || ARCHIVOS[PARECIDA[nombre]];
+  return f ? `${import.meta.env.BASE_URL}musica/${encodeURIComponent(f)}` : null;
 }
-async function archivoCarpeta(nombre) {
-  const m = await leerManifiesto();
-  const f = m?.[nombre];
-  return typeof f === 'string' && f.trim() ? `${import.meta.env.BASE_URL}musica/${encodeURI(f.trim())}` : null;
-}
-/** Dice si la carpeta del juego trae un archivo para esa pista. */
-export async function tieneArchivo(nombre) { return !!(await archivoCarpeta(nombre)); }
-async function buscarArchivo(nombre) {
-  return (await cargarPropia(nombre)) || (await archivoCarpeta(nombre));
-}
-
-// ===================== Música propia (IndexedDB local) =====================
-function bd() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('gremio_musica', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('pistas');
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-
-const urls = {};
-async function cargarPropia(nombre) {
-  if (urls[nombre] !== undefined) return urls[nombre];
-  try {
-    const db = await bd();
-    const blob = await new Promise((res) => { const q = db.transaction('pistas').objectStore('pistas').get(nombre); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
-    urls[nombre] = blob ? URL.createObjectURL(blob) : null;
-  } catch { urls[nombre] = null; }
-  return urls[nombre];
-}
-
-export async function tienePropia(nombre) { return !!(await cargarPropia(nombre)); }
-
-/** Abre el selector de archivos y guarda la canción elegida para esa pista. */
-export function elegirPropia(nombre) {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file'; input.accept = 'audio/*';
-    input.onchange = async () => {
-      const f = input.files?.[0];
-      if (!f) return resolve(false);
-      const db = await bd();
-      await new Promise((res) => { const tx = db.transaction('pistas', 'readwrite'); tx.objectStore('pistas').put(f, nombre); tx.oncomplete = res; tx.onerror = res; });
-      if (urls[nombre]) URL.revokeObjectURL(urls[nombre]);
-      delete urls[nombre];
-      if (pista === nombre) { parar(); musica(nombre); }
-      resolve(f.name);
-    };
-    input.click();
-  });
-}
-
-export async function quitarPropia(nombre) {
-  const db = await bd();
-  await new Promise((res) => { const tx = db.transaction('pistas', 'readwrite'); tx.objectStore('pistas').delete(nombre); tx.oncomplete = res; tx.onerror = res; });
-  if (urls[nombre]) URL.revokeObjectURL(urls[nombre]);
-  delete urls[nombre];
-  if (pista === nombre) { parar(); musica(nombre); }
-}
-
-export { PISTAS };
