@@ -1,5 +1,6 @@
 // La aldea dibujada: un valle de 640×328 con los edificios encima (atlas public/assets/aldea.png).
 // Cambia con la fase, los niveles de cada edificio, los habitantes y las obras públicas.
+import { pixelar } from './pantalla.js';
 import { texturaFondo, ambiente } from './fondos.js';
 import { mezcla } from './ui.js';
 
@@ -29,7 +30,7 @@ export function pintarAldea(scene, aldea, opts = {}) {
   const c = scene.add.container(opts.x || 0, opts.y || 0).setScale(opts.escala || 1);
   const fase = aldea.fase, obras = aldea.obras || {};
   const atlas = scene.textures.exists('aldea_atlas');
-  if (atlas) scene.textures.get('aldea_atlas').setFilter(1);
+  if (atlas) pixelar(scene.textures.get('aldea_atlas'));
   c.add(scene.add.image(0, 0, texturaFondo(scene, 'fondo_valle', 640, 328)).setOrigin(0));
   const suelo = scene.add.graphics();
   c.add(suelo);

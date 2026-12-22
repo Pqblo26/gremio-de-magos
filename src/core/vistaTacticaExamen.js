@@ -4,7 +4,7 @@ import { prepararPrueba, retoActual } from './meritosExamen.js';
 import { pergamino } from './pergaminos.js';
 import { texto, boton, panel, HEX, COL } from './ui.js';
 import { ROL, mediaCon, resumenHabilidades } from './tarjeta.js';
-import { texturaDe, escalar } from './sprites.js';
+import { busto } from './sprites.js';
 
 const nombre = id => DATA.personajes[id].nombre;
 
@@ -30,7 +30,7 @@ export function mostrarTactica(s, guardar) {
       const y = 206 + 83*i;
       const b = boton(s, 490, y, 900, 78, '', () => { sale = sale === id ? null : id; pintar(); });
       if (sale === id) b.setBorde(COL.oro);
-      b.add(escalar(s.add.image(-411, 0, texturaDe(s,id)), 4));
+      b.add(busto(s,-411,0,id,66,62));
       const media = mediaCon(id, mods[id]?.nivel, mods[id]?.extra);
       b.add(texto(s,-372,-27,`${nombre(id)} · ${media}`,16,HEX.oro));
       b.add(texto(s,-372,1,ROL[rol] + (fuera ? ' · fuera de rol' : ''),14,fuera ? HEX.mal : HEX.vida));

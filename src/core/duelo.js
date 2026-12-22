@@ -1,6 +1,6 @@
 import { DATA, media } from './data.js';
 import { texto, boton, panel, COL, HEX } from './ui.js';
-import { escalar, texturaDe } from './sprites.js';
+import { texturaDe, escalar } from './sprites.js';
 import { abrirFicha } from './ficha.js';
 
 // Exhibición. Los equipos no heredan modificadores ni se añaden a la colección.

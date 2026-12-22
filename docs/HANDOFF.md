@@ -191,7 +191,7 @@ Depuración: `window.__gremio` (el `Phaser.Game`) y `window.__DATA` (todo el con
 
 ```
 index.html
-src/main.js                 Config de Phaser (1280×720, Scale.FIT) y lista de escenas
+src/main.js                 Config de Phaser (lienzo a ventana completa) y lista de escenas
 src/scenes/
   BootScene.js              Carga
   TitleScene.js             Portada y elección de modo
@@ -279,7 +279,7 @@ Cada JSON empieza con un campo `_nota` que explica el formato. Léelos.
 - **Lógica separada del dibujo**: modelos puros en `battle/` y `core/` (aldea, viaje, gacha, cristales), escenas que solo pintan y traducen input.
 - Todo el contenido en `src/data/*.json`, accedido vía `core/data.js`.
 - Pixel art: escenarios a 640×360 mostrados al doble y marcos sobre rejilla de 2×2, siempre con filtro NEAREST. Guía de estilo en `docs/ESTILO.md`. Texto con `ui.texto` (Nunito / Cinzel), no fuentes pixel.
-- Resolución lógica 1280×720 con `Scale.FIT`.
+- Diseño de 1280×720 centrado en un lienzo que ocupa toda la ventana (`core/pantalla.js`).
 - UI reutilizable en `ui.js` (botones, marcos, paneles) y `tarjeta.js` (con `opts.compacta`). Vigila que los textos no se salgan de las tarjetas.
 - Sprites mirando a la derecha; el rival se dibuja espejado.
 - Música: archivos de `public/musica/` con el nombre de la pista (lista y temas propuestos en su `LEEME.md`) > música generada. `vite.config.js` detecta los archivos al compilar.

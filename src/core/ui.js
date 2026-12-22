@@ -3,11 +3,12 @@
 // todo en pixel art con una rejilla de 2×2. Los textos eligen solos la tinta que mejor se lee
 // según lo que tengan debajo (pergamino, cuero o el paisaje): ver «tinta automática».
 import { sfx } from './sonido.js';
+import { vista } from './pantalla.js';
 // Texto normal en Nunito (redondeada y muy legible); títulos grandes en Cinzel.
 export const FUENTE = '"Nunito", "Segoe UI", system-ui, sans-serif';
 export const FUENTE_TITULO = '"Cinzel", Georgia, serif';
-// Resolución del texto: se dibuja al doble para que se vea nítido al escalar la pantalla.
-export const RES = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
+// Resolución del texto: dos píxeles de letra por píxel real de pantalla, para que salga suave y nítida.
+export const nitidez = () => Math.min(4, Math.max(1.5, vista.k * 2));
 export const COL = {
   fondo: 0x1a1210, panel: 0xead9b2, panel2: 0xf3e6c6, borde: 0x8a6038,
   oro: 0xe8bd5e, hielo: 0x9fd0f0, vida: 0x5fae62, mana: 0x4f80d8, mal: 0xc8483e, azul: 0x6f9cff, rojo: 0xee6b6b,
@@ -146,7 +147,7 @@ export function texto(scene, x, y, s, size = 16, color = HEX.tinta, extra = {}) 
   const titulo = size >= 26;
   const t = scene.add.text(x, y, sinLig(s), {
     fontFamily: titulo ? FUENTE_TITULO : FUENTE, fontStyle: '700',
-    fontSize: `${size}px`, color, resolution: RES, ...extra,
+    fontSize: `${size}px`, color, resolution: nitidez(), ...extra,
   });
   const setText = t.setText.bind(t);
   t.setText = (v) => setText(Array.isArray(v) ? v.map(sinLig) : sinLig(v));

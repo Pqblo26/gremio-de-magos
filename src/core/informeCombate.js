@@ -1,7 +1,7 @@
 import { texto, boton, panel, COL, HEX } from './ui.js';
 import { telon } from './fondos.js';
 import { DATA } from './data.js';
-import { texturaDe, escalar } from './sprites.js';
+import { busto } from './sprites.js';
 
 // Reutilizado por la pantalla de resultado y el archivo de la liga.
 export function mostrarEstadisticas(s,nombres,stats) {
@@ -23,7 +23,7 @@ export function mostrarEstadisticas(s,nombres,stats) {
     stats[lado].detalle.forEach((f,j) => {
       const cy = y+69+37*j;
       if (!(j%2)) add(s.add.rectangle(640,cy,1122,36,0xdcc697));
-      if (DATA.personajes[f.id]) add(escalar(s.add.image(105,cy,texturaDe(s,f.id)),2.1));
+      if (DATA.personajes[f.id]) add(busto(s,105,cy,f.id,42,34));
       t(137,cy,DATA.personajes[f.id]?.nombre || f.id,16).setOrigin(0,0.5);
       columnas.forEach(([,k],n) => {
         const destacado = f[k] > 0 && f[k] === maximos[n];

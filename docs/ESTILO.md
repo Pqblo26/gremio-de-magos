@@ -32,3 +32,10 @@ Idea: el juego es un **grimorio abierto delante de un paisaje**. La interfaz es 
 
 - `campoDe` (`hudCombate.js`) decide el campo según el modo, la era del Viaje, la fase de la aldea o el rival. Nunca un campo de fútbol.
 - Los hechizos se dibujan con `pixelFx.js` sobre la rejilla de 2×2, sin círculos suaves.
+
+## Pantalla completa
+
+- El diseño sigue siendo 1280×720 y queda centrado. `vista` (`src/core/pantalla.js`) dice qué parte se ve de verdad: puede sobrar sitio a los lados, o arriba y abajo.
+- Un fondo pasa por `fondo()` o `cubrir()`. Una banda o un velo se dibuja con las medidas de `SOBRA`, no con 1280.
+- Los textos usan `nitidez()`; las texturas de pixel art, `pixelar()`.
+- Retratos: `busto()` recorta la cara. En una lista, mejor la cara de cerca que el cuerpo entero pequeño.

@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { DATA, media, usaCartasRetiradas } from '../core/data.js';
 import { tarjeta as tarjetaComun } from '../core/tarjeta.js';
-import { texturaDe, escalar } from '../core/sprites.js';
+import { busto } from '../core/sprites.js';
 import { texto, boton, COL, HEX, panel, zona } from '../core/ui.js';
 import { musica } from '../core/sonido.js';
 import { fondo, entrada } from '../core/fondos.js';
@@ -155,7 +155,7 @@ export class MenuScene extends Phaser.Scene {
       const sx = x + s.x * 2 * w * 0.95, sy = y + s.y * h;
       g.fillStyle(fuera ? COL.mal : COL.azul, 0.35).fillCircle(sx, sy, 20);
       if (id) {
-        this.capa.add(escalar(this.add.image(sx, sy, texturaDe(this, id)), 2.2));
+        this.capa.add(busto(this, sx, sy, id, 44, 44));
         if (fuera) this.capa.add(texto(this, sx, sy + 22, 'fuera de rol', 11, HEX.mal).setOrigin(0.5, 0));
       }
     });
@@ -179,7 +179,7 @@ export class MenuScene extends Phaser.Scene {
 
   ayuda() {
     const c = this.add.container(0, 0);
-    const fondo = this.add.rectangle(640, 360, 1280, 720, 0x000000, 0.7).setInteractive();
+    const fondo = this.add.rectangle(640, 360, 4000, 3120, 0x000000, 0.7).setInteractive();
     const pnl = panel(this, 640, 360, 860, 560, COL.panel, COL.oro, 1);
     const lineas = [
       'Combate por turnos. Gana quien rompa el sello (el cristal) del rival o deje fuera de combate a todo su grupo.',

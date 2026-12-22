@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DATA } from './core/data.js';
+import { conectarPantalla, medidas } from './core/pantalla.js';
 import { BootScene } from './scenes/BootScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
@@ -16,16 +17,19 @@ import { AulaScene } from './scenes/AulaScene.js';
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: 1280,
-  height: 720,
+  // El diseño mide 1280×720, pero el lienzo ocupa toda la ventana (ver core/pantalla.js)
+  width: medidas.w,
+  height: medidas.h,
   backgroundColor: '#1a1210',
   // Sin pixelArt global: así el texto se suaviza. Los sprites pixelados usan filtro NEAREST.
   pixelArt: false,
   antialias: true,
-  roundPixels: true,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  roundPixels: false,
+  scale: { mode: Phaser.Scale.NONE, zoom: medidas.zoom },
   scene: [BootScene, TitleScene, MenuScene, ExamenScene, HistoriaScene, ViajeScene, SemanalScene, TorreScene, AulaScene, BattleScene, TurnBattleScene, ResultScene],
 });
+
+conectarPantalla(game);
 
 // Acceso para pruebas automáticas y depuración desde la consola.
 window.__gremio = game;

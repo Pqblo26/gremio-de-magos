@@ -1,5 +1,6 @@
 // Iconos de 36 × 36 en pixel art para menús, edificios y recursos (hoja public/assets/iconos.png).
 // Si la hoja no carga, se usan los dibujos sencillos de 16 × 16 de este archivo, ampliados al doble.
+import { pixelar } from './pantalla.js';
 
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
@@ -25,7 +26,7 @@ function lienzo(scene, clave, dibujar) {
   if (n >= 0 && scene.textures.exists('hoja_iconos')) {
     ctx.drawImage(scene.textures.get('hoja_iconos').getSourceImage(), (n % 8) * 36, Math.floor(n / 8) * 36, 36, 36, 0, 0, 36, 36);
     tex.refresh();
-    tex.setFilter(1);
+    pixelar(tex);
     return k;
   }
   ctx.translate(2, 2);
@@ -38,7 +39,7 @@ function lienzo(scene, clave, dibujar) {
   };
   dibujar(p);
   tex.refresh();
-  tex.setFilter(1);
+  pixelar(tex);
   return k;
 }
 

@@ -3,6 +3,7 @@ import { disponible, novedad } from '../core/descubrimiento.js';
 // el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
+import { SOBRA } from '../core/pantalla.js';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { texto, boton, COL, HEX, panel, marco, barra, barraMarco, cinta, separador, zona, mezcla, cantoneras, FILA } from '../core/ui.js';
 import { tarjeta, vitrina, hornacina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
@@ -16,7 +17,7 @@ import { icono } from '../core/iconos.js';
 import { musica, sfx } from '../core/sonido.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
-import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
+import { texturaDe, escalar, ilustrar, busto } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
@@ -226,9 +227,9 @@ export class HistoriaScene extends Phaser.Scene {
       this.nombre = NOMBRES[(NOMBRES.indexOf(this.nombre) + 1) % NOMBRES.length];
       this.pantallaNueva();
     }, { size: 14 }));
-    this.add2(texto(this, 640, 236, 'Elige a quien fundará el gremio contigo.', 22, HEX.oro, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    this.add2(texto(this, 1230, 140, 'Elige a quien fundará el gremio contigo.', 20, HEX.oro).setOrigin(1, 0));
     INICIALES.forEach((id, i) => {
-      this.add2(vitrina(this, 240 + i * 400, id, { onClick: () => this.fundar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
+      this.add2(vitrina(this, 240 + i * 400, id, { cy: 478, onClick: () => this.fundar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
     });
     this.add2(texto(this, 640, 672, 'Después llegan 3 carruajes de bienvenida: 9 aventureros para empezar. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
   }
@@ -319,11 +320,12 @@ export class HistoriaScene extends Phaser.Scene {
     const e = this.e;
     // Barra de cuero con filo de oro y huecos para los recursos
     const g = this.add2(this.add.graphics());
-    g.fillStyle(0x24130c, 1).fillRect(0, 0, 1280, 70).fillStyle(COL.cuero, 1).fillRect(0, 0, 1280, 62);
-    g.fillStyle(0x6f4a30, 1).fillRect(0, 0, 1280, 2).fillStyle(0x4a2e1e, 1).fillRect(0, 56, 1280, 6);
-    g.fillStyle(0xe2b04a, 1).fillRect(0, 64, 1280, 2).fillStyle(0xa8702a, 1).fillRect(0, 66, 1280, 2);
-    g.fillStyle(0x120a06, 0.3).fillRect(0, 70, 1280, 4);
-    zona(g, 0, 0, 1280, 70, COL.cuero);
+    const { x: X, y: Y, w: W } = SOBRA;
+    g.fillStyle(0x24130c, 1).fillRect(X, Y, W, 70 - Y).fillStyle(COL.cuero, 1).fillRect(X, Y, W, 62 - Y);
+    g.fillStyle(0x6f4a30, 1).fillRect(X, 0, W, 2).fillStyle(0x4a2e1e, 1).fillRect(X, 56, W, 6);
+    g.fillStyle(0xe2b04a, 1).fillRect(X, 64, W, 2).fillStyle(0xa8702a, 1).fillRect(X, 66, W, 2);
+    g.fillStyle(0x120a06, 0.3).fillRect(X, 70, W, 4);
+    zona(g, X, Y, W, 70 - Y, COL.cuero);
     const hueco = (hx, w) => {
       g.fillStyle(0x24130c, 1).fillRect(hx, 14, w, 38).fillStyle(0x8a6038, 1).fillRect(hx + 2, 16, w - 4, 34).fillStyle(0x2c1b12, 1).fillRect(hx + 4, 18, w - 8, 30);
       zona(g, hx, 14, w, 38, 0x2c1b12);
@@ -486,11 +488,11 @@ export class HistoriaScene extends Phaser.Scene {
     const n = e.titulares.length;
     e.titulares.forEach((id, i) => {
       const cx = x + 500 + (i - (n - 1) / 2) * 180;
-      this.add2(this.add.ellipse(cx, 668, 80, 12, 0x000000, 0.4));
-      const img = escalar(this.add.image(cx, 670, texturaDe(this, id)).setOrigin(0.5, 1), 6.6);
+      this.add2(this.add.ellipse(cx, 676, 116, 16, 0x000000, 0.4));
+      const img = escalar(this.add.image(cx, 680, texturaDe(this, id)).setOrigin(0.5, 1), 8.8);
       this.add2(img);
-      this.animSede.push(this.tweens.add({ targets: img, y: 667, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
-      this.add2(texto(this, cx, 680, DATA.personajes[id].nombre, 14, HEX.tinta).setOrigin(0.5, 0));
+      this.animSede.push(this.tweens.add({ targets: img, y: 677, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
+      this.add2(texto(this, cx, 688, DATA.personajes[id].nombre, 14, HEX.tinta).setOrigin(0.5, 0));
       img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
     });
   }
@@ -574,11 +576,11 @@ export class HistoriaScene extends Phaser.Scene {
   verAldea() {
     sfx('ok');
     const c = this.add.container(0, 0).setDepth(950);
-    c.add(this.add.rectangle(640, 360, 1280, 720, 0x24130c, 1).setInteractive());
+    c.add(this.add.rectangle(640, 360, 4000, 3120, 0x24130c, 1).setInteractive());
     c.add(pintarAldea(this, this.e.aldea, { x: 0, y: 0, escala: 2 }));
     const g = this.add.graphics();
-    g.fillStyle(0x24130c, 1).fillRect(0, 656, 1280, 64).fillStyle(0xe2b04a, 1).fillRect(0, 656, 1280, 2).fillStyle(0x5b3a26, 1).fillRect(0, 660, 1280, 60);
-    zona(g, 0, 656, 1280, 64, 0x5b3a26);
+    g.fillStyle(0x24130c, 1).fillRect(SOBRA.x, 656, SOBRA.w, 1300).fillStyle(0xe2b04a, 1).fillRect(SOBRA.x, 656, SOBRA.w, 2).fillStyle(0x5b3a26, 1).fillRect(SOBRA.x, 660, SOBRA.w, 1300);
+    zona(g, SOBRA.x, 656, SOBRA.w, 1300, 0x5b3a26);
     c.add(g);
     c.add(texto(this, 30, 688, `${this.e.nombre} · ${FASES[this.e.aldea.fase].nombre} · ${this.e.aldea.habitantes.toLocaleString('es-ES')} habitantes`, 22, HEX.oro).setOrigin(0, 0.5));
     c.add(boton(this, 1160, 688, 180, 42, 'Volver', () => c.destroy(), { size: 17 }));
@@ -653,7 +655,7 @@ export class HistoriaScene extends Phaser.Scene {
         return;
       }
       const c = DATA.personajes[id];
-      const img = escalar(this.add.image(sx, sy + 36, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
+      const img = escalar(this.add.image(sx, sy + 36, texturaDe(this, id)).setOrigin(0.5, 1), 7.6);
       this.add2(img);
       img.setInteractive({ useHandCursor: true }).on('pointerdown', p => {
         if (this.cambio && !p.rightButtonDown()) cambiar(id);
@@ -1049,7 +1051,7 @@ export class HistoriaScene extends Phaser.Scene {
       g.fillStyle(si ? COL.panel2 : 0xbfa274, 1).fillRect(cx - tw / 2 + 4, cy - th / 2 + 4, tw - 8, th - 8);
       zona(g, cx - tw / 2, cy - th / 2, tw, th, si ? COL.panel2 : 0xbfa274);
       this.add2(g);
-      const img = escalar(this.add.image(cx, cy + 16, texturaDe(this, id)).setOrigin(0.5, 1), 3.8);
+      const img = busto(this, cx, cy - 8, id, tw - 8, th - 24, 0.62);
       if (!si) img.setTint(0x5a3c24).setTintMode(Phaser.TintModes.FILL).setAlpha(0.75);
       this.add2(img);
       const rot = this.add2(texto(this, cx, cy + 24, c.nombre, 11, si ? HEX.tinta : HEX.tenue).setOrigin(0.5));

@@ -1,6 +1,6 @@
 // Tarjeta de personaje reutilizable (menús del examen y del gremio).
 import { DATA, media } from './data.js';
-import { texturaDe, escalar, ilustrar } from './sprites.js';
+import { texturaDe, escalar, ilustrar, busto } from './sprites.js';
 import { texto, COL, HEX, marco, boton, panel, mezcla, tono, zona } from './ui.js';
 
 export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
@@ -49,12 +49,13 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const variante = carta.origen && carta.origen !== 'obra';
   const franja = scene.add.rectangle(-w / 2 + 9, 0, 5, h - 24, variante ? 0xff8ad8 : rar.col).setOrigin(0, 0.5);
   const grande = h >= 150 && !opts.compacta;
-  const escala = opts.escala || 4;
   const nicho = h < 180 && opts.detalle ? 96 : 118;
+  // Retrato de cerca: en las tarjetas bajas llena todo el alto
+  const ph = h - 12, pw = Math.round(Math.min(ph * 1.12, w * 0.3));
   const img = grande
-    ? escalar(scene.add.image(-w / 2 + 16 + nicho / 2, -h / 2 + 16 + nicho - 14, texturaDe(scene, id)).setOrigin(0.5, 1), nicho > 100 ? 6.8 : 5.2)
-    : escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
-  const tx = grande ? -w / 2 + 30 + nicho : -w / 2 + 32 + 12 * escala;
+    ? busto(scene, -w / 2 + 16 + nicho / 2, -h / 2 + 16 + nicho / 2, id, nicho - 12, nicho - 12, 0.7)
+    : busto(scene, -w / 2 + 6 + pw / 2, 0, id, pw - 8, ph - 8, 0.6);
+  const tx = grande ? -w / 2 + 30 + nicho : -w / 2 + 14 + pw;
   const esc = DATA.escuelas.escuelas[carta.escuela];
   const nivel = opts.nivel || 0;
   const k = grande ? 1.25 : Math.min(1, h / 100); // compacta las líneas en tarjetas bajas
@@ -89,7 +90,13 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
     const n = scene.add.graphics();
     hornacina(n, -w / 2 + 16, -h / 2 + 16, nicho, nicho, parseInt(esc.color.slice(1), 16), variante ? 0xff8ad8 : rar.col);
     c.add([g, r, n, img, ...lineas]);
-  } else c.add([g, r, franja, img, ...lineas]);
+  } else {
+    franja.setVisible(false);
+    const n = scene.add.graphics(), rc = variante ? 0xff8ad8 : rar.col;
+    n.fillStyle(0x24130c, 1).fillRect(-w / 2 + 6, -ph / 2, pw, ph).fillStyle(rc, 1).fillRect(-w / 2 + 8, -ph / 2 + 2, pw - 4, ph - 4);
+    n.fillStyle(mezcla(parseInt(esc.color.slice(1), 16), 0x1c1016, 0.55), 1).fillRect(-w / 2 + 10, -ph / 2 + 4, pw - 8, ph - 8);
+    c.add([g, r, n, img, ...lineas]);
+  }
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
   if (opts.detalle) {
     const d = texto(scene, -w / 2 + (grande ? 28 : 18), h / 2 - (grande ? 15 : 12), opts.detalle, 13, HEX.tenue, { wordWrap: { width: w - (grande ? 52 : 36) } }).setOrigin(0, 1);
@@ -125,14 +132,15 @@ export function vitrina(scene, cx, id, opts = {}) {
   const c = DATA.personajes[id];
   const cy = opts.cy ?? 450;
   const k = scene.add.container(0, 0);
-  k.add(panel(scene, cx, cy, 360, 380, COL.panel, (RAREZA[c.rareza] || RAREZA.bronce).col, 0.95));
+  const sube = 84; // la hornacina crece hacia arriba para que la ilustración se vea entera y grande
+  k.add(panel(scene, cx, cy - sube / 2, 360, 380 + sube, COL.panel, (RAREZA[c.rareza] || RAREZA.bronce).col, 0.95));
   const ng = scene.add.graphics();
-  hornacina(ng, cx - 164, cy - 176, 328, 178, parseInt(DATA.escuelas.escuelas[c.escuela].color.slice(1), 16), (RAREZA[c.rareza] || RAREZA.bronce).col);
+  hornacina(ng, cx - 164, cy - 176 - sube, 328, 178 + sube, parseInt(DATA.escuelas.escuelas[c.escuela].color.slice(1), 16), (RAREZA[c.rareza] || RAREZA.bronce).col);
   k.add(ng);
   k.add(scene.add.ellipse(cx, cy - 12, 120, 14, 0x000000, 0.4));
-  const img = escalar(scene.add.image(cx, cy - 10, texturaDe(scene, id)).setOrigin(0.5, 1), 11);
+  const img = escalar(scene.add.image(cx, cy - 10, texturaDe(scene, id)).setOrigin(0.5, 1), 17);
   k.add(img);
-  ilustrar(img, id, 308, 160);
+  ilustrar(img, id, 308, 178 + sube - 26);
   const tw = scene.tweens.add({ targets: img, y: cy - 14, duration: 1000 + (cx % 7) * 40, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   img.once('destroy', () => tw.remove());
   k.add(texto(scene, cx, cy + 6, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));

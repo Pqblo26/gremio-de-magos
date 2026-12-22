@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { cargarSprites } from '../core/sprites.js';
+import { puedeSonar } from '../core/sonido.js';
 import { cargarFondos } from '../core/fondos.js';
 
 export class BootScene extends Phaser.Scene {
@@ -19,6 +20,7 @@ export class BootScene extends Phaser.Scene {
       await Promise.all(['700 16px "Nunito"', '800 16px "Nunito"', '700 32px "Cinzel"'].map((f) => document.fonts.load(f)));
     } catch { /* sin fuente, seguimos */ }
     document.getElementById('loading')?.remove();
-    this.scene.start('Title');
+    // Los navegadores no dejan sonar música hasta que se pulsa algo: en ese caso la portada lo pide
+    this.scene.start('Title', { pedirClic: !(await puedeSonar()) });
   }
 }

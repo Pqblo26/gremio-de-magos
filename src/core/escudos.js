@@ -1,5 +1,6 @@
 // Escudos de gremio en pixel art (16 × 18): forma de blasón, color del gremio y un símbolo
 // elegido a partir del nombre, para que cada gremio tenga siempre el mismo.
+import { pixelar } from './pantalla.js';
 
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 const K = 0x1c1426;
@@ -72,7 +73,7 @@ export function escudo(scene, nombre, color = '#4a6ad0', opts = {}) {
   const sc = opts.propio ? ORO : CREMA;
   s.forEach((fila, j) => [...fila].forEach((ch, i) => { if (ch === '#') px(4 + i, 4 + j, sc); }));
   tex.refresh();
-  tex.setFilter(1);
+  pixelar(tex);
   return k;
 }
 

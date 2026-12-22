@@ -16,10 +16,10 @@ import { mostrarRelevos } from '../core/relevosViaje.js';
 import { avisoMejora, relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
 import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
 import { mostrarCartas } from '../core/correo.js';
-import { texto, boton, COL, HEX, panel, marco, FILA } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, marco, mezcla, FILA } from '../core/ui.js';
 import { hornacina, tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
-import { texturaDe, escalar } from '../core/sprites.js';
+import { texturaDe, escalar, busto, voltearBusto } from '../core/sprites.js';
 import { musica, sfx } from '../core/sonido.js';
 import { fondo, entrada, ventana } from '../core/fondos.js';
 import { dibujarMapa, posNodo, tramo, medalla } from '../core/mapaViaje.js';
@@ -264,7 +264,7 @@ export class ViajeScene extends Phaser.Scene {
     const pintar = (col) => { g.clear(); marco(g, -180, -110, 360, 220, jefe ? 0x3a1e28 : COL.panel2, col, 0.95); };
     pintar(bordeBase);
     c.add([g, r]);
-    if (o.rival) c.add(hornacina(this.add.graphics(), -168, 44, 336, 56, jefe ? 0x8a3030 : 0x4a5a78, jefe ? 0xc8483e : 0xb98a4a));
+    if (o.rival) c.add(hornacina(this.add.graphics(), -168, 35, 336, 74, jefe ? 0x8a3030 : 0x4a5a78, jefe ? 0xc8483e : 0xb98a4a));
     c.add(this.add.image(-144, -80, icono(this, ICONO[o.tipo])));
     c.add(texto(this, -124, -98, jefe ? ERAS[e.era].jefe.nombre : T.nombre, 21, jefe ? HEX.mal : HEX.oro));
     c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : '0 años', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
@@ -272,12 +272,10 @@ export class ViajeScene extends Phaser.Scene {
     if (o.rival) {
       const medias = o.rival.titulares.map((id) => mediaCon(id, o.rival.mods[id]?.nivel || 0));
       const med = Math.round(medias.reduce((a, b) => a + b, 0) / medias.length);
-      c.add(texto(this, -164, 0, `Rival: ${o.rival.nombre}`, 15, '#ff9c9c'));
-      c.add(texto(this, -164, 21, `Media ${med} · tu grupo ${this.mediaGrupo()}`, 14, med > this.mediaGrupo() + 4 ? HEX.mal : HEX.tenue));
+      c.add(texto(this, -164, -14, `Rival: ${o.rival.nombre}`, 15, '#ff9c9c'));
+      c.add(texto(this, -164, 8, `Media ${med} · tu grupo ${this.mediaGrupo()}`, 14, med > this.mediaGrupo() + 4 ? HEX.mal : HEX.tenue));
       o.rival.titulares.forEach((id, k) => {
-        const img = escalar(this.add.image(-128 + k * 64, 94, texturaDe(this, id)), 3).setOrigin(0.5, 1);
-        if (img.texture.key.startsWith('png_')) img.setFlipX(true);
-        c.add(img);
+        c.add(voltearBusto(busto(this, -129.6 + k * 64.8, 72, id, 62, 62, 0.55)));
       });
     } else {
       const vista = { pueblo: ['posada', 108, 188], ruinas: ['bosque', 440, 148], entrenar: ['patio', 318, 232], festival: ['posada', 220, 148] }[o.tipo];
@@ -341,15 +339,16 @@ export class ViajeScene extends Phaser.Scene {
     const tit = e.titulares.includes(m.id);
     const r = this.add.rectangle(0, 0, w, h, 0x000000, 0.001).setOrigin(0);
     const g = marco(this.add.graphics(), 0, 0, w, h, COL.panel, tit ? COL.oro : COL.borde, 0.95);
+    g.fillStyle(0x24130c, 1).fillRect(4, 4, 76, h - 8).fillStyle(tit ? COL.oro : COL.borde, 1).fillRect(5, 5, 74, h - 10).fillStyle(mezcla(parseInt(DATA.escuelas.escuelas[DATA.personajes[m.id].escuela].color.slice(1), 16), 0x1c1016, 0.55), 1).fillRect(6, 8, 72, h - 16);
     const carta = DATA.personajes[m.id];
-    const img = escalar(this.add.image(38, h - 6, texturaDe(this, m.id)), 4.4).setOrigin(0.5, 1);
+    const img = busto(this, 42, h / 2, m.id, 72, h - 16, 0.62);
     const nv = m.nivel + nivelEdad(m);
     const v = etapaVital(m);
     c.add([g, r, img,
-      texto(this, 78, 6, carta.nombre, 17, tit ? HEX.oro : HEX.tinta),
-      texto(this, 78, 29, `${m.edad} años · nv ${m.nivel}${nivelEdad(m) ? ` → ${nv} por la edad` : ''}`, 13),
-      texto(this, 78, 47, `${ROL[carta.rol]} · xp ${m.xp}/3`, 12, HEX.tenue),
-      texto(this, 78, 63, v.texto, 12, v.color),
+      texto(this, 88, 6, carta.nombre, 17, tit ? HEX.oro : HEX.tinta),
+      texto(this, 88, 29, `${m.edad} años · nv ${m.nivel}${nivelEdad(m) ? ` → ${nv} por la edad` : ''}`, 13),
+      texto(this, 88, 47, `${ROL[carta.rol]} · xp ${m.xp}/3`, 12, HEX.tenue),
+      texto(this, 88, 63, v.texto, 12, v.color),
     ]);
     if (tit) c.add(texto(this, w - 14, 8, 'Titular', 12, HEX.oro).setOrigin(1, 0));
     else if (e.aprendiz === m.id && mentorDe(e, m.id)) c.add(texto(this, w - 14, 8, 'Aprendiz', 12, HEX.vida).setOrigin(1, 0));
@@ -599,7 +598,7 @@ export class ViajeScene extends Phaser.Scene {
     todos.slice(0, 12).forEach((t, i) => {
       const x = 120 + (i % 6) * 210, y = 300 + Math.floor(i / 6) * 150;
       this.add2(this.add.ellipse(x, y + 29, 70, 12, 0x6e5038, 0.35));
-      this.add2(escalar(this.add.image(x, y + 32, texturaDe(this, t.id)), 5).setOrigin(0.5, 1));
+      this.add2(escalar(this.add.image(x, y + 32, texturaDe(this, t.id)), 7.6).setOrigin(0.5, 1));
       this.add2(texto(this, x, y + 38, DATA.personajes[t.id].nombre, 16, HEX.tinta).setOrigin(0.5, 0));
       this.add2(texto(this, x, y + 58, `${t.edad} años · ${t.nota}`, 12, HEX.tenue).setOrigin(0.5, 0));
     });
