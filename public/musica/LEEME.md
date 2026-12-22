@@ -5,9 +5,9 @@ Deja en esta carpeta los archivos de música (mp3, ogg o m4a) con estos nombres.
 | Archivo | Dónde suena | Tema propuesto (Evan Call) |
 |---|---|---|
 | `titulo.mp3` | Pantalla de título | Journey of a Lifetime ~ Frieren Main Theme |
-| `gremio.mp3` | Historia y menús | In Times of Peace |
+| `gremio.mp3` | Historia y menús | A Well-Earned Celebration |
 | `aldea.mp3` | Aldea | Where the Blue-Moon Weed Grows |
-| `banners.mp3` | Banners | A Well-Earned Celebration |
+| `banners.mp3` | Banners | New Friends and Old Faces |
 | `viaje.mp3` | Viaje al norte (mapa) | Across the Northern Lands |
 | `torre.mp3` | Torre (menú) | Deep in the Dungeon |
 | `semanal.mp3` | Desafío semanal (menú) | The Warrior's Path |
