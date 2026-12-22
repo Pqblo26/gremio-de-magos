@@ -139,7 +139,7 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .ruta .hecha{opacity:.75}.ruta .hecha .num0{background:#3fa35a}.ruta .aqui .num0{background:#ffc93c;color:var(--ink)}
 .eras{left:2.4rem;right:2.4rem;bottom:2rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}.eras .panel{padding:.8rem 1.2rem 1.2rem;line-height:1.15;opacity:.94}.eras .aqui{background:#ffe28a}.eras b{font-size:2rem;display:block}.eras small{display:block}
 .sol{position:absolute;display:flex;gap:1rem;align-items:center}
-.hito.hecho i{filter:none}.hito.aqui span{opacity:1;color:#ffe08a}
+.hito.hecho i{filter:none}
 .nota0{left:calc((100% - 37rem + 46rem)/2);translate:-50% 0;bottom:11.4rem;max-width:36rem;text-align:center;font-size:1.5rem;line-height:1.2;padding:.4rem 1.2rem .5rem;background:#fff6e0;box-shadow:0 0 0 .3rem var(--ink)}
 .liga0 .cta{align-self:stretch;font-size:2.2rem;padding:0 1.6rem .3rem;background:#63d14f;box-shadow:inset .3rem 0 0 var(--ink),inset 0 -.5rem 0 #36a23a}.liga0 .cta:hover{filter:brightness(1.1)}
 .modo .viva.lista,.modo .figura{flex:none}
