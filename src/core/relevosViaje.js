@@ -1,13 +1,13 @@
 import { DATA } from './data.js';
 import { boton, panel, texto, HEX, COL } from './ui.js';
 import { anosHastaRetiro } from './viaje.js';
-import { avisoMejora, formarRelevo, planRelevo, relevo } from './puebloViaje.js';
+import { avisoMejora, formarRelevo, planRelevo, relevo, topeRelevo } from './puebloViaje.js';
 
 export function mostrarRelevos(s, guardar, id = null) {
   const e = s.e;
   const plan = planRelevo(e, id);
   s.capa.removeAll(true);
-  s.cabecera(relevo.titulo, `Una formación por era · Hasta nivel ${relevo.nivelMaximo} · ${relevo.precioNivel} de oro por nivel · Saldo: ${e.oro} de oro`);
+  s.cabecera(relevo.titulo, `Una formación por era · Hasta nivel ${topeRelevo(e)} en esta era · ${relevo.precioNivel} de oro por nivel · Saldo: ${e.oro} de oro`);
   const linea = (x, y, t, color, ancho = 1100) =>
     s.add2(texto(s, x, y, t, 16, color, { align: 'center', wordWrap: { width: ancho } }).setOrigin(0.5));
   s.add2(panel(s, 640, 156, 1180, 100, COL.panel, COL.oro));
@@ -23,15 +23,15 @@ export function mostrarRelevos(s, guardar, id = null) {
     const ficha = s.add2(s.miniMiembro(m, x, y, 280, 88, elegir));
     if (!oferta) ficha.setAlpha(0.5);
     const nota = oferta ? 'Notas de ' + DATA.personajes[oferta.guia].nombre :
-      m.nivel >= relevo.nivelMaximo ? 'Nivel suficiente' : 'Sin recuerdo del mismo rol';
+      m.nivel >= topeRelevo(e) ? 'Nivel suficiente' : 'Sin recuerdo del mismo rol';
     linea(x + 140, y + 106, nota, m.id === id ? HEX.oro : oferta ? HEX.vida : HEX.tenue, 280);
   });
   if (plan) {
     linea(640, 517, `${DATA.personajes[id].nombre} · Nivel ${plan.desde} · Elige cuánto invertir para confirmar la formación.`, HEX.oro);
     for (let n = 1; n <= plan.niveles; n++) {
       const coste = n * relevo.precioNivel;
-      const x = 640 + (n - (plan.niveles + 1) / 2) * 440;
-      s.add2(boton(s, x, 567, 406, 46, `Nivel ${plan.desde + n} · Pagar ${coste} de oro`, () => {
+      const x = 640 + (n - (plan.niveles + 1) / 2) * 400;
+      s.add2(boton(s, x, 567, 384, 46, `Nivel ${plan.desde + n} · Pagar ${coste} de oro`, () => {
         if (!formarRelevo(e, id, n)) return;
         guardar(e);
         s.mostrar();

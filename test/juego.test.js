@@ -188,6 +188,7 @@ test('Correo del norte: coste, elección única, envejecimiento y alternativas s
   const { elegirCarta, disponible } = await vite.ssrLoadModule('/src/core/cartasViaje.js');
   const { viajeNuevo } = await vite.ssrLoadModule('/src/core/viaje.js');
   const e = viajeNuevo('fern_inicio');
+  e.grupo[0].extra = {};
   e.fase = 'cartas'; e.oro = 0;
   assert.ok(DATA.cartasViaje.every(c => c.opciones.some(o => disponible(e,o))));
   assert.ok(!elegirCarta(e,0));

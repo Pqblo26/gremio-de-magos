@@ -25,7 +25,7 @@ import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoAre
 import {
   CLAVE_VIAJE, CLAVE_RECORD_VIAJE, INICIALES, MAX_GRUPO, ETAPAS_POR_ERA, INTENTOS, ERAS, TIPOS,
   viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, ofertasGrimorio, precioRecluta,
-  avanzar, completarTitulares, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
+  avanzar, completarTitulares, entrenar, entrenosLibres, VENTAJAS, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
 } from '../core/viaje.js';
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE_VIAJE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -88,8 +88,7 @@ export class ViajeScene extends Phaser.Scene {
     const rec = (() => { try { return JSON.parse(localStorage.getItem(CLAVE_RECORD_VIAJE)); } catch { return null; } })();
     this.cabecera('Viaje al norte', 'Cuatro eras hasta Aureole. Cada parada cuesta años: los humanos envejecen y acaban retirándose, pero sus recuerdos os harán más fuertes. Elige con quién empiezas.');
     INICIALES.forEach((id, i) => {
-      const esp = especie(id);
-      const nota = esp === 'elfo' ? 'Elfa: puede tomarse su tiempo.' : 'Humano: el reloj corre en su contra.';
+      const { nota } = VENTAJAS[id];
       this.add2(vitrina(this, 240 + i * 400, id, {
         cy: 430, nota,
         onClick: () => { this.e = viajeNuevo(id); this.e.ofertas = ofertasPorRol(this.e, ['bronce', 'plata']); guardar(this.e); this.mostrar(); },
@@ -153,7 +152,7 @@ export class ViajeScene extends Phaser.Scene {
     this.add2(boton(this, 977, 36, 210, 40, e.cartas?.[e.era] ? 'Leer el diario' : 'Carta del norte', () => {
       e.fase = 'cartas'; this.mostrar();
     }, { size: 16, fill: e.cartas?.[e.era] ? COL.panel2 : 0x3a3218 }));
-    this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
+    this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar (dos veces por era) o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
     const historia = e.historias[e.era];
@@ -251,6 +250,7 @@ export class ViajeScene extends Phaser.Scene {
     } else {
       c.add(texto(this, -164, 50, this.vistaPrevia(o), 14, HEX.tinta, { wordWrap: { width: 328 } }));
     }
+    if (o.tipo === 'entrenar' && !entrenosLibres(e)) { c.setAlpha(0.5); this.add2(c); return; }
     r.setInteractive({ useHandCursor: true });
     r.on('pointerover', () => pintar(COL.oro));
     r.on('pointerout', () => pintar(bordeBase));
@@ -273,7 +273,7 @@ export class ViajeScene extends Phaser.Scene {
       return v.color === '#ee6b6b' || nivelEdad({ ...m, edad: m.edad + o.anos }) < nivelEdad(m);
     }).map((m) => DATA.personajes[m.id].nombre);
     const aviso = viejos.length && o.anos ? `\nOjo: ${viejos.join(', ')} ${viejos.length > 1 ? 'lo notarán' : 'lo notará'}.` : '';
-    if (o.tipo === 'entrenar') return `Todo el grupo: +1 nivel (máx. 6).${aviso}`;
+    if (o.tipo === 'entrenar') return entrenosLibres(e) ? `Todo el grupo: +1 nivel (máx. 6). Quedan ${entrenosLibres(e)} en esta era.${aviso}` : 'Ya habéis entrenado todo lo posible en esta era.';
     if (o.tipo === 'festival') return `+1 intento y +40 de oro.${aviso}`;
     if (o.tipo === 'ruinas') return `Eliges una de tres mejoras.${aviso}`;
     return aviso.trim();
@@ -352,12 +352,13 @@ export class ViajeScene extends Phaser.Scene {
   // ===== Acciones de cada parada =====
   elegirOpcion(o) {
     const e = this.e;
+    if (o.tipo === 'entrenar' && !entrenosLibres(e)) return;
     e.aviso = null;
     e.paradaActual = o;
     if (o.rival) return this.combatir(o);
     const frases = pasarAnos(e, o.anos);
     if (o.tipo === 'entrenar') {
-      for (const m of e.grupo) m.nivel = Math.min(6, m.nivel + 1);
+      entrenar(e);
       frases.push('Todo el grupo sube un nivel.');
       e.aviso = frases.join(' ');
       avanzar(e);

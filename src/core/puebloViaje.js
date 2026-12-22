@@ -91,15 +91,17 @@ export function resumenMejora(e, m, o, prevision) {
 }
 
 export const relevo = pueblos.relevo;
+// Las notas valen más cuanto más lejos llega el viaje, para que un recluta tardío pueda alcanzar al grupo.
+export const topeRelevo = e => relevo.nivelMaximo + e.era;
 
 // Un recuerdo aporta sus notas sin perder el bono colectivo.
 export function planRelevo(e, id) {
   const m = e.grupo.find(x => x.id === id);
-  if (!m || e.fase !== 'pueblo' || e.relevos?.[e.era] || m.nivel >= relevo.nivelMaximo) return null;
+  if (!m || e.fase !== 'pueblo' || e.relevos?.[e.era] || m.nivel >= topeRelevo(e)) return null;
   const rol = DATA.personajes[id].rol;
   const guia = e.recuerdos.find(r => DATA.personajes[r.id]?.rol === rol);
   if (!guia) return null;
-  return { guia: guia.id, desde: m.nivel, niveles: relevo.nivelMaximo - m.nivel };
+  return { guia: guia.id, desde: m.nivel, niveles: Math.min(relevo.maximoPorVez, topeRelevo(e) - m.nivel) };
 }
 
 export function formarRelevo(e, id, niveles) {

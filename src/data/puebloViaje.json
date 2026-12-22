@@ -4,7 +4,8 @@
     "titulo": "Formar un relevo",
     "texto": "La posada guarda las notas de quienes se retiraron. Elige a alguien de su mismo rol para estudiar sus técnicas sin gastar años.",
     "precioNivel": 70,
-    "nivelMaximo": 2
+    "nivelMaximo": 2,
+    "maximoPorVez": 3
   },
   "fragua": {
     "titulo": "La fragua del pueblo",

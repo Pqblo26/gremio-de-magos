@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, configFile: false });
 after(() => vite.close());
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
-const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ofertasPorRol, pool, pasarAnos, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
+const { viajeNuevo, avanzar, generarOpciones, nuevoMiembro, ofertasPorRol, pool, pasarAnos, entrenar, entrenosLibres, ERAS, ETAPAS_POR_ERA } = await vite.ssrLoadModule('/src/core/viaje.js');
 const { avisoMejora, formarRelevo, planRelevo, elegirPueblo, preverEdad, decisionPueblo, resumenMejora, encuentro } = await vite.ssrLoadModule('/src/core/puebloViaje.js');
 
 const { prepararCampamento, preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } =
@@ -17,6 +17,7 @@ const historias = await vite.ssrLoadModule('/src/core/historiasViaje.js');
 
 function pueblo() {
   const e = viajeNuevo('fern_inicio');
+  e.grupo[0].extra = {}; // sin la ventaja inicial, para que las cuentas de los premios sean exactas
   return { ...e, fase: 'pueblo', ofertas: ['sein', null, 'land'], cartas: { 0: { indice: 1, ano: 0 } } };
 }
 
@@ -556,4 +557,39 @@ test('Las ocho historias tienen respuestas y los diez hallazgos son distintos', 
     }
   }
   assert.deepEqual(premios.sort(), Object.keys(historias.reliquias).sort());
+});
+
+test('Solo se entrena dos veces por era, también al recargar y en partidas anteriores', () => {
+  let e = { ...pueblo(), fase: 'mapa' };
+  delete e.entrenos;
+  const nivel = e.grupo[0].nivel;
+  assert.equal(entrenar(e), true);
+  e = JSON.parse(JSON.stringify(e));
+  assert.equal(entrenar(e), true);
+  assert.equal(entrenar(e), false);
+  assert.equal(e.grupo[0].nivel, nivel + 2);
+  e.etapa = 1;
+  for (let i = 0; i < 100; i++) assert.ok(!generarOpciones(e).some(o => o.tipo === 'entrenar'));
+  e.era++;
+  assert.equal(entrenosLibres(e), 2);
+});
+
+test('El tope del relevo crece con la era, como mucho tres niveles de una vez', () => {
+  const e = pueblo();
+  e.recuerdos.push({ id: 'land' });
+  const niveles = [0, 1, 2, 3].map(era => planRelevo({ ...e, era }, 'fern_inicio').niveles);
+  assert.deepEqual(niveles, [2, 3, 3, 3]);
+  e.grupo.find(m => m.id === 'fern_inicio').nivel = 4;
+  assert.equal(planRelevo({ ...e, era: 2 }, 'fern_inicio'), null);
+  assert.equal(planRelevo({ ...e, era: 3 }, 'fern_inicio').niveles, 1);
+});
+
+test('Fern y Stark empiezan con ventaja sin contaminar los datos ni las partidas guardadas', () => {
+  for (const id of ['fern_inicio', 'stark_inicio']) {
+    const e = viajeNuevo(id);
+    assert.ok(e.grupo[0].extra.vida > 0);
+    e.grupo[0].extra.vida += 100;
+    assert.notEqual(viajeNuevo(id).grupo[0].extra.vida, e.grupo[0].extra.vida);
+  }
+  assert.deepEqual(viajeNuevo('frieren_inicio').grupo[0].extra, {});
 });

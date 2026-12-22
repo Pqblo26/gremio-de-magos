@@ -9,28 +9,29 @@ export const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 export const MAX_GRUPO = 8;
 export const ETAPAS_POR_ERA = 4; // tres paradas y el jefe
 export const INTENTOS = 3;
+export const ENTRENOS_ERA = 2; // «Entrenar unos años» por era
 const ROLES = ['vanguardia', 'media', 'retaguardia'];
 
 export const ERAS = [
   {
     nombre: 'Tras la muerte del héroe', desc: 'Los caminos del sur siguen en paz, pero hay bandidos y monstruos sueltos.',
     rarezas: ['bronce'], nivel: 0,
-    jefe: { nombre: 'Bandidos de la frontera', desc: 'Un grupo de mercenarios os espera en el paso de montaña.', rarezas: ['bronce', 'plata'], nivel: 1 },
+    jefe: { nombre: 'Bandidos de la frontera', desc: 'Un grupo de mercenarios os espera en el paso de montaña.', rarezas: ['bronce', 'plata'], nivel: 2 },
   },
   {
     nombre: 'Los caminos del norte', desc: 'Más magos errantes y los primeros rastros de demonios.',
     rarezas: ['bronce', 'plata'], nivel: 1,
-    jefe: { nombre: 'El ejército de Aura', desc: 'Aura la Guillotina y sus generales vuelven a por la ciudad.', lider: 'aura', esbirros: ['linie', 'draht', 'lugner'], nivel: 2 },
+    jefe: { nombre: 'El ejército de Aura', desc: 'Aura la Guillotina y sus generales vuelven a por la ciudad.', lider: 'aura', esbirros: ['linie', 'draht', 'lugner'], nivel: 3 },
   },
   {
     nombre: 'Tierras de demonios', desc: 'Pueblos fortificados y demonios que imitan la voz humana.',
     rarezas: ['plata', 'oro'], nivel: 2,
-    jefe: { nombre: 'Qual el Matamagos', desc: 'El demonio que creó el Zoltraak ha despertado de su sello.', lider: 'qual', rarezas: ['plata', 'oro'], nivel: 3 },
+    jefe: { nombre: 'Qual el Matamagos', desc: 'El demonio que creó el Zoltraak ha despertado de su sello.', lider: 'qual', rarezas: ['plata', 'oro'], nivel: 5 },
   },
   {
     nombre: 'Camino a Aureole', desc: 'El último tramo: la tierra donde descansan las almas.',
     rarezas: ['oro'], nivel: 3,
-    jefe: { nombre: 'Macht del Oro', desc: 'El último de los Sabios de la Destrucción guarda el camino.', lider: 'macht', rarezas: ['oro', 'leyenda'], nivel: 4 },
+    jefe: { nombre: 'Macht del Oro', desc: 'El último de los Sabios de la Destrucción guarda el camino.', lider: 'macht', rarezas: ['oro', 'leyenda'], nivel: 6 },
   },
 ];
 
@@ -121,9 +122,16 @@ export function ofertasPorRol(e, rarezas) {
   });
 }
 
+// Frieren no envejece: a cambio, Fern y Stark salen mejor preparados.
+export const VENTAJAS = {
+  frieren_inicio: { nota: 'Elfa: puede tomarse su tiempo', extra: {} },
+  fern_inicio: { nota: 'Envejece · +10 poder y control, +36 vida', extra: { poder: 10, control: 10, vida: 36 } },
+  stark_inicio: { nota: 'Envejece · +12 poder, +14 def., +60 vida', extra: { poder: 12, defensa: 14, vida: 60 } },
+};
+
 export function viajeNuevo(inicial) {
   return {
-    grupo: [nuevoMiembro(inicial)], titulares: [inicial], recuerdos: [], retirados: [],
+    grupo: [{ ...nuevoMiembro(inicial), extra: { ...VENTAJAS[inicial]?.extra } }], titulares: [inicial], recuerdos: [], retirados: [],
     era: 0, etapa: 0, anos: 0, oro: 150, intentos: INTENTOS, fase: 'draft', draft: 0, ofertas: [], opciones: [],
     victorias: 0, aviso: null,
   };
@@ -165,15 +173,24 @@ export function formacionPara(ids) {
 }
 
 // ===== Paradas =====
+export const entrenosLibres = (e) => Math.max(0, ENTRENOS_ERA - (e.entrenos?.[e.era] || 0));
+
+/** Todo el grupo sube un nivel. Hay un máximo por era; si no, bastaría con entrenar hasta el tope antes de cada jefe. */
+export function entrenar(e) {
+  if (!entrenosLibres(e)) return false;
+  e.entrenos ??= {};
+  e.entrenos[e.era] = (e.entrenos[e.era] || 0) + 1;
+  for (const m of e.grupo) m.nivel = Math.min(6, m.nivel + 1);
+  return true;
+}
+
 export function generarOpciones(e) {
-  const era = ERAS[e.era];
   if (e.etapa === ETAPAS_POR_ERA - 1) {
     return [crearOpcion(e, 'jefe'), crearOpcion(e, 'entrenar'), crearOpcion(e, 'pueblo')];
   }
-  const resto = barajar(['pueblo', 'ruinas', 'entrenar', 'festival', 'atajo', 'combate']);
+  const resto = barajar(['pueblo', 'ruinas', 'entrenar', 'festival', 'atajo', 'combate']).filter(t => t !== 'entrenar' || entrenosLibres(e));
   const tipos = [Math.random() < 0.5 ? 'combate' : 'atajo'];
   for (const t of resto) if (tipos.length < 3 && !tipos.includes(t) && !(t === 'festival' && e.intentos >= INTENTOS)) tipos.push(t);
-  void era;
   return tipos.map((t) => crearOpcion(e, t));
 }
 
