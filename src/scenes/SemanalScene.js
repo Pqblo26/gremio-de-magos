@@ -5,7 +5,7 @@ import { tarjeta } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
-import { desafio, equipoPorRol, configurar, marca, semanaActual } from '../core/semanal.js';
+import { desafio, equipoPorRol, configurar, iniciarSemanal, recuperarEquipo, marca, semanaActual } from '../core/semanal.js';
 
 export class SemanalScene extends Phaser.Scene {
   constructor() { super('Semanal'); }
@@ -18,7 +18,9 @@ export class SemanalScene extends Phaser.Scene {
     const d = this.d = desafio();
     const m = this.marca = marca(d.semana);
     this.formacion = Object.hasOwn(DATA.formaciones,m.formacion) ? m.formacion : d.formacion;
-    this.equipo = m.equipo?.length === 5 && m.equipo.every(id => d.oferta.includes(id)) ? [...m.equipo] : [...d.titulares];
+    this.equipo = recuperarEquipo(d,m);
+    this.aviso = d.oferta.length < 5 ? 'No hay cinco préstamos disponibles.' : '';
+    this.jugando = false;
     this.mostrar();
   }
 
@@ -75,7 +77,11 @@ export class SemanalScene extends Phaser.Scene {
     t(48,663,'Reintentos ilimitados. Las cartas prestadas y la regla solo se usan en este desafío.',15,HEX.tenue);
     b(1068,617,326,'Jugar desafío',() => {
       if (semanaActual() !== d.semana) { this.scene.restart(); return; }
-      this.scene.start('TurnBattle',configurar(d,this.equipo,this.formacion));
+      if (this.jugando) return;
+      const cfg = configurar(d,this.equipo,this.formacion);
+      if (!cfg) return;
+      this.jugando = true;
+      this.scene.start('TurnBattle',iniciarSemanal(cfg));
     },true).setActivo(this.equipo.length === 5);
   }
 }

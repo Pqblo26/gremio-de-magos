@@ -13,7 +13,7 @@ function enemigo(piso,sala,azar) {
   const titulares = sala.cartas || DATA.formaciones[formacion].map(slot => {
     const rol = libres.filter(id => DATA.personajes[id].rol === slot.rol);
     const pool = rol.filter(id => rangos.includes(DATA.personajes[id].rareza));
-    const id = tomar(pool.length ? pool : rol,azar);
+    const id = tomar(pool.length ? pool : rol.length ? rol : libres,azar);
     libres.splice(libres.indexOf(id),1);
     return id;
   });
@@ -41,7 +41,7 @@ export function configurarTorre(e,simular = false) {
   const extra = {};
   let sello = 100, coste = 100, nivel = 0;
   for (const r of T.reliquias) {
-    const n = e.reliquias[r.id] || 0;
+    const n = copias(e,r);
     for (const [k,v] of Object.entries(r.extra || {})) extra[k] = (extra[k] || 0) + v*n;
     sello += n*(r.sello || 0);
     coste -= n*(r.coste || 0);
@@ -66,20 +66,69 @@ export function resultadoTorre(e,res,rondas,azar = Math.random) {
     e.fase = e.intentos ? 'puertas' : 'fin';
     return;
   }
-  const pool = T.reliquias.filter(r => !r.jefe && (!r.max || (e.reliquias[r.id] || 0) < r.max) &&
-    (!r.cura || e.intentos < T.vidas));
-  e.botin = esJefe(e.piso) ? [T.reliquias.find(r => r.jefe).id] : [];
-  while (e.botin.length < 3) e.botin.push(tomar(pool,azar).id);
+  e.botin = [];
+  completarBotin(e,azar);
   e.fase = 'botin';
 }
 
 export function recoger(e,id,azar = Math.random) {
   if (e.fase !== 'botin' || !e.botin.includes(id)) return false;
   const r = T.reliquias.find(r => r.id === id);
+  if (!admisible(e,r)) return false;
   if (r.cura) e.intentos = Math.min(T.vidas,e.intentos+r.cura);
-  else e.reliquias[id] = (e.reliquias[id] || 0) + 1;
+  else e.reliquias[id] = copias(e,r) + 1;
   e.piso++;
   delete e.botin;
   preparar(e,azar);
   return true;
+}
+
+function copias(e,r) {
+  const n = e.reliquias?.[r.id];
+  return Number.isSafeInteger(n) && n>0 ? Math.min(n,r.max ?? Infinity) : 0;
+}
+
+function admisible(e,r) {
+  return r && (!r.jefe || esJefe(e.piso)) && (!r.cura || e.intentos<T.vidas) &&
+    (!r.max || copias(e,r)<r.max);
+}
+
+function completarBotin(e,azar) {
+  const opciones = T.reliquias.filter(r=>admisible(e,r));
+  const guardado = Array.isArray(e.botin) ? e.botin : [];
+  e.botin = [...new Set(guardado.filter(id=>opciones.some(r=>r.id===id)))].slice(0,3);
+  const jefe = opciones.find(r=>r.jefe);
+  if (jefe && !e.botin.includes(jefe.id) && e.botin.length<3) e.botin.push(jefe.id);
+  const pool = opciones.filter(r=>!e.botin.includes(r.id));
+  while (pool.length && e.botin.length<3) e.botin.push(tomar(pool,azar).id);
+}
+
+// Conserva las rutas y el botín ya sorteados. Una pelea iniciada debe tener
+// resultado al volver. El resultado pendiente de la pantalla final tiene prioridad.
+export function reanudarTorre(partida,data,azar = Math.random) {
+  const e = partida.actual;
+  if (!e || e.fase==='fin') return;
+  if (!T.grupos[e.grupo] || !Number.isInteger(e.piso) || e.piso<1) {
+    delete partida.actual;
+    return;
+  }
+  e.rondas ??= 0;
+  e.derrotas ??= 0;
+  e.reliquias ??= {};
+  e.intentos = Math.min(e.intentos ?? T.vidas,T.vidas);
+  for (const r of T.reliquias) if (Object.hasOwn(e.reliquias,r.id)) e.reliquias[r.id] = copias(e,r);
+  if (e.intentos<=0) e.fase='fin';
+  if (e.fase==='combate') {
+    delete e.cortes;
+    resultadoTorre(e,data?.resultado || 'R',data?.rondas,azar);
+  }
+  if (e.fase==='botin') completarBotin(e,azar);
+  else if (e.fase!=='fin') {
+    const valido = r=>Array.isArray(r?.titulares) && r.titulares.length===5 &&
+      r.titulares.every(id=>DATA.personajes[id]) && DATA.formaciones[r.formacion];
+    if (!Array.isArray(e.rivales) || !e.rivales.length || !e.rivales.every(valido)) preparar(e,azar);
+    if (!e.rivales[e.puerta]) e.puerta=0;
+    e.fase='puertas';
+  }
+  partida.record = Math.max(partida.record || 0,e.piso-(e.fase==='botin' ? 0 : 1));
 }
