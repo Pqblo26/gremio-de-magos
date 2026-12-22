@@ -28,7 +28,7 @@ export function mostrarBlason(s,guardar) {
     const libre = disponibles.includes(v), activa = v.id === muestra.simbolo;
     const b = boton(s,x,y,318,70,v.nombre,() => {
       muestra.simbolo = v.id; s.mostrar();
-    },{size:17,icono:imagen(v.id),escalaIcono:2,fill:activa ? 0x3a3218 : COL.panel2});
+    },{size:17,icono:imagen(v.id),escalaIcono:2,fill:activa ? COL.elegido : COL.panel2});
     const sube = () => { b.label.y = -11; };
     sube();
     for (const ev of ['pointerover','pointerout','pointerdown','pointerup']) b.rect.on(ev,sube);

@@ -107,8 +107,8 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const u of this.b.unidades) {
       const p = pos.get(u);
       const key = texturaDe(this, u.id);
-      const sombra = discoPx(this, p.x, p.y, 44, 0x120a06, 0.45, 9).setDepth(p.y / 100 + 2);
-      const aura = this.add.image(p.x, p.y + 2, texturaCirculoMagico(this)).setTint(0xffd97a).setAlpha(0).setDepth(p.y / 100 + 2);
+      const sombra = discoPx(this, p.x, p.y, 44, 0x2a2042, 0.45, 9).setDepth(p.y / 100 + 2);
+      const aura = this.add.image(p.x, p.y + 2, texturaCirculoMagico(this)).setTint(0xffc93c).setAlpha(0).setDepth(p.y / 100 + 2);
       const img = figuraCombate(this, p.x, p.y + 4, u.id, ALTO_PERSONAJE).setOrigin(0.5, 1).setDepth(p.y / 100 + 3);
       if (u.equipo === 'R' && esPng(key)) img.setFlipX(true);
       img.setInteractive({ useHandCursor: true, pixelPerfect: false });
@@ -128,7 +128,7 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const lado of ['L', 'R']) {
       const s = this.b.sellos[lado];
       const x = abrir(lado === 'L' ? 62 : 1218), y = 320;
-      const glow = discoPx(this, x, y + 80, 52, lado === 'L' ? 0x6f9cff : 0xee6b6b, 0.35, 11).setDepth(5);
+      const glow = discoPx(this, x, y + 80, 52, lado === 'L' ? 0x6f9cff : 0xef5a66, 0.35, 11).setDepth(5);
       const img = this.add.image(x, y, texturaSello(this, lado)).setScale(3.6).setDepth(5);
       this.tweens.add({ targets: img, y: y - 10, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
       const barras = this.add.graphics().setDepth(6);
@@ -154,7 +154,7 @@ export class TurnBattleScene extends Phaser.Scene {
       v.barras.clear();
       if (u.ko && vida <= 0) { v.estado.setText(''); continue; }
       const w = 80, x = v.x - w / 2, y = v.y + 12;
-      v.barras.fillStyle(0x1c100a, 0.9).fillRect(x - 2, y - 2, w + 4, 12);
+      v.barras.fillStyle(0x2a2042, 0.9).fillRect(x - 2, y - 2, w + 4, 12);
       barra(v.barras, x, y, w, 8, vida / u.vidaMax, u.equipo === 'L' ? COL.vida : 0xe07a5f);
       if (u.escudo > 0) v.barras.fillStyle(0x9fd0f0, 1).fillRect(x, y - 3, Math.min(w, (u.escudo / u.vidaMax) * w), 2);
       const marcas = [];
@@ -170,7 +170,7 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const lado of ['L', 'R']) {
       const s = this.b.sellos[lado], v = this.vistaSello[lado];
       v.barras.clear();
-      barra(v.barras, v.x - 48, v.y + 84, 96, 9, this.vis.get(s) / s.max, lado === 'L' ? 0x6f9cff : 0xee6b6b);
+      barra(v.barras, v.x - 48, v.y + 84, 96, 9, this.vis.get(s) / s.max, lado === 'L' ? 0x6f9cff : 0xef5a66);
       const exp = this.b.selloExpuesto(lado);
       v.etiqueta.setText(exp ? '¡Expuesto!' : 'Sello').setColor(exp ? HEX.mal : HEX.tenue);
     }
@@ -198,7 +198,7 @@ export class TurnBattleScene extends Phaser.Scene {
   refrescarHUD() {
     const b = this.b, g = this.hudDin;
     g.clear();
-    for (const x of [138, 918]) g.fillStyle(0x24130c, 1).fillRect(x - 2, 36, 228, 16).fillStyle(0xb98a4a, 1).fillRect(x, 38, 224, 12);
+    for (const x of [138, 918]) g.fillStyle(0x2a2042, 1).fillRect(x - 2, 36, 228, 16).fillStyle(0xe6cf9c, 1).fillRect(x, 38, 224, 12);
     barra(g, 140, 40, 220, 8, b.resonancia.L / 100, b.resonancia.L >= 100 ? COL.oro : 0x9a7ad0);
     barra(g, 920, 40, 220, 8, b.resonancia.R / 100, b.resonancia.R >= 100 ? COL.oro : 0x9a7ad0);
     this.tRonda.setText(`Ronda ${Math.min(this.rondaActual || b.ronda, MAX_RONDAS)} / ${MAX_RONDAS}`);
@@ -209,7 +209,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const paso = 41, x0 = 640 - (orden.length * paso) / 2 + paso / 2;
     orden.forEach((u, i) => {
       const x = x0 + i * paso;
-      const marco = this.add.rectangle(x, 49, 36, 38, u.equipo === 'L' ? COL.esmalte : COL.granate).setStrokeStyle(2, i ? 0xb98a4a : 0xffe29a).setDepth(21);
+      const marco = this.add.rectangle(x, 49, 36, 38, u.equipo === 'L' ? COL.esmalte : COL.granate).setStrokeStyle(2, i ? 0xe6cf9c : 0xffe29a).setDepth(21);
       const ic = busto(this, x, 49, u.id, 34, 36, 0.5).setDepth(22);
       if (u.equipo === 'R') voltearBusto(ic);
       this.ordenIconos.push(marco, ic);
@@ -227,8 +227,8 @@ export class TurnBattleScene extends Phaser.Scene {
   // ===================== Panel inferior =====================
   crearPanel() {
     const g = this.add.graphics().setDepth(20);
-    g.fillStyle(0x24130c, 1).fillRect(SOBRA.x, PANEL_Y - 4, SOBRA.w, 1400).fillStyle(COL.cueroOscuro, 1).fillRect(SOBRA.x, PANEL_Y + 4, SOBRA.w, 1400);
-    g.fillStyle(0xe2b04a, 1).fillRect(SOBRA.x, PANEL_Y - 2, SOBRA.w, 2).fillStyle(0xa8702a, 1).fillRect(SOBRA.x, PANEL_Y, SOBRA.w, 2);
+    g.fillStyle(0x2a2042, 1).fillRect(SOBRA.x, PANEL_Y - 4, SOBRA.w, 1400).fillStyle(COL.cueroOscuro, 1).fillRect(SOBRA.x, PANEL_Y + 4, SOBRA.w, 1400);
+    g.fillStyle(0xffc93c, 1).fillRect(SOBRA.x, PANEL_Y - 2, SOBRA.w, 2).fillStyle(0xffc93c, 1).fillRect(SOBRA.x, PANEL_Y, SOBRA.w, 2);
     zona(g, SOBRA.x, PANEL_Y - 4, SOBRA.w, 1400, COL.cueroOscuro);
     marco(g, 8, PANEL_Y + 6, 564, 190, COL.panel, COL.borde, 1, true);
     marco(g, 580, PANEL_Y + 6, 342, 190, COL.panel, COL.borde, 1, true);
@@ -267,10 +267,10 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const f of this.filas) {
       const u = f.u, vida = this.vis.get(u);
       if (this.actual === u) {
-        g.fillStyle(0xb98a4a, 1).fillRect(f.x - 3, f.y - 3, 110, 176).fillStyle(FILA, 1).fillRect(f.x - 1, f.y - 1, 106, 172);
+        g.fillStyle(0xe6cf9c, 1).fillRect(f.x - 3, f.y - 3, 110, 176).fillStyle(FILA, 1).fillRect(f.x - 1, f.y - 1, 106, 172);
       }
       const esc = parseInt(DATA.escuelas.escuelas[u.carta.escuela].color.slice(1), 16);
-      g.fillStyle(0x24130c, 1).fillRect(f.x, f.y, 104, 86).fillStyle(this.actual === u ? 0xffe29a : 0xb98a4a, 1).fillRect(f.x + 2, f.y + 2, 100, 82);
+      g.fillStyle(0x2a2042, 1).fillRect(f.x, f.y, 104, 86).fillStyle(this.actual === u ? 0xffe29a : 0xe6cf9c, 1).fillRect(f.x + 2, f.y + 2, 100, 82);
       g.fillStyle(mezcla(esc, 0x1c1016, 0.6), 1).fillRect(f.x + 4, f.y + 4, 96, 78);
       barra(g, f.x, f.y + 106, 104, 10, vida / u.vidaMax, vida / u.vidaMax < 0.3 ? COL.mal : COL.vida);
       barra(g, f.x, f.y + 118, 104, 6, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
@@ -304,7 +304,7 @@ export class TurnBattleScene extends Phaser.Scene {
       const z = this.add.rectangle(750, y + 10, 324, 24, 0xffffff, 0.001).setDepth(22).setInteractive({ useHandCursor: true });
       z.on('pointerover', () => { this.cursor = i; this.pintarLista(); });
       z.on('pointerdown', () => { this.cursor = i; this.confirmar(); });
-      const t = texto(this, 616, y, it.label, 16, it.ok === false ? '#5c6385' : HEX.tinta).setDepth(23);
+      const t = texto(this, 616, y, it.label, 17, it.ok === false ? '#5c6385' : HEX.tinta, { pixel: true }).setDepth(23);
       const s = it.sub ? texto(this, 904, y + 2, it.sub, 12, it.ok === false ? '#5c6385' : HEX.tenue).setOrigin(1, 0).setDepth(23) : null;
       return { t, s, z };
     });
@@ -318,7 +318,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const it = this.items?.[this.cursor];
     this.resalte.clear();
     if (!it) { this.tDesc.setText(''); return; }
-    this.resalte.fillStyle(0xb98a4a, 1).fillRect(590, PANEL_Y + 38 + this.cursor * 25, 320, 25).fillStyle(FILA, 1).fillRect(590, PANEL_Y + 40 + this.cursor * 25, 320, 21);
+    this.resalte.fillStyle(0xe6cf9c, 1).fillRect(590, PANEL_Y + 38 + this.cursor * 25, 320, 25).fillStyle(FILA, 1).fillRect(590, PANEL_Y + 40 + this.cursor * 25, 320, 21);
     this.cursorFlecha.setY(PANEL_Y + 41 + this.cursor * 25);
     this.opciones.forEach((o, i) => o.t.setColor(this.items[i].ok === false ? '#5c6385' : i === this.cursor ? HEX.oro : HEX.tinta));
     this.tDesc.setText(it.desc || '');
@@ -373,7 +373,7 @@ export class TurnBattleScene extends Phaser.Scene {
     });
     this.marcarActual();
     const capa = this.add.container(0,0).setDepth(88);
-    capa.add(this.add.rectangle(640,360,4000,3120,0x241812,1).setInteractive());
+    capa.add(this.add.rectangle(640,360,4000,3120,0x2a2042,1).setInteractive());
     capa.add(telon(this,'patio',0.35));
     capa.add(panel(this,640,340,860,350,COL.panel,COL.oro,1));
     const nombre = this.b.equipos[lado].nombre;
@@ -633,7 +633,7 @@ export class TurnBattleScene extends Phaser.Scene {
       this.log(`¡${nombre} libera el maná oculto! ×${e.m}`, HEX.oro);
       v.img.setAlpha(1);
       sfx('magia');
-      this.destello(v.x, v.y - 62, 0xe8bd5e, 100);
+      this.destello(v.x, v.y - 62, 0xffc93c, 100);
       await this.esperar(300);
       return;
     }
@@ -693,11 +693,11 @@ export class TurnBattleScene extends Phaser.Scene {
       await this.golpes(e, color, 60);
     } else if (estilo === 'buff') {
       sfx('cura');
-      for (const gp of e.golpes) this.chispas(this.vistaDe(gp.u), 0xe8bd5e);
+      for (const gp of e.golpes) this.chispas(this.vistaDe(gp.u), 0xffc93c);
       await this.golpes(e, color, 50);
     } else if (estilo === 'taunt') {
       sfx('fuerte');
-      this.onda(v.x, v.y - 62, 0xee6b6b);
+      this.onda(v.x, v.y - 62, 0xef5a66);
       await this.golpes(e, color);
     } else await this.golpes(e, color);
 
@@ -782,7 +782,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   // ===================== Efectos =====================
   flotar(x, y, s, color, size = 22) {
-    const t = texto(this, x, y, s, size, color, { stroke: '#1c100a', strokeThickness: 6, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
+    const t = texto(this, x, y, s, size, color, { stroke: '#2a2042', strokeThickness: 6, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 120 / this.vel, ease: 'Back.Out' });
     return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => t.destroy());
   }
@@ -890,10 +890,10 @@ export class TurnBattleScene extends Phaser.Scene {
   async cutIn(u, nombre) {
     sfx('firma');
     const lado = u.equipo === 'L' ? 1 : -1;
-    const velo = this.add.rectangle(640, PANEL_Y / 2 - 2, SOBRA.w, PANEL_Y - 4, 0x120a06, 0).setDepth(50);
+    const velo = this.add.rectangle(640, PANEL_Y / 2 - 2, SOBRA.w, PANEL_Y - 4, 0x2a2042, 0).setDepth(50);
     const banda = this.add.rectangle(640, 280, SOBRA.w, 150, u.equipo === 'L' ? COL.esmalte : COL.granate, 1).setDepth(51).setScale(1, 0);
     const borde = this.add.graphics().setDepth(52);
-    for (const y of [202, 350]) borde.fillStyle(0x24130c, 1).fillRect(SOBRA.x, y - 2, SOBRA.w, 12).fillStyle(0xe2b04a, 1).fillRect(SOBRA.x, y, SOBRA.w, 4).fillStyle(0xa8702a, 1).fillRect(SOBRA.x, y + 4, SOBRA.w, 4);
+    for (const y of [202, 350]) borde.fillStyle(0x2a2042, 1).fillRect(SOBRA.x, y - 2, SOBRA.w, 12).fillStyle(0xffc93c, 1).fillRect(SOBRA.x, y, SOBRA.w, 4).fillStyle(0xffc93c, 1).fillRect(SOBRA.x, y + 4, SOBRA.w, 4);
     borde.setAlpha(0);
     const key = texturaDe(this, u.id);
     const img = escalar(this.add.image(640 - 900 * lado, 350, key), 11).setOrigin(0.5, 1).setDepth(53);

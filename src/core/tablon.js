@@ -38,7 +38,7 @@ export function mostrarTablon(s, guardar) {
     t(x+18,214,pago(o),16,HEX.vida);
     s.add2(boton(s,x+159,260,288,34,(m === o ? 'Elegido' : 'Elegir') + ' · ' + tiempo(o.duracion),() => {
       s.contrato = o.id; s.mostrar();
-    },{ size:15, fill:m === o ? 0x3a3218 : COL.panel2 }));
+    },{ size:15, fill:m === o ? COL.elegido : COL.panel2 }));
   });
   const p = premio(e,m,grupo);
   const edificio = DATA.aldea.edificios.find(b => b.id === m.edificio).nombre;

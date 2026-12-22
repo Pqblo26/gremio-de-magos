@@ -127,7 +127,7 @@ export class ResultScene extends Phaser.Scene {
     if (gana === 'L') {
       // Lluvia de chispas doradas
       this.time.addEvent({ delay: 90, repeat: 60, callback: () => {
-        const c = this.add.rectangle(Phaser.Math.Between(80, 1200), -10, 6, 6, Phaser.Utils.Array.GetRandom([0xe8bd5e, 0x9fd0f0, 0xf2e8d0]));
+        const c = this.add.rectangle(Phaser.Math.Between(80, 1200), -10, 6, 6, Phaser.Utils.Array.GetRandom([0xffc93c, 0x9fd0f0, 0xf2e8d0]));
         this.tweens.add({ targets: c, y: Phaser.Math.Between(500, 720), angle: 180, alpha: 0, duration: Phaser.Math.Between(1400, 2400), onComplete: () => c.destroy() });
       } });
     }

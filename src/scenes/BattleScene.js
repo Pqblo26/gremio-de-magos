@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { SOBRA } from '../core/pantalla.js';
 import { DATA } from '../core/data.js';
 import { texturaSello, figuraCombate, ponerBusto } from '../core/sprites.js';
-import { texto, boton, barra, sinLig, COL, HEX, FUENTE, nitidez, panel, zona, cinta } from '../core/ui.js';
+import { texto, boton, barra, sinLig, COL, HEX, FUENTE, nitidez, panel, cinta } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
@@ -84,24 +84,24 @@ export class BattleScene extends Phaser.Scene {
     listonHUD(this, 78);
     this.hud = this.add.graphics().setDepth(20);
     const b = this.battle;
-    this.tNombreL = texto(this, 40, 10, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
-    this.tNombreR = texto(this, 1240, 10, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
+    this.tNombreL = texto(this, 40, 5, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
+    this.tNombreR = texto(this, 1240, 5, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
     this.tReloj = texto(this, 640, 4, '3:00', 32, HEX.oro).setOrigin(0.5, 0).setDepth(21);
     this.tAyuda = texto(this, 640, 98, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R firma · Espacio pausa', 13, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(21);
-    texto(this, 40, 38, 'Sello', 12, HEX.tenue).setDepth(21);
-    texto(this, 40, 58, 'Resonancia', 12, HEX.tenue).setDepth(21);
-    texto(this, 1240, 38, 'Sello', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
-    texto(this, 1240, 58, 'Resonancia', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
+    texto(this, 40, 33, 'Sello', 12, HEX.tenue).setDepth(21);
+    texto(this, 40, 49, 'Resonancia', 12, HEX.tenue).setDepth(21);
+    texto(this, 1240, 33, 'Sello', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
+    texto(this, 1240, 49, 'Resonancia', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
     this.tMarcador = texto(this, 640, 44, '', 14, HEX.tenue).setOrigin(0.5, 0).setDepth(21);
   }
 
   dibujarHUD() {
     const b = this.battle, g = this.hud;
     g.clear();
-    barra(g, 120, 40, 360, 12, b.sellos.L.vida / b.sellos.L.max, 0x6f9cff);
-    barra(g, 800, 40, 360, 12, b.sellos.R.vida / b.sellos.R.max, 0xee6b6b);
-    barra(g, 120, 60, 360, 10, b.resonancia.L / 100, b.resonancia.L >= 100 ? COL.oro : 0xb59a5a);
-    barra(g, 800, 60, 360, 10, b.resonancia.R / 100, b.resonancia.R >= 100 ? COL.oro : 0xb59a5a);
+    barra(g, 120, 36, 360, 12, b.sellos.L.vida / b.sellos.L.max, 0x6f9cff);
+    barra(g, 800, 36, 360, 12, b.sellos.R.vida / b.sellos.R.max, 0xef5a66);
+    barra(g, 120, 53, 360, 10, b.resonancia.L / 100, b.resonancia.L >= 100 ? COL.oro : 0xb59a5a);
+    barra(g, 800, 53, 360, 10, b.resonancia.R / 100, b.resonancia.R >= 100 ? COL.oro : 0xb59a5a);
     const s = Math.ceil(b.restante);
     this.tReloj.setText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
     this.tMarcador.setText(`KO ${b.stats.L.kos} - ${b.stats.R.kos} · Duelos ${b.stats.L.duelos} - ${b.stats.R.duelos}`);
@@ -408,8 +408,8 @@ export class BattleScene extends Phaser.Scene {
       if (img.gesto !== u.gesto) { img.gesto = u.gesto; img.atacar?.(this.velocidad); }
       if (img.anims.isPlaying) img.anims.timeScale = this.pausa || u.ko ? 0 : this.velocidad;
       if (u.ko) { img.setVisible(false); continue; }
-      bola(g, u.x, u.y + 6, 16, 0x120a06, 0.4, 5);
-      if (u === this.sel) { anillo(g, u.x, u.y + 6, 24, 0x24130c, 0.8, 6, 10); anillo(g, u.x, u.y + 6, 24, 0xffd97a, 1, 4, 10); }
+      bola(g, u.x, u.y + 6, 16, 0x2a2042, 0.4, 5);
+      if (u === this.sel) { anillo(g, u.x, u.y + 6, 24, 0x2a2042, 0.8, 6, 10); anillo(g, u.x, u.y + 6, 24, 0xffc93c, 1, 4, 10); }
       if (u.equipo === 'L' && u.orden && !this.cfg.simular) {
         g.lineStyle(2, COL.hielo, 0.6);
         if (u.orden.tipo === 'camino') {
@@ -491,7 +491,7 @@ export class BattleScene extends Phaser.Scene {
         case 'impacto': bola(gt, f.x, f.y - 14, 18 * a, 0xffffff, a); anillo(gt, f.x, f.y - 14, 26 * (1.3 - a), 0xffe29a, a, 4); break;
         case 'bloqueo': bola(gt, f.x, f.y, 10, 0x9fd0f0, a); break;
         case 'cura': anillo(gt, f.x, f.y - 14, 24 * (1.5 - a), 0x7be3a0, a, 4); break;
-        case 'ko': bola(gt, f.x, f.y - 14, 30 * (1.4 - a), 0xee6b6b, a * 0.6); break;
+        case 'ko': bola(gt, f.x, f.y - 14, 30 * (1.4 - a), 0xef5a66, a * 0.6); break;
         case 'firma':
           if (!f.anunciada) { f.anunciada = true; this.mostrarAnuncio(f.nombre); this.cameras.main.shake(250, 0.006); }
           break;

@@ -1,7 +1,8 @@
+import { volverAldea } from '../core/salida.js';
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { CLAVE_TORRE, configurarTorre, esJefe, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
-import { boton, COL, HEX, panel, texto } from '../core/ui.js';
+import { boton, COL, HEX, panel, texto, banda } from '../core/ui.js';
 import { busto } from '../core/sprites.js';
 import { fondo, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
@@ -17,7 +18,7 @@ export class TorreScene extends Phaser.Scene {
     data = recogerPendiente('torre', data);
     musica('torre');
     entrada(this);
-    fondo(this,'torre',{velo:0.15});
+    fondo(this, 'torre');
     this.capa = this.add.container(0,0);
     try {
       const texto = localStorage.getItem(CLAVE_TORRE);
@@ -40,7 +41,7 @@ export class TorreScene extends Phaser.Scene {
     return this.add2(texto(this,x,y,msg,size,color,{ align:'center',wordWrap:{width:w},lineSpacing:3 }).setOrigin(0.5));
   }
   b(x,y,w,msg,fn,activo = false) {
-    return this.add2(boton(this,x,y,w,44,msg,fn,{size:17,fill:activo ? 0x3a3218 : COL.panel2}));
+    return this.add2(boton(this,x,y,w,44,msg,fn,{size:17,fill:activo === 'sel' ? COL.elegido : activo ? 0x3a3218 : COL.panel2}));
   }
 
   grupo(ids,x,y,paso,mods = {}) {
@@ -56,9 +57,10 @@ export class TorreScene extends Phaser.Scene {
   mostrar() {
     this.capa.removeAll(true);
     const e = this.partida.actual;
+    this.add2(banda(this,80));
     this.t(192,45,'Torre sin fin',34,HEX.oro);
     this.t(640,44,'Récord   ·   ' + (this.partida.record || 0) + ' plantas superadas',18,HEX.hielo);
-    this.b(1140,45,190,'Portada',() => this.scene.start('Title'));
+    this.b(1140,45,190,'A la aldea',() => volverAldea(this));
     if (!e || e.fase === 'fin') return this.inicio(e);
     this.t(640,104,'Planta ' + e.piso + (esJefe(e.piso) ? '   ·   Guardián' : '') +
       '      /      Intentos ' + e.intentos + ' de ' + T.vidas + '      /      ' + T.grupos[e.grupo].nombre,22,HEX.oro);
@@ -94,7 +96,7 @@ export class TorreScene extends Phaser.Scene {
       this.grupo(r.titulares,x,281,103,r.mods);
       this.b(x,393,286,activo ? 'Ruta elegida' : 'Elegir ruta',() => {
         e.puerta = i; this.guardar(); this.mostrar();
-      },activo);
+      },activo && 'sel');
     });
     this.add2(panel(this,308,526,574,156));
     this.add2(panel(this,926,526,606,156));

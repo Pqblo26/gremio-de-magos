@@ -16,7 +16,7 @@ export function mostrarCalendario(s) {
   b(1178,106,142,'Volver',() => { s.tab = 'sede'; s.mostrar(); });
   for (let k=0;k<e.calendario.length;k++) {
     const btn = boton(s,265+k*33,165,33,36,String(k+1),() => ir(k),{
-      size:12,fill:j === k ? 0x3a3218 : k === e.jornada ? 0x315544 : COL.panel2,
+      size:12,fill:j === k ? COL.elegido : k === e.jornada ? 0x315544 : COL.panel2,
     });
     if (j === k) btn.setBorde(COL.oro);
     s.add2(btn);

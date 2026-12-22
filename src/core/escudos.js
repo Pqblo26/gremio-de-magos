@@ -3,7 +3,7 @@
 import { pixelar } from './pantalla.js';
 
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
-const K = 0x1c1426;
+const K = 0x2a2042;
 const CREMA = 0xf2e8d0;
 const ORO = 0xf0d070;
 

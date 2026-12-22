@@ -7,7 +7,7 @@ import { buscar, candidatos, condiciones, fichar } from './busqueda.js';
 export function mostrarBusqueda(s,guardar) {
   const e = s.e, actual = e.busqueda;
   const t = (x,y,msg,size = 16,col = HEX.tinta) => s.add2(texto(s,x,y,msg,size,col));
-  const b = (x,y,w,msg,fn,on = false) => s.add2(boton(s,x,y,w,38,msg,fn,{size:15,fill:on ? 0x3a3218 : COL.panel2}));
+  const b = (x,y,w,msg,fn,on = false) => s.add2(boton(s,x,y,w,38,msg,fn,{size:15,fill:on === 'sel' ? COL.elegido : on ? 0x3a3218 : COL.panel2}));
   const dibujar = () => { guardar(e); s.mostrar(); };
   t(250,86,'Buscar viajeros',28,HEX.oro);
   b(1136,105,217,'Volver al carruaje',() => { s.tab = 'carruaje'; s.mostrar(); });
@@ -38,12 +38,12 @@ export function mostrarBusqueda(s,guardar) {
   const total = Math.max(1,Math.ceil(lista.length/4));
   const pag = Math.min(total-1,s.paginas.busqueda || 0);
   [['todos','Todos'],...Object.entries(ROL)].forEach(([id,nombre],i) =>
-    b(361+i*247,222,224,nombre,() => { s.rolBusqueda = id; s.paginas.busqueda = 0; s.mostrar(); },rol === id));
+    b(361+i*247,222,224,nombre,() => { s.rolBusqueda = id; s.paginas.busqueda = 0; s.mostrar(); },rol === id && 'sel'));
   if (!lista.length) t(275,311,'Has reunido todas las cartas de esta categoría.',20,HEX.vida);
   lista.slice(4*pag,4*pag+4).forEach((id,i) => {
     const y = 294+i*84, c = condiciones(e,id), enOferta = e.oferta?.includes(id);
     const rango = RAREZA[DATA.personajes[id].rareza];
-    s.add2(panel(s,748,y,1008,80,0xe2cd9f));
+    s.add2(panel(s,748,y,1008,80));
     s.add2(tarjeta(s,417,y,333,70,id,{compacta:true,escala:2.5,onClick:() => abrirFicha(s,id)}));
     t(609,y-27,rango.nombre + '   ·   ' + c.precio + ' oro   ·   ' + c.jornadas + ' jornadas',16,rango.color);
     t(609,y+2,c.contacto ? 'Contacto   ·   ' + DATA.personajes[c.contacto].nombre : 'Sin contactos',15,c.contacto ? HEX.vida : HEX.tenue);

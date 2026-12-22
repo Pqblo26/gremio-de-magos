@@ -12,7 +12,7 @@ export function mostrarCopa(s,guardar) {
   const ver = Math.min(s.rondaCopa ?? actual,actual,DATA.copa.length-1);
   const fase = DATA.copa[ver];
   const t = (x,y,msg,size = 16,col = HEX.tinta) => s.add2(texto(s,x,y,msg,size,col));
-  const b = (x,y,w,msg,fn,activo = false) => s.add2(boton(s,x,y,w,40,msg,fn,{size:16,fill:activo ? 0x3a3218 : COL.panel2}));
+  const b = (x,y,w,msg,fn,activo = false) => s.add2(boton(s,x,y,w,40,msg,fn,{size:16,fill:activo === 'sel' ? COL.elegido : activo ? 0x3a3218 : COL.panel2}));
   t(250,86,'Copa de la Asociación',28,HEX.oro);
   b(1150,104,181,'Volver a liga',() => { s.tab = 'liga'; s.aviso = null; s.mostrar(); });
   t(250,132,'Eliminación directa en campo neutral. Juega antes de cerrar la jornada 30. Si empatas, repites el duelo.',16,HEX.tenue);
@@ -20,7 +20,7 @@ export function mostrarCopa(s,guardar) {
   DATA.copa.forEach((f,i) => {
     const btn = b(366+i*249,187,236,f.nombre + '   ·   J' + Math.max(inicio,f.jornada),() => {
       s.rondaCopa = i; s.mostrar();
-    },i === ver);
+    },i === ver && 'sel');
     btn.setActivo(i <= actual);
   });
   const cruzados = c.rondas[ver] || c.cuadro.flatMap((a,k) => k%2 ? [] : [{ a,b:c.cuadro[k+1] }]);

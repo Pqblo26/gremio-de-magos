@@ -2,6 +2,7 @@
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
 // El equipo se guarda durante el examen. El récord y los diplomas se conservan entre partidas.
 import Phaser from 'phaser';
+import { volverAldea } from '../core/salida.js';
 import { mostrarGuia } from '../core/guiaExamen.js';
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, reserva, compararCopia, copiar } from '../core/recompensasExamen.js';
 import { resolverEnsayo, practicaActiva, analizarEquipo, compararPuestos } from '../core/tacticaExamen.js';
@@ -24,7 +25,7 @@ import { pergamino, consumir } from '../core/pergaminos.js';
 import { mostrarPergaminos } from '../core/estuche.js';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
-import { texto, boton, COL, HEX, panel } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, banda } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
 import { busto } from '../core/sprites.js';
@@ -49,6 +50,7 @@ export class ExamenScene extends Phaser.Scene {
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
     if (this.e && conservarOfertas(this.e)) guardar(this.e);
     this.fondo();
+    this.soloPortada = !!data?.portada;
     if (this.e && cerrarHonor(this.e, data?.resultado)) this.terminar(false);
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
     // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
@@ -61,12 +63,14 @@ export class ExamenScene extends Phaser.Scene {
         guardar(this.e);
       }
     }
+    // Desde la aldea se entra con el inicial ya elegido (o a la portada, con la guía y los diplomas).
+    if (data?.inicial && (!this.e?.fase || ['fin', 'inicio'].includes(this.e.fase))) return this.empezar(data.inicial);
     this.mostrar();
   }
 
   fondo() {
     entrada(this);
-    fondo(this, 'examen', { velo: 0.18 });
+    fondo(this, 'examen');
     this.capa = this.add.container(0, 0);
   }
 
@@ -75,7 +79,7 @@ export class ExamenScene extends Phaser.Scene {
 
   mostrar() {
     this.limpiar();
-    const f = this.e?.fase || 'inicio';
+    const f = this.soloPortada ? 'inicio' : this.e?.fase || 'inicio';
     ({
       inicio: () => this.pantallaInicio(),
       draft: () => this.pantallaDraft(),
@@ -89,10 +93,11 @@ export class ExamenScene extends Phaser.Scene {
     if (f === 'hub') { const k = consejo(this, 'examen', this.e.plantel[0], 138); if (k) this.add2(k); }
   }
 
-  cabecera(titulo, sub) {
+  cabecera(titulo, sub, alto = 96) {
+    this.add2(banda(this, alto));
     this.add2(texto(this, 40, 22, titulo, 36, HEX.oro));
     if (sub) this.add2(texto(this, 40, 68, sub, 17, HEX.tenue, { wordWrap: { width: 1200 } }));
-    this.add2(boton(this, 1180, 40, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));
+    this.add2(boton(this, 1180, 40, 160, 40, 'A la aldea', () => volverAldea(this), { size: 16 }));
   }
 
   // ===== Inicio: elegir inicial =====
@@ -110,6 +115,7 @@ export class ExamenScene extends Phaser.Scene {
   }
 
   empezar(inicial, codigo = null) {
+    this.soloPortada = false;
     this.e = {
       ...convocatoria(codigo), fase: 'draft', inicial, plantel: [inicial], titulares: [inicial], formacion: '2-2-1',
       mods: { [inicial]: { extra: { ...DATA.examen.iniciales[inicial].extra } } },
@@ -186,8 +192,8 @@ export class ExamenScene extends Phaser.Scene {
     DATA.examen.pruebas.forEach((pr, i) => {
       const x = 80 + i * 120, y = 128;
       const hecho = i < e.ronda, actual = i === e.ronda;
-      if (i < 4) this.add2(this.add.rectangle(x + 60, y, 120, 8, 0x24130c), this.add.rectangle(x + 60, y, 120, 4, hecho ? COL.vida : 0x8a6038));
-      medalla(this.add2(this.add.graphics()), x, y, actual ? 14 : 12, hecho ? COL.vida : actual ? COL.oro : 0xcbb48c);
+      if (i < 4) this.add2(this.add.rectangle(x + 60, y, 120, 8, 0x2a2042), this.add.rectangle(x + 60, y, 120, 4, hecho ? COL.vida : 0xe6cf9c));
+      medalla(this.add2(this.add.graphics()), x, y, actual ? 14 : 12, hecho ? COL.vida : actual ? COL.oro : 0xe6cf9c);
       this.add2(texto(this, x, y, String(i + 1), 16).setOrigin(0.5));
     });
     this.add2(texto(this, 660, 118, `Vidas extra: ${e.vidas}`, 18, e.vidas ? HEX.vida : HEX.mal));
@@ -509,6 +515,6 @@ export class ExamenScene extends Phaser.Scene {
       this.add2(boton(this,640,649,500,56,'Prueba de honor · Opcional',()=>mostrarHonor(this,guardar),{fill:0x315544}));
     }
     this.add2(boton(this, 520, 560, 240, 56, 'Nuevo examen', () => { localStorage.removeItem(CLAVE); this.e = null; this.mostrar(); }, { fill: 0x3a3218, size: 20 }));
-    this.add2(boton(this, 780, 560, 240, 56, 'Menú principal', () => { localStorage.removeItem(CLAVE); this.scene.start('Title'); }, { size: 20 }));
+    this.add2(boton(this, 780, 560, 240, 56, 'Volver a la aldea', () => { localStorage.removeItem(CLAVE); volverAldea(this); }, { size: 20 }));
   }
 }

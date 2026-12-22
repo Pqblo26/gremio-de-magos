@@ -7,7 +7,7 @@ export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Ret
 export const RAREZA = {
   bronce: { nombre: 'Bronce', color: '#c08a5a', col: 0xc08a5a },
   plata: { nombre: 'Plata', color: '#c8d0e0', col: 0xc8d0e0 },
-  oro: { nombre: 'Oro', color: '#e8bd5e', col: 0xe8bd5e },
+  oro: { nombre: 'Oro', color: '#e8bd5e', col: 0xffc93c },
   leyenda: { nombre: 'Leyenda', color: '#d48af0', col: 0xd48af0 },
 };
 
@@ -21,9 +21,9 @@ export function mediaCon(id, nivel = 0, extra = null) {
 /** Hornacina para el retrato: fondo del color de la escuela con luz, suelo y ribete de la rareza. */
 export function hornacina(g, x, y, w, h, color, borde) {
   const P = 2, osc = mezcla(color, 0x1c1016, 0.72), cl = mezcla(color, 0x2a1c26, 0.42);
-  g.fillStyle(0x24130c, 1).fillRect(x, y, w, h);
+  g.fillStyle(0x2a2042, 1).fillRect(x, y, w, h);
   g.fillStyle(borde, 1).fillRect(x + P, y + P, w - 2 * P, h - 2 * P);
-  g.fillStyle(0x24130c, 1).fillRect(x + 2 * P, y + 2 * P, w - 4 * P, h - 4 * P);
+  g.fillStyle(0x2a2042, 1).fillRect(x + 2 * P, y + 2 * P, w - 4 * P, h - 4 * P);
   const ix = x + 3 * P, iy = y + 3 * P, iw = w - 6 * P, ih = h - 6 * P, n = Math.max(1, Math.floor(ih / 6));
   for (let i = 0; i < n; i++) g.fillStyle(mezcla(osc, cl, i / n), 1).fillRect(ix, iy + i * 6, iw, i === n - 1 ? ih - 6 * i : 6);
   g.fillStyle(mezcla(cl, 0xfff0d0, 0.25), 0.35);
@@ -93,7 +93,7 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   } else {
     franja.setVisible(false);
     const n = scene.add.graphics(), rc = variante ? 0xff8ad8 : rar.col;
-    n.fillStyle(0x24130c, 1).fillRect(-w / 2 + 6, -ph / 2, pw, ph).fillStyle(rc, 1).fillRect(-w / 2 + 8, -ph / 2 + 2, pw - 4, ph - 4);
+    n.fillStyle(0x2a2042, 1).fillRect(-w / 2 + 6, -ph / 2, pw, ph).fillStyle(rc, 1).fillRect(-w / 2 + 8, -ph / 2 + 2, pw - 4, ph - 4);
     n.fillStyle(mezcla(parseInt(esc.color.slice(1), 16), 0x1c1016, 0.55), 1).fillRect(-w / 2 + 10, -ph / 2 + 4, pw - 8, ph - 8);
     c.add([g, r, n, img, ...lineas]);
   }

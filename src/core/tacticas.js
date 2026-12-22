@@ -7,7 +7,7 @@ export function mostrarOrdenes(s,guardar) {
   const e = s.e, o = e.ordenes || {};
   const t = (x,y,msg,size = 16,color = HEX.tinta) => s.add2(texto(s,x,y,msg,size,color));
   const b = (x,y,w,msg,fn,on = false) => {
-    const btn = s.add2(boton(s,x,y,w,40,msg,fn,{size:15,fill:on ? 0x3a3218 : COL.panel2}));
+    const btn = s.add2(boton(s,x,y,w,40,msg,fn,{size:15,fill:on === 'sel' ? COL.elegido : on ? 0x3a3218 : COL.panel2}));
     if (on) btn.setBorde(COL.oro);
     return btn;
   };
@@ -21,12 +21,12 @@ export function mostrarOrdenes(s,guardar) {
     const y = 208+i*94;
     const actual = DATA.ordenes.objetivos.find(x => x.id === o[rol]) || DATA.ordenes.objetivos[0];
     t(272,y-10,nombre,17,HEX.hielo);
-    DATA.ordenes.objetivos.forEach((v,j) => b(484+j*166,y,158,v.nombre,() => elegir(rol,v.id),actual === v));
+    DATA.ordenes.objetivos.forEach((v,j) => b(484+j*166,y,158,v.nombre,() => elegir(rol,v.id),actual === v && 'sel'));
     t(417,y+26,actual.ayuda,15,HEX.tenue);
   }
   t(272,476,'Ritmo de las técnicas',20,HEX.oro);
   const a = estilo(o);
-  DATA.ordenes.estilos.forEach((v,i) => b(384+i*244,528,231,v.nombre,() => elegir('estilo',v.id),a === v));
+  DATA.ordenes.estilos.forEach((v,i) => b(384+i*244,528,231,v.nombre,() => elegir('estilo',v.id),a === v && 'sel'));
   const pct = v => Math.round(v*100) + ' %';
   t(272,560,'La IA considera curar por debajo del ' + pct(a.curar) + ' de vida y proteger con barrera por debajo del ' + pct(a.barrera) + '.',16);
   t(272,588,'Probabilidad de intentar una técnica disponible   ·   ' + pct(a.tecnica),16,HEX.hielo);
