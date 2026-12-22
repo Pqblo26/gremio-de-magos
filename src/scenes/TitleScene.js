@@ -27,12 +27,12 @@ export class TitleScene extends Phaser.Scene {
     this.logo(640, 82);
 
     const modos = [
-      ['Historia: tu gremio', 'Funda un gremio, recluta aventureros y compite en una liga de 30 jornadas.', () => this.scene.start('Historia')],
-      ['Viaje al norte', 'Cuatro eras hasta Aureole. Tus compañeros envejecen y dejan recuerdos.', () => this.scene.start('Viaje')],
-      ['Examen de magos', 'Forma un grupo y supera cinco pruebas. Ficha, entrena y copia hechizos.', () => this.scene.start('Examen')],
-      ['Torre sin fin', 'Explora dos rutas, vence guardianes y reúne reliquias para batir tu récord.', () => this.scene.start('Torre')],
-      ['Desafío semanal', 'Cada lunes cambian las cartas prestadas, el rival y las reglas.', () => this.scene.start('Semanal')],
-      ['Batalla rápida', 'Lucha contra el Halcón Gris o juega un duelo local con otra persona.', () => this.scene.start('Menu')],
+      ['Historia: tu gremio', 'Funda un gremio, haz crecer la aldea y gana la liga.', () => this.scene.start('Historia')],
+      ['Viaje al norte', 'Cuatro eras hasta Aureole. El tiempo también viaja.', () => this.scene.start('Viaje')],
+      ['Examen de magos', 'Forma un grupo y supera cinco pruebas seguidas.', () => this.scene.start('Examen')],
+      ['Torre sin fin', 'Elige ruta, vence guardianes y reúne reliquias.', () => this.scene.start('Torre')],
+      ['Desafío semanal', 'Cada lunes, cartas, rival y reglas nuevas.', () => this.scene.start('Semanal')],
+      ['Batalla rápida', 'Un combate suelto o un duelo local con otra persona.', () => this.scene.start('Menu')],
     ];
     // Si hay una partida empezada, el botón lo dice
     const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -66,7 +66,7 @@ export class TitleScene extends Phaser.Scene {
     c.rect.on('pointerout', () => { pintar(false); this.tweens.add({ targets: c, x, duration: 110 }); });
     c.add(this.add.image(-w / 2 + 38, 0, icono(this, clave)).setScale(1.5));
     c.add(texto(this, -w / 2 + 88, -27, titulo, 22, HEX.oro));
-    c.add(texto(this, -w / 2 + 88, 3, desc, 14, HEX.tinta, { wordWrap: { width: w - 110 } }));
+    c.add(texto(this, -w / 2 + 88, 3, desc, 15, HEX.tinta, { wordWrap: { width: w - 110 } }));
     if (empezado) c.add(texto(this, w / 2 - 22, -23, 'Continuar', 15, HEX.vida).setOrigin(1, 0));
     // Entran una detrás de otra
     c.setAlpha(0).setX(x - 60);

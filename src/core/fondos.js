@@ -93,7 +93,23 @@ export function ambiente(scene, cont, tipo, area = [0, 0, 1280, 720]) {
   return g;
 }
 
+/** Ventana con marco de oro a un trozo de un escenario. Recorte en píxeles del dibujo; (x, y) es la esquina en pantalla. */
+export function ventana(scene, nombre, [sx, sy, sw, sh], x, y) {
+  const c = scene.add.container(0, 0), g = scene.add.graphics(), w = sw * 2, h = sh * 2;
+  g.fillStyle(0x24130c, 1).fillRect(x - 6, y - 6, w + 12, h + 12).fillStyle(0xb98a4a, 1).fillRect(x - 4, y - 4, w + 8, h + 8).fillStyle(0x24130c, 1).fillRect(x - 2, y - 2, w + 4, h + 4);
+  const img = scene.add.image(x - sx * 2, y - sy * 2, texturaFondo(scene, `fondo_${nombre}`)).setOrigin(0).setScale(2).setCrop(sx, sy, sw, sh);
+  c.add([g, img]);
+  return c;
+}
+
 /** Fundido de entrada corto al abrir una escena. */
 export function entrada(scene, ms = 260) {
   scene.cameras.main.fadeIn(ms, 20, 12, 8);
+}
+
+/** Fondo a pantalla completa para ventanas que tapan la escena. Recoge los clics. */
+export function telon(scene, nombre = 'biblioteca', velo = 0.5) {
+  const c = fondo(scene, nombre, { velo });
+  c.addAt(scene.add.rectangle(640, 360, 1280, 720, 0x1a1210, 0.02).setInteractive(), 0);
+  return c;
 }

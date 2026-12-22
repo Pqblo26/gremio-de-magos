@@ -2,11 +2,12 @@
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { texturaDe, texturaSello, escalar, figuraCombate } from '../core/sprites.js';
-import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES, panel } from '../core/ui.js';
+import { texto, boton, barra, sinLig, COL, HEX, FUENTE, RES, panel, zona, cinta } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
-import { texturaClaro, texturaSalaCombate } from '../core/dibujoArena.js';
+import { texturaFondo, ambiente, entrada } from '../core/fondos.js';
+import { listonHUD } from '../core/hudCombate.js';
 
 const ESCALA = 3;
 
@@ -35,8 +36,8 @@ export class BattleScene extends Phaser.Scene {
 
     this.dibujarCampo();
     this.sellos = {
-      L: this.add.image(this.battle.sellos.L.x, this.battle.sellos.L.y, texturaSello(this, 'L')).setScale(5),
-      R: this.add.image(this.battle.sellos.R.x, this.battle.sellos.R.y, texturaSello(this, 'R')).setScale(5),
+      L: this.add.image(this.battle.sellos.L.x, this.battle.sellos.L.y, texturaSello(this, 'L')).setScale(2),
+      R: this.add.image(this.battle.sellos.R.x, this.battle.sellos.R.y, texturaSello(this, 'R')).setScale(2),
     };
     this.g = this.add.graphics(); // capa dinámica bajo los personajes
     this.sprites = new Map();
@@ -59,20 +60,32 @@ export class BattleScene extends Phaser.Scene {
 
   // ===== Campo =====
   dibujarCampo() {
-    // Claro del bosque en pixel art (ver core/dibujoArena.js), como en la primera prueba del examen.
-    const esc = this.cfg.escenario || 'bosque';
-    const key = esc === 'bosque' ? texturaClaro(this, CAMPO) : texturaSalaCombate(this, CAMPO, esc);
-    this.add.image(0, 0, key).setOrigin(0).setScale(4).setDepth(0);
+    // Vista desde arriba pintada para cada prueba (ver core/fondos.js)
+    entrada(this);
+    const esc = { bosque: 'bosque', mazmorra: 'mazmorra', plaza: 'plaza', torre: 'mazmorra', santuario: 'santuario' }[this.cfg.escenario] || 'bosque';
+    const lugar = this.add.container(0, 0).setDepth(0);
+    const img = this.add.image(0, 0, texturaFondo(this, `cenital_${esc}`)).setOrigin(0).setScale(2);
+    if (this.cfg.escenario === 'torre') img.setTint(0xb8c4ff);
+    lugar.add(img);
+    ambiente(this, lugar, { bosque: 'luciernagas', mazmorra: 'brasas', plaza: 'petalos', santuario: 'mana' }[esc], [CAMPO.x, CAMPO.y, CAMPO.w, CAMPO.h]);
+    // Tinte de cada bando alrededor de su sello
+    const g = this.add.graphics();
+    for (const [lado, c] of [['L', 0x5f92e8], ['R', 0xe0605a]]) {
+      const s = this.battle.sellos[lado];
+      for (const [r, a] of [[92, 0.1], [66, 0.14], [40, 0.18]]) g.fillStyle(c, a).fillEllipse(s.x, s.y + 24, r * 2, r * 1.1);
+    }
+    lugar.add(g);
   }
 
   // ===== HUD superior =====
   crearHUD() {
+    listonHUD(this, 78);
     this.hud = this.add.graphics().setDepth(20);
     const b = this.battle;
     this.tNombreL = texto(this, 40, 10, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
     this.tNombreR = texto(this, 1240, 10, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
-    this.tReloj = texto(this, 640, 8, '3:00', 30, HEX.oro).setOrigin(0.5, 0).setDepth(21);
-    this.tAyuda = texto(this, 640, 80, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R firma · Espacio pausa', 13, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(21);
+    this.tReloj = texto(this, 640, 4, '3:00', 32, HEX.oro).setOrigin(0.5, 0).setDepth(21);
+    this.tAyuda = texto(this, 640, 98, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R firma · Espacio pausa', 13, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(21);
     texto(this, 40, 38, 'Sello', 12, HEX.tenue).setDepth(21);
     texto(this, 40, 58, 'Resonancia', 12, HEX.tenue).setDepth(21);
     texto(this, 1240, 38, 'Sello', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
@@ -134,7 +147,7 @@ export class BattleScene extends Phaser.Scene {
     this.pNombre.setText(`${u.carta.nombre} · media ${u.media}${u.nivel ? ` · nv ${u.nivel}` : ''}`);
     this.pInfo.setText(`${esc.nombre} · ${u.rol}${u.fueraDeRol ? ' (fuera de rol)' : ''}${u.oculto ? ` · oculto ${u.cargas} cargas` : ''}`);
     barra(g, 92, 676, 190, 9, u.vida / u.vidaMax, COL.vida);
-    barra(g, 92, 690, 190, 7, u.mana / u.manaMax, u.oculto ? 0x45507f : COL.mana);
+    barra(g, 92, 690, 190, 7, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
     this.botonesHab.forEach((bt, i) => {
       const id = u.carta.habilidades[i];
       const h = DATA.habilidades[id];
@@ -155,13 +168,14 @@ export class BattleScene extends Phaser.Scene {
   // ===== Panel de duelo =====
   crearDuelo() {
     const c = this.add.container(640, 360).setDepth(40).setVisible(false);
-    const fondo = this.add.rectangle(0, 0, 820, 330, 0x0d1124, 0.95).setStrokeStyle(3, COL.oro);
-    this.dTitulo = texto(this, 0, -140, '¡Duelo de hechizos!', 28, HEX.oro).setOrigin(0.5);
-    this.dL = texto(this, -390, -100, '', 16, '#9fc4ff', { wordWrap: { width: 360 } });
-    this.dR = texto(this, 390, -100, '', 16, '#ff9c9c', { align: 'right', wordWrap: { width: 360 } }).setOrigin(1, 0);
+    const fondo = panel(this, -430, -186, 860, 382, COL.panel, COL.oro, 1, 0);
+    const lazo = cinta(this, 0, -178, 470, 52);
+    this.dTitulo = texto(this, 0, -178, '¡Duelo de hechizos!', 30, HEX.oro).setOrigin(0.5);
+    this.dL = texto(this, -390, -128, '', 16, '#9fc4ff', { wordWrap: { width: 360 } });
+    this.dR = texto(this, 390, -128, '', 16, '#ff9c9c', { align: 'right', wordWrap: { width: 360 } }).setOrigin(1, 0);
     this.dBarra = this.add.graphics();
     this.dResultado = texto(this, 0, 10, '', 26, HEX.oro, { align: 'center' }).setOrigin(0.5);
-    c.add([fondo, this.dTitulo, this.dL, this.dR, this.dBarra, this.dResultado]);
+    c.add([fondo, lazo, this.dTitulo, this.dL, this.dR, this.dBarra, this.dResultado]);
     this.dBotones = TECNICAS.map((t, i) => {
       const x = -270 + (i % 3) * 270, y = 40 + Math.floor(i / 3) * 70;
       const ganaA = TECNICAS.find((o) => o.id === t.gana).nombre;
@@ -433,7 +447,7 @@ export class BattleScene extends Phaser.Scene {
       const x = u.x - 18, y = u.y - 52;
       barra(gt, x, y, 36, 5, u.vida / u.vidaMax, u.equipo === 'L' ? COL.vida : COL.mal);
       const verMana = u.equipo === 'L' || !u.oculto;
-      if (verMana) barra(gt, x, y + 6, 36, 3, u.mana / u.manaMax, u.oculto ? 0x45507f : COL.mana);
+      if (verMana) barra(gt, x, y + 6, 36, 3, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
       if (u.oculto) {
         gt.lineStyle(2, COL.hielo, 0.5 + 0.3 * Math.sin(this.time.now / 200)).strokeCircle(u.x, u.y - 14, 26);
         if (u.equipo === 'L') for (let k = 0; k < u.cargas; k++) gt.fillStyle(COL.hielo, 1).fillRect(x + k * 9, y - 7, 7, 4);

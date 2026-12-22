@@ -1,5 +1,6 @@
 import { DATA } from './data.js';
-import { texto, boton, COL, HEX } from './ui.js';
+import { texto, boton, panel, COL, HEX, FILA } from './ui.js';
+import { telon } from './fondos.js';
 import { escalar, texturaDe } from './sprites.js';
 import { CATEGORIAS, ranking } from './premiosLiga.js';
 import { abrirFicha } from './ficha.js';
@@ -15,13 +16,14 @@ export function mostrarLideres(s) {
   b(1140,107,205,'Temporada',() => { s.tab = 'temporada'; s.mostrar(); });
   CATEGORIAS.forEach(([id,label],i) => b(346+i*198,168,190,label,() => ver(id,s.propios),id === k));
   const lista = ranking(e,k,s.propios);
+  s.add2(panel(s,244,194,1008,430,COL.panel,COL.borde,1,0));
   const total = Math.max(1,Math.ceil(lista.length/7)), pag = Math.min(s.paginas.lideres || 0,total-1);
-  if (!lista.length) t(255,286,'Todavía no hay resultados para esta categoría.',17,HEX.tenue);
+  if (!lista.length) t(268,286,'Todavía no hay resultados para esta categoría.',17,HEX.tenue);
   const max = lista[0]?.[k];
-  for (const [x,v] of [[266,'Pos.'],[384,'Personaje'],[656,'Gremio'],[925,'PJ'],[995,'Total'],[1125,'Por partido']]) t(x,203,v,15,HEX.tenue);
+  for (const [x,v] of [[266,'Pos.'],[384,'Personaje'],[656,'Gremio'],[925,'PJ'],[995,'Total'],[1125,'Por partido']]) t(x,207,v,15,HEX.tenue);
   lista.slice(7*pag,7*pag+7).forEach((r,i) => {
-    const y = 257+i*48, color = r.gremio === 0 ? HEX.hielo : HEX.tinta;
-    s.add2(s.add.rectangle(748,y,988,46,r.gremio === 0 ? 0x273b58 : i%2 ? COL.panel2 : COL.panel));
+    const y = 254+i*48, color = HEX.tinta;
+    s.add2(s.add.rectangle(748,y,984,46,r.gremio === 0 ? FILA : i%2 ? 0xe2cd9f : COL.panel2));
     const pos = lista.findIndex(f => f[k] === r[k])+1;
     t(273,y,pos + '.º',16,r[k] === max ? HEX.oro : color).setOrigin(0,0.5);
     const img = s.add2(escalar(s.add.image(343,y,texturaDe(s,r.id)),2.6));
@@ -37,16 +39,17 @@ export function mostrarLideres(s) {
     t(1018,y,String(r[k]),16,r[k] === max ? HEX.oro : color).setOrigin(0.5);
     t(1168,y,(r[k]/r.pj).toFixed(1),15,color).setOrigin(0.5);
   });
-  t(255,595,'Solo cuentan los duelos de liga registrados. Los empates en cabeza comparten el premio de la temporada.',15,HEX.tenue);
-  b(570,647,165,'Anterior',() => { s.paginas.lideres = pag-1; s.mostrar(); }).setActivo(pag>0);
-  t(750,647,(pag+1)+' / '+total,17).setOrigin(0.5);
-  b(930,647,165,'Siguiente',() => { s.paginas.lideres = pag+1; s.mostrar(); }).setActivo(pag+1<total);
+  t(268,591,'Solo cuentan los duelos de liga registrados. Los empates en cabeza comparten el premio de la temporada.',15,HEX.tenue);
+  b(570,656,165,'Anterior',() => { s.paginas.lideres = pag-1; s.mostrar(); }).setActivo(pag>0);
+  t(750,656,(pag+1)+' / '+total,17).setOrigin(0.5);
+  b(930,656,165,'Siguiente',() => { s.paginas.lideres = pag+1; s.mostrar(); }).setActivo(pag+1<total);
 }
 
 export function verPremios(s,r) {
   const c = s.add.container(0,0).setDepth(110);
   const t = (x,y,msg,size = 16,col = HEX.tinta) => c.add(texto(s,x,y,msg,size,col));
-  c.add(s.add.rectangle(640,360,1280,720,0x0d1124,0.99).setInteractive());
+  c.add(telon(s,'liga'));
+  c.add(panel(s,640,440,1124,412));
   t(92,56,'Distinciones del año ' + r.temporada,28,HEX.oro);
   c.add(boton(s,1080,76,214,44,'Cerrar palmarés',() => c.destroy()));
   t(92,125,'Liga   ·   ' + r.campeon + '       /       Copa   ·   ' + (r.copa?.campeon || 'Sin resolver'),20,HEX.hielo);

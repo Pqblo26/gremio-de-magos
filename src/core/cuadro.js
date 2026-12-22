@@ -45,7 +45,7 @@ export function mostrarCopa(s,guardar) {
   }
   const r = e.gremios[c.cuadro[1]-1];
   t(901,225,'Rival   ·   ' + r.formacion,18,HEX.oro);
-  r.titulares.forEach((id,i) => s.add2(tarjeta(s,1066,288+i*69,350,64,id,{
+  r.titulares.forEach((id,i) => s.add2(tarjeta(s,1066,284+i*67,350,64,id,{
     compacta:true, escala:2.2, ...r.mods[id], onClick:() => abrirFicha(s,id,{mods:r.mods[id]}),
   })));
   const jugar = simular => {
@@ -54,7 +54,7 @@ export function mostrarCopa(s,guardar) {
     guardar(e); s.scene.start('TurnBattle',cfg);
   };
   const abierto = e.jornada+1 >= fase.jornada, listo = abierto && e.titulares.length === 5;
-  t(1066,601,!abierto ? 'Disponible en la jornada ' + fase.jornada : listo ? 'Victoria   ·   +' + fase.premio + ' oro' : 'Elige cinco titulares en Alineación',16,abierto ? HEX.vida : HEX.tenue).setOrigin(0.5);
+  t(1066,604,!abierto ? 'Disponible en la jornada ' + fase.jornada : listo ? 'Victoria   ·   +' + fase.premio + ' oro' : 'Elige cinco titulares en Alineación',16,abierto ? HEX.vida : HEX.tenue).setOrigin(0.5);
   b(974,643,164,'Jugar Copa',() => jugar(false),true).setActivo(listo);
   b(1157,643,164,'Simular Copa',() => jugar(true)).setActivo(listo);
   if (ver > 0) t(255,527,'La biblioteca y el docente ayudan en la Copa. Conservas tu plan de liga y no gastas jornadas.',16,HEX.hielo).setWordWrapWidth(570);

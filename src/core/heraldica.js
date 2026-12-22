@@ -28,11 +28,15 @@ export function mostrarBlason(s,guardar) {
     const libre = disponibles.includes(v), activa = v.id === muestra.simbolo;
     const b = boton(s,x,y,318,70,v.nombre,() => {
       muestra.simbolo = v.id; s.mostrar();
-    },{size:16,icono:imagen(v.id),fill:activa ? 0x3a3218 : COL.panel2});
-    b.label.y = -10;
-    b.add(texto(s,-103,3,v.requisito,13,libre ? HEX.vida : HEX.tinta));
+    },{size:17,icono:imagen(v.id),escalaIcono:2,fill:activa ? 0x3a3218 : COL.panel2});
+    const sube = () => { b.label.y = -11; };
+    sube();
+    for (const ev of ['pointerover','pointerout','pointerdown','pointerup']) b.rect.on(ev,sube);
+    b.label.x = -84;
+    b.add(texto(s,-84,3,v.requisito,13,libre ? HEX.vida : HEX.tenue));
     if (activa) b.setBorde(COL.oro);
-    if (!libre) b.setActivo(false).setAlpha(0.68);
+    if (!libre) b.setActivo(false).setAlpha(0.8);
+    sube();
     s.add2(b);
   });
   s.add2(boton(s,745,620,286,44,'Cancelar',volver,{size:17}));

@@ -3,9 +3,9 @@ import Phaser from 'phaser';
 import { DATA, media, usaCartasRetiradas } from '../core/data.js';
 import { tarjeta as tarjetaComun } from '../core/tarjeta.js';
 import { texturaDe, escalar } from '../core/sprites.js';
-import { texto, boton, COL, HEX, panel } from '../core/ui.js';
+import { texto, boton, COL, HEX, panel, zona } from '../core/ui.js';
 import { musica } from '../core/sonido.js';
-import { texturaSala } from '../core/dibujoArena.js';
+import { fondo, entrada } from '../core/fondos.js';
 import { elegirDuelo } from '../core/duelo.js';
 
 const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
@@ -37,7 +37,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   fondo() {
-    this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
+    entrada(this);
+    fondo(this, 'patio', { velo: 0.15 });
     this.capa = this.add.container(0, 0);
   }
 
@@ -60,12 +61,12 @@ export class MenuScene extends Phaser.Scene {
   pasoInicial() {
     this.limpiar();
     this.accesos();
-    this.capa.add(texto(this, 640, 60, 'Gremio de magos', 52, HEX.oro).setOrigin(0.5));
-    this.capa.add(texto(this, 640, 112, 'Prototipo de batalla · Elige tu inicial', 22).setOrigin(0.5));
+    this.capa.add(texto(this, 640, 96, 'Batalla rápida', 48, HEX.oro).setOrigin(0.5));
+    this.capa.add(texto(this, 640, 152, 'Elige tu inicial', 22).setOrigin(0.5));
     INICIALES.forEach((id, i) => {
       const x = 260 + i * 380;
-      const c = this.tarjeta(x, 330, 340, 260, id, { escala: 7, onClick: () => this.elegirInicial(id) });
-      c.add(texto(this, 0, 92, TEXTO_INICIAL[id], 15, HEX.tenue, { align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5, 0));
+      const c = this.tarjeta(x, 330, 340, 260, id, { onClick: () => this.elegirInicial(id) });
+      c.add(texto(this, 0, 36, TEXTO_INICIAL[id], 15, HEX.tenue, { align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5, 0));
     });
     this.capa.add(texto(this, 640, 560, 'Empieza en versión débil (media ~60) y crecerá contigo. Los otros dos se pueden conseguir más adelante.', 16, HEX.tenue).setOrigin(0.5));
   }
@@ -139,8 +140,10 @@ export class MenuScene extends Phaser.Scene {
 
   dibujarFormacion(x, y, w, h) {
     const g = this.add.graphics();
-    g.fillStyle(0x1c2a3a, 1).fillRect(x, y, w, h);
-    g.lineStyle(2, 0x3a5070, 0.9).strokeRect(x, y, w, h).strokeCircle(x + 34, y + h / 2, 22);
+    g.fillStyle(0x24130c, 1).fillRect(x, y, w, h).fillStyle(0xb98a4a, 1).fillRect(x + 2, y + 2, w - 4, h - 4).fillStyle(0xcfae74, 1).fillRect(x + 4, y + 4, w - 8, h - 8);
+    for (let i = 1; i < 3; i++) g.fillStyle(0xa88450, 0.7).fillRect(x + (w / 3) * i, y + 10, 2, h - 20);
+    g.lineStyle(4, 0x3f74c8, 0.8).strokeCircle(x + 34, y + h / 2, 20);
+    zona(g, x, y, w, h, 0xcfae74);
     this.capa.add(g);
     const slots = DATA.formaciones[this.estado.formacion];
     const libres = [...this.estado.titulares];

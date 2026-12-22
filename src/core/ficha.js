@@ -2,8 +2,8 @@
 // Se abre encima de cualquier escena y se cierra con el botón o haciendo clic fuera.
 import { DATA } from './data.js';
 import { texturaDe, escalar, ilustrar } from './sprites.js';
-import { texto, boton, COL, HEX, panel } from './ui.js';
-import { RAREZA, ROL, mediaCon } from './tarjeta.js';
+import { texto, boton, COL, HEX, panel, barraMarco } from './ui.js';
+import { RAREZA, ROL, mediaCon, hornacina } from './tarjeta.js';
 
 const NOMBRE_STAT = { vida: 'Vida', mana: 'Maná', poder: 'Poder', defensa: 'Defensa', velocidad: 'Velocidad', control: 'Control' };
 const MAX_STAT = { vida: 190, mana: 160, poder: 50, defensa: 46, velocidad: 110, control: 55 };
@@ -25,8 +25,7 @@ export function abrirFicha(scene, id, opts = {}) {
   // Izquierda: arte sobre un pedestal del color de la rareza
   const ax = 300, ay = 470;
   const pedestal = scene.add.graphics();
-  pedestal.fillStyle(rar.col, 0.18).fillRect(ax - 160, 120, 320, 470);
-  for (let i = 0; i < 12; i++) pedestal.fillStyle(rar.col, 0.08 + (i % 3) * 0.05).fillRect(ax - 160 + ((i * 53) % 300), 130 + ((i * 97) % 380), 4, 4);
+  hornacina(pedestal, ax - 166, 92, 332, 510, parseInt(DATA.escuelas.escuelas[carta.escuela].color.slice(1), 16), rar.col);
   pedestal.fillStyle(0x000000, 0.35).fillEllipse(ax, ay + 2, 200, 30);
   c.add(pedestal);
   const figura = escalar(scene.add.image(ax, ay, texturaDe(scene, id)).setOrigin(0.5, 1), 22);
@@ -35,7 +34,7 @@ export function abrirFicha(scene, id, opts = {}) {
     // Solo se muestra el botón cuando se ha cargado la ilustración real.
     const ampliar = () => {
       const vista = scene.add.container(0, 0).setDepth(1100);
-      const fondo = scene.add.rectangle(640, 360, 1280, 720, 0x070b18, 0.96).setInteractive();
+      const fondo = scene.add.rectangle(640, 360, 1280, 720, 0x1a100a, 0.96).setInteractive();
       const grande = scene.add.image(640, 328, img.texture.key);
       grande.setScale(Math.min(3, 780 / grande.width, 530 / grande.height));
       const volver = () => vista.destroy();
@@ -71,9 +70,8 @@ export function abrirFicha(scene, id, opts = {}) {
     const y = 222 + i * 30;
     const base = carta.stats[k], extra = m.extra?.[k] || 0, v = base + extra;
     c.add(texto(scene, x, y - 2, NOMBRE_STAT[k], 15));
-    g.fillStyle(0x0b0e1c, 1).fillRect(x + 100, y + 2, 300, 14);
-    g.fillStyle(k === 'vida' ? COL.vida : k === 'mana' ? COL.mana : rar.col, 1).fillRect(x + 100, y + 2, Math.min(300, (300 * base) / MAX_STAT[k]), 14);
-    if (extra) g.fillStyle(0xff9ae0, 1).fillRect(x + 100 + Math.min(300, (300 * base) / MAX_STAT[k]), y + 2, Math.min(300, (300 * extra) / MAX_STAT[k]), 14);
+    barraMarco(g, x + 100, y + 3, 300, 12, base / MAX_STAT[k], k === 'vida' ? COL.vida : k === 'mana' ? COL.mana : 0xd9a441);
+    if (extra) g.fillStyle(0xff9ae0, 1).fillRect(x + 100 + Math.min(300, (300 * base) / MAX_STAT[k]), y + 3, Math.max(0, Math.min(300 - (300 * base) / MAX_STAT[k], (300 * extra) / MAX_STAT[k])), 12);
     c.add(texto(scene, x + 412, y - 2, extra ? `${v} (+${extra})` : String(v), 15, extra ? '#ff9ae0' : HEX.tinta));
   });
   c.add(g);

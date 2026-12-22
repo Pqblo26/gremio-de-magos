@@ -12,13 +12,13 @@ export function mostrarMeritos(s, guardar, alumno = null, tema = null) {
   };
   if (retos(e).length) {
     retos(e).forEach((r,i) => {
-      const b = boton(s,280+495*i,179,478,130,'',()=>cambiar(e.reto === r.id ? null : r.id));
+      const b = boton(s,280+495*i,179,478,130,'',()=>cambiar(e.reto === r.id ? null : r.id),{fill:COL.panel2});
       if (e.reto === r.id) b.setBorde(COL.oro);
       b.add(texto(s,-218,-46,(e.reto === r.id ? 'Activo · ' : '') + r.nombre,21,HEX.oro));
       b.add(texto(s,-218,-9,r.texto,16,HEX.tinta,{wordWrap:{width:432}}));
       s.add2(b);
     });
-    const normal = boton(s,1130,179,210,130,'Sin reto',()=>cambiar(null));
+    const normal = boton(s,1130,179,210,130,'Sin reto',()=>cambiar(null),{fill:COL.panel2});
     if (!e.reto) normal.setBorde(COL.oro);
     s.add2(normal);
   } else {
@@ -35,7 +35,7 @@ export function mostrarMeritos(s, guardar, alumno = null, tema = null) {
     s.add2(b.setActivo(!hecha && creditos(e)>0));
   });
   DATA.examen.lecciones.forEach((l,i) => {
-    const b = boton(s,236+i*403,534,390,98,'',()=>mostrarMeritos(s,guardar,alumno,l));
+    const b = boton(s,236+i*403,534,390,98,'',()=>mostrarMeritos(s,guardar,alumno,l),{fill:COL.panel2,papel:true});
     b.add(texto(s,0,-17,l.nombre,19,HEX.oro).setOrigin(0.5));
     b.add(texto(s,0,15,l.texto,16).setOrigin(0.5));
     if (tema === l) b.setBorde(COL.oro);

@@ -3,7 +3,7 @@ import { DATA } from '../core/data.js';
 import { prepararLeccion, intentar } from '../core/aula.js';
 import { texto, boton, panel, COL, HEX } from '../core/ui.js';
 import { texturaDe, texturaSello, escalar } from '../core/sprites.js';
-import { texturaSala } from '../core/dibujoArena.js';
+import { fondo, entrada } from '../core/fondos.js';
 import { ROL } from '../core/tarjeta.js';
 import { musica, sfx } from '../core/sonido.js';
 
@@ -12,7 +12,8 @@ export class AulaScene extends Phaser.Scene {
   constructor() { super('Aula'); }
   create() {
     musica('aula');
-    this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
+    entrada(this);
+    fondo(this,'aula',{velo:0.15});
     this.capa = this.add.container(0,0);
     this.hechas = {};
     try { this.hechas = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { /* Progreso en memoria */ }
@@ -51,7 +52,7 @@ export class AulaScene extends Phaser.Scene {
       add(panel(this,x,398,187,238,COL.panel,actor === o ? COL.oro : COL.borde));
       t(x,307,estado,15,HEX.tenue);
       const img = add(this.add.image(x,365,o.sello ? texturaSello(this,'R') : texturaDe(this,o.id)));
-      if (o.sello) img.setScale(4);
+      if (o.sello) img.setScale(2.5);
       else escalar(img,5).setFlipX(!aliados);
       if (o.oculto) img.setAlpha(0.45);
       t(x,419,o.sello ? 'Sello rival' : DATA.escuelas.escuelas[o.carta.escuela].nombre,14,col);

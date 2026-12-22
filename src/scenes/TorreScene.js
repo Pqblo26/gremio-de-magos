@@ -3,7 +3,7 @@ import { DATA } from '../core/data.js';
 import { CLAVE_TORRE, configurarTorre, esJefe, recoger, reanudarTorre, torreNueva } from '../core/torre.js';
 import { boton, COL, HEX, panel, texto } from '../core/ui.js';
 import { texturaDe, escalar } from '../core/sprites.js';
-import { texturaSala } from '../core/dibujoArena.js';
+import { fondo, entrada } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
@@ -16,7 +16,8 @@ export class TorreScene extends Phaser.Scene {
   create(data) {
     data = recogerPendiente('torre', data);
     musica('torre');
-    this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
+    entrada(this);
+    fondo(this,'torre',{velo:0.15});
     this.capa = this.add.container(0,0);
     try {
       const texto = localStorage.getItem(CLAVE_TORRE);
@@ -95,10 +96,12 @@ export class TorreScene extends Phaser.Scene {
         e.puerta = i; this.guardar(); this.mostrar();
       },activo);
     });
-    this.grupo(cfg.titulares,308,509,106,cfg.mods);
-    this.t(904,472,'Reliquias del grupo',19,HEX.oro);
+    this.add2(panel(this,308,526,574,156));
+    this.add2(panel(this,926,526,606,156));
+    this.grupo(cfg.titulares,308,516,106,cfg.mods);
+    this.t(926,478,'Reliquias del grupo',19,HEX.oro);
     const lista = T.reliquias.filter(r => e.reliquias[r.id]).map(r => r.nombre + ' ×' + e.reliquias[r.id]);
-    this.t(904,536,lista.join('   ·   ') || 'Vence para conseguir tu primera reliquia.',15,HEX.hielo,580);
+    this.t(926,536,lista.join('   ·   ') || 'Vence para conseguir tu primera reliquia.',15,HEX.hielo,580);
     const jugar = simular => {
       if (e.fase !== 'puertas') return;
       e.fase = 'combate'; this.guardar();

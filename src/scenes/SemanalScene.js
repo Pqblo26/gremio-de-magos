@@ -4,7 +4,7 @@ import { texto, boton, panel, COL, HEX } from '../core/ui.js';
 import { tarjeta } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
-import { texturaSala } from '../core/dibujoArena.js';
+import { fondo, entrada } from '../core/fondos.js';
 import { desafio, equipoPorRol, configurar, extraEcos, iniciarSemanal, recuperarEquipo, marca, semanaActual } from '../core/semanal.js';
 
 export class SemanalScene extends Phaser.Scene {
@@ -13,7 +13,8 @@ export class SemanalScene extends Phaser.Scene {
   create() {
     musica('semanal');
     this.input.mouse?.disableContextMenu();
-    this.add.image(0,0,texturaSala(this)).setOrigin(0).setScale(4).setAlpha(0.35);
+    entrada(this);
+    fondo(this,'semanal',{velo:0.15});
     this.capa = this.add.container(0,0);
     const d = this.d = desafio();
     const m = this.marca = marca(d.semana);

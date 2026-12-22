@@ -92,11 +92,17 @@ function encolar(scene, t) {
 
 function resolverTintas(scene, cola) {
   const zonas = [];
-  const visitar = (o, ox, oy, sx, sy, alfa) => {
-    if (!o.visible) return;
+  const visitar = (o, ox, oy, sx, sy, alfa, oculto = false) => {
+    if (!o.visible && !oculto) {
+      // Lo escondido también se entinta (por si aparece luego), pero no cuenta como fondo de lo demás
+      const n = zonas.length;
+      visitar(o, ox, oy, sx, sy, alfa, true);
+      zonas.length = n;
+      return;
+    }
     const x = ox + (o.x || 0) * sx, y = oy + (o.y || 0) * sy, ex = sx * (o.scaleX ?? 1), ey = sy * (o.scaleY ?? 1);
     const a = alfa * (o.alpha ?? 1);
-    if (o.list) { for (const h of o.list) visitar(h, x, y, ex, ey, a); return; }
+    if (o.list) { for (const h of o.list) visitar(h, x, y, ex, ey, a, oculto); return; }
     if (o.zonas) for (const z of o.zonas) zonas.push([x + z[0] * ex, y + z[1] * ey, x + (z[0] + z[2]) * ex, y + (z[1] + z[3]) * ey, z[4]]);
     else if (o.type === 'Rectangle' && (o.fillAlpha ?? 1) * (o.alpha ?? 1) > 0.6) {
       const x0 = x - o.width * ex * o.originX, y0 = y - o.height * ey * o.originY;
@@ -171,28 +177,31 @@ const azar = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 const esClaro = (c) => lum(c) > 0.22;
 /** Los colores oscuros del estilo antiguo pasan a los materiales nuevos. */
 const MATERIAL = { 0x3a3218: COL.esmalte, 0x2a3a2a: COL.verde, 0x315544: COL.verde, 0x22344a: COL.cuero, 0x663344: COL.granate, 0x3a1e28: 0xe9c4ae, 0x24203a: COL.panel2, 0x1c2a3a: 0xe2cfa2 };
+/** Fila destacada dentro de una hoja de pergamino. */
+export const FILA = 0xf2cf7c;
 export const material = (c) => MATERIAL[c] ?? c;
 
 /**
  * Hoja de pergamino (o de cuero, si el relleno es oscuro) con marco de pixel art.
  * Los paneles grandes llevan cantoneras de oro; los pequeños, un marco fino.
  */
-export function marco(g, x, y, w, h, fill, borde, alpha = 1) {
+export function marco(g, x, y, w, h, fill, borde, alpha = 1, liso = false) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const P = P_UI;
   fill = material(fill);
   const a = alpha >= 0.85 ? 1 : alpha;
-  const grande = w >= 230 && h >= 100;
+  const grande = !liso && w >= 230 && h >= 100;
   const claro = esClaro(fill);
   const cuero = borde === COL.borde ? COL.cuero : mezcla(borde, 0x4a2a18, 0.18);
   // Sombra que proyecta sobre el fondo
   g.fillStyle(0x120a06, 0.28 * a).fillRect(x + 3 * P, y + h, w - 4 * P, 2 * P).fillRect(x + w, y + 3 * P, P, h - 3 * P);
   forma(g, x, y, w, h, 0x24130c, a, 2);
+  const fino = !grande && h < 76;
   forma(g, x + P, y + P, w - 2 * P, h - 2 * P, cuero, a, 1);
   g.fillStyle(tono(cuero, 0.28), a).fillRect(x + 3 * P, y + P, w - 6 * P, P).fillRect(x + P, y + 3 * P, P, h - 6 * P);
   g.fillStyle(tono(cuero, -0.28), a).fillRect(x + 3 * P, y + h - 2 * P, w - 6 * P, P).fillRect(x + w - 2 * P, y + 3 * P, P, h - 6 * P);
-  const m = grande ? 4 : 3;
-  g.fillStyle(0x24130c, a).fillRect(x + (m - 1) * P, y + (m - 1) * P, w - 2 * (m - 1) * P, h - 2 * (m - 1) * P);
+  const m = grande ? 4 : h < 76 ? 2 : 3;
+  if (!fino) g.fillStyle(0x24130c, a).fillRect(x + (m - 1) * P, y + (m - 1) * P, w - 2 * (m - 1) * P, h - 2 * (m - 1) * P);
   const ix = x + m * P, iy = y + m * P, iw = w - 2 * m * P, ih = h - 2 * m * P;
   g.fillStyle(fill, a).fillRect(ix, iy, iw, ih);
   zona(g, x, y, w, h, fill);
@@ -278,7 +287,9 @@ export function separador(scene, x, y, w, color = 0xb98a4a) {
 export function boton(scene, x, y, w, h, label, onClick, opts = {}) {
   const { stroke, color = HEX.tinta, size = 18 } = opts;
   let fill = material(opts.fill ?? COL.cuero);
-  if (esClaro(fill) && !opts.papel) fill = COL.cuero;
+  // Los botones muy altos con relleno claro son cartas de pergamino; el resto, de cuero
+  const papel = esClaro(fill) && (opts.papel || h >= 110);
+  if (esClaro(fill) && !papel) fill = COL.cuero;
   const principal = fill === COL.esmalte;
   const c = scene.add.container(x, y);
   // El rectángulo solo recoge el ratón; lo que se ve es el marco pixelado.
@@ -297,10 +308,11 @@ export function boton(scene, x, y, w, h, label, onClick, opts = {}) {
   const pintar = () => {
     const vivo = c.activo;
     const luz = encima && vivo;
-    const ribete = luz ? 0xffe29a : c.borde ?? stroke ?? (principal ? 0xe2b04a : fill === COL.cuero ? 0xa87646 : tono(fill, 0.35));
+    const ribete = luz ? 0xffe29a : c.borde ?? stroke ?? (principal ? 0xe2b04a : [COL.cuero, 0x4a2f20].includes(fill) ? 0xa87646 : mezcla(tono(fill, 0.35), 0xd9a441, 0.3));
     const f = vivo ? (luz ? tono(fill, 0.14) : fill) : mezcla(fill, 0x8c7a66, 0.45);
     const x0 = Math.round(-w / 2), y0 = Math.round(-h / 2);
     g.clear();
+    if (papel) { marco(g, x0, y0, w, h, luz ? 0xfff6dc : fill, luz ? COL.oro : c.borde ?? COL.borde); return; }
     zona(g, x0, y0, w, h, f);
     g.fillStyle(0x120a06, 0.3).fillRect(x0 + 2 * P, y0 + h, w - 4 * P, P);
     forma(g, x0, y0, w, h, 0x1c100a, 1, 2);

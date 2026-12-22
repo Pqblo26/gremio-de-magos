@@ -4,14 +4,14 @@ import { disponible, novedad } from '../core/descubrimiento.js';
 // Parte 2: la aldea, que crece de ruinas a capital y da bonos (src/core/aldea.js).
 import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
-import { texto, boton, COL, HEX, panel, marco, barra, barraMarco, cinta, separador, zona, mezcla, cantoneras } from '../core/ui.js';
-import { tarjeta, vitrina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
+import { texto, boton, COL, HEX, panel, marco, barra, barraMarco, cinta, separador, zona, mezcla, cantoneras, FILA } from '../core/ui.js';
+import { tarjeta, vitrina, hornacina, mediaCon, resumenHabilidades, RAREZA } from '../core/tarjeta.js';
 import {
   EDIFICIOS, FASES, aldeaNueva, asegurarAldea, nivel, nivelMaximo, costeMejora, puedeMejorar, comprobarFase, faltaParaFase,
   ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje, efecto, sumaNiveles,
 } from '../core/aldea.js';
 import { pintarAldea } from '../core/dibujoAldea.js';
-import { fondo, entrada } from '../core/fondos.js';
+import { fondo, entrada, ambiente } from '../core/fondos.js';
 import { icono } from '../core/iconos.js';
 import { musica, sfx } from '../core/sonido.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
@@ -418,12 +418,12 @@ export class HistoriaScene extends Phaser.Scene {
     const { g, local } = this.rivalDeJornada();
     const medR = Math.round(this.mediaEquipo(g.titulares, g.mods));
     this.add2(panel(this, x + 250, 300, 500, 240, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, x + 20, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
+    this.add2(texto(this, x + 24, 192, `Próxima batalla · Jornada ${Math.min(e.jornada + 1, 30)}`, 20, HEX.oro));
     const lado = (cx, nombre, color, propio, media) => {
-      this.add2(this.add.image(cx, 250, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
-      const rotulo = this.add2(texto(this, cx, 292, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 154 } }).setOrigin(0.5, 0));
+      this.add2(this.add.image(cx, 256, escudo(this, nombre, color, { propio, simbolo: propio ? e.blason?.simbolo : undefined })).setScale(4));
+      const rotulo = this.add2(texto(this, cx, 298, nombre, 15, propio ? HEX.oro : '#ff9c9c', { align: 'center', wordWrap: { width: 154 } }).setOrigin(0.5, 0));
       rotulo.setScale(Math.min(1, 154 / rotulo.width, 36 / rotulo.height));
-      this.add2(texto(this, cx, 330, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
+      this.add2(texto(this, cx, 334, `Media ${media}`, 14, HEX.tenue).setOrigin(0.5, 0));
     };
     lado(x + 110, e.nombre, e.blason?.color || COLOR_PROPIO, true, medL);
     lado(x + 390, g.nombre, g.color, false, medR);
@@ -439,7 +439,7 @@ export class HistoriaScene extends Phaser.Scene {
     const ex = x + 540;
     this.add2(panel(this, ex + 230, 300, 460, 240, COL.panel, COL.borde, 0.92));
     const entrenar = disponible(e,'entreno');
-    this.add2(texto(this, ex + 20, 192, entrenar ? 'Entrenamiento de la jornada' : 'Tu primera jornada', 20, HEX.oro));
+    this.add2(texto(this, ex + 24, 198, entrenar ? 'Entrenamiento de la jornada' : 'Tu primera jornada', 20, HEX.oro));
     if (e.titulares.length !== 5) {
       this.add2(texto(this, ex + 20, 236, 'Completa los cinco puestos en Alineación para entrenar y jugar la jornada.', 16, HEX.tenue, { wordWrap: { width: 410 } }));
       this.add2(boton(this, ex + 230, 340, 230, 46, 'Completar equipo', () => { this.tab = 'alineacion'; this.mostrar(); }));
@@ -465,7 +465,7 @@ export class HistoriaScene extends Phaser.Scene {
 
     // Últimos resultados, con una ficha de color por resultado
     this.add2(panel(this, x + 250, 496, 500, 128, COL.panel, COL.borde, 0.92));
-    this.add2(texto(this, x + 20, 442, 'Últimos resultados', 18, HEX.oro));
+    this.add2(texto(this, x + 24, 446, 'Últimos resultados', 18, HEX.oro));
 
     if (!e.ultimos.length) this.add2(texto(this, x + 20, 474, 'Aún no habéis jugado ninguna batalla esta temporada.', 15, HEX.tenue));
     e.ultimos.slice(0, 3).forEach((t, i) => {
@@ -478,19 +478,19 @@ export class HistoriaScene extends Phaser.Scene {
     // Carruaje
     this.add2(panel(this, x + 770, 496, 460, 128, COL.panel, COL.borde, 0.92));
     this.add2(this.add.image(x + 580, 496, icono(this, 'carruaje')).setScale(1.5));
-    this.add2(texto(this, x + 620, 442, 'Carruaje de viajeros', 18, HEX.oro));
-    this.add2(texto(this, x + 620, 470, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
+    this.add2(texto(this, x + 620, 448, 'Carruaje de viajeros', 18, HEX.oro));
+    this.add2(texto(this, x + 620, 474, this.textoCarruaje(), 14, HEX.tinta, { wordWrap: { width: 370 } }));
     if (e.oferta || (e.carruajes.listos && candidatos(e).length)) this.add2(boton(this, x + 900, 534, 150, 34, 'Abrir carruaje', () => { this.tab = 'carruaje'; this.mostrar(); }, { size: 14, fill: 0x3a3218 }));
 
     // Tus titulares, de pie en la sala
     const n = e.titulares.length;
     e.titulares.forEach((id, i) => {
       const cx = x + 500 + (i - (n - 1) / 2) * 180;
-      this.add2(this.add.ellipse(cx, 640, 70, 12, 0x000000, 0.35));
-      const img = escalar(this.add.image(cx, 642, texturaDe(this, id)).setOrigin(0.5, 1), 5.4);
+      this.add2(this.add.ellipse(cx, 668, 80, 12, 0x000000, 0.4));
+      const img = escalar(this.add.image(cx, 670, texturaDe(this, id)).setOrigin(0.5, 1), 6.6);
       this.add2(img);
-      this.animSede.push(this.tweens.add({ targets: img, y: 638, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
-      this.add2(texto(this, cx, 646, DATA.personajes[id].nombre, 14, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5, 0));
+      this.animSede.push(this.tweens.add({ targets: img, y: 667, duration: 900 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: i * 140 }));
+      this.add2(texto(this, cx, 680, DATA.personajes[id].nombre, 14, HEX.tinta).setOrigin(0.5, 0));
       img.setInteractive({ useHandCursor: true }).on('pointerdown', () => abrirFicha(this, id, { mods: e.mods[id], tiene: true }));
     });
   }
@@ -717,7 +717,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.clasificacion().forEach((f, k) => {
       const y = 166 + k * 30;
       const yo = f.i === 0;
-      if (yo) this.add2(this.add.rectangle(x + 393, y + 10, 790, 28, 0x3a3218, 0.9));
+      if (yo) this.add2(this.add.rectangle(x + 395, y + 10, 796, 28, FILA));
       const col = k < 1 ? HEX.oro : k >= 13 ? HEX.mal : HEX.tinta;
       const vals = [`${k + 1}`, this.nombreGremio(f.i), f.pj, f.g, f.e, f.p, `${f.kf}-${f.kc}`, f.kf - f.kc, f.pts];
       vals.forEach((v, j) => {
@@ -739,7 +739,7 @@ export class HistoriaScene extends Phaser.Scene {
       const y = 185 + k * 83;
       const rival = this.nombreGremio(a || b);
       const actual = j === e.jornada;
-      if (actual) this.add2(this.add.rectangle(cx, y + 29, 184, 76, 0x3a3218));
+      if (actual) this.add2(this.add.rectangle(cx, y + 29, 182, 76, FILA));
       rotulo(y, 'J' + (j + 1) + ' · ' + (a === 0 ? 'En casa' : 'Fuera') + (j < e.jornada ? ' · Jugada' : ''), 13, actual ? HEX.oro : HEX.tenue);
       rotulo(y + 21, rival, 15, actual ? HEX.oro : HEX.tinta);
     }
@@ -900,18 +900,24 @@ export class HistoriaScene extends Phaser.Scene {
     if (prox.length) this.add2(texto(this, x + 110 + activos.length * 232 - 100, 134, `Próximamente: ${prox.map((k) => `${k.nombre.replace('Collab: ', '')} (${k.fecha || 'por anunciar'})`).join(' · ')}`, 12, HEX.tenue, { wordWrap: { width: 1000 - activos.length * 232 } }));
     // Escaparate del banner
     const px0 = x - 4, py0 = 180, pw = 1004, ph = 316;
-    const fondo = this.add.graphics();
-    const bandas = 15;
-    for (let i = 0; i < bandas; i++) fondo.fillStyle(mezclaCol(tonoOscuro(colB), 0x0b0e1c, i / bandas), 1).fillRect(px0, py0 + (ph / bandas) * i, pw, ph / bandas + 1);
-    for (let i = 0; i < 40; i++) {
-      const sx = px0 + ((i * 97) % pw), sy = py0 + ((i * 53) % (ph - 20));
-      fondo.fillStyle(i % 3 ? 0xffffff : colB, 0.35 + (i % 4) * 0.12).fillRect(Math.round(sx / 4) * 4, Math.round(sy / 4) * 4, 4, 4);
+    const cielo = this.add.graphics();
+    const bandas = 26, alto = Math.ceil(ph / bandas);
+    for (let i = 0; i < bandas; i++) cielo.fillStyle(mezcla(mezcla(colB, 0x1a1030, 0.62), mezcla(colB, 0x120a1c, 0.88), i / bandas), 1).fillRect(px0, py0 + alto * i, pw, alto);
+    for (let i = 0; i < 90; i++) {
+      const sx = px0 + ((i * 97 + i * i * 13) % pw), sy = py0 + ((i * 53 + i * i * 7) % (ph - 70));
+      cielo.fillStyle(i % 3 ? 0xffffff : colB, 0.3 + (i % 5) * 0.14).fillRect(Math.round(sx / 2) * 2, Math.round(sy / 2) * 2, i % 7 ? 2 : 4, i % 7 ? 2 : 4);
     }
-    this.add2(fondo);
-    const bordeG = this.add.graphics();
-    bordeG.fillStyle(0x0a0c18, 1).fillRect(px0 - 6, py0 - 6, pw + 12, 6).fillRect(px0 - 6, py0 + ph, pw + 12, 6).fillRect(px0 - 6, py0, 6, ph).fillRect(px0 + pw, py0, 6, ph);
-    bordeG.fillStyle(colB, 1).fillRect(px0 - 3, py0 - 3, pw + 6, 3).fillRect(px0 - 3, py0 + ph, pw + 6, 3).fillRect(px0 - 3, py0, 3, ph).fillRect(px0 + pw, py0, 3, ph);
-    this.add2(bordeG);
+    // Colinas del horizonte y suelo
+    for (let i = 0; i < pw / 4; i++) {
+      const h1 = 60 + Math.sin(i * 0.05) * 16 + Math.sin(i * 0.13 + 1) * 8, h2 = 44 + Math.sin(i * 0.035 + 2) * 9;
+      cielo.fillStyle(mezcla(colB, 0x140c1e, 0.78), 1).fillRect(px0 + i * 4, py0 + ph - Math.round((h1 + 30) / 2) * 2, 4, Math.round((h1 + 30) / 2) * 2);
+      cielo.fillStyle(mezcla(colB, 0x100818, 0.9), 1).fillRect(px0 + i * 4, py0 + ph - Math.round((h2 + 34) / 2) * 2, 4, Math.round((h2 + 34) / 2) * 2);
+    }
+    zona(cielo, px0, py0, pw, ph, mezcla(colB, 0x120a1c, 0.85));
+    this.add2(cielo);
+    const nieve = this.add2(this.add.container(0, 0));
+    ambiente(this, nieve, b.id.includes('navidad') ? 'nieve' : 'mana', [px0, py0, pw, ph]);
+    this.add2(this.marcoCuadro(px0 - 10, py0 - 10, pw + 20, ph + 20));
     this.add2(texto(this, px0 + 24, py0 + 16, b.nombre, 34, HEX.oro, { stroke: '#000000', strokeThickness: 5 }));
     this.add2(texto(this, px0 + 26, py0 + 62, b.lema, 16, HEX.tinta, { stroke: '#000000', strokeThickness: 3 }));
     const n = b.personajes.length, paso = (pw - 100) / n, escala = n > 6 ? 7 : n > 4 ? 10 : 11;
@@ -924,9 +930,9 @@ export class HistoriaScene extends Phaser.Scene {
       this.add2(img);
       const tw = this.tweens.add({ targets: img, y: img.y - 6, duration: 1400 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       img.once('destroy', () => tw.remove());
-      const zona = this.add.rectangle(cx, cy - 90, Math.min(200, paso), 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-      zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
-      this.add2(zona);
+      const clic = this.add.rectangle(cx, cy - 90, Math.min(200, paso), 190, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: e.plantel.includes(id) }); });
+      this.add2(clic);
       const tieneTxt = e.plantel.includes(id) ? `\nDespertar ${e.mods[id]?.despertar || 0}/${GACHA.despertarMax}` : '';
       this.add2(texto(this, cx, cy + 4, carta.nombre, 17, HEX.oro, { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5, 0));
       const detalle = this.add2(texto(this, cx, cy + 26, `Media ${mediaCon(id, 0, e.mods[id]?.extra)} · ${DATA.escuelas.escuelas[carta.escuela].nombre}${tieneTxt}`, 12, HEX.tinta, { align:'center', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0));
@@ -977,9 +983,8 @@ export class HistoriaScene extends Phaser.Scene {
       const carta = p.id ? DATA.personajes[p.id] : null;
       const colR = p.tipo === 'variante' ? 0xff8ad8 : carta ? RAREZA[carta.rareza].col : 0x4a5078;
       const g = this.add.graphics();
-      g.fillStyle(0x0a0c18, 1).fillRect(-w / 2, -h / 2, w, h);
-      g.fillStyle(colR, 1).fillRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6);
-      g.fillStyle(p.tipo === 'variante' ? 0x2a1838 : COL.panel2, 1).fillRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14);
+      marco(g, -w / 2, -h / 2, w, h, p.tipo === 'variante' ? 0x3a1f4a : COL.panel2, colR);
+      if (carta) hornacina(g, -w / 2 + 14, -h / 2 + 14, w - 28, 134, parseInt(DATA.escuelas.escuelas[carta.escuela].color.slice(1), 16), colR);
       c.add(g);
       if (carta) {
         const img = escalar(this.add.image(0, 30, texturaDe(this, p.id)).setOrigin(0.5, 1), 7);
@@ -1032,6 +1037,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (id === filtro) b.setBorde(COL.oro);
       this.add2(b);
     });
+    this.add2(panel(this, x - 12, 174, 1026, 8 + 88 * Math.ceil(lista.length / 14) + 14, COL.panel, COL.borde, 1, 0));
     const porFila = 14, tw = 68, th = 84;
     lista.forEach(([id, c], i) => {
       const cx = x + 34 + (i % porFila) * (tw + 4), cy = 226 + Math.floor(i / porFila) * (th + 4);
@@ -1039,17 +1045,19 @@ export class HistoriaScene extends Phaser.Scene {
       const rar = RAREZA[c.rareza] || RAREZA.bronce;
       const g = this.add.graphics();
       g.fillStyle(0x0a0c18, 1).fillRect(cx - tw / 2, cy - th / 2, tw, th);
-      g.fillStyle(si ? (c.origen === 'obra' ? rar.col : 0xff8ad8) : 0x34407a, 1).fillRect(cx - tw / 2 + 2, cy - th / 2 + 2, tw - 4, th - 4);
-      g.fillStyle(si ? COL.panel2 : 0x141831, 1).fillRect(cx - tw / 2 + 5, cy - th / 2 + 5, tw - 10, th - 10);
+      g.fillStyle(si ? (c.origen === 'obra' ? rar.col : 0xff8ad8) : 0x7a5636, 1).fillRect(cx - tw / 2 + 2, cy - th / 2 + 2, tw - 4, th - 4);
+      g.fillStyle(si ? COL.panel2 : 0xbfa274, 1).fillRect(cx - tw / 2 + 4, cy - th / 2 + 4, tw - 8, th - 8);
+      zona(g, cx - tw / 2, cy - th / 2, tw, th, si ? COL.panel2 : 0xbfa274);
       this.add2(g);
-      const img = escalar(this.add.image(cx, cy + 12, texturaDe(this, id)).setOrigin(0.5, 1), 3.8);
-      if (!si) img.setTint(0x000000).setTintMode(Phaser.TintModes.FILL).setAlpha(0.55);
+      const img = escalar(this.add.image(cx, cy + 16, texturaDe(this, id)).setOrigin(0.5, 1), 3.8);
+      if (!si) img.setTint(0x5a3c24).setTintMode(Phaser.TintModes.FILL).setAlpha(0.75);
       this.add2(img);
-      this.add2(texto(this, cx, cy + 15, c.nombre, 10, si ? HEX.tinta : HEX.tenue, { align: 'center', wordWrap: { width: tw - 6 } }).setOrigin(0.5, 0));
+      const rot = this.add2(texto(this, cx, cy + 24, c.nombre, 11, si ? HEX.tinta : HEX.tenue).setOrigin(0.5));
+      if (rot.width > tw - 10) rot.setScale((tw - 10) / rot.width);
       if (c.origen !== 'obra') this.add2(this.add.rectangle(cx + tw / 2 - 10, cy - th / 2 + 10, 8, 8, 0xff8ad8));
-      const zona = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
-      zona.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });
-      this.add2(zona);
+      const clic = this.add.rectangle(cx, cy, tw, th, 0x000000, 0.001).setInteractive({ useHandCursor: true });
+      clic.on('pointerdown', () => { sfx('ok'); abrirFicha(this, id, { mods: e.mods[id], tiene: si }); });
+      this.add2(clic);
     });
   }
 
@@ -1087,7 +1095,7 @@ export class HistoriaScene extends Phaser.Scene {
       const y = 200 + i * 80;
       this.add2(panel(this, x + 380, y + 20, 760, 68, COL.panel2, COL.borde, 0.95));
       const ic = icono(this, c.id);
-      if (ic) this.add2(this.add.image(x + 46, y + 20, ic).setScale(3));
+      if (ic) this.add2(this.add.image(x + 44, y + 20, ic).setScale(1.5));
       this.add2(texto(this, x + 86, y, c.nombre, 20, HEX.oro));
       this.add2(texto(this, x + 86, y + 28, c.desc, 15, HEX.tenue));
       const precio = this.precioComida(c);
@@ -1105,7 +1113,7 @@ export class HistoriaScene extends Phaser.Scene {
     this.scene.start('TurnBattle', {
       modo: 'historia', simular, blason: e.blason, nombre: e.nombre, titulares: [...e.titulares], formacion: e.formacion,
       banquillo, rival: g, ...prepararPartido(e, local),
-      arena: { fase: local ? e.aldea.fase : 3 },
+      arena: { fase: local ? e.aldea.fase : 3, casa: local },
     });
   }
 
@@ -1295,7 +1303,7 @@ export class HistoriaScene extends Phaser.Scene {
       const f = cl[k];
       const top = 450 - alto;
       const gg = this.add2(this.add.graphics());
-      marco(gg, cx - 78, top, 156, alto + 2, 0x3a3f5a, col);
+      marco(gg, cx - 78, top, 156, alto + 2, 0xcdb892, col);
       this.add2(texto(this, cx, top + 14, `${k + 1}.º`, 26, HEX.tinta).setOrigin(0.5, 0));
       const esc = this.add2(this.add.image(cx, top - 8, escudo(this, this.nombreGremio(f.i), colorDe(f.i), { propio: f.i === 0, simbolo: f.i === 0 ? e.blason?.simbolo : undefined })).setOrigin(0.5, 1).setScale(5));
       if (k === 0) this.animSede.push(this.tweens.add({ targets: esc, y: top - 14, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));

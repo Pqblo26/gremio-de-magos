@@ -29,8 +29,9 @@ import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tar
 import { abrirFicha } from '../core/ficha.js';
 import { texturaDe, escalar } from '../core/sprites.js';
 import { musica } from '../core/sonido.js';
-import { texturaClaro } from '../core/dibujoArena.js';
-import { CAMPO } from '../battle/Battle.js';
+import { fondo, entrada } from '../core/fondos.js';
+import { icono } from '../core/iconos.js';
+import { medalla } from '../core/mapaViaje.js';
 
 const CLAVE = 'gremio_examen';
 const CLAVE_RECORD = 'gremio_examen_record';
@@ -64,9 +65,8 @@ export class ExamenScene extends Phaser.Scene {
   }
 
   fondo() {
-    // El claro del bosque de la primera prueba, en penumbra para que se lean los paneles
-    this.add.image(0, 0, texturaClaro(this, CAMPO)).setOrigin(0).setScale(4);
-    this.add.rectangle(0, 0, 1280, 720, 0x0a1020, 0.62).setOrigin(0);
+    entrada(this);
+    fondo(this, 'examen', { velo: 0.18 });
     this.capa = this.add.container(0, 0);
   }
 
@@ -106,7 +106,7 @@ export class ExamenScene extends Phaser.Scene {
     INICIALES.forEach((id, i) => {
       this.add2(vitrina(this, 240 + i * 400, id, { cy: 440, nota: DATA.examen.iniciales[id].nota, onClick: () => this.empezar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
     });
-    this.add2(texto(this, 640, 672, 'Después elegirás 4 compañeros entre los aspirantes que se presentan. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
+    this.add2(texto(this, 640, 672, 'Después elegirás 4 compañeros entre los aspirantes que se presentan. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta).setOrigin(0.5));
   }
 
   empezar(inicial, codigo = null) {
@@ -186,9 +186,9 @@ export class ExamenScene extends Phaser.Scene {
     DATA.examen.pruebas.forEach((pr, i) => {
       const x = 80 + i * 120, y = 128;
       const hecho = i < e.ronda, actual = i === e.ronda;
-      this.add2(this.add.circle(x, y, 16, hecho ? COL.vida : actual ? COL.oro : 0x2a3358).setStrokeStyle(2, 0xffffff, 0.4));
-      if (i < 4) this.add2(this.add.rectangle(x + 60, y, 88, 4, hecho ? COL.vida : 0x2a3358));
-      this.add2(texto(this, x, y + 22, String(i + 1), 13, HEX.tenue).setOrigin(0.5, 0));
+      if (i < 4) this.add2(this.add.rectangle(x + 60, y, 120, 8, 0x24130c), this.add.rectangle(x + 60, y, 120, 4, hecho ? COL.vida : 0x8a6038));
+      medalla(this.add2(this.add.graphics()), x, y, actual ? 14 : 12, hecho ? COL.vida : actual ? COL.oro : 0xcbb48c);
+      this.add2(texto(this, x, y, String(i + 1), 16).setOrigin(0.5));
     });
     this.add2(texto(this, 660, 118, `Vidas extra: ${e.vidas}`, 18, e.vidas ? HEX.vida : HEX.mal));
     if (e.aviso) this.add2(texto(this, 825, 97, e.aviso, 14, HEX.hielo, { wordWrap: { width: 432 } }));
@@ -344,9 +344,10 @@ export class ExamenScene extends Phaser.Scene {
     opciones.forEach(([t, d, fn, ok], i) => {
       const x = 240 + i * 400;
       const b = boton(this, x, 300, 360, 220, '', () => { fn(); guardar(e); this.mostrar(); }, { fill: COL.panel2 });
-      b.add(texto(this, 0, -70, t, 30, HEX.oro).setOrigin(0.5));
-      b.add(texto(this, 0, -20, d, 16, HEX.tinta, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
-      if (i === 1) b.add(texto(this,0,74,`Media ${valor(0)} → ${valor(1)} · Aplicar ahora`,15,HEX.vida).setOrigin(0.5));
+      b.add(this.add.image(0, -72, icono(this, ['aldea', 'entreno', 'grimorio'][i])).setScale(1.5));
+      b.add(texto(this, 0, -28, t, 28, HEX.oro).setOrigin(0.5));
+      b.add(texto(this, 0, -4, d, 15, HEX.tinta, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
+      if (i === 1) b.add(texto(this,0,84,`Media ${valor(0)} → ${valor(1)} · Aplicar ahora`,15,HEX.vida).setOrigin(0.5));
       b.setActivo(ok);
       this.add2(b);
     });
@@ -424,7 +425,7 @@ export class ExamenScene extends Phaser.Scene {
     e.ofertas.forEach((hid, i) => {
       const h = DATA.habilidades[hid];
       const x = 240 + i * 400;
-      const b = boton(this, x, 300, 360, 180, '', () => { e.hechizo = hid; e.fase = 'copiarUnidad'; guardar(e); this.mostrar(); });
+      const b = boton(this, x, 300, 360, 180, '', () => { e.hechizo = hid; e.fase = 'copiarUnidad'; guardar(e); this.mostrar(); }, { fill: COL.panel2 });
       b.add(texto(this, 0, -60, h.nombre, 24, HEX.oro).setOrigin(0.5));
       b.add(texto(this, 0, -28, `${h.coste} maná · recarga ${h.cd} s`, 14, HEX.tenue).setOrigin(0.5));
       b.add(texto(this, 0, -4, h.desc, 15, HEX.tinta, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
