@@ -14,7 +14,7 @@ if (isMainThread) {
   const tareas = Array.from({length:9*n},(_,i) => [i%3,Math.floor(i/3)%3,Math.floor(i/9)]);
   const hilos = Math.min(6,availableParallelism());
   const filas = (await Promise.all(Array.from({length:hilos},(_,k) => new Promise((resolve,reject) => {
-    const w = new Worker(new URL(import.meta.url),{workerData:tareas.filter((_,i)=>i%hilos===k)});
+    const w = new Worker(new URL(import.meta.url),{argv:process.argv.slice(2),workerData:tareas.filter((_,i)=>i%hilos===k)});
     w.once('message',resolve).once('error',reject);
     w.once('exit',code => { if (code) reject(Error('Hilo interrumpido '+code)); });
   })))).flat();
@@ -32,7 +32,7 @@ if (isMainThread) {
   // Se sustituye únicamente la base gráfica. La escena ejecuta fundación, jornada y cierre reales.
   globalThis.window = {devicePixelRatio:1,addEventListener(){}};
   Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>null,setItem:()=>{}}});
-  const vite = await createServer({configFile:false,ssr:{noExternal:['phaser']},server:{ws:false,middlewareMode:true,hmr:false,watch:null},
+  const vite = await createServer({configFile:false,optimizeDeps:{noDiscovery:true,include:[]},ssr:{noExternal:['phaser']},server:{ws:false,middlewareMode:true,hmr:false,watch:null},
     plugins:[{name:'sin-lienzo',enforce:'pre',resolveId(id){if(id==='phaser') return '\0sin-lienzo';},
       load(id){if(id==='\0sin-lienzo') return 'export default {Scene:class {}}';}}]});
   try {

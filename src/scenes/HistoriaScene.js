@@ -266,14 +266,15 @@ export class HistoriaScene extends Phaser.Scene {
       return { nombre: g.nombre, color: g.color, titulares: f.titulares, banquillo: f.banquillo || [], formacion: f.formacion, mods: Object.fromEntries(f.titulares.map((id) => [id, { nivel: g.nivel }])) };
     }
     const usadas = [];
-    const roles = ['vanguardia', 'vanguardia', 'media', 'media', 'retaguardia'];
+    const formacion = barajar(Object.keys(DATA.formaciones))[0];
+    const roles = DATA.formaciones[formacion].map(s => s.rol);
     const tit = roles.map((rol) => {
       const op = barajar(pool(g.rarezas, usadas).filter((id) => DATA.personajes[id].rol === rol));
       const id = op[0] || barajar(pool(g.rarezas, usadas))[0] || barajar(pool(['bronce', 'plata'], usadas))[0];
       usadas.push(DATA.personajes[id].base);
       return id;
     });
-    return { nombre: g.nombre, color: g.color, titulares: tit, banquillo: [], formacion: barajar(Object.keys(DATA.formaciones))[0], mods: Object.fromEntries(tit.map((id) => [id, { nivel: g.nivel }])) };
+    return { nombre: g.nombre, color: g.color, titulares: tit, banquillo: [], formacion, mods: Object.fromEntries(tit.map((id) => [id, { nivel: g.nivel }])) };
   }
 
   /** Alineación automática: la mejor media por rol para la formación actual. */
@@ -1084,7 +1085,7 @@ export class HistoriaScene extends Phaser.Scene {
     const kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
     this.apuntar(0, idx, kl, kr, resultado);
     registrarCruce(e,0,idx,resultado,stats);
-    const premio = resultado === 'L' ? 300 : resultado === 'empate' ? 150 : 80;
+    const premio = DATA.liga.premios[resultado];
     const ing = ingresosJornada(e.aldea, resultado, local);
     const obras = rendimiento(e.aldea, local);
     ing.oro += obras.oro; ing.habitantes += obras.habitantes;
@@ -1147,7 +1148,12 @@ export class HistoriaScene extends Phaser.Scene {
     e.oferta = [];
     for (let k = 0; k < Math.min(3, disponibles.length); k++) {
       const op = barajar(pool([rarezaCarruaje(e.aldea)], bases));
-      const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0] || barajar(disponibles.filter(p => !bases.includes(DATA.personajes[p].base)))[0];
+      // Al agotarse bronces y platas, solo se garantiza una plaza. El resto respeta el sorteo.
+      let id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
+      if (!id && !e.oferta.length) {
+        const opciones = barajar(disponibles);
+        id = opciones.find(p => DATA.personajes[p].rareza !== 'leyenda') || opciones[0];
+      }
       if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
     }
     return true;
@@ -1178,9 +1184,36 @@ export class HistoriaScene extends Phaser.Scene {
     delete e.actas;
     e.finTemporada = false;
     e.ultimos = [];
-    // Los rivales suben un nivel cada temporada (hasta 4).
-    for (const g of e.gremios) for (const id of g.titulares) g.mods[id] = { nivel: Math.min(4, (g.mods[id]?.nivel || 0) + 1) };
+    this.reforzarRivales();
     return true;
+  }
+
+  reforzarRivales() {
+    const {tope,fichajes} = DATA.liga.progresion;
+    const anio = this.e.temporada - 2;
+    for (const [i,g] of this.e.gremios.entries()) {
+      // Un fichaje mejora un puesto concreto. No se repiten bases ni se alteran equipos compartidos.
+      const nivel = Math.max(...g.titulares.map(id => g.mods[id]?.nivel || 0));
+      const base = DATA.liga.gremios[i].nivel;
+      const objetivo = DATA.liga.gremios[i].niveles[anio] ?? nivel + (anio % 2);
+      const nuevo = Math.max(nivel,Math.min(tope,objetivo));
+      const rangos = base >= 3 || anio >= 3 ? ['oro','leyenda'] : base >= 2 || anio >= 2 ? ['plata','oro'] : ['bronce','plata'];
+      g.titulares = [...g.titulares];
+      for (let k=0;k<fichajes;k++) {
+        const usados = [...g.titulares,...(g.banquillo || [])].map(id=>DATA.personajes[id].base);
+        const opciones = barajar(pool(rangos,usados));
+        const plazas = DATA.formaciones[g.formacion];
+        const valor = (id,j) => mediaCon(id) * (DATA.personajes[id].rol === plazas[j].rol ? 1 : 0.9);
+        const orden = g.titulares.map((id,j)=>({j,v:valor(id,j)})).sort((a,b)=>a.v-b.v);
+        for (const {j,v} of orden) {
+          const alta = opciones.find(id=>DATA.personajes[id].rol === plazas[j].rol && valor(id,j)>v);
+          if (!alta) continue;
+          g.titulares[j] = alta;
+          break;
+        }
+      }
+      g.mods = Object.fromEntries(g.titulares.map(id=>[id,{nivel:nuevo}]));
+    }
   }
 
   premioLiga(pos) { return Math.round((17 - pos) * 150 * (pos >= 14 ? 0.5 : 1)); }
