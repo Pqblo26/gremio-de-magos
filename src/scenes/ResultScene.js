@@ -7,6 +7,7 @@ import { texturaDe, escalar } from '../core/sprites.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { registrarSemanal } from '../core/semanal.js';
 import { mostrarEstadisticas } from '../core/informeCombate.js';
+import { guardarPendiente } from '../core/pendiente.js';
 
 const MOTIVO = { sello: 'sello roto', ko: 'todo el grupo fuera de combate', tiempo: 'fin del tiempo' };
 
@@ -18,6 +19,8 @@ export class ResultScene extends Phaser.Scene {
     this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
     const g = this.add.graphics();
     const gana = d.fin.ganador;
+    const vuelta = this.datosVuelta(d, gana);
+    if (vuelta) guardarPendiente(d.cfg.modo, vuelta);
     musica(gana === 'R' ? 'derrota' : 'victoria');
     const titulo = gana === 'empate' ? 'Empate' : d.cfg.modo === 'duelo' && d.cfg.local ? 'Gana ' + d.nombres[gana] : gana === 'L' ? '¡Victoria!' : 'Derrota';
     texto(this, 640, 96, titulo, 64, gana === 'R' ? HEX.mal : HEX.oro).setOrigin(0.5);
@@ -50,7 +53,7 @@ export class ResultScene extends Phaser.Scene {
       () => mostrarEstadisticas(this,d.nombres,d.stats),{size:16});
 
     if (d.cfg.modo === 'torre') {
-      boton(this,640,500,310,56,'Volver a la torre',() => this.scene.start('Torre',{resultado:gana,rondas:d.rondas}),{fill:0x3a3218});
+      boton(this,640,500,310,56,'Volver a la torre',() => this.scene.start('Torre',vuelta),{fill:0x3a3218});
       return;
     }
     if (d.cfg.modo === 'semanal') {
@@ -69,25 +72,34 @@ export class ResultScene extends Phaser.Scene {
       return;
     }
     if (d.cfg.modo === 'copa') {
-      boton(this,640,500,310,56,'Volver a la Copa',() => this.scene.start('Historia',{
-        eliminatoria:d.cfg.eliminatoria, copa:gana,
-      }),{fill:0x3a3218});
+      boton(this,640,500,310,56,'Volver a la Copa',() => this.scene.start('Historia',vuelta),{fill:0x3a3218});
       return;
     }
     if (d.cfg.modo === 'historia') {
-      boton(this, 640, 500, 300, 56, 'Volver al gremio', () => this.scene.start('Historia', { resultado: gana, stats: d.stats }), { size: 22, fill: 0x3a3218 });
+      boton(this, 640, 500, 300, 56, 'Volver al gremio', () => this.scene.start('Historia', vuelta), { size: 22, fill: 0x3a3218 });
       return;
     }
     if (d.cfg.modo === 'viaje') {
-      boton(this, 640, 500, 300, 56, 'Continuar el viaje', () => this.scene.start('Viaje', { resultado: gana }), { size: 22, fill: 0x3a3218 });
+      boton(this, 640, 500, 300, 56, 'Continuar el viaje', () => this.scene.start('Viaje', vuelta), { size: 22, fill: 0x3a3218 });
       return;
     }
     if (d.cfg.modo === 'examen') {
-      boton(this, 640, 500, 300, 56, 'Continuar el examen', () => this.scene.start('Examen', { resultado: gana }), { size: 22, fill: 0x3a3218 });
+      boton(this, 640, 500, 300, 56, 'Continuar el examen', () => this.scene.start('Examen', vuelta), { size: 22, fill: 0x3a3218 });
       return;
     }
     boton(this, 500, 500, 240, 56, 'Revancha', () => this.scene.start(d.cfg.escena || 'Battle', d.cfg), { size: 22, fill: 0x3a3218 });
     boton(this, 780, 500, 240, 56, 'Cambiar alineación', () => this.scene.start('Menu'), { size: 20 });
+  }
+
+  /** Lo que necesita cada modo para cerrar el combate al volver. */
+  datosVuelta(d, gana) {
+    return {
+      historia: { resultado: gana, stats: d.stats },
+      copa: { eliminatoria: d.cfg.eliminatoria, copa: gana },
+      viaje: { resultado: gana },
+      examen: { resultado: gana },
+      torre: { resultado: gana, rondas: d.rondas },
+    }[d.cfg.modo];
   }
 
   /** Escudos a los lados y los dos grupos en el suelo: los ganadores saltan, los vencidos se apagan. */

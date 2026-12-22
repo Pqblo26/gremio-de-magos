@@ -6,7 +6,7 @@ Rama [codex/desarrollo](https://github.com/Pqblo26/gremio-de-magos/tree/codex/de
 
 Trabaja desde el último commit de la rama y lee también AGENTS.md y docs/HANDOFF.md. El punto de partida fue 9dd8df1. El informe actualiza el traspaso de diciembre. Las decisiones más recientes de Pablo prevalecen.
 
-- La prioridad es ampliar las mecánicas jugables. Reservar la revisión de fallos y el equilibrio general para el final. El objetivo es abrir el juego al público cuando esté terminado. No hay un lanzamiento comprometido en Navidad.
+- La prioridad es ampliar las mecánicas jugables. Reservar la revisión de fallos y el equilibrio general para el final. **El lanzamiento con el banner de Navidad sigue programado antes del 31-12-2026** (confirmado por Pablo el 22-12).
 - Historia conserva todas las cartas, incluidas las promocionales, y alinea cinco. Viaje y Examen conservan los límites propios de cada partida.
 - Pablo y Claude preparan las ilustraciones de cuerpo entero a 512 × 512 con PixelLab. Los sprites de combate siguen a 64 × 64. Esperar al lote completo y al aviso de Pablo. No se ha añadido arte de personajes.
 - La música está aplazada hasta que Pablo entregue los archivos. Antes de incluir grabaciones en una compilación pública queda por aclarar su distribución.

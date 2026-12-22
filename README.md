@@ -30,11 +30,11 @@ Controles: flechas e `Intro` (o el ratón) para elegir, `Esc` para volver. "Turn
 
 ### Viaje al norte
 
-Cuatro eras desde el sur hasta Aureole, con un jefe al final de cada una. En cada parada eliges entre combate, atajo, pueblo, ruinas, entrenar o festival, y cada opción cuesta años. Los humanos envejecen: a partir de los 50 rinden menos y a los 68 se retiran, dejando un recuerdo que fortalece a todo el grupo. Elfos y demonios no envejecen; los enanos, casi. Tienes tres intentos.
+Cuatro eras desde el sur hasta Aureole, con un jefe al final de cada una. En cada parada eliges entre combate, atajo, pueblo, ruinas, entrenar o festival, y cada opción cuesta años. Los humanos envejecen: a partir de los 50 rinden menos y a los 68 se retiran, dejando un recuerdo que fortalece a todo el grupo. Solo se puede entrenar dos veces por era. Elfos y demonios no envejecen; los enanos, casi. Tienes tres intentos.
 
 ### Examen de magos (tiempo real)
 
-Gana quien rompa el sello rival o, al acabar los 3 minutos, quien tenga el sello más entero (desempate: KOs). Cada aliado fuera de combate deja tu sello más expuesto.
+Gana quien rompa el sello rival o, al acabar los 3 minutos, quien tenga el sello más entero (si la diferencia es menor de 15 puntos, deciden los KOs). El sello apenas recibe daño mientras todos sus defensores siguen en pie y se abre cuando caen dos o más. Quien va a por el sello se detiene si le golpean.
 
 Controles:
 

@@ -9,28 +9,29 @@ export const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 export const MAX_GRUPO = 8;
 export const ETAPAS_POR_ERA = 4; // tres paradas y el jefe
 export const INTENTOS = 3;
+export const ENTRENOS_ERA = 2; // «Entrenar unos años» por era
 const ROLES = ['vanguardia', 'media', 'retaguardia'];
 
 export const ERAS = [
   {
     nombre: 'Tras la muerte del héroe', desc: 'Los caminos del sur siguen en paz, pero hay bandidos y monstruos sueltos.',
     rarezas: ['bronce'], nivel: 0,
-    jefe: { nombre: 'Bandidos de la frontera', desc: 'Un grupo de mercenarios os espera en el paso de montaña.', rarezas: ['bronce', 'plata'], nivel: 1 },
+    jefe: { nombre: 'Bandidos de la frontera', desc: 'Un grupo de mercenarios os espera en el paso de montaña.', rarezas: ['bronce', 'plata'], nivel: 2 },
   },
   {
     nombre: 'Los caminos del norte', desc: 'Más magos errantes y los primeros rastros de demonios.',
     rarezas: ['bronce', 'plata'], nivel: 1,
-    jefe: { nombre: 'El ejército de Aura', desc: 'Aura la Guillotina y sus generales vuelven a por la ciudad.', lider: 'aura', esbirros: ['linie', 'draht', 'lugner'], nivel: 2 },
+    jefe: { nombre: 'El ejército de Aura', desc: 'Aura la Guillotina y sus generales vuelven a por la ciudad.', lider: 'aura', esbirros: ['linie', 'draht', 'lugner'], nivel: 3 },
   },
   {
     nombre: 'Tierras de demonios', desc: 'Pueblos fortificados y demonios que imitan la voz humana.',
     rarezas: ['plata', 'oro'], nivel: 2,
-    jefe: { nombre: 'Qual el Matamagos', desc: 'El demonio que creó el Zoltraak ha despertado de su sello.', lider: 'qual', rarezas: ['plata', 'oro'], nivel: 3 },
+    jefe: { nombre: 'Qual el Matamagos', desc: 'El demonio que creó el Zoltraak ha despertado de su sello.', lider: 'qual', rarezas: ['plata', 'oro'], nivel: 5 },
   },
   {
     nombre: 'Camino a Aureole', desc: 'El último tramo: la tierra donde descansan las almas.',
     rarezas: ['oro'], nivel: 3,
-    jefe: { nombre: 'Macht del Oro', desc: 'El último de los Sabios de la Destrucción guarda el camino.', lider: 'macht', rarezas: ['oro', 'leyenda'], nivel: 4 },
+    jefe: { nombre: 'Macht del Oro', desc: 'El último de los Sabios de la Destrucción guarda el camino.', lider: 'macht', rarezas: ['oro', 'leyenda'], nivel: 6 },
   },
 ];
 
@@ -77,10 +78,15 @@ export function nivelEdad(m) {
   return -Math.min(4, 1 + Math.floor((m.edad - v.declive) / 6));
 }
 
+export function anosHastaRetiro(m) {
+  const vida = VIDA[especie(m.id)];
+  return vida ? Math.max(0, vida.retiro - m.edad) : Infinity;
+}
+
 export function etapaVital(m) {
   const v = VIDA[especie(m.id)];
   if (!v) return { texto: especie(m.id) === 'elfo' ? 'Elfa: el tiempo no le pesa' : 'No envejece', color: '#9fd0f0' };
-  if (m.edad >= v.retiro - 5) return { texto: `Se retirará pronto (${v.retiro} años)`, color: '#ee6b6b' };
+  if (anosHastaRetiro(m) <= 5) return { texto: `Se retirará pronto (${v.retiro} años)`, color: '#ee6b6b' };
   if (m.edad >= v.declive) return { texto: 'Veterano: rinde menos', color: '#f6e27a' };
   if (m.edad < 20) return { texto: 'Joven', color: '#5fcf8a' };
   return { texto: 'En plenitud', color: '#5fcf8a' };
@@ -99,17 +105,33 @@ export function basesDe(e) { return e.grupo.map((m) => DATA.personajes[m.id].bas
 /** Una oferta por rol (para equilibrar el grupo). */
 export function ofertasPorRol(e, rarezas) {
   const usadas = basesDe(e);
-  return ROLES.map((rol) => {
-    const op = barajar(pool(rarezas, usadas, true).filter((id) => DATA.personajes[id].rol === rol));
-    const id = op[0] || azar(pool(['bronce', 'plata', 'oro'], usadas, true));
+  const retiradas = (e.retirados || []).map(r => DATA.personajes[r.id]?.base);
+  const todas = ['bronce', 'plata', 'oro'];
+  return ROLES.map(rol => {
+    const excluir = usadas.concat(retiradas);
+    const candidatos = pool(rarezas, excluir, true);
+    const delRol = candidatos.filter(id => DATA.personajes[id].rol === rol);
+    let id = azar(delRol) || azar(candidatos) || azar(pool(todas, excluir, true));
+    // Solo si se agotó todo el catálogo, permite cubrir una vacante obligatoria.
+    if (!id && e.grupo.length < 5 && usadas.length === e.grupo.length) {
+      id = azar(pool(todas, usadas, true));
+    }
+    if (!id) return null;
     usadas.push(DATA.personajes[id].base);
     return id;
   });
 }
 
+// Frieren no envejece: a cambio, Fern y Stark salen mejor preparados.
+export const VENTAJAS = {
+  frieren_inicio: { nota: 'Elfa: puede tomarse su tiempo', extra: {} },
+  fern_inicio: { nota: 'Envejece · +10 poder y control, +36 vida', extra: { poder: 10, control: 10, vida: 36 } },
+  stark_inicio: { nota: 'Envejece · +12 poder, +14 def., +60 vida', extra: { poder: 12, defensa: 14, vida: 60 } },
+};
+
 export function viajeNuevo(inicial) {
   return {
-    grupo: [nuevoMiembro(inicial)], titulares: [inicial], recuerdos: [], retirados: [],
+    grupo: [{ ...nuevoMiembro(inicial), extra: { ...VENTAJAS[inicial]?.extra } }], titulares: [inicial], recuerdos: [], retirados: [],
     era: 0, etapa: 0, anos: 0, oro: 150, intentos: INTENTOS, fase: 'draft', draft: 0, ofertas: [], opciones: [],
     victorias: 0, aviso: null,
   };
@@ -151,15 +173,24 @@ export function formacionPara(ids) {
 }
 
 // ===== Paradas =====
+export const entrenosLibres = (e) => Math.max(0, ENTRENOS_ERA - (e.entrenos?.[e.era] || 0));
+
+/** Todo el grupo sube un nivel. Hay un máximo por era; si no, bastaría con entrenar hasta el tope antes de cada jefe. */
+export function entrenar(e) {
+  if (!entrenosLibres(e)) return false;
+  e.entrenos ??= {};
+  e.entrenos[e.era] = (e.entrenos[e.era] || 0) + 1;
+  for (const m of e.grupo) m.nivel = Math.min(6, m.nivel + 1);
+  return true;
+}
+
 export function generarOpciones(e) {
-  const era = ERAS[e.era];
   if (e.etapa === ETAPAS_POR_ERA - 1) {
     return [crearOpcion(e, 'jefe'), crearOpcion(e, 'entrenar'), crearOpcion(e, 'pueblo')];
   }
-  const resto = barajar(['pueblo', 'ruinas', 'entrenar', 'festival', 'atajo', 'combate']);
+  const resto = barajar(['pueblo', 'ruinas', 'entrenar', 'festival', 'atajo', 'combate']).filter(t => t !== 'entrenar' || entrenosLibres(e));
   const tipos = [Math.random() < 0.5 ? 'combate' : 'atajo'];
   for (const t of resto) if (tipos.length < 3 && !tipos.includes(t) && !(t === 'festival' && e.intentos >= INTENTOS)) tipos.push(t);
-  void era;
   return tipos.map((t) => crearOpcion(e, t));
 }
 
@@ -213,11 +244,12 @@ export function pasarAnos(e, n) {
     const carta = DATA.personajes[m.id];
     if (v && m.edad >= v.retiro) {
       const r = RECUERDO_ROL[carta.rol];
-      e.recuerdos.push({ de: carta.nombre, id: m.id, extra: r.extra, texto: r.texto, ano: e.anos });
+      const repetido = e.recuerdos.some(rec => DATA.personajes[rec.id]?.base === carta.base);
+      if (!repetido) e.recuerdos.push({ de: carta.nombre, id: m.id, extra: r.extra, texto: r.texto, ano: e.anos });
       e.retirados.push({ id: m.id, edad: m.edad, ano: e.anos });
       e.grupo = e.grupo.filter((x) => x !== m);
       e.titulares = e.titulares.filter((id) => id !== m.id);
-      frases.push(`${carta.nombre} se retira a los ${m.edad} años. Su recuerdo os acompaña: ${r.texto} a todo el grupo.`);
+      frases.push(repetido ? `${carta.nombre} se retira. Ya conserváis su recuerdo.` : `${carta.nombre} se retira a los ${m.edad} años. Su recuerdo os acompaña: ${r.texto} a todo el grupo.`);
     } else if (nivelEdad(m) < antes) {
       frases.push(`${carta.nombre} (${m.edad}) empieza a notar los años.`);
     }

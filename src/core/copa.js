@@ -47,6 +47,7 @@ export function cerrarCopa(e,clave,res,simular = resolverBatalla) {
   const c = e.copa;
   if (!clave || c?.enJuego !== clave) return null;
   delete c.enJuego;
+  delete c.cortes;
   if (res === 'empate') return 'Empate. Se repetirá la eliminatoria con el mismo rival.';
   const fase = DATA.copa[c.rondas.length];
   resolverCruces(e,res,simular);

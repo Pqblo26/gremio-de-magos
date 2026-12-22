@@ -19,6 +19,7 @@ import { texturaDe, escalar, ilustrar } from '../core/sprites.js';
 import { abrirFicha } from '../core/ficha.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { consejo } from '../core/consejos.js';
+import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { ausente, avanzarEncargo } from '../core/encargos.js';
 import { mostrarTablon } from '../core/tablon.js';
 import { mostrarEstrategia } from '../core/estrategia.js';
@@ -111,6 +112,7 @@ export class HistoriaScene extends Phaser.Scene {
 
   create(data) {
     this.input.mouse?.disableContextMenu();
+    data = recogerPendiente('copa', recogerPendiente('historia', data));
     this.e = cargar();
     if (this.e) asegurarAldea(this.e);
     this.add.image(0, 0, texturaSala(this)).setOrigin(0).setScale(4);
@@ -132,6 +134,14 @@ export class HistoriaScene extends Phaser.Scene {
       this.revisarOferta();
     }
     if (this.e && data?.resultado && this.e.enJuego) this.cerrarJornada(data.resultado, data.stats);
+    else if (this.e?.enJuego) {
+      if (combateAbandonado(this.e)) this.cerrarJornada('R');
+      else {
+        this.e.enJuego = false;
+        this.aviso = 'Batalla interrumpida. Puedes repetirla, pero si se interrumpe otra vez contará como derrota.';
+        guardar(this.e);
+      }
+    }
     if (this.e && data?.amistoso && this.e.calendario[data.fecha]) {
       this.tab = 'calendario'; this.fecha = data.fecha;
       this.aviso = 'Amistoso terminado. Tu jornada y tu plan siguen disponibles.';
@@ -140,9 +150,11 @@ export class HistoriaScene extends Phaser.Scene {
       this.rondaCopa = null; this.tab = 'copa';
       if (data?.eliminatoria === this.e.copa.enJuego) {
         this.aviso = cerrarCopa(this.e, data.eliminatoria, data.copa);
+      } else if (combateAbandonado(this.e.copa)) {
+        this.aviso = cerrarCopa(this.e, this.e.copa.enJuego, 'R');
       } else {
         delete this.e.copa.enJuego;
-        this.aviso = 'Copa interrumpida. El cuadro se conserva.';
+        this.aviso = 'Copa interrumpida. Puedes repetir la eliminatoria, pero otra interrupción contará como derrota.';
       }
       guardar(this.e);
     }
@@ -1053,6 +1065,7 @@ export class HistoriaScene extends Phaser.Scene {
   cerrarJornada(resultado, stats) {
     const e = this.e;
     e.enJuego = false;
+    delete e.cortes;
     const { idx, g, local } = this.rivalDeJornada();
     const kl = stats?.L?.kos ?? 0, kr = stats?.R?.kos ?? 0;
     this.apuntar(0, idx, kl, kr, resultado);

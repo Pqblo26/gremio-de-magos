@@ -4,7 +4,17 @@ import Phaser from 'phaser';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
 import { ganarCristales, CRISTALES } from '../core/cristales.js';
 import { icono } from '../core/iconos.js';
+import { recogerPendiente, combateAbandonado } from '../core/pendiente.js';
 import { consejo } from '../core/consejos.js';
+import { preparacionActiva, modsCampamento, cerrarCampamento, demoraCombate } from '../core/campamentoViaje.js';
+import { mostrarCampamento } from '../core/vistaCampamentoViaje.js';
+import { mentorDe, repartirVictoria } from '../core/aprendizViaje.js';
+import { mostrarAprendices } from '../core/vistaAprendizViaje.js';
+import { iniciarHistoria, desvio, resolverDesvio, epilogo } from '../core/historiasViaje.js';
+import { mostrarHistorias } from '../core/vistaHistoriasViaje.js';
+import { mostrarRelevos } from '../core/relevosViaje.js';
+import { avisoMejora, relevo, encuentro, decisionPueblo, impedimento, efectoPueblo, elegirPueblo, preverEdad, resumenMejora } from '../core/puebloViaje.js';
+import { mostrarPueblos } from '../core/guiaPueblosViaje.js';
 import { mostrarCartas } from '../core/correo.js';
 import { texto, boton, COL, HEX, panel, marco } from '../core/ui.js';
 import { tarjeta, vitrina, mediaCon, resumenHabilidades, ROL } from '../core/tarjeta.js';
@@ -14,8 +24,8 @@ import { musica, sfx } from '../core/sonido.js';
 import { texturaPortada, texturaMapaViaje, NODOS_VIAJE } from '../core/dibujoArena.js';
 import {
   CLAVE_VIAJE, CLAVE_RECORD_VIAJE, INICIALES, MAX_GRUPO, ETAPAS_POR_ERA, INTENTOS, ERAS, TIPOS,
-  viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, subirXp, ofertasGrimorio, precioRecluta,
-  avanzar, completarTitulares, modsGrupo, formacionPara, etapaVital, nivelEdad, especie, extraRecuerdos,
+  viajeNuevo, nuevoMiembro, ofertasPorRol, generarOpciones, pasarAnos, ofertasGrimorio, precioRecluta,
+  avanzar, completarTitulares, entrenar, entrenosLibres, VENTAJAS, formacionPara, anosHastaRetiro, etapaVital, nivelEdad, especie, extraRecuerdos,
 } from '../core/viaje.js';
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE_VIAJE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
@@ -26,6 +36,7 @@ export class ViajeScene extends Phaser.Scene {
   constructor() { super('Viaje'); }
 
   create(data) {
+    data = recogerPendiente('viaje', data);
     musica('viaje');
     this.add.image(0, 0, texturaPortada(this)).setOrigin(0).setScale(4);
     this.add.rectangle(0, 0, 1280, 720, 0x080a18, 0.55).setOrigin(0);
@@ -34,7 +45,15 @@ export class ViajeScene extends Phaser.Scene {
     this.leerCartas = false;
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE_VIAJE); this.e = null; }
     if (this.e && data?.resultado && this.e.fase === 'combate') this.procesarResultado(data.resultado);
-    if (this.e?.fase === 'combate') this.e.fase = 'mapa'; // se cerró el juego en mitad de un combate
+    // Se cerró el juego en mitad de un combate
+    if (this.e?.fase === 'combate') {
+      if (combateAbandonado(this.e)) this.procesarResultado('R');
+      else {
+        this.e.fase = 'mapa';
+        this.e.aviso = 'Combate interrumpido. Podéis repetirlo, pero si se interrumpe otra vez contará como derrota.';
+        guardar(this.e);
+      }
+    }
     this.mostrar();
   }
 
@@ -69,8 +88,7 @@ export class ViajeScene extends Phaser.Scene {
     const rec = (() => { try { return JSON.parse(localStorage.getItem(CLAVE_RECORD_VIAJE)); } catch { return null; } })();
     this.cabecera('Viaje al norte', 'Cuatro eras hasta Aureole. Cada parada cuesta años: los humanos envejecen y acaban retirándose, pero sus recuerdos os harán más fuertes. Elige con quién empiezas.');
     INICIALES.forEach((id, i) => {
-      const esp = especie(id);
-      const nota = esp === 'elfo' ? 'Elfa: puede tomarse su tiempo.' : 'Humano: el reloj corre en su contra.';
+      const { nota } = VENTAJAS[id];
       this.add2(vitrina(this, 240 + i * 400, id, {
         cy: 430, nota,
         onClick: () => { this.e = viajeNuevo(id); this.e.ofertas = ofertasPorRol(this.e, ['bronce', 'plata']); guardar(this.e); this.mostrar(); },
@@ -124,16 +142,27 @@ export class ViajeScene extends Phaser.Scene {
   pantallaMapa() {
     const e = this.e;
     if (e.grupo.length < 5) { e.fase = 'reclutar'; e.ofertas = ofertasPorRol(e, ERAS[e.era].rarezas.concat('plata')); guardar(e); return this.mostrar(); }
+    if (e.aprendiz && !mentorDe(e, e.aprendiz)) { delete e.aprendiz; guardar(e); }
+    if (iniciarHistoria(e)) guardar(e);
     const era = ERAS[e.era];
     this.cabecera(`${era.nombre}`, `${era.desc}`);
     this.add2(texto(this, 40, 96, `Año ${e.anos}  ·  Oro ${e.oro}  ·  Intentos ${'♥'.repeat(e.intentos)}${'♡'.repeat(INTENTOS - e.intentos)}  ·  Recuerdos ${e.recuerdos.length}`, 18, HEX.tinta));
     this.recorrido(780, 108);
+    this.add2(boton(this, 765, 36, 180, 40, 'Pueblos', () => mostrarPueblos(this), { size: 16 }));
     this.add2(boton(this, 977, 36, 210, 40, e.cartas?.[e.era] ? 'Leer el diario' : 'Carta del norte', () => {
       e.fase = 'cartas'; this.mostrar();
     }, { size: 16, fill: e.cartas?.[e.era] ? COL.panel2 : 0x3a3218 }));
-    this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
+    this.add2(texto(this, 40, 136, e.etapa === ETAPAS_POR_ERA - 1 ? 'Hay que vencer al jefe para avanzar. Entrenar (dos veces por era) o visitar el pueblo cuesta años.' : '¿Por dónde seguís?', 18, HEX.oro));
     e.opciones.forEach((o, i) => this.cartaOpcion(o, 240 + i * 400, 270));
     this.filaGrupo(452);
+    const historia = e.historias[e.era];
+    const titulo = historia.eleccion == null ? 'Nueva historia' : desvio(e) ? 'Desvío secreto' : 'Historias';
+    this.add2(boton(this, 470, 405, 246, 38, titulo, () => mostrarHistorias(this, guardar),
+      { size: 15, fill: titulo === 'Historias' ? COL.panel2 : 0x3a3218 }));
+    const plan = preparacionActiva(e);
+    const etiqueta = plan?.nombre || (e.campamentos?.[e.era] ? 'Campamento usado' : 'Campamento');
+    this.add2(boton(this, 744, 405, 260, 38, etiqueta, () => mostrarCampamento(this, guardar),
+      { size: 15, fill: plan ? 0x3a3218 : COL.panel2 }));
     this.add2(boton(this, 1150, 418, 220, 40, 'Ordenar el grupo', () => { e.fase = 'grupo'; this.mostrar(); }, { size: 15 }));
     this.add2(boton(this, 960, 418, 140, 40, 'Mapa', () => { e.fase = 'mundo'; this.mostrar(); }, { size: 15 }));
   }
@@ -206,7 +235,7 @@ export class ViajeScene extends Phaser.Scene {
     c.add([g, r]);
     c.add(this.add.image(-146, -84, icono(this, ICONO[o.tipo])).setScale(2));
     c.add(texto(this, -124, -98, jefe ? ERAS[e.era].jefe.nombre : T.nombre, 21, jefe ? HEX.mal : HEX.oro));
-    c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : 'Sin perder tiempo', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
+    c.add(texto(this, 164, -96, o.anos ? `+${o.anos} ${o.anos === 1 ? 'año' : 'años'}` : '0 años', 15, o.anos >= 4 ? HEX.mal : HEX.hielo).setOrigin(1, 0));
     c.add(texto(this, -164, -64, jefe ? ERAS[e.era].jefe.desc : T.desc, 14, HEX.tenue, { wordWrap: { width: 328 }, lineSpacing: 3 }));
     if (o.rival) {
       const medias = o.rival.titulares.map((id) => mediaCon(id, o.rival.mods[id]?.nivel || 0));
@@ -221,6 +250,7 @@ export class ViajeScene extends Phaser.Scene {
     } else {
       c.add(texto(this, -164, 50, this.vistaPrevia(o), 14, HEX.tinta, { wordWrap: { width: 328 } }));
     }
+    if (o.tipo === 'entrenar' && !entrenosLibres(e)) { c.setAlpha(0.5); this.add2(c); return; }
     r.setInteractive({ useHandCursor: true });
     r.on('pointerover', () => pintar(COL.oro));
     r.on('pointerout', () => pintar(bordeBase));
@@ -230,20 +260,27 @@ export class ViajeScene extends Phaser.Scene {
 
   vistaPrevia(o) {
     const e = this.e;
+    if (o.tipo === 'pueblo') {
+      const visita = decisionPueblo(e) ? 'Encuentro resuelto' : encuentro(e).titulo;
+      const previsiones = preverEdad(e, o.anos);
+      const bajas = previsiones.filter(r => r.retiro).length;
+      const declive = previsiones.filter(r => !r.retiro && r.texto).length;
+      const riesgo = bajas || declive ? `\nAl llegar · Retiros: ${bajas} · Declive: ${declive}` : '';
+      return `${visita} · ${e.oro} de oro${riesgo}`;
+    }
     const viejos = e.grupo.filter((m) => {
       const v = etapaVital({ ...m, edad: m.edad + o.anos });
       return v.color === '#ee6b6b' || nivelEdad({ ...m, edad: m.edad + o.anos }) < nivelEdad(m);
     }).map((m) => DATA.personajes[m.id].nombre);
     const aviso = viejos.length && o.anos ? `\nOjo: ${viejos.join(', ')} ${viejos.length > 1 ? 'lo notarán' : 'lo notará'}.` : '';
-    if (o.tipo === 'pueblo') return `Tienes ${e.oro} de oro.${aviso}`;
-    if (o.tipo === 'entrenar') return `Todo el grupo: +1 nivel (máx. 6).${aviso}`;
+    if (o.tipo === 'entrenar') return entrenosLibres(e) ? `Todo el grupo: +1 nivel (máx. 6). Quedan ${entrenosLibres(e)} en esta era.${aviso}` : 'Ya habéis entrenado todo lo posible en esta era.';
     if (o.tipo === 'festival') return `+1 intento y +40 de oro.${aviso}`;
     if (o.tipo === 'ruinas') return `Eliges una de tres mejoras.${aviso}`;
     return aviso.trim();
   }
 
   mediaGrupo() {
-    const mods = modsGrupo(this.e);
+    const mods = modsCampamento(this.e);
     const ms = this.e.titulares.map((id) => mediaCon(id, mods[id].nivel, mods[id].extra));
     return Math.round(ms.reduce((a, b) => a + b, 0) / Math.max(1, ms.length));
   }
@@ -279,6 +316,7 @@ export class ViajeScene extends Phaser.Scene {
       texto(this, 78, 66, v.texto, 12, v.color),
     ]);
     if (tit) c.add(texto(this, w - 8, 6, 'Titular', 12, HEX.oro).setOrigin(1, 0));
+    else if (e.aprendiz === m.id && mentorDe(e, m.id)) c.add(texto(this, w - 8, 6, 'Aprendiz', 12, HEX.vida).setOrigin(1, 0));
     if (onClick) {
       r.setInteractive({ useHandCursor: true });
       r.on('pointerdown', onClick);
@@ -299,8 +337,14 @@ export class ViajeScene extends Phaser.Scene {
       }));
     });
     this.add2(texto(this, 40, 380, `Titulares ${e.titulares.length}/5 · formación ${formacionPara(e.titulares)} · media ${this.mediaGrupo()}`, 18));
-    this.add2(boton(this, 640, 470, 260, 52, 'Volver al camino', () => {
+    const mentor = mentorDe(e, e.aprendiz);
+    const estado = mentor ? `${DATA.personajes[mentor.id].nombre} → ${DATA.personajes[e.aprendiz].nombre} · 1 XP por victoria`
+      : 'Recluta a un suplente de menor nivel que un titular de su mismo rol para compartir experiencia.';
+    this.add2(texto(this, 640, 553, estado, 16, HEX.hielo).setOrigin(0.5));
+    this.add2(boton(this, 845, 470, 310, 52, 'Aprendiz de viaje', () => mostrarAprendices(this, guardar)).setActivo(e.titulares.length === 5));
+    this.add2(boton(this, 435, 470, 260, 52, 'Volver al camino', () => {
       if (e.titulares.length < 5) completarTitulares(e);
+      if (!mentorDe(e, e.aprendiz)) delete e.aprendiz;
       e.fase = 'mapa'; guardar(e); this.mostrar();
     }, { size: 18, fill: 0x3a3218 }));
   }
@@ -308,12 +352,13 @@ export class ViajeScene extends Phaser.Scene {
   // ===== Acciones de cada parada =====
   elegirOpcion(o) {
     const e = this.e;
+    if (o.tipo === 'entrenar' && !entrenosLibres(e)) return;
     e.aviso = null;
     e.paradaActual = o;
     if (o.rival) return this.combatir(o);
     const frases = pasarAnos(e, o.anos);
     if (o.tipo === 'entrenar') {
-      for (const m of e.grupo) m.nivel = Math.min(6, m.nivel + 1);
+      entrenar(e);
       frases.push('Todo el grupo sube un nivel.');
       e.aviso = frases.join(' ');
       avanzar(e);
@@ -346,6 +391,11 @@ export class ViajeScene extends Phaser.Scene {
   pantallaPueblo() {
     const e = this.e;
     this.cabecera('Pueblo', `Aspirantes que quieren unirse. Tienes ${e.oro} de oro y ${e.grupo.length}/${MAX_GRUPO} en el grupo.`);
+    if (e.recuerdos.length && e.grupo.length) {
+      const usado = e.relevos?.[e.era];
+      if (usado) this.add2(texto(this, 40, 116, `Relevo formado · ${DATA.personajes[usado.id].nombre} · +${usado.niveles} nv.`, 16, HEX.vida));
+      else this.add2(boton(this, 175, 125, 270, 42, relevo.titulo, () => mostrarRelevos(this, guardar), { size: 16 }));
+    }
     if (e.grupo.length >= MAX_GRUPO) this.add2(texto(this, 640, 140, 'El grupo está completo.', 18, HEX.mal).setOrigin(0.5));
     else {
       this.ofertas(e.ofertas, (id, coste) => {
@@ -357,7 +407,71 @@ export class ViajeScene extends Phaser.Scene {
       }, precioRecluta);
     }
     this.filaGrupo(470);
+    const elegida = decisionPueblo(e);
+    if (elegida) {
+      const destino = elegida.id ? ' · ' + DATA.personajes[elegida.id].nombre : '';
+      this.add2(texto(this, 40, 402, `${elegida.opcion.nombre}${destino} · ${efectoPueblo(elegida.opcion)}`, 16, HEX.vida));
+    } else if (e.grupo.length) {
+      this.add2(boton(this, 180, 410, 280, 40, encuentro(e).titulo, () => this.pantallaEncuentro(), { size: 16 }));
+      this.add2(texto(this, 340, 400, 'Encuentro opcional · Una elección por era', 16, HEX.tenue));
+    }
     this.add2(boton(this, 1150, 418, 220, 40, 'Seguir el viaje', () => { avanzar(e); guardar(e); this.mostrar(); }, { size: 15, fill: 0x3a3218 }));
+  }
+
+  pantallaEncuentro(indice = null, id = null) {
+    const e = this.e;
+    const { titulo, texto: relato, opciones } = encuentro(e);
+    const seleccion = opciones[indice];
+    const miembro = e.grupo.find(m => m.id === id);
+    this.capa.removeAll(true);
+    this.cabecera(titulo, `Año ${e.anos} · ${e.oro} de oro · ${e.intentos}/${INTENTOS} intentos · Una elección por era`);
+    const centrar = (x, y, frase, tam, color, ancho) => this.add2(texto(this, x, y, frase, tam, color,
+      { align: 'center', wordWrap: { width: ancho } }).setOrigin(0.5));
+    this.add2(panel(this, 640, 138, 1180, 76));
+    centrar(640, 138, relato, 18, HEX.tinta, 1100);
+    const confirmar = (i, objetivo) => {
+      if (!elegirPueblo(e, i, objetivo)) return;
+      guardar(e);
+      this.mostrar();
+    };
+    opciones.forEach((o, i) => {
+      const x = 340 + 600 * i;
+      const motivo = impedimento(e, o);
+      const alcance = o.individual ? 'Elige a un miembro' : o.extra ? (o.anos ? 'Grupo tras los retiros' : 'Grupo actual') : 'Expedición';
+      this.add2(panel(this, x, 267, 580, 156, COL.panel, seleccion === o ? COL.oro : COL.borde));
+      centrar(x, 220, efectoPueblo(o), 18, HEX.oro, 550);
+      centrar(x, 256, motivo || `${alcance} · Saldo final: ${e.oro + (o.oro || 0)} de oro`, 15, motivo ? HEX.mal : HEX.tenue, 550);
+      this.add2(boton(this, x, 303, 350, 44, o.nombre, () => this.pantallaEncuentro(i)).setActivo(!motivo));
+    });
+    this.add2(boton(this, 185, 387, 270, 42, 'Volver al pueblo', () => this.mostrar(), { size: 16 }));
+    const tiempo = seleccion || opciones.find(o => o.anos);
+    const riesgos = tiempo?.anos ? preverEdad(e, tiempo.anos) : [];
+    if (seleccion) {
+      let resumen = efectoPueblo(seleccion);
+      if (seleccion.individual) {
+        resumen = miembro ? `${DATA.personajes[id].nombre} · ${resumen}` : 'Elige una ficha del grupo para aplicar la mejora.';
+      } else if (seleccion.anos) {
+        const bajas = riesgos.filter(r => r.retiro).length;
+        resumen += ` · Retiros: ${bajas} · Quedan ${e.grupo.length - bajas} en el grupo`;
+      }
+      const retiro = miembro && avisoMejora(miembro);
+      centrar(630, retiro ? 372 : 388, resumen, 16, HEX.oro, 590);
+      if (retiro) centrar(630, 401, retiro, 15, anosHastaRetiro(miembro) <= 5 ? HEX.mal : HEX.tenue, 590);
+      this.add2(boton(this, 1090, 387, 280, 42, 'Confirmar', () => confirmar(indice, id)).setActivo(!seleccion.individual || !!miembro));
+    } else {
+      const aviso = tiempo ? `«${tiempo.nombre}» hace pasar otro año. Abajo se indican los retiros y el declive.` : 'Elige una opción para ver sus efectos antes de confirmar.';
+      centrar(790, 387, aviso, 16, HEX.hielo, 870);
+    }
+    e.grupo.forEach((m, i) => {
+      const x = 50 + (i % 4) * 300, y = 436 + Math.floor(i / 4) * 132;
+      const bloqueo = seleccion?.individual && impedimento(e, seleccion, m);
+      const elegir = seleccion?.individual && !bloqueo ? () => this.pantallaEncuentro(indice, m.id) : null;
+      const ficha = this.add2(this.miniMiembro(m, x, y, 280, 88, elegir));
+      if (bloqueo) ficha.setAlpha(0.5);
+      const alerta = bloqueo || riesgos[i]?.texto;
+      const detalle = alerta || ((seleccion?.extra || seleccion?.xp) && resumenMejora(e, m, seleccion, riesgos[i]));
+      if (detalle) centrar(x + 140, y + 106, detalle, 15, alerta ? HEX.mal : m === miembro ? HEX.oro : HEX.vida, 280);
+    });
   }
 
   pantallaRuinas() {
@@ -393,15 +507,19 @@ export class ViajeScene extends Phaser.Scene {
     guardar(e);
     this.scene.start('TurnBattle', {
       modo: 'viaje', simular, nombre: 'Tu grupo', titulares: [...e.titulares], formacion: formacionPara(e.titulares),
-      mods: modsGrupo(e), rival: o.rival, musica: o.tipo === 'jefe' ? 'jefe' : 'combate',
+      mods: modsCampamento(e), rival: o.rival, musica: ['jefe', 'secreto'].includes(o.tipo) ? 'jefe' : 'combate',
     });
   }
 
   procesarResultado(res) {
     const e = this.e;
+    delete e.cortes;
     const o = e.paradaActual || { tipo: 'combate', anos: 1 };
-    const frases = [];
-    if (res === 'L') {
+    const demora = demoraCombate(preparacionActiva(e));
+    const frases = cerrarCampamento(e, res);
+    if (o.tipo === 'secreto') {
+      frases.push(...resolverDesvio(e, res, demora));
+    } else if (res === 'L') {
       const jefe = o.tipo === 'jefe';
       const oro = Math.round((60 + 30 * e.era) * (o.tipo === 'atajo' ? 1.5 : 1) * (jefe ? 2.5 : 1));
       e.oro += oro;
@@ -409,14 +527,14 @@ export class ViajeScene extends Phaser.Scene {
       const cr = ganarCristales(jefe ? CRISTALES.jefeViaje : CRISTALES.etapaViaje);
       e.cristales = (e.cristales || 0) + cr;
       frases.push(jefe ? `¡Habéis vencido a ${ERAS[e.era].jefe.nombre}! +${oro} de oro y +${cr} cristales.` : `Victoria. +${oro} de oro y +${cr} cristales.`);
-      frases.push(...subirXp(e, e.titulares, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
+      frases.push(...repartirVictoria(e, jefe ? 3 : o.tipo === 'atajo' ? 2 : 1));
       frases.push(...pasarAnos(e, o.anos));
       avanzar(e, jefe);
       if (e.fase === 'fin' && e.ganado) { e.cristales += ganarCristales(CRISTALES.viajeCompleto); frases.push(`Por llegar a Aureole: +${CRISTALES.viajeCompleto} cristales.`); }
     } else {
       e.intentos--;
       frases.push(res === 'empate' ? 'Empate: os retiráis a curaros.' : 'Derrota: os retiráis a curaros.');
-      frases.push(...pasarAnos(e, o.anos + 2));
+      frases.push(...pasarAnos(e, o.anos + demora));
       if (e.intentos <= 0) { e.fase = 'fin'; e.ganado = false; } else { e.fase = 'mapa'; e.opciones = generarOpciones(e); }
     }
     completarTitulares(e);
@@ -431,6 +549,8 @@ export class ViajeScene extends Phaser.Scene {
   // ===== Final =====
   pantallaFin() {
     const e = this.e;
+    this.add2(boton(this, 182, 36, 286, 40, 'Leer el desenlace', () => mostrarHistorias(this, guardar), { size: 16, fill: 0x3a3218 }));
+    this.add2(texto(this, 640, 31, epilogo(e).titulo, 21, HEX.hielo).setOrigin(0.5));
     this.add2(texto(this, 640, 90, e.ganado ? 'Habéis llegado a Aureole' : 'El viaje termina aquí', 46, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
     const sub = e.ganado
       ? `${e.anos} años de camino, ${e.victorias} ${e.victorias === 1 ? 'combate ganado' : 'combates ganados'}.`
@@ -445,6 +565,7 @@ export class ViajeScene extends Phaser.Scene {
       this.add2(texto(this, x, y + 58, `${t.edad} años · ${t.nota}`, 12, HEX.tenue).setOrigin(0.5, 0));
     });
     if (e.aviso) this.add2(texto(this, 640, 600, e.aviso, 14, HEX.tenue, { align: 'center', wordWrap: { width: 1100 } }).setOrigin(0.5));
+    this.add2(boton(this, 1018, 668, 276, 52, 'Pueblos', () => mostrarPueblos(this)));
     if (e.cartas) this.add2(boton(this, 262, 668, 276, 52, 'Leer el diario', () => { this.leerCartas = true; this.mostrar(); }));
     this.add2(boton(this, 640, 668, 300, 52, 'Nuevo viaje', () => { localStorage.removeItem(CLAVE_VIAJE); this.e = null; this.mostrar(); }, { size: 20, fill: 0x3a3218 }));
     this.add2(boton(this, 1180, 36, 160, 40, 'Menú', () => this.scene.start('Title'), { size: 16 }));

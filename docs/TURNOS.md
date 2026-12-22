@@ -1,18 +1,23 @@
 # Turnos y hoja de ruta
 
-**Turno inicial disponible · V01, Viaje.** Base anterior a la preparación del equipo 571d718. No hay tareas de implementación iniciadas en este reparto.
+**Reparto vigente desde el 22-12-2026.** Pablo ha parado los turnos de los dos amigos. V01 y E01 ya están juntos en `claude/correcciones`.
 
-| Orden | Responsable | Rama | Tarea | Estado |
-| --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | Disponible |
-| 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
-| 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
+| Responsable | Rama | Tarea | Ámbito |
+| --- | --- | --- | --- |
+| Codex principal | codex/historia, desde claude/correcciones | [H02 · Historia ordenada y difícil](TAREA_HISTORIA.md) | Historia y portada |
+| Claude | claude/correcciones | Fallos de Examen y Viaje, motor en tiempo real y dificultad | src/battle, Examen, Viaje, Torre, Semanal y resultado |
+
+Todo va a codex/desarrollo mediante PR. Nadie toca main. Lo que sigue es el historial de los encargos anteriores.
 
 ## V01 · Encuentros en el pueblo
 
-Propuesta inicial. Añadir un encuentro opcional de dos decisiones al visitar el pueblo de Viaje. Mostrar costes y efectos. Permitir seguir sin participar. Evitar repetir el premio al recargar, respetar el envejecimiento y no saltar jefes. Conservar el reclutamiento y el correo. Limitarse a ViajeScene.js, viaje.js, módulos y JSON propios de Viaje y test/viaje.test.js, además de los dos documentos del relevo.
+Encargo original. Añadir un encuentro opcional de dos decisiones al visitar el pueblo de Viaje. Mostrar costes y efectos. Permitir seguir sin participar. Evitar repetir el premio al recargar, respetar el envejecimiento y no saltar jefes. Conservar el reclutamiento y el correo. Limitarse a ViajeScene.js, viaje.js, módulos y JSON propios de Viaje y test/viaje.test.js, además de los dos documentos del relevo.
+
+[Historias, reliquias, guardianes y desenlaces](REGISTRO.md#v01-historias) · [Campamento y cuatro partidas](REGISTRO.md#v01-campamento) · [Primeras expediciones y relevos](REGISTRO.md#v01-expediciones) · [Encuentros](REGISTRO.md#v01-pueblos) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1). Siguiente turno propuesto: E01 cuando Pablo integre V01 y confirme el relevo.
 
 ## E01 · Comparación de recompensas
+
+Entregadas las comparaciones de relevos y técnicas y la ampliación autorizada por Pablo con mesa táctica, ensayos, convocatorias, grimorio, apoyos, prácticas, retos, lecciones, oral, acta, honor y diplomas. Revisar un guardado antiguo en plena copia y probar el tribunal con Fern o Stark. Pablo habilita I01 tras integrar V01 y E01.
 
 Propuesta inicial. Antes de confirmar un fichaje o una copia en el Examen, mostrar qué cambiará en el equipo o qué técnica se sustituirá. Volver sin consumir la elección ni repetir el sorteo. Mantener pergaminos, niveles y cristales. Limitarse a ExamenScene.js, módulos propios de Examen y test/examen.test.js, además de los documentos del relevo.
 
