@@ -42,6 +42,13 @@ export async function probarPartidas() {
   pulsar(h,'Viajeros');
   pulsar(h,'Banners');
   comprobar(h.tab === 'banners' && !visible('Buscar viajeros'), 'Banner desde la fundación');
+  // Vínculos con parejas incompletas, como en cualquier plantilla reciente
+  const jornadaReal = h.e.jornada;
+  h.e.jornada = 9;
+  h.navegar('vinculos');
+  comprobar(h.tab === 'vinculos' && visible('Ver posada'), 'Vínculos con parejas por reunir');
+  h.e.jornada = jornadaReal;
+  h.navegar('sede');
   pulsar(h,'Sede');
   h.rapido();
   comprobar(visible('Agenda') && !visible('Estrategia'), 'Desbloqueo de jornada 2');
