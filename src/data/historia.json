@@ -1,0 +1,11 @@
+[
+  {"temporada":1,"jornada":2,"abre":["entreno","despensa","iglesia","agenda"],"aviso":"Entrena en Sede, compra comida en Equipo y consulta la Agenda."},
+  {"temporada":1,"jornada":3,"abre":["estrategia","ordenes","calendario"],"aviso":"Prepara el plan en Sede y pruébalo en amistosos desde Calendario."},
+  {"temporada":1,"jornada":4,"abre":["temporada","lideres"],"aviso":"En Liga puedes ver los líderes y elegir un objetivo hasta la jornada 5."},
+  {"temporada":1,"jornada":5,"abre":["encargos"],"aviso":"Envía suplentes desde Aldea para conseguir oro y habitantes."},
+  {"temporada":1,"jornada":6,"abre":["coleccion","vinculos"],"aviso":"Consulta tus cartas en Colección y combina parejas en Equipo."},
+  {"temporada":1,"jornada":7,"abre":["equipos","blason"],"aviso":"Guarda alineaciones en Equipo y personaliza el escudo en Sede."},
+  {"temporada":1,"jornada":8,"abre":["copa"],"aviso":"En Liga puedes jugar la Copa sin gastar jornadas."},
+  {"temporada":1,"jornada":10,"abre":["obras","posada","busqueda"],"aviso":"Construye obras en Aldea y busca fichajes en Viajeros."},
+  {"temporada":2,"jornada":1,"abre":["escuela"],"aviso":"En Equipo, abre Trayectorias para elegir a un docente."}
+]

@@ -1,3 +1,4 @@
+import { apertura } from './descubrimiento.js';
 import { DATA } from './data.js';
 import { sortear, jugarCopa, resumenCopa } from './copa.js';
 import { texto, boton, panel, COL, HEX } from './ui.js';
@@ -15,8 +16,9 @@ export function mostrarCopa(s,guardar) {
   t(250,86,'Copa de la Asociación',28,HEX.oro);
   b(1150,104,181,'Volver a liga',() => { s.tab = 'liga'; s.aviso = null; s.mostrar(); });
   t(250,132,'Eliminación directa en campo neutral. Juega antes de cerrar la jornada 30. Si empatas, repites el duelo.',16,HEX.tenue);
+  const inicio = apertura(e,'copa');
   DATA.copa.forEach((f,i) => {
-    const btn = b(366+i*249,187,236,f.nombre + '   ·   J' + f.jornada,() => {
+    const btn = b(366+i*249,187,236,f.nombre + '   ·   J' + Math.max(inicio,f.jornada),() => {
       s.rondaCopa = i; s.mostrar();
     },i === ver);
     btn.setActivo(i <= actual);
@@ -55,5 +57,5 @@ export function mostrarCopa(s,guardar) {
   t(1066,601,!abierto ? 'Disponible en la jornada ' + fase.jornada : listo ? 'Victoria   ·   +' + fase.premio + ' oro' : 'Elige cinco titulares en Alineación',16,abierto ? HEX.vida : HEX.tenue).setOrigin(0.5);
   b(974,643,164,'Jugar Copa',() => jugar(false),true).setActivo(listo);
   b(1157,643,164,'Simular Copa',() => jugar(true)).setActivo(listo);
-  if (ver > 0) t(255,527,'Se aplican la biblioteca y la escuela. El plan de liga se reserva para la próxima jornada. La Copa no hace avanzar el calendario.',16,HEX.hielo).setWordWrapWidth(570);
+  if (ver > 0) t(255,527,'La biblioteca y el docente ayudan en la Copa. Conservas tu plan de liga y no gastas jornadas.',16,HEX.hielo).setWordWrapWidth(570);
 }

@@ -19,9 +19,9 @@ export function mostrarEscuela(s,guardar) {
     t(273,153,DATA.personajes[e.mentor].nombre + ' imparte clase   ·   +' + c.puntos + ' de ' + c.stat + ' para tus cinco titulares',19,HEX.vida);
     b(1110,174,212,'Volver a competir',() => aplicar(null));
   } else t(273,153,'Elige un suplente para enseñar. Puedes devolverlo al equipo cuando quieras.',18,HEX.oro);
-  t(273,200,'Mientras enseña no juega ni sale de encargo. Los bonos duran solo mientras esté al frente de la escuela.',15,HEX.tenue);
+  t(273,200,'El docente no juega ni sale de encargo. Cuando vuelve al equipo, termina la mejora de los titulares.',15,HEX.tenue);
   t(250,258,'Pueden enseñar los veteranos, quienes lleven un año en el gremio o hayan jugado ' + reglas.partidos + ' jornadas.',16);
-  t(250,286,'Lección por partidos jugados   ·   ' + reglas.rangos.map(r => r.partidos + ' PJ   +' + r.puntos).join('     /     '),15,HEX.hielo);
+  t(250,286,'Mejora según los partidos jugados   ·   ' + reglas.rangos.map(r => r.partidos + ' PJ   +' + r.puntos).join('     /     '),15,HEX.hielo);
   const lista = [...e.plantel].sort((a,b) => Number(puedeEnsenar(e,b)) - Number(puedeEnsenar(e,a)) ||
     e.carreras[b].partidos - e.carreras[a].partidos);
   const pag = s.paginas.escuela || 0, total = Math.ceil(lista.length / 4);

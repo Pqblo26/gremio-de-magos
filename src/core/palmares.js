@@ -11,7 +11,7 @@ export function mostrarTemporada(s,guardar) {
     s.tab = 'lideres'; s.categoria = 'kos'; s.propios = false; s.paginas.lideres = 0; s.mostrar();
   },{size:15}));
   const seleccionado = objetivo(e);
-  t(515,96,abierto ? 'Puedes cambiar de objetivo hasta cerrar la J5.' : 'Objetivo cerrado   ·   ' + seleccionado.nombre,17,HEX.hielo);
+  t(515,96,abierto ? 'Elige tu objetivo antes de acabar la jornada 5.' : 'Objetivo cerrado   ·   ' + seleccionado.nombre,17,HEX.hielo);
   DATA.objetivos.forEach((o,i) => {
     const x = 250 + i * 331, elegido = seleccionado === o;
     const { valor, grado } = progreso(e,o);
@@ -45,7 +45,12 @@ export function mostrarTemporada(s,guardar) {
     }).setActivo(pagina + d >= 0 && pagina + d < total));
     t(1135,438,(pagina + 1) + '/' + total).setOrigin(0.5);
   }
-  const fila = (y,datos,col) => datos.forEach((v,i) => t([255,330,410,486,608,724,877,966][i],y,String(v),15,col));
+  const fila = (y,datos,col) => datos.forEach((v,i) => {
+    const x = [255,330,410,486,608,724,877,966,1250];
+    const celda = t(x[i],y,String(v),15,col);
+    const ancho = x[i+1]-x[i]-6;
+    if (celda.width > ancho) celda.setScale(ancho/celda.width);
+  });
   fila(466,['Año','Puesto','Pts','G / E / P','KO','Objetivo','Prima','Campeón · pulsa la fila'],HEX.tenue);
   historial.slice(pagina*5,pagina*5+5).forEach((r,i) => {
     const y = 500 + i * 32;

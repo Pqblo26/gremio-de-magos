@@ -5,7 +5,7 @@
     "descripcion": "Escolta a los carpinteros hasta el río.",
     "rol": "vanguardia",
     "edificio": "murallas",
-    "oro": 50,
+    "oro": 35,
     "habitantes": 0,
     "duracion": 1
   },
@@ -15,7 +15,7 @@
     "descripcion": "Salva los huertos antes de la helada.",
     "rol": "media",
     "edificio": "plaza",
-    "oro": 15,
+    "oro": 10,
     "habitantes": 22,
     "duracion": 1
   },

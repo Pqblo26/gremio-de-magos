@@ -1,5 +1,7 @@
 {
   "_nota": "La aldea (el 'estadio'): 6 fases y 6 edificios. Una fase sube cuando hay habitantes suficientes y la suma de niveles de edificios llega al mínimo. Cada edificio puede llegar como mucho al número de la fase actual.",
+  "foco": [0.5, 0.5, 0.5, 0.5, 0.75, 0.75, 0.75],
+  "vida": [0, 0.75, 1, 1.25, 1.25, 1.5, 1.75],
   "fases": [
     { "nombre": "Ruinas", "habitantes": 0, "niveles": 0 },
     { "nombre": "Aldea", "habitantes": 300, "niveles": 3 },
