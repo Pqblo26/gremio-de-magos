@@ -109,7 +109,7 @@ Inicial a elegir en todos los modos (vitrina común, `tarjeta.js vitrina()`): **
 - **Entrenamiento** en cada jornada.
 - **Liga de la Asociación** (`league.json`): 15 rivales; `nivel` sube sus stats un 8 % por nivel. En la primera vuelta te enfrentas primero a los más flojos. Fin de temporada con podio de escudos.
 - **Escudos de gremio** procedurales 16×18 (`core/escudos.js`).
-- **Consejos de primera visita** (`core/consejos.js`): bocadillo con tu inicial explicando cada pantalla; se puede desactivar.
+- **Consejos de primera visita** (`core/consejos.js`): bocadillo con tu inicial explicando cada pantalla; se puede desactivar. En las pantallas HTML los pinta `consejoCapa` (`src/interfaz/guia.js`), junto a la **Guía**: si cambias una regla, repasa sus textos.
 - Portada con "Continuar" si hay partida empezada.
 - **Paso de los años** en la historia: idea del concepto v3, no implementada del todo.
 
@@ -121,7 +121,7 @@ Decisión de Pablo (22-12): los modos viven dentro de Historia, suben de nivel a
 
 - **Cristales de maná**: moneda global (compartida entre modos, `gremio_cristales`). Se ganan: victoria de liga 60, fin de temporada 200 + 25·puesto, Examen 30/200, Viaje 15/80/300.
 - Tirada 100, multi ×10 = 900. Probabilidades: destacado 5 %, oro 10 %, plata 25 %. **Garantía**: a las 50 tiradas sin variante, la siguiente es segura. Repetida → **despertar** (hasta ×5, gana stats).
-- Pestaña Banners dentro de Historia. Un banner sale si `abierto !== false` y está dentro de `desde`/`hasta` (fechas opcionales).
+- Fuente de los deseos en la aldea (`src/interfaz/banners.js`; el paisaje de cada banner está en `AIRE`). Un banner sale si `abierto !== false` y está dentro de `desde`/`hasta` (fechas opcionales).
 - **Decidido por Pablo: se mantienen las dos vías**: carruaje (personajes de la obra) + gacha (variantes y collabs).
 
 ---

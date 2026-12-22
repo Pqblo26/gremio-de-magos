@@ -14,6 +14,8 @@ Estado: **versión 0.5**. Batalla 5v5 en PC, 50 personajes de la obra, 15 varian
 
 ## Cómo se juega
 
+Dentro del juego, el botón **Guía** de la aldea lo explica todo por temas.
+
 ### Gremio y alineación
 
 En Historia puedes conservar todas las cartas, incluidas las promocionales. Siempre combaten cinco titulares. En **Equipo**, pulsa primero al titular que sale y después, en la reserva, a quien entra. Usa los filtros de rol o **Promos** para encontrar a alguien, y **El mejor cinco** para que se coloquen solos.
@@ -56,7 +58,7 @@ Controles:
 
 ### Banners y cristales de maná
 
-En la pestaña **Banners** del modo Historia se tira con cristales de maná para conseguir variantes de temporada (Navidad abierto; Año Nuevo, San Valentín y las collabs se abren según el calendario de `src/data/banners.json`). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen y en el Viaje. Si las primeras 49 tiradas de un banner no dan una variante, la número 50 la garantiza. El contador se reinicia al conseguirla. Una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
+En la **Fuente de los deseos** de la aldea se tira con cristales de maná para conseguir variantes de temporada (Navidad abierto; Año Nuevo, San Valentín y las collabs se abren según el calendario de `src/data/banners.json`). Los cristales se ganan jugando: en cada jornada de liga, al acabar la temporada, en el Examen, en el Viaje y en el Reto semanal. Si las primeras 49 tiradas de un banner no dan una variante, la número 50 la garantiza. El contador se reinicia al conseguirla. Una variante repetida se despierta y gana estadísticas. Los personajes de la obra siguen llegando en el carruaje.
 
 ## Instalar como aplicación
 

@@ -17,7 +17,7 @@ export class BootScene extends Phaser.Scene {
 
   async create() {
     try {
-      await Promise.all(['700 16px "Nunito"', '800 16px "Nunito"', '32px "Grimorio"'].map((f) => document.fonts.load(f)));
+      await Promise.all(['700 16px "Nunito"', '800 16px "Nunito"', '32px "Grimorio"', '700 16px "Grimorio Lisa"'].map((f) => document.fonts.load(f)));
     } catch { /* sin fuente, seguimos */ }
     document.getElementById('loading')?.remove();
     // Los navegadores no dejan sonar música hasta que se pulsa algo: en ese caso la portada lo pide

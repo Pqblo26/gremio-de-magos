@@ -362,3 +362,11 @@ Desarrollo solicitado de Viaje completo. Pendiente de revisión humana por Pablo
 | Experto y modos | 5,8 | 2,4 | 2,2 | 1,5 | 21, 21 y 67 % |
 
 El simulador reparte los premios de los modos como una cantidad fija por temporada; no juega esos modos.
+- **Banners** en HTML (`src/interfaz/banners.js`): escaparate con el personaje elegido en grande y su ficha, garantía con barra y cartas que se giran al tirar. Mismas reglas, precios y probabilidades.
+- **Guía del gremio** (`src/interfaz/guia.js`), desde la aldea: siete temas, con los números sacados de los datos. Los consejos de la primera visita vuelven a salir en Equipo, Mejorar y Banners.
+- **Música**: fundidos al cambiar de pista, cada una sigue por donde iba y calla con la pestaña escondida.
+- **Reto semanal**: 120 + 80 cristales (antes 50 + 25, menos de una tirada).
+
+## 22-12 · Letra lisa en los datos
+
+A petición de Pablo, atributos, hechizos, premios y menú de combate dejan la letra pixel y pasan a «Grimorio Lisa»: la misma letra de fantasía sin pixelar. Las cifras se retocan en `scripts/fuente-lisa.py` porque el 1 original parecía una I. Títulos, nombres y botones siguen en pixel. De paso, el aviso «¡Ventaja de escuela!» ya no se sale del panel de combate.

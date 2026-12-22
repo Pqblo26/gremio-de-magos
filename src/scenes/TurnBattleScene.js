@@ -250,7 +250,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.opciones = [];
     this.tCronica = texto(this, 598, PANEL_Y + 40, '', 13, HEX.tinta, { lineSpacing: 3 }).setDepth(22).setVisible(false);
     this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 4 }).setDepth(22);
-    this.tInfo = texto(this, 946, PANEL_Y + 100, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
+    this.tInfo = texto(this, 946, PANEL_Y + 84, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
     this.bAuto = boton(this, 1015, PANEL_Y + 166, 160, 40, 'Turno automático', () => this.turnoAuto(), { size: 13 }).setDepth(22);
     this.bVel = boton(this, 1190, PANEL_Y + 166, 150, 40, `Velocidad ×${this.vel}`, () => {
       this.vel = this.vel === 1 ? 2 : this.vel === 2 ? 3 : 1;
@@ -304,7 +304,7 @@ export class TurnBattleScene extends Phaser.Scene {
       const z = this.add.rectangle(750, y + 10, 324, 24, 0xffffff, 0.001).setDepth(22).setInteractive({ useHandCursor: true });
       z.on('pointerover', () => { this.cursor = i; this.pintarLista(); });
       z.on('pointerdown', () => { this.cursor = i; this.confirmar(); });
-      const t = texto(this, 616, y, it.label, 17, it.ok === false ? '#5c6385' : HEX.tinta, { pixel: true }).setDepth(23);
+      const t = texto(this, 616, y, it.label, 17, it.ok === false ? '#5c6385' : HEX.tinta, { dato: true }).setDepth(23);
       const s = it.sub ? texto(this, 904, y + 2, it.sub, 12, it.ok === false ? '#5c6385' : HEX.tenue).setOrigin(1, 0).setDepth(23) : null;
       return { t, s, z };
     });
