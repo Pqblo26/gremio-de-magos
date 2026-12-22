@@ -263,7 +263,7 @@ test('Solo apoya un suplente. Los efectos de lección, apoyo, pergamino y reto n
   e.pergamino='barrera';
   meritos.elegirReto(e,'fragil');
   tactica.aplicarEquipo(e,e.titulares,'2-2-1','himmel');
-  assert.equal(meritos.prepararPrueba(e).bonus.sello,1.25*1.12*0.85);
+  assert.equal(meritos.prepararPrueba(e).bonus.sello,1.25*1.12*0.7);
   e.pergamino='flujo';
   tactica.aplicarEquipo(e,e.titulares,'2-2-1','heiter');
   assert.equal(meritos.prepararPrueba(e).bonus.coste,0.8*0.92);
@@ -445,4 +445,27 @@ test('El acta conserva el apoyo y la práctica del último intento oficial de ca
   assert.equal(recarga.acta[0].apoyo,undefined);
   assert.equal(recarga.acta[0].practica,undefined);
   assert.equal(recarga.acta[0].intentos,2);
+});
+
+test('El sello se abre al caer sus defensores y un golpe corta la orden de atacarlo', () => {
+  const e = partida();
+  const rivales = DATA.examen.pruebas.at(-1).fijo.titulares;
+  const nuevo = () => new Battle({ simular: true, L: { cartas: e.titulares, formacion: '2-2-1' }, R: { cartas: rivales, formacion: '2-2-1' } }, () => 0.5);
+  const dano = caidos => {
+    const b = nuevo();
+    b.enemigos('L').slice(0, caidos).forEach(u => { u.ko = true; });
+    const antes = b.sellos.R.vida;
+    b.danarSello(b.aliados('L')[0], b.sellos.R, 1);
+    return antes - b.sellos.R.vida;
+  };
+  assert.ok(dano(0) < dano(1) && dano(1) < dano(2) && dano(2) > dano(0) * 5);
+
+  const b = nuevo();
+  const [u] = b.aliados('L'), [rival] = b.enemigos('L');
+  assert.equal(b.ordenSello(u), true);
+  b.danar(rival, u, 0.1);
+  assert.equal(u.orden, null);
+  assert.equal(b.ordenSello(u), false);
+  u.selloCd = 0;
+  assert.equal(b.ordenSello(u), true);
 });

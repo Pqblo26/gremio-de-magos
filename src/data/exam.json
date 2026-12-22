@@ -9,7 +9,7 @@
     { "titulo": "Combate", "apartados": [
       { "icono": "espadas", "titulo": "Da órdenes con el combate en pausa", "texto": "Pulsa Espacio para parar el tiempo. Selecciona un aliado con un clic o cambia con Tab. Arrastra para trazar una ruta, pulsa un enemigo para presionarlo o el sello rival para atacarlo. Pulsa Espacio para continuar." },
       { "icono": "rayo", "titulo": "Elige la técnica y apunta", "texto": "Usa 1, 2 o 3 para tus técnicas, R para la firma y H para ocultar el maná. Algunas técnicas se lanzan al instante y otras al pulsar un objetivo. Esc cancela el apuntado." },
-      { "icono": "murallas", "titulo": "Protege tu sello", "texto": "Ganas al romper el sello contrario o dejar a los cinco rivales fuera de combate a la vez. A los tres minutos se compara el porcentaje de vida de los sellos. Si la diferencia es menor de un punto porcentual, deciden las bajas." }
+      { "icono": "murallas", "titulo": "Protege tu sello", "texto": "Ganas al romper el sello contrario o dejar a los cinco rivales fuera de combate a la vez. A los tres minutos se compara el porcentaje de vida de los sellos. Si la diferencia es menor de 15 puntos, deciden las bajas. El sello apenas recibe daño con todos los defensores en pie: túmbalos primero. Quien va a por el sello se detiene si le golpean." }
     ] },
     { "titulo": "Recompensas", "apartados": [
       { "icono": "entreno", "titulo": "Elige una recompensa por victoria", "texto": "Entrenar sube un nivel a tus cinco titulares en cuanto lo pulsas. Si quieres explorar las otras opciones, mira antes Fichar y Copiar. Las ofertas no cambian al volver." },
@@ -22,29 +22,34 @@
       { "icono": "liga", "titulo": "Después del aprobado", "texto": "Elige un único duelo de honor. No habrá apoyos, prácticas conjuntas ni pergaminos. Conservas tus técnicas y lecciones. Si pierdes, mantienes el aprobado. Los diplomas se guardan en este navegador." }
     ] }
   ],
+  "iniciales": {
+    "frieren_inicio": { "nota": "Oculta su maná · −3 poder, −2 defensa, −15 maná", "extra": { "poder": -3, "defensa": -2, "mana": -15 } },
+    "fern_inicio": { "nota": "+12 poder y defensa, +40 vida, +15 control", "extra": { "poder": 12, "defensa": 12, "vida": 40, "control": 15 } },
+    "stark_inicio": { "nota": "+7 poder, +8 defensa, +35 vida", "extra": { "poder": 7, "defensa": 8, "vida": 35 } }
+  },
   "pruebas": [
     { "nombre": "Primera prueba", "desc": "Atrapar el pájaro de Stille en el bosque. Otros grupos de aspirantes no te lo pondrán fácil.", "rarezas": ["bronce"], "nivel": 0 },
-    { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 1 },
+    { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 0 },
     { "nombre": "Tercera prueba", "desc": "Combate entre los grupos que han llegado hasta aquí.", "rarezas": ["plata"], "nivel": 1 },
-    { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 2 },
+    { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 1 },
     { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 2 }
   ],
   "retos": [
     [
-      { "id": "fragil", "nombre": "Cristal fino", "texto": "Tu sello empieza con un 15 % menos de vida.", "propio": { "sello": 0.85 } },
-      { "id": "bruma", "nombre": "Bruma densa", "texto": "Tus técnicas cuestan un 12 % más de maná.", "propio": { "coste": 1.12 } }
+      { "id": "fragil", "nombre": "Cristal fino", "texto": "Tu sello empieza con un 30 % menos de vida.", "propio": { "sello": 0.7 } },
+      { "id": "bruma", "nombre": "Bruma densa", "texto": "Tus técnicas cuestan un 30 % más de maná.", "propio": { "coste": 1.3 } }
     ],
     [
-      { "id": "eco", "nombre": "Eco arcano", "texto": "Las técnicas rivales cuestan un 15 % menos de maná.", "rival": { "coste": 0.85 } },
-      { "id": "muralla", "nombre": "Muralla", "texto": "El sello rival empieza con un 25 % más de vida.", "rival": { "sello": 1.25 } }
+      { "id": "eco", "nombre": "Eco arcano", "texto": "Las técnicas rivales cuestan un 30 % menos de maná.", "rival": { "coste": 0.7 } },
+      { "id": "muralla", "nombre": "Muralla", "texto": "El sello rival empieza con un 60 % más de vida.", "rival": { "sello": 1.6 } }
     ],
     [
-      { "id": "caza", "nombre": "A la carrera", "texto": "Cada rival gana 7 puntos de velocidad.", "extra": { "velocidad": 7 } },
-      { "id": "hierro", "nombre": "Piel de hierro", "texto": "Cada rival gana 5 puntos de defensa.", "extra": { "defensa": 5 } }
+      { "id": "caza", "nombre": "A la carrera", "texto": "Cada rival gana 15 puntos de velocidad y 2 de poder.", "extra": { "velocidad": 15, "poder": 2 } },
+      { "id": "hierro", "nombre": "Piel de hierro", "texto": "Cada rival gana 8 puntos de defensa.", "extra": { "defensa": 8 } }
     ],
     [
-      { "id": "asedio", "nombre": "Asedio", "texto": "Tu sello pierde un 15 % de vida inicial y el del rival gana un 15 %.", "propio": { "sello": 0.85 }, "rival": { "sello": 1.15 } },
-      { "id": "pulso", "nombre": "Pulso mágico", "texto": "Tus técnicas cuestan un 10 % más de maná y las rivales un 10 % menos.", "propio": { "coste": 1.1 }, "rival": { "coste": 0.9 } }
+      { "id": "asedio", "nombre": "Asedio", "texto": "Tu sello pierde un 25 % de vida inicial y el del rival gana un 40 %.", "propio": { "sello": 0.75 }, "rival": { "sello": 1.4 } },
+      { "id": "pulso", "nombre": "Pulso mágico", "texto": "Tus técnicas cuestan un 20 % más de maná y las rivales un 20 % menos.", "propio": { "coste": 1.2 }, "rival": { "coste": 0.8 } }
     ]
   ],
   "practicas": [

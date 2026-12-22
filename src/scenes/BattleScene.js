@@ -239,7 +239,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.sel) return;
     const enemigo = this.unidadEn(punto, 'R', 34);
     if (enemigo) { b.ordenPresionar(this.sel, enemigo); this.marca(enemigo.x, enemigo.y, COL.mal); return; }
-    if (dist(punto, b.sellos.R) < 50) { b.ordenSello(this.sel); this.marca(b.sellos.R.x, b.sellos.R.y, COL.oro); return; }
+    if (dist(punto, b.sellos.R) < 50) { if (b.ordenSello(this.sel)) this.marca(b.sellos.R.x, b.sellos.R.y, COL.oro); return; }
     b.ordenMover(this.sel, punto);
     this.marca(punto.x, punto.y, COL.hielo);
   }

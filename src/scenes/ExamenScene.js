@@ -99,19 +99,20 @@ export class ExamenScene extends Phaser.Scene {
   pantallaInicio() {
     this.cabecera('Examen de magos', 'Cinco pruebas seguidas. Si pierdes dos veces, se acaba el examen. Elige con quién te presentas.');
     const rec = record();
-    this.add2(boton(this,450,40,148,42,'Guía',()=>mostrarGuia(this),{size:16}));
+    this.add2(boton(this,473,40,116,42,'Guía',()=>mostrarGuia(this),{size:16}));
     this.add2(boton(this,669,40,258,42,'Simulacro con código',()=>mostrarConvocatoria(this),{size:16}));
     this.add2(boton(this,938,40,242,42,'Mis diplomas',()=>mostrarDiplomas(this,rec),{size:16}));
     if (rec) this.add2(texto(this, 40, 96, `Tu mejor resultado: ${rec.pruebas} de 5 pruebas superadas`, 15, HEX.hielo));
     INICIALES.forEach((id, i) => {
-      this.add2(vitrina(this, 240 + i * 400, id, { cy: 440, onClick: () => this.empezar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
+      this.add2(vitrina(this, 240 + i * 400, id, { cy: 440, nota: DATA.examen.iniciales[id].nota, onClick: () => this.empezar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
     });
     this.add2(texto(this, 640, 672, 'Después elegirás 4 compañeros entre los aspirantes que se presentan. Haz clic en un personaje para ver su ficha.', 16, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
   }
 
   empezar(inicial, codigo = null) {
     this.e = {
-      ...convocatoria(codigo), fase: 'draft', inicial, plantel: [inicial], titulares: [inicial], formacion: '2-2-1', mods: {},
+      ...convocatoria(codigo), fase: 'draft', inicial, plantel: [inicial], titulares: [inicial], formacion: '2-2-1',
+      mods: { [inicial]: { extra: { ...DATA.examen.iniciales[inicial].extra } } },
       ronda: 0, vidas: 1, draft: 0, ofertas: null, rivales: [], ultimoRival: null, aviso: null,
     };
     this.e.ofertas = aspirantes(this.e);

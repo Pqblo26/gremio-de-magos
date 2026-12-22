@@ -89,7 +89,7 @@ Inicial a elegir en todos los modos (vitrina común, `tarjeta.js vitrina()`): **
 ### 3.3 Combate en tiempo real (`battle/Battle.js`, `battle/ai.js`, `scenes/BattleScene.js`)
 
 - Modelo separado del dibujo (se puede simular sin gráficos).
-- 3 minutos. Sello de 350 de vida que se debilita +35 % por cada defensor KO; reaparición a los 9 s; desempate por KOs.
+- 3 minutos. Sello de 350 de vida que solo recibe un 15 % del daño con todos los defensores en pie, un 45 % con uno KO y desde un 170 % con dos o más (`SELLO_ABIERTO`). La orden de atacarlo se rompe al recibir un golpe y tarda 12 s en volver a estar disponible. Las firmas le hacen un 40 %. Reaparición a los 9 s. Al acabar el tiempo decide el sello si hay 15 puntos de diferencia; si no, los KOs.
 - Controles: clic en aliado para seleccionar, arrastrar para dibujarle un camino; clic en enemigo (o clic derecho) para presionarlo; clic en sello rival para atacarlo; `1` `2` `3` habilidades, `R` firma, `H` ocultar maná, `Espacio` pausa táctica, `Tab` cambiar aliado, `Esc` cancelar. En los duelos, técnica con `1`–`6`.
 - IA por rol: vanguardia, media, retaguardia.
 

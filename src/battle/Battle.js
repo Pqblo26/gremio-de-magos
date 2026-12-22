@@ -7,6 +7,14 @@ import { decidir } from './ai.js';
 export const CAMPO = { x: 40, y: 104, w: 1200, h: 520 };
 export const DURACION = 180; // segundos
 const SELLO_VIDA = 350;
+// El sello se abre ganando la pelea: daño que recibe según cuántos defensores están fuera de combate.
+const SELLO_ABIERTO = [0.15, 0.45, 1.7, 2.05, 2.4, 2.75];
+// Quien recibe un golpe deja de ir a por el sello y tarda un poco en poder volver a intentarlo.
+const SELLO_ESPERA = 12;
+// Al acabar el tiempo, el sello solo decide si la diferencia es clara. Si no, deciden las bajas.
+const SELLO_VENTAJA = 0.15;
+// Las técnicas firma están hechas para tumbar magos: contra el sello solo hacen parte del daño.
+const SELLO_FIRMA = 0.4;
 const RADIO_UNIDAD = 16;
 const CONTACTO = 50;
 const VIDA_MULT = 4;
@@ -114,7 +122,7 @@ export class Battle {
         alcance: a.carta.alcance, media: Math.min(99, Math.round(media(s) * (1 + 0.08 * nivel))), nivel,
         cds: [0, 0, 0], atkT: this.rnd(), aturdido: 0, lento: 0, debil: 0, defBuff: 0, velBuff: 0,
         provocadoPor: null, provocadoT: 0, oculto: false, cargas: 0, cargaT: 0,
-        orden: null, dueloCd: 3, decisionT: this.rnd() * 0.3, objetivo: null, ko: false,
+        orden: null, selloCd: 0, dueloCd: 3, decisionT: this.rnd() * 0.3, objetivo: null, ko: false,
         mirando: lado === 'L' ? 1 : -1, golpeT: 0,
       };
       return u;
@@ -172,7 +180,16 @@ export class Battle {
       if (a !== u && !a.orden && dist(a, u) < 200 && a.rol !== 'retaguardia') a.orden = { tipo: 'presion', objetivo: enemigo, t: 5 };
     }
   }
-  ordenSello(u) { if (!u.ko) u.orden = { tipo: 'sello', t: 10 }; }
+  /** Manda a la unidad a por el sello rival. Devuelve false si acaban de cortarle el paso. */
+  ordenSello(u) {
+    if (u.ko) return false;
+    if (u.selloCd > 0) {
+      this.texto(u.x, u.y - 40, '¡Le cortan el paso!', '#ee6b6b');
+      return false;
+    }
+    u.orden = { tipo: 'sello', t: 10 };
+    return true;
+  }
   alternarOculto(u) {
     if (u.ko) return;
     u.oculto = !u.oculto;
@@ -229,6 +246,7 @@ export class Battle {
   aplicar(u, h, destino) {
     u.gesto = (u.gesto || 0) + 1;
     const m = this.liberar(u);
+    const alSello = h.dmg * m * (h.firma ? SELLO_FIRMA : 1);
     const d = destino ? this.dentro(destino) : { x: u.x + u.mirando * 100, y: u.y };
     const ang = Math.atan2(d.y - u.y, d.x - u.x);
     const fin = (alc) => {
@@ -248,7 +266,7 @@ export class Battle {
           }
         }
         const s = this.selloRival(u.equipo);
-        if (distSegmento(s, u, f) < h.ancho / 2 + 26) this.danarSello(u, s, h.dmg * m);
+        if (distSegmento(s, u, f) < h.ancho / 2 + 26) this.danarSello(u, s, alSello);
         // Un rayo atraviesa barreras enemigas pero las debilita.
         for (const b of this.barreras) if (b.equipo !== u.equipo && distSegmento(b, u, f) < b.radio) b.t -= 1.5;
         break;
@@ -259,7 +277,7 @@ export class Battle {
           const a = ang + (n > 1 ? (k / (n - 1) - 0.5) * (h.abanico || 0) : 0);
           this.proyectiles.push({
             x: u.x, y: u.y, vx: Math.cos(a) * h.vel, vy: Math.sin(a) * h.vel, equipo: u.equipo, autor: u,
-            dmg: h.dmg * m, vida: h.alcance / h.vel + 0.05, radio: n > 6 ? 5 : 7, color,
+            dmg: h.dmg * m, alSello, vida: h.alcance / h.vel + 0.05, radio: n > 6 ? 5 : 7, color,
             ralentiza: h.ralentiza || 0, drena: h.drena || 0, aturde: h.aturde || 0, perfora: h.perfora || 0,
           });
         }
@@ -267,7 +285,7 @@ export class Battle {
       }
       case 'area': {
         const p = fin(h.alcance);
-        this.areas.push({ x: p.x, y: p.y, radio: h.radio, t: h.retardo || 0.4, t0: h.retardo || 0.4, autor: u, equipo: u.equipo, dmg: h.dmg * m, aturde: h.aturde || 0, ralentiza: h.ralentiza || 0, debilita: h.debilita || 0, color });
+        this.areas.push({ x: p.x, y: p.y, radio: h.radio, t: h.retardo || 0.4, t0: h.retardo || 0.4, autor: u, equipo: u.equipo, dmg: h.dmg * m, alSello, aturde: h.aturde || 0, ralentiza: h.ralentiza || 0, debilita: h.debilita || 0, color });
         break;
       }
       case 'barrier': {
@@ -316,7 +334,7 @@ export class Battle {
           }
         }
         const s = this.selloRival(u.equipo);
-        if (distSegmento(s, u, p) < 40) this.danarSello(u, s, h.dmg * m);
+        if (distSegmento(s, u, p) < 40) this.danarSello(u, s, alSello);
         u.x = p.x; u.y = p.y;
         break;
       }
@@ -329,7 +347,7 @@ export class Battle {
           this.fx.push({ tipo: 'impacto', x: obj.x, y: obj.y, t: 0.3 });
         } else {
           const s = this.selloRival(u.equipo);
-          if (dist(s, u) < h.alcance + 40) this.danarSello(u, s, h.dmg * m);
+          if (dist(s, u) < h.alcance + 40) this.danarSello(u, s, alSello);
           else { u.mana += this.coste(u, h); this.texto(u.x, u.y - 30, 'Sin objetivo', '#aaa'); }
         }
         break;
@@ -358,6 +376,12 @@ export class Battle {
     n = Math.max(1, Math.round(n));
     obj.vida -= n;
     obj.golpeT = 0.2;
+    if (obj.orden?.tipo === 'sello') {
+      obj.orden = null;
+      obj.objetivo = autor;
+      obj.selloCd = SELLO_ESPERA;
+      this.texto(obj.x, obj.y - 44, '¡Le cortan el paso!', '#ee6b6b');
+    }
     // Un golpe saca de la ocultación.
     if (obj.oculto && n > 6) { obj.oculto = false; obj.cargas = 0; }
     const col = esc > 1 ? '#ffd166' : esc < 1 ? '#9aa3c0' : '#ffffff';
@@ -368,9 +392,8 @@ export class Battle {
   }
 
   danarSello(autor, sello, multDmg) {
-    // Sello expuesto: cada defensor fuera de combate lo debilita un 35 %.
     const caidos = this.unidades.filter((x) => x.equipo === sello.equipo && x.ko).length;
-    const n = Math.max(1, Math.round(autor.poder * multDmg * reduccion(sello.defensa) * (autor.debil > 0 ? 0.7 : 1) * (1 + 0.35 * caidos)));
+    const n = Math.max(1, Math.round(autor.poder * multDmg * reduccion(sello.defensa) * (autor.debil > 0 ? 0.7 : 1) * SELLO_ABIERTO[Math.min(caidos, SELLO_ABIERTO.length - 1)]));
     sello.vida = Math.max(0, sello.vida - n);
     sello.golpeT = 0.2;
     this.stats[autor.equipo].danoSello += n;
@@ -532,6 +555,7 @@ export class Battle {
       u.velBuff = Math.max(0, u.velBuff - dt);
       u.dueloCd = Math.max(0, u.dueloCd - dt);
       u.golpeT = Math.max(0, u.golpeT - dt);
+      u.selloCd = Math.max(0, u.selloCd - dt);
       u.atkT -= dt;
       if (u.provocadoT > 0) { u.provocadoT -= dt; if (u.provocadoT <= 0) u.provocadoPor = null; }
       // Maná: ocultarlo regenera más rápido y acumula cargas.
@@ -568,7 +592,7 @@ export class Battle {
     if (!this.fin && this.restante <= 0) {
       const pl = this.sellos.L.vida / this.sellos.L.max;
       const pr = this.sellos.R.vida / this.sellos.R.max;
-      if (Math.abs(pl - pr) < 0.01) {
+      if (Math.abs(pl - pr) < SELLO_VENTAJA) {
         const kl = this.stats.L.kos, kr = this.stats.R.kos;
         this.terminar(kl === kr ? 'empate' : kl > kr ? 'L' : 'R', 'tiempo');
       } else this.terminar(pl > pr ? 'L' : 'R', 'tiempo');
@@ -625,7 +649,7 @@ export class Battle {
       }
       if (p.muerto) continue;
       const s = this.selloRival(p.equipo);
-      if (dist(p, s) < 28) { this.danarSello(p.autor, s, p.dmg); p.muerto = true; }
+      if (dist(p, s) < 28) { this.danarSello(p.autor, s, p.alSello ?? p.dmg); p.muerto = true; }
       if (p.vida <= 0 || p.x < CAMPO.x - 30 || p.x > CAMPO.x + CAMPO.w + 30 || p.y < CAMPO.y - 30 || p.y > CAMPO.y + CAMPO.h + 30) p.muerto = true;
     }
     this.proyectiles = this.proyectiles.filter((p) => !p.muerto);
@@ -645,7 +669,7 @@ export class Battle {
         if (a.debilita) e.debil = Math.max(e.debil, a.debilita);
       }
       const s = this.selloRival(a.equipo);
-      if (a.dmg && dist(a, s) < a.radio + 26) this.danarSello(a.autor, s, a.dmg);
+      if (a.dmg && dist(a, s) < a.radio + 26) this.danarSello(a.autor, s, a.alSello);
     }
     this.areas = this.areas.filter((a) => !a.hecha);
   }
