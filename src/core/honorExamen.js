@@ -1,6 +1,7 @@
 import { DATA } from './data.js';
 import { retoActual } from './meritosExamen.js';
 import { aciertos } from './oralExamen.js';
+import { practicaActiva } from './tacticaExamen.js';
 import { pergamino } from './pergaminos.js';
 
 export const honorDe = id => DATA.examen.honor.find(h => h.id === id);
@@ -16,6 +17,8 @@ export function registrarIntento(e, resultado) {
   fila.pergamino = pergamino(e)?.nombre;
   fila.titulares = [...e.titulares];
   fila.formacion = e.formacion;
+  fila.apoyo = e.apoyo;
+  fila.practica = practicaActiva(e)?.nombre;
 }
 
 export function prepararHonor(e, id) {

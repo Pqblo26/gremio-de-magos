@@ -36,10 +36,31 @@ export function mostrarHonor(s, guardar, elegido = null) {
   },{fill:0x315544}).setActivo(!!elegido));
 }
 
+function repasarOral(s) {
+  s.limpiar();
+  s.cabecera('Repasar el oral', 'Puedes consultar tus respuestas y su explicación. La nota se conserva.');
+  DATA.examen.oral.forEach((modelo,i) => {
+    const r = s.e.oral?.[i], y = 152+i*105;
+    s.add2(panel(s,640,y,1190,100));
+    s.add2(texto(s,68,y-30,modelo.nombre,18,HEX.oro));
+    if (!r) {
+      s.add2(texto(s,68,y+6,'Sin respuesta',16,HEX.tenue));
+      return;
+    }
+    const nota = r.correcta ? 'Acierto' : 'Error';
+    s.add2(texto(s,68,y+6,nota + ' · ' + r.opcion,16,r.correcta ? HEX.vida : HEX.mal));
+    const estilo = { wordWrap:{ width:868 } };
+    s.add2(texto(s,340,y-40,r.texto || 'Pregunta anterior sin enunciado guardado',16,HEX.tinta,estilo));
+    s.add2(texto(s,340,y+2,r.explicacion || '',15,HEX.hielo,estilo));
+  });
+  s.add2(boton(s,640,670,240,46,'Volver al acta',()=>mostrarActa(s)));
+}
+
 export function mostrarActa(s) {
   const e = s.e;
   s.limpiar();
   s.cabecera('Acta del examen', `Prueba oral · ${aciertos(e)} aciertos. Se registra el último intento oficial de cada prueba. Los ensayos no cuentan.`);
+  if (e.oral) s.add2(boton(s,626,36,215,42,'Repasar el oral',()=>repasarOral(s),{size:16}));
   if (e.codigo) s.add2(texto(s,930,35,(e.simulacro ? 'Simulacro ' : 'Código ') + e.codigo,17,HEX.hielo).setOrigin(0.5));
   DATA.examen.pruebas.forEach((p,i) => {
     const fila = e.acta?.[i], y = 150+i*99;
@@ -51,8 +72,10 @@ export function mostrarActa(s) {
     }
     s.add2(texto(s,68,y,`${resultado[fila.resultado]} · ${fila.intentos} ${fila.intentos === 1 ? 'intento' : 'intentos'}`,15,HEX.hielo));
     s.add2(texto(s,310,y-30,`${fila.rival} · ${fila.formacion} · ${nombres(fila.titulares)}`,16));
-    const detalles = [fila.reto, fila.pergamino, fila.premio].filter(Boolean).join(' · ');
-    s.add2(texto(s,310,y+2,detalles || 'Sin reto ni pergamino',15,HEX.tenue));
+    const apoyo = fila.apoyo && 'Apoyo de ' + DATA.personajes[fila.apoyo].nombre;
+    const detalles = [fila.reto, fila.pergamino, apoyo, fila.practica].filter(Boolean).join(' · ');
+    s.add2(texto(s,310,y-5,detalles || 'Sin reto, pergamino ni apoyo',15,HEX.tenue));
+    if (fila.premio) s.add2(texto(s,310,y+17,fila.premio,15,HEX.vida));
   });
   const lecciones = Object.entries(e.lecciones || {}).map(([id,t]) => DATA.personajes[id].nombre + ' · ' + DATA.examen.lecciones.find(l=>l.id===t)?.nombre);
   s.add2(texto(s,640,617,lecciones.join('    /    ') || 'Sin lecciones aprendidas',16,HEX.vida).setOrigin(0.5));

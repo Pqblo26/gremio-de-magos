@@ -42,6 +42,6 @@ export function responder(e, opcion) {
   const q = pregunta(e);
   if (!q.opciones.includes(opcion)) return false;
   e.oral ??= {};
-  e.oral[e.ronda] = { opcion, correcta:opcion === q.solucion };
+  e.oral[e.ronda] = { opcion, correcta:opcion === q.solucion, texto:q.texto, explicacion:q.explicacion };
   return true;
 }

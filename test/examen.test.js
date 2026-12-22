@@ -299,6 +299,8 @@ test('El oral conserva errores al recargar y el cuarto acierto abre el duelo sec
     assert.ok(!oral.responder(e,'otra'));
     assert.ok(oral.responder(e,ronda ? q.solucion : q.opciones.find(o=>o!==q.solucion)));
     const vuelta=JSON.parse(JSON.stringify(e));
+    assert.equal(vuelta.oral[ronda].texto,q.texto);
+    assert.equal(vuelta.oral[ronda].explicacion,q.explicacion);
     assert.deepEqual(oral.pregunta(vuelta),q);
     assert.ok(!oral.responder(vuelta,q.solucion));
     assert.equal(oral.aciertos(vuelta),ronda);
@@ -423,4 +425,22 @@ test('El tribunal fijo varía la última pregunta según la convocatoria, sin ca
     soluciones.add(q.solucion);
   }
   assert.equal(soluciones.size,6);
+});
+
+test('El acta conserva el apoyo y la práctica del último intento oficial de cada ronda', () => {
+  const e = { ...partida(), fase:'combate', ronda:0, ultimoRival:{nombre:'Prueba'} };
+  e.plantel.push('aura');
+  e.mods.stark.habilidades = ['tajo','defensa','provocar'];
+  e.apoyo = 'aura';
+  e.practica = 'defensa';
+  honor.registrarIntento(e,'R');
+  const recarga = JSON.parse(JSON.stringify(e));
+  assert.equal(recarga.acta[0].apoyo,'aura');
+  assert.equal(recarga.acta[0].practica,'Cobertura');
+  delete recarga.apoyo;
+  delete recarga.practica;
+  honor.registrarIntento(recarga,'L');
+  assert.equal(recarga.acta[0].apoyo,undefined);
+  assert.equal(recarga.acta[0].practica,undefined);
+  assert.equal(recarga.acta[0].intentos,2);
 });
