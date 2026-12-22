@@ -35,7 +35,7 @@ Cada modo tiene además su color (`COLOR` en `src/interfaz/modos.js`).
 
 ## Texto
 
-- **Grimorio Pixel** (Almendra pixelada, licencia OFL) en títulos, botones y nombres. **Grimorio Lisa** (Almendra negrita sin pixelar y con cifras retocadas en `scripts/fuente-lisa.py`, OFL; `dato: true` en `texto()`, `--dato` en CSS) en estadísticas, hechizos y premios. **Nunito** en descripciones y frases.
+- **Grimorio Pixel** (Almendra pixelada, licencia OFL) en títulos, botones y nombres. **Grimorio Lisa** (Almendra negrita sin pixelar y con cifras retocadas en `scripts/fuente-lisa.py`, OFL; `dato: true` en `texto()`, `--dato` en CSS; los atributos y sus cifras van sin negrita: `dato: 'fino'`, peso 400) en estadísticas, hechizos y premios. **Nunito** en descripciones y frases.
 - `texto()` elige la letra sola: pixel desde 26 px o si es un rótulo corto. Se fuerza con `{ pixel: true }` o `{ pixel: false }`.
 - A la letra pixel le faltan ★ ☆ ♥ ♡ → y el signo menos: esos salen en Nunito.
 - La tinta se elige según lo que haya debajo. Un texto suelto pequeño recibe una plaquita crema. Si dibujas una superficie propia con `Graphics`, avisa con `zona()`.

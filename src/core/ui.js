@@ -153,7 +153,7 @@ function teñir(t, fondo) {
   t.ponerColor(tinta(t.colorBase, fondo, size >= 22));
 }
 
-/** Letra pixel para lo que se lee de un vistazo (títulos, nombres); `dato: true` pone Grimorio Lisa (atributos, hechizos); Nunito para las frases. */
+/** Letra pixel para lo que se lee de un vistazo (títulos, nombres); `dato: true` pone Grimorio Lisa en negrita (hechizos) y `dato: 'fino'` sin ella (atributos); Nunito para las frases. */
 const esRotulo = (s, size, color) => String(s).length <= 46 && (size >= 18 || color === HEX.oro);
 
 export function texto(scene, x, y, s, size = 16, color = HEX.tinta, extra = {}) {
@@ -161,7 +161,7 @@ export function texto(scene, x, y, s, size = 16, color = HEX.tinta, extra = {}) 
   const titulo = !dato && (pixel ?? (size >= 26 || esRotulo(s, size, color)));
   if (dato) size += 2; else if (titulo && size < 26) size += 1;
   const t = scene.add.text(x, y, sinLig(s), {
-    fontFamily: dato ? FUENTE_DATO : titulo ? FUENTE_TITULO : FUENTE, fontStyle: titulo ? '400' : '700',
+    fontFamily: dato ? FUENTE_DATO : titulo ? FUENTE_TITULO : FUENTE, fontStyle: titulo || dato === 'fino' ? '400' : '700',
     fontSize: `${size}px`, color, resolution: nitidez(), ...estilo,
   });
   const setText = t.setText.bind(t);

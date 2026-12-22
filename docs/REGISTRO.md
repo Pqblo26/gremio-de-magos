@@ -351,3 +351,5 @@ Desarrollo solicitado de Viaje completo. Pendiente de revisión humana por Pablo
 ## 22-12 · Letra lisa en los datos
 
 A petición de Pablo, atributos, hechizos, premios y menú de combate dejan la letra pixel y pasan a «Grimorio Lisa»: la misma letra de fantasía sin pixelar. Las cifras se retocan en `scripts/fuente-lisa.py` porque el 1 original parecía una I. Títulos, nombres y botones siguen en pixel. De paso, el aviso «¡Ventaja de escuela!» ya no se sale del panel de combate.
+
+Después, también a petición de Pablo, los atributos y sus cifras pasan a la versión sin negrita; el papel (Media, Vanguardia, Retaguardia), los hechizos y los premios la conservan.

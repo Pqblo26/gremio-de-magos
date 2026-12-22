@@ -115,7 +115,7 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .barrah{position:relative;height:1.3rem;background:#1a1230;box-shadow:0 0 0 .2rem var(--ink)}.barrah i{position:absolute;inset:0;right:auto;background:#5fd35a;box-shadow:inset 0 -.35rem 0 #0003;transition:width .35s}
 .barrah.m{height:.9rem}.barrah.m i{background:#4aa3f0}.malo .barrah i{background:#ef5464}
 /* Grimorio Lisa en atributos, hechizos y premios; Nunito queda para las descripciones */
-.st{grid-template-columns:9rem 1fr 3.6rem;font-size:2rem;line-height:1}.st span,.st u{font-family:var(--dato);font-weight:700}
+.st{grid-template-columns:9rem 1fr 3.6rem;font-size:2rem;line-height:1}.st span,.st u{font-family:var(--dato);font-weight:400}
 .hz button{font-family:var(--dato);font-weight:700;font-size:1.8rem;line-height:1}
 .rol0 button{font-family:var(--t);font-weight:400;font-size:1.9rem;line-height:1;padding:.5rem 1.1rem .8rem}
 .premio0{max-width:31rem}.premio0 b{font-family:var(--dato);font-weight:700;font-size:2.2rem;line-height:1.05}#capa .premio0 small{font-family:var(--dato);font-weight:700;font-size:1.8rem;line-height:1}
