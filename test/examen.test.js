@@ -13,6 +13,7 @@ const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
 const honor = await vite.ssrLoadModule('/src/core/honorExamen.js');
 const seleccion = await vite.ssrLoadModule('/src/core/seleccionExamen.js');
 const oral = await vite.ssrLoadModule('/src/core/oralExamen.js');
+const { expediente, diplomas } = await vite.ssrLoadModule('/src/core/diplomasExamen.js');
 const { resolverDuelo, TECNICAS, multEscuela } = await vite.ssrLoadModule('/src/battle/rules.js');
 
 function partida() {
@@ -307,4 +308,24 @@ test('El oral conserva errores al recargar y el cuarto acierto abre el duelo sec
   e.ronda=5;
   assert.equal(honor.iniciarHonor({...e,oral:{}},'catedra'),null);
   assert.ok(honor.iniciarHonor(e,'catedra'));
+});
+
+test('Los diplomas conservan el récord antiguo y no se duplican al volver del duelo', () => {
+  const viejo = { pruebas:5, inicial:'fern_inicio', otroCampo:true };
+  assert.deepEqual(expediente(viejo).diplomas,['fern_inicio']);
+  const e = { ...partida(), inicial:'stark_inicio', fase:'fin', ronda:5, ganado:true, vidas:1, usados:[],
+    oral:Array(5).fill({correcta:true}), meritos:['fragil','eco','caza','pulso'] };
+  e.plantel.push('aura');
+  e.mods.stark.habilidades = ['tajo','defensa','provocar'];
+  const fin = expediente(viejo,e);
+  assert.equal(fin.inicial,'fern_inicio');
+  assert.equal(fin.otroCampo,true);
+  assert.ok(fin.diplomas.includes('versatil'));
+  assert.deepEqual(new Set(fin.diplomas),new Set(['fern_inicio','stark_inicio','invicto','austero','versatil','merito','oral']));
+  e.honor={id:'espejo',resultado:'L'};
+  const completo = expediente(fin,e);
+  assert.equal(completo.diplomas.length,8);
+  assert.deepEqual(expediente(completo,e),completo);
+  assert.deepEqual(expediente(completo,{...partida(),ronda:0}),completo);
+  assert.equal(new Set(diplomas.map(d=>d.id)).size,12);
 });

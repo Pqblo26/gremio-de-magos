@@ -35,6 +35,16 @@
     { "id": "guardia", "nombre": "Guardia", "texto": "+15 de vida base y +2 de defensa", "extra": { "vida": 15, "defensa": 2 } },
     { "id": "ritmo", "nombre": "Ritmo", "texto": "+12 de maná y +6 de velocidad", "extra": { "mana": 12, "velocidad": 6 } }
   ],
+  "diplomas": [
+    { "id": "frieren_inicio", "nombre": "Magia antigua", "texto": "Aprueba con Frieren como inicial.", "icono": "grimorio" },
+    { "id": "fern_inicio", "nombre": "Puntería", "texto": "Aprueba con Fern como inicial.", "icono": "rayo" },
+    { "id": "stark_inicio", "nombre": "Primera línea", "texto": "Aprueba con Stark como inicial.", "icono": "espadas" },
+    { "id": "invicto", "nombre": "Sin tropiezos", "texto": "Aprueba sin gastar tu vida extra.", "icono": "murallas" },
+    { "id": "austero", "nombre": "Sin pergaminos", "texto": "Aprueba sin consumir pergaminos.", "icono": "farolillo" },
+    { "id": "oral", "nombre": "Memoria prodigiosa", "texto": "Acierta las cinco preguntas en un examen.", "icono": "biblioteca" },
+    { "id": "merito", "nombre": "Cuatro desafíos", "texto": "Supera un reto en cada una de las cuatro primeras pruebas.", "icono": "encargos" },
+    { "id": "versatil", "nombre": "Formación completa", "texto": "Aprueba tras fichar, copiar y entrenar en el mismo examen.", "icono": "alineacion" }
+  ],
   "oral": [
     { "tipo": "duelo", "nombre": "El primer choque", "enunciado": "En un duelo, tu oponente elige {rival}. ¿Qué técnica gana siempre contra esa elección?", "explicacion": "{solucion} vence a {rival} en su triángulo. El poder del rival no cambia esa relación." },
     { "tipo": "ataque", "nombre": "Leer la defensa", "enunciado": "La escuela del objetivo es {rival}. ¿Qué escuela tiene ventaja al atacarle?", "explicacion": "{solucion} tiene ventaja contra {rival}. Su daño se multiplica por 1,45 antes de aplicar la defensa." },

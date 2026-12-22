@@ -10,6 +10,8 @@ import { candidatos, buscarAlternativa, alternar, afinidades } from '../core/sel
 import { mostrarGrimorio } from '../core/grimorioExamen.js';
 import { mostrarOral } from '../core/vistaOralExamen.js';
 import { aciertos } from '../core/oralExamen.js';
+import { expediente } from '../core/diplomasExamen.js';
+import { mostrarDiplomas } from '../core/vistaDiplomasExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
@@ -33,6 +35,7 @@ const ROLES = ['vanguardia', 'media', 'retaguardia'];
 
 const guardar = (e) => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin almacenamiento */ } };
 const cargar = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
+const record = () => { try { return JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { return null; } };
 const azar = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const barajar = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -52,7 +55,7 @@ export class ExamenScene extends Phaser.Scene {
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
     if (this.e && conservarOfertas(this.e)) guardar(this.e);
     this.fondo();
-    if (this.e && cerrarHonor(this.e, data?.resultado)) guardar(this.e);
+    if (this.e && cerrarHonor(this.e, data?.resultado)) this.terminar(false);
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
     // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
     if (this.e?.fase === 'combate' && resolverEnsayo(this.e)) guardar(this.e);
@@ -99,8 +102,8 @@ export class ExamenScene extends Phaser.Scene {
   // ===== Inicio: elegir inicial =====
   pantallaInicio() {
     this.cabecera('Examen de magos', 'Cinco pruebas seguidas. Si pierdes dos veces, se acaba el examen. Elige con quién te presentas.');
-    let rec = null;
-    try { rec = JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { /* nada */ }
+    const rec = record();
+    this.add2(boton(this,938,40,242,42,'Mis diplomas',()=>mostrarDiplomas(this,rec),{size:16}));
     if (rec) this.add2(texto(this, 40, 96, `Tu mejor resultado: ${rec.pruebas} de 5 pruebas superadas`, 15, HEX.hielo));
     INICIALES.forEach((id, i) => {
       this.add2(vitrina(this, 240 + i * 400, id, { cy: 440, onClick: () => this.empezar(id), onFicha: () => abrirFicha(this, id, { tiene: true }) }));
@@ -341,11 +344,8 @@ export class ExamenScene extends Phaser.Scene {
 
   terminar(mostrar = true) {
     const e = this.e;
-    let rec = null;
-    try { rec = JSON.parse(localStorage.getItem(CLAVE_RECORD)); } catch { /* nada */ }
-    if (!rec || e.ronda > rec.pruebas) {
-      try { localStorage.setItem(CLAVE_RECORD, JSON.stringify({ pruebas: e.ronda, inicial: e.inicial })); } catch { /* nada */ }
-    }
+    const rec = record();
+    try { localStorage.setItem(CLAVE_RECORD, JSON.stringify(expediente(rec,e))); } catch { /* sin almacenamiento */ }
     guardar(e);
     if (mostrar) this.mostrar();
   }
@@ -504,6 +504,7 @@ export class ExamenScene extends Phaser.Scene {
   // ===== Fin =====
   pantallaFin() {
     const e = this.e;
+    this.add2(boton(this,134,44,190,42,'Mis diplomas',()=>mostrarDiplomas(this,record()),{size:16}));
     this.add2(boton(this,1150,44,190,42,'Ver acta',()=>mostrarActa(this),{size:16}));
     const titulo = e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
     this.add2(texto(this, 640, 130, titulo, 48, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
