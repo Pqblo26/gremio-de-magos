@@ -1,6 +1,6 @@
 // Modo Examen de magos: elegir inicial, draft de 4 compañeros y cinco pruebas seguidas.
 // Entre pruebas se elige una recompensa: fichar, entrenar o copiar un hechizo del rival.
-// Toda la progresión vive dentro de la run (se guarda en localStorage por si se cierra la pestaña).
+// El equipo se guarda durante el examen. El récord y los diplomas se conservan entre partidas.
 import Phaser from 'phaser';
 import { mostrarGuia } from '../core/guiaExamen.js';
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, reserva, compararCopia, copiar } from '../core/recompensasExamen.js';
@@ -189,13 +189,14 @@ export class ExamenScene extends Phaser.Scene {
 
     this.add2(boton(this,421,176,124,38,'Guía',()=>mostrarGuia(this),{size:16}));
     this.add2(boton(this,587,176,184,38,'Grimorio',()=>mostrarGrimorio(this,guardar),{size:16}));
+    const { rival:r, mods } = prepararPrueba(e);
     // Plantel: clic para alternar titular
     this.add2(texto(this, 40, 172, `Titulares · ${e.titulares.length}/5 · Pulsa para cambiar`, 18, HEX.oro));
     e.plantel.forEach((id, i) => {
       const col = i % 2, fila = Math.floor(i / 2);
       const pos = e.titulares.indexOf(id);
       this.add2(tarjeta(this, 40 + 160 + col * 340, 250 + fila * 106, 320, 96, id, {
-        escala: 4, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, extra: e.mods[id]?.extra, nivel: e.mods[id]?.nivel,
+        escala: 4, marcada: pos >= 0, numero: pos >= 0 ? pos + 1 : null, extra: mods[id]?.extra, nivel: e.mods[id]?.nivel,
         onClick: () => {
           if (pos >= 0) e.titulares.splice(pos, 1);
           else if (e.titulares.length < 5) {
@@ -227,7 +228,6 @@ export class ExamenScene extends Phaser.Scene {
       if (f === e.formacion) b.setBorde(COL.oro);
       this.add2(b);
     });
-    const { rival:r, mods } = prepararPrueba(e);
     const medR = Math.round(r.titulares.reduce((s, id) => s + mediaCon(id, r.mods[id]?.nivel, r.mods[id]?.extra), 0) / 5);
     const medL = Math.round(e.titulares.reduce((s, id) => s + mediaCon(id, mods[id]?.nivel, mods[id]?.extra), 0) / Math.max(1, e.titulares.length));
     this.add2(texto(this, px + 20, 244, `Rival: ${r.nombre}`, 20, '#ff9c9c'));
@@ -376,7 +376,7 @@ export class ExamenScene extends Phaser.Scene {
     this.add2(panel(this, 640, 490, 1160, 298));
     const resumen = plan
       ? `Con ${formacion} · ${plan.fuera} fuera de rol y ${plan.vinculos.length} vínculos antes del cambio. La formación solo se prueba aquí.`
-      : `Media de titulares · ${actual}   /   ¿Cómo quedaría si hicieras un cambio en la próxima prueba?`;
+      : `Media sin efectos temporales · ${actual}   /   ¿Cómo quedaría tras un cambio?`;
     this.add2(texto(this, 88, 356, resumen, 19, HEX.oro));
     this.add2(texto(this, 88, 398, 'Sale del equipo titular', 16, HEX.tenue));
     e.ofertas.forEach((id, i) => {
