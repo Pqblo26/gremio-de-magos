@@ -199,7 +199,7 @@ export class ViajeScene extends Phaser.Scene {
     // Nombres de las eras al margen
     const cartelas = [[558, 150], [216, 462], [862, 588], [1146, 640]];
     ERAS.forEach((era, i) => {
-      const [cx, cy] = cartelas[i], w = i === 0 ? 218 : 208;
+      const [cx, cy] = cartelas[i], w = i === 0 ? 240 : 208;
       this.add2(panel(this, cx, cy, w, 52, i === e.era ? FILA : COL.panel, i === e.era ? COL.oro : COL.borde, 1));
       this.add2(texto(this, cx, cy - 10, era.nombre, 16, HEX.oro).setOrigin(0.5));
       this.add2(texto(this, cx, cy + 11, `${i < e.era ? 'Vencido' : 'Jefe'}: ${era.jefe.nombre}`, 14, i < e.era ? HEX.vida : '#ff9c9c').setOrigin(0.5));

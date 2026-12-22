@@ -63,10 +63,10 @@ export class TurnBattleScene extends Phaser.Scene {
   esperar(ms) { return new Promise((r) => (this.vivo ? this.time.delayedCall(ms / this.vel, r) : r())); }
 
   async cartel(s, ms = 900, color = HEX.oro) {
-    const t = texto(this, 640, 250, s, 44, color, { stroke: '#000', strokeThickness: 7, align: 'center' }).setOrigin(0.5).setDepth(60).setAlpha(0).setScale(0.8);
+    const t = texto(this, 640, 172, s, 46, color, { stroke: '#000', strokeThickness: 7, align: 'center' }).setOrigin(0.5).setDepth(60).setAlpha(0).setScale(0.8);
     await this.tw({ targets: t, alpha: 1, scale: 1, duration: 220, ease: 'Back.Out' });
     await this.esperar(ms);
-    await this.tw({ targets: t, alpha: 0, y: 230, duration: 220 });
+    await this.tw({ targets: t, alpha: 0, y: 152, duration: 220 });
     t.destroy();
   }
 
@@ -206,7 +206,7 @@ export class TurnBattleScene extends Phaser.Scene {
     orden.forEach((u, i) => {
       const x = x0 + i * 30;
       const marco = this.add.rectangle(x, 48, 26, 24, u.equipo === 'L' ? COL.esmalte : COL.granate).setStrokeStyle(2, i ? 0xb98a4a : 0xffe29a).setDepth(21);
-      const ic = escalar(this.add.image(x, 52, texturaDe(this, u.id)), 1.5).setOrigin(0.5, 1).setDepth(22).setY(72);
+      const ic = escalar(this.add.image(x, 52, texturaDe(this, u.id)), 1.5).setOrigin(0.5, 1).setDepth(22).setY(67);
       ic.setCrop(0, 0, ic.width, ic.height * 0.55);
       if (u.equipo === 'R' && esPng(ic.texture.key)) ic.setFlipX(true);
       this.ordenIconos.push(marco, ic);

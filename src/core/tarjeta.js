@@ -50,9 +50,9 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   const franja = scene.add.rectangle(-w / 2 + 9, 0, 5, h - 24, variante ? 0xff8ad8 : rar.col).setOrigin(0, 0.5);
   const grande = h >= 150 && !opts.compacta;
   const escala = opts.escala || 4;
-  const nicho = 118;
+  const nicho = h < 180 && opts.detalle ? 96 : 118;
   const img = grande
-    ? escalar(scene.add.image(-w / 2 + 16 + nicho / 2, -h / 2 + 16 + nicho - 14, texturaDe(scene, id)).setOrigin(0.5, 1), 6.8)
+    ? escalar(scene.add.image(-w / 2 + 16 + nicho / 2, -h / 2 + 16 + nicho - 14, texturaDe(scene, id)).setOrigin(0.5, 1), nicho > 100 ? 6.8 : 5.2)
     : escalar(scene.add.image(-w / 2 + 18 + 6 * escala, 0, texturaDe(scene, id)), escala);
   const tx = grande ? -w / 2 + 30 + nicho : -w / 2 + 32 + 12 * escala;
   const esc = DATA.escuelas.escuelas[carta.escuela];
@@ -92,7 +92,7 @@ export function tarjeta(scene, x, y, w, h, id, opts = {}) {
   } else c.add([g, r, franja, img, ...lineas]);
   if (opts.numero) c.add(texto(scene, w / 2 - 10, -h / 2 + 6, String(opts.numero), 18, HEX.oro).setOrigin(1, 0));
   if (opts.detalle) {
-    const d = texto(scene, -w / 2 + 18, h / 2 - 12, opts.detalle, 13, HEX.tenue, { wordWrap: { width: w - 36 } }).setOrigin(0, 1);
+    const d = texto(scene, -w / 2 + (grande ? 28 : 18), h / 2 - (grande ? 15 : 12), opts.detalle, 13, HEX.tenue, { wordWrap: { width: w - (grande ? 52 : 36) } }).setOrigin(0, 1);
     if (grande && d.height > h - nicho - 38) d.setScale(Math.max(0.8, (h - nicho - 38) / d.height));
     c.add(d);
   }
