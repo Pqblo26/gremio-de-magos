@@ -6,7 +6,7 @@ Idea: **cielo claro de fantasía**. Paneles crema con borde de tinta grueso y so
 
 1. `#escenario` (`src/interfaz/escenario.js`): el paisaje vivo, en WebGL. Viento, agua, luces, clima, día, noche y estaciones.
 2. `#game` (Phaser, transparente): combates, casi todos los menús y las ventanas.
-3. `#capa` (`src/interfaz/capa.js` + `interfaz.css`): pantallas grandes en HTML: portada, fundar, aldea, entrada a los modos, equipo y mapa del Viaje.
+3. `#capa` (`src/interfaz/capa.js` + `interfaz.css`): pantallas grandes en HTML: portada, fundar, aldea, entrada a los modos, equipo, mejorar, banners, guía y mapa del Viaje. Sede, Liga, Posada, Mercado y Colección comparten el marco de `marco.js` (`pintarSeccion`). Aún en Phaser: agenda, escudo, estrategia, órdenes, mis equipos, vínculos, trayectorias, calendario, copa, líderes, temporada, obras, encargos y buscar viajeros.
 
 Solo hay una pantalla HTML a la vez. `pintar(escena, html, { pin, acciones })` la dibuja y `quitar()` la retira. Un botón lleva `data-a="accion:argumento"`. Una ventana de Phaser se abre desde ahí con `conVentana()`. Las medidas van en rem: 128 × 72 rem caben siempre, y 1 rem son 10 unidades del diseño de Phaser.
 

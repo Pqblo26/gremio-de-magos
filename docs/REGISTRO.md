@@ -366,6 +366,7 @@ El simulador reparte los premios de los modos como una cantidad fija por tempora
 - **Guía del gremio** (`src/interfaz/guia.js`), desde la aldea: siete temas, con los números sacados de los datos. Los consejos de la primera visita vuelven a salir en Equipo, Mejorar y Banners.
 - **Música**: fundidos al cambiar de pista, cada una sigue por donde iba y calla con la pestaña escondida.
 - **Sede, Liga y Posada** en HTML (`src/interfaz/sede.js`, `liga.js`, `posada.js`) con marco común (`marco.js`: menú, barra y avisos). Los viajeros bajan del carruaje boca abajo y se giran. Mismas reglas.
+- **Edificios, Mercado, Colección y fin de temporada** en HTML. En Edificios la aldea pintada ocupa la pantalla (la dibuja Phaser debajo de la capa). El Mercado deja elegir primero la comida y luego a quién, y pide confirmar con «Comprar».
 - **Reto semanal**: 120 + 80 cristales (antes 50 + 25, menos de una tirada).
 
 ## 22-12 · Letra lisa en los datos

@@ -104,7 +104,7 @@ export async function probarPartidas() {
   pulsar(h,'Paso libre');
   pulsar(h,'Empezar obra');
   comprobar(h.e.oro === 100 && h.e.aldea.construccion.restantes === 3,'Inicio del puente');
-  pulsar(h,'Liga');
+  h.navegar('liga');
   pulsar(h,'Temporada');
   pulsar(h,'Elegir Cazadores');
   pulsar(h,'Edificios');
@@ -272,12 +272,12 @@ export async function probarPartidas() {
   comprobar(String(h.e.titulares) === String(titulares), 'Elegir un hueco no cambia el equipo');
   tocar('entra:' + entra);
   comprobar(h.e.titulares.includes(entra) && new Set(h.e.titulares).size === 5 && titulares.filter(id => h.e.titulares.includes(id)).length === 4, 'Cambio de titular');
-  const ultima = Math.ceil(h.e.plantel.length / 16) - 1;
-  h.tab = 'despensa';
-  h.comida = window.__DATA.liga.comidas[0];
-  h.mostrar();
-  for (let i = 0; i < ultima; i++) pulsar(h, 'Siguiente');
-  comprobar(h.paginas.despensa === ultima, 'Última página de despensa');
+  h.navegar('despensa');
+  const comensal = h.e.plantel.at(-1), oroAntes = h.e.oro = 5000;
+  tocar('comida:crepes');
+  tocar('ver:' + comensal);
+  tocar('comprar');
+  comprobar(h.e.mods[comensal].extra.velocidad >= 5 && h.e.oro < oroAntes, 'Comprar en el mercado');
   const v = await ir('Historia', 'Viaje');
   const figura = () => objetos(v.capa).find(o => o.texture?.key === 'ilu_frieren' && o.input);
   await esperar(figura, 'ilustración de Frieren');

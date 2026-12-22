@@ -7,7 +7,7 @@ import { mezcla } from './ui.js';
 export const VALLE = { w: 640, h: 328 };
 
 // Solar de cada edificio: centro y línea del suelo
-const SOLAR = { iglesia: [212, 158], biblioteca: [318, 160], plaza: [306, 268], posada: [128, 214], entreno: [436, 318], murallas: [462, 196] };
+export const SOLAR = { iglesia: [212, 158], biblioteca: [318, 160], plaza: [306, 268], posada: [128, 214], entreno: [436, 318], murallas: [462, 196] };
 // Casas por orden de llegada
 const CASAS = [
   [176, 320, 1], [118, 322, 5], [270, 322, 8], [334, 324, 3], [34, 94, 4], [292, 82, 2], [100, 84, 7], [436, 92, 9],
