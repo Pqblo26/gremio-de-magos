@@ -10,6 +10,7 @@ const tactica = await vite.ssrLoadModule('/src/core/tacticaExamen.js');
 const { DATA } = await vite.ssrLoadModule('/src/core/data.js');
 const { Battle } = await vite.ssrLoadModule('/src/battle/Battle.js');
 const meritos = await vite.ssrLoadModule("/src/core/meritosExamen.js");
+const honor = await vite.ssrLoadModule('/src/core/honorExamen.js');
 function partida() {
   const titulares = ['fern_inicio', 'stark', 'eisen', 'land', 'sein'];
   return {
@@ -155,4 +156,43 @@ test('El reto concede un único crédito tras vencer y la lección se suma a Tem
   e.meritos[1]='eco';
   assert.ok(!meritos.estudiar(e,'stark','guardia'));
   assert.ok(meritos.estudiar(e,'land','ritmo'));
+});
+
+test('El acta resume reintentos, conserva los titulares y omite ensayos', () => {
+  const e = { ...partida(), fase:'combate', ronda:0, reto:'fragil', ultimoRival:{nombre:'Prueba'} };
+  honor.registrarIntento(e,'empate');
+  honor.registrarIntento(e,'L');
+  e.ensayo=true;
+  honor.registrarIntento(e,'R');
+  e.titulares.pop();
+  assert.equal(e.acta[0].intentos,2);
+  assert.equal(e.acta[0].resultado,'L');
+  assert.equal(e.acta[0].titulares.length,5);
+  assert.equal(e.acta[0].reto,'Cristal fino');
+});
+
+test('El honor exige aprobar y solo permite un resultado, sin alterar la partida oficial', () => {
+  for (const h of DATA.examen.honor) for (const res of ['L','R','empate']) {
+    const e = { ...partida(), fase:'fin', ronda:5, cristales:350 };
+    assert.equal(honor.iniciarHonor(e,h.id),null);
+    e.ganado=true;
+    const antes=structuredClone(e);
+    const cfg=honor.iniciarHonor(e,h.id);
+    assert.ok(cfg.rival.titulares.every(id=>DATA.personajes[id].origen==='obra'));
+    if (h.id==='espejo') {
+      assert.deepEqual(cfg.rival.mods,e.mods);
+      assert.notEqual(cfg.rival.mods,e.mods);
+    }
+    assert.ok(honor.cerrarHonor(e,res));
+    assert.equal(honor.iniciarHonor(e,h.id),null);
+    assert.deepEqual(e,{...antes,honor:{id:h.id,resultado:res}});
+  }
+});
+
+test('Cerrar la pestaña en la prueba de honor conserva el aprobado y permite volver', () => {
+  const e = { ...partida(), fase:'fin', ganado:true, ronda:5 };
+  honor.iniciarHonor(e,'espejo');
+  assert.ok(honor.cerrarHonor(e));
+  assert.equal(e.fase,'fin');
+  assert.ok(honor.iniciarHonor(e,'heroes'));
 });

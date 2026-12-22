@@ -4,6 +4,8 @@
 import { MAX_PLANTEL, conservarOfertas, compararFichaje, fichar, tecnicas, compararCopia, copiar } from '../core/recompensasExamen.js';
 import { resolverEnsayo } from '../core/tacticaExamen.js';
 import { mostrarTactica, mostrarEnsayo } from '../core/vistaTacticaExamen.js';
+import { registrarIntento, honorDe, cerrarHonor, prepararHonor } from '../core/honorExamen.js';
+import { mostrarHonor, mostrarActa } from '../core/vistaHonorExamen.js';
 import Phaser from 'phaser';
 import { consejo } from '../core/consejos.js';
 import { mostrarMeritos } from '../core/vistaMeritosExamen.js';
@@ -46,6 +48,7 @@ export class ExamenScene extends Phaser.Scene {
     if (usaCartasRetiradas(this.e)) { localStorage.removeItem(CLAVE); this.e = null; }
     if (this.e && conservarOfertas(this.e)) guardar(this.e);
     this.fondo();
+    if (this.e && cerrarHonor(this.e, data?.resultado)) guardar(this.e);
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);
     // Si se cerró la pestaña sin resultado, se conserva el sorteo y la vida extra.
     if (this.e?.fase === 'combate' && resolverEnsayo(this.e)) guardar(this.e);
@@ -184,6 +187,7 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     const p = DATA.examen.pruebas[e.ronda];
     this.cabecera(`${p.nombre} (${e.ronda + 1}/5)`, p.desc);
+    this.add2(boton(this,714,40,164,40,'Ver acta',()=>mostrarActa(this),{size:16}));
     const elegido = pergamino(e);
     const etiqueta = elegido ? 'Equipado · ' + elegido.nombre : 'Pergaminos · ' + (DATA.pergaminos.length - (e.usados?.length || 0));
     this.add2(boton(this, 947, 40, 260, 40, etiqueta, () => mostrarPergaminos(this, guardar),
@@ -246,7 +250,19 @@ export class ExamenScene extends Phaser.Scene {
     });
 
     this.add2(boton(this, px + 140, 620, 230, 56, '¡A la prueba!', () => this.combatir(false), { fill: 0x3a3218, size: 22 }).setActivo(completos));
-    this.add2(boton(this, px + 380, 620, 200, 56, 'Abandonar', () => { this.e.fase = 'fin'; this.e.abandono = true; this.terminar(); }, { size: 16 }));
+    this.add2(boton(this, px + 380, 620, 200, 56, 'Abandonar', () => this.confirmarAbandono(), { size: 16 }));
+  }
+
+  confirmarAbandono() {
+    this.limpiar();
+    this.cabecera('Abandonar el examen', 'Conservarás los cristales obtenidos, pero perderás el grupo y no podrás retomar estas pruebas.');
+    this.add2(texto(this,640,290,'¿Quieres terminar aquí este examen?',28,HEX.oro).setOrigin(0.5));
+    this.add2(boton(this,430,410,330,56,'Seguir preparando',()=>this.mostrar()));
+    this.add2(boton(this,850,410,330,56,'Confirmar abandono',()=>{
+      this.e.fase = 'fin';
+      this.e.abandono = true;
+      this.terminar();
+    },{fill:0x663344}));
   }
 
   combatir(simular, ensayo = false) {
@@ -266,6 +282,7 @@ export class ExamenScene extends Phaser.Scene {
   procesarResultado(res) {
     const e = this.e;
     if (resolverEnsayo(e, res)) { guardar(e); return; }
+    registrarIntento(e, res);
     cerrarReto(e, res);
     consumir(e, res);
     if (res === 'L') {
@@ -331,6 +348,8 @@ export class ExamenScene extends Phaser.Scene {
     const e = this.e;
     e.fase = 'hub';
     e.aviso = aviso;
+    const fila = e.acta?.[e.ronda-1];
+    if (fila) fila.premio = aviso;
     delete e.ofertasRecompensa;
     e.ofertas = null;
     this.prepararRival();
@@ -453,6 +472,7 @@ export class ExamenScene extends Phaser.Scene {
   // ===== Fin =====
   pantallaFin() {
     const e = this.e;
+    this.add2(boton(this,1150,44,190,42,'Ver acta',()=>mostrarActa(this),{size:16}));
     const titulo = e.ganado ? '¡Eres mago de primera clase!' : e.abandono ? 'Examen abandonado' : 'Has suspendido el examen';
     this.add2(texto(this, 640, 130, titulo, 48, e.ganado ? HEX.oro : HEX.mal).setOrigin(0.5));
     this.add2(texto(this, 640, 196, `Pruebas superadas: ${e.ronda} de 5${e.cristales ? ` · +${e.cristales} cristales de maná para los banners` : ''}`, 24).setOrigin(0.5));
@@ -463,6 +483,13 @@ export class ExamenScene extends Phaser.Scene {
     const usados = (e.usados || []).map(id => DATA.pergaminos.find(p => p.id === id)?.nombre);
     const resumen = usados.length ? 'Pergaminos utilizados · ' + usados.join(' · ') : e.ganado ? 'Distinción · Aprobado sin pergaminos' : 'Sin pergaminos utilizados';
     this.add2(texto(this, 640, 490, resumen, 18, HEX.oro).setOrigin(0.5));
+    if (e.honor?.resultado) {
+      const h = honorDe(e.honor.id);
+      const motivo = e.honor.resultado === 'L' ? h.distincion : e.honor.resultado === 'R' ? 'Derrota' : 'Empate';
+      this.add2(texto(this,640,645,`Prueba de honor · ${h.nombre} · ${motivo}`,22,HEX.hielo).setOrigin(0.5));
+    } else if (prepararHonor(e,'espejo')) {
+      this.add2(boton(this,640,649,500,56,'Prueba de honor · Opcional',()=>mostrarHonor(this,guardar),{fill:0x315544}));
+    }
     this.add2(boton(this, 520, 560, 240, 56, 'Nuevo examen', () => { localStorage.removeItem(CLAVE); this.e = null; this.mostrar(); }, { fill: 0x3a3218, size: 20 }));
     this.add2(boton(this, 780, 560, 240, 56, 'Menú principal', () => { localStorage.removeItem(CLAVE); this.scene.start('Title'); }, { size: 20 }));
   }
