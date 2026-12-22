@@ -1,10 +1,10 @@
-// node pruebas/torre-semanal.js [semilla] [ascensos por grupo] [semanas]
-// Una vuelta completa de guardianes. Todas las tasas usan el total de salidas.
+// node pruebas/torre-semanal.js [semilla] [ascensos por grupo] [semanas] [vueltas]
+// Por defecto, una vuelta completa de guardianes. Todas las tasas usan el total de salidas.
 import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 
-const [semilla=26012, ascensos=150, semanas=312] = process.argv.slice(2).map(Number);
-for (const n of [semilla,ascensos,semanas]) assert(Number.isSafeInteger(n) && n>0);
+const [semilla=26012, ascensos=150, semanas=312, vueltas=1] = process.argv.slice(2).map(Number);
+for (const n of [semilla,ascensos,semanas,vueltas]) assert(Number.isSafeInteger(n) && n>0);
 const azar = seed => {
   let x = seed % 2147483647 || 1;
   return () => (x=x*48271%2147483647)/2147483647;
@@ -16,7 +16,7 @@ try {
   const { resolverBatalla } = await cargar('battle/TurnBattle');
   const { torreNueva,configurarTorre,resultadoTorre,recoger,esJefe } = await cargar('core/torre');
   const { desafio,equipoPorRol,configurar } = await cargar('core/semanal');
-  const T = DATA.torre, meta = T.jefes.length*T.intervalo;
+  const T = DATA.torre, meta = T.jefes.length*T.intervalo*vueltas;
   const valor = id => media(DATA.personajes[id].stats);
   const tasa = (x,total) => (100*x/total).toFixed(1)+'%';
   const elegir = (lista,rnd) => lista[Math.floor(rnd()*lista.length)];

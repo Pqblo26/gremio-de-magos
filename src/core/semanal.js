@@ -48,13 +48,20 @@ export function recuperarEquipo(d,m) {
   return valido(d,m.equipo) ? [...m.equipo] : [...d.titulares];
 }
 
+export function extraEcos(d) {
+  const extra = {...d.regla.extra};
+  for (const [k,v] of Object.entries(DATA.semanal.refuerzo)) extra[k]=(extra[k] || 0)+v;
+  return extra;
+}
+
 export function configurar(d,titulares,formacion) {
   if (!valido(d,titulares) || !Object.hasOwn(DATA.formaciones,formacion)) return null;
   const mods = Object.fromEntries(d.oferta.map(id => [id,{ extra:{...d.regla.extra} }]));
   const bonus = { ...d.regla.bonus };
+  const ecos = Object.fromEntries(d.titulares.map(id=>[id,{extra:extraEcos(d)}]));
   return {
     modo:'semanal', semana:d.semana, nombre:'Tu expedición', titulares:[...titulares], formacion, mods, bonus,
-    rival:{ nombre:'Los ecos', titulares:d.titulares, formacion:d.formacion, mods, bonus },
+    rival:{ nombre:'Los ecos', titulares:d.titulares, formacion:d.formacion, mods:ecos, bonus },
   };
 }
 

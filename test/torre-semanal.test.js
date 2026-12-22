@@ -106,3 +106,30 @@ test('El intento semanal se cuenta al entrar, no se duplica al volver y los prem
   assert.equal(marca(d.semana).intentos,3);
   assert.equal(Number(memoria.get('gremio_cristales')),DATA.semanal.primera+DATA.semanal.extra);
 });
+
+test('El refuerzo semanal se suma a la regla sin afectar a los préstamos del jugador',()=>{
+  for (let semana=3000;semana<3000+DATA.semanal.reglas.length;semana++) {
+    const d=desafio(semana);
+    const cfg=configurar(d,d.titulares,d.formacion);
+    for (const id of d.titulares) {
+      assert.deepEqual(cfg.mods[id].extra,d.regla.extra || {});
+      for (const [k,v] of Object.entries(DATA.semanal.refuerzo))
+        assert.equal(cfg.rival.mods[id].extra[k],(d.regla.extra?.[k] || 0)+v);
+    }
+  }
+});
+
+test('El nivel rival crece también en las siguientes vueltas de la Torre',()=>{
+  const e=torreNueva(0,azar);
+  let nivel=0;
+  for (let piso=1;piso<=60;piso++) {
+    e.piso=piso;
+    e.rivales=[];
+    reanudarTorre({actual:e},{},azar);
+    const r=configurarTorre(e).rival;
+    assert.ok(r.nivel>=nivel && r.nivel<=nivel+1);
+    assert.ok(r.titulares.every(id=>r.mods[id].nivel===r.nivel));
+    nivel=r.nivel;
+  }
+  assert.ok(nivel>20);
+});

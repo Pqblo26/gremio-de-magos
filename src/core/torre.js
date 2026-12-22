@@ -6,9 +6,12 @@ export const esJefe = piso => piso % T.intervalo === 0;
 const tomar = (lista,azar) => lista.splice(Math.floor(azar()*lista.length),1)[0];
 
 function enemigo(piso,sala,azar) {
-  const nivel = Math.floor((piso - 1)/3);
+  const vuelta = T.intervalo*T.jefes.length;
+  const previos = piso-1;
+  const nivel = T.nivelInicial + Math.floor(Math.min(previos,vuelta)/T.pisosPorNivel +
+    Math.max(0,previos-vuelta)/T.pisosPorNivelTrasVuelta);
   const formacion = sala.formacion || tomar(Object.keys(DATA.formaciones),azar);
-  const rangos = piso < 3 ? ['bronce','plata'] : piso < 7 ? ['plata','oro'] : ['oro','leyenda'];
+  const rangos = piso < T.desdeOro ? ['bronce','plata'] : piso < T.desdeLeyenda ? ['plata','oro'] : ['oro','leyenda'];
   const libres = Object.keys(DATA.personajes).filter(id => !id.endsWith('_inicio') && esDeLaObra(DATA.personajes[id]));
   const titulares = sala.cartas || DATA.formaciones[formacion].map(slot => {
     const rol = libres.filter(id => DATA.personajes[id].rol === slot.rol);
@@ -38,8 +41,8 @@ export function torreNueva(grupo,azar = Math.random) {
 
 export function configurarTorre(e,simular = false) {
   const g = T.grupos[e.grupo];
-  const extra = {};
-  let sello = 100, coste = 100, nivel = 0;
+  const extra = {...g.extra};
+  let sello = 100, coste = 100, nivel = g.nivel || 0;
   for (const r of T.reliquias) {
     const n = copias(e,r);
     for (const [k,v] of Object.entries(r.extra || {})) extra[k] = (extra[k] || 0) + v*n;

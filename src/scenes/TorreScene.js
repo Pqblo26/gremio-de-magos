@@ -73,7 +73,7 @@ export class TorreScene extends Phaser.Scene {
       this.add2(panel(this,x,390,386,356));
       this.t(x,252,g.nombre,22,HEX.oro);
       this.t(x,288,g.formacion,16,HEX.hielo);
-      this.grupo(g.cartas,x,351,72);
+      this.grupo(g.cartas,x,351,72,Object.fromEntries(g.cartas.map(id=>[id,{nivel:g.nivel,extra:g.extra}])));
       this.t(x,451,g.estilo,16,HEX.tinta,330);
       this.b(x,514,290,'Subir con ' + g.nombre,() => {
         this.partida.actual = torreNueva(i); this.guardar(); this.mostrar();

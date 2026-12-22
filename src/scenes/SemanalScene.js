@@ -5,7 +5,7 @@ import { tarjeta } from '../core/tarjeta.js';
 import { abrirFicha } from '../core/ficha.js';
 import { musica } from '../core/sonido.js';
 import { texturaSala } from '../core/dibujoArena.js';
-import { desafio, equipoPorRol, configurar, iniciarSemanal, recuperarEquipo, marca, semanaActual } from '../core/semanal.js';
+import { desafio, equipoPorRol, configurar, extraEcos, iniciarSemanal, recuperarEquipo, marca, semanaActual } from '../core/semanal.js';
 
 export class SemanalScene extends Phaser.Scene {
   constructor() { super('Semanal'); }
@@ -37,7 +37,8 @@ export class SemanalScene extends Phaser.Scene {
     add(panel(this,44,86,1192,109,COL.panel,COL.borde,1,0));
     t(66,98,d.regla.nombre,22,HEX.oro);
     t(66,132,d.regla.descripcion,16);
-    t(66,157,'La regla se aplica a ambos equipos.',15,HEX.tenue);
+    const {poder,vida} = DATA.semanal.refuerzo;
+    t(66,157,`Regla común. Los ecos suman +${poder} de poder y +${vida} de vida.`,15,HEX.tenue);
     t(636,102,'Primera victoria  ·  ' + (m.ganado ? 'Cobrada' : '+' + DATA.semanal.primera + ' cristales'),17,m.ganado ? HEX.vida : HEX.oro);
     t(636,131,d.regla.reto + (m.reto ? '   ·   Conseguido' : '   +' + DATA.semanal.extra + ' cristales'),16,m.reto ? HEX.vida : HEX.tinta);
     t(636,158,'Intentos   ' + (m.intentos || 0) + '     ·     Mejor victoria   ' + (m.rondas ? m.rondas + ' rondas' : '—'),15,HEX.hielo);
@@ -58,7 +59,7 @@ export class SemanalScene extends Phaser.Scene {
     });
     t(907,211,'Los ecos   ·   ' + d.formacion,22,HEX.oro);
     d.titulares.forEach((id,i) => add(tarjeta(this,1068,280+i*63,332,60,id,{
-      escala:2.2,compacta:true,extra:d.regla.extra,onClick:() => abrirFicha(this,id,{mods:{extra:d.regla.extra}}),
+      escala:2.2,compacta:true,extra:extraEcos(d),onClick:() => abrirFicha(this,id,{mods:{extra:extraEcos(d)}}),
     })));
     Object.keys(DATA.formaciones).forEach((f,i) => b(120 + i*154,592,146,f,() => {
       this.formacion = f; this.mostrar();

@@ -4,7 +4,7 @@
   "grupos": [
     {
       "nombre": "Guardia del alba",
-      "estilo": "Tres vanguardias para cubrir el avance.",
+      "estilo": "Tres vanguardias. +2 de poder y +5 de vida.",
       "formacion": "3-1-1",
       "cartas": [
         "stark",
@@ -12,7 +12,11 @@
         "laufen",
         "fern",
         "sein"
-      ]
+      ],
+      "extra": {
+        "poder": 2,
+        "vida": 5
+      }
     },
     {
       "nombre": "Archivo errante",
@@ -28,7 +32,7 @@
     },
     {
       "nombre": "Jardín nocturno",
-      "estilo": "Dos apoyos y una pareja de magos.",
+      "estilo": "Dos apoyos. Nivel 1, +2 de poder y +6 de vida.",
       "formacion": "1-2-2",
       "cartas": [
         "kraft",
@@ -36,7 +40,12 @@
         "land",
         "sense",
         "methode"
-      ]
+      ],
+      "extra": {
+        "poder": 2,
+        "vida": 6
+      },
+      "nivel": 1
     }
   ],
   "salas": [
@@ -135,10 +144,10 @@
     {
       "id": "brasa",
       "nombre": "Ascua eterna",
-      "texto": "+4 de poder",
+      "texto": "+3 de poder",
       "icono": "espadas",
       "extra": {
-        "poder": 4
+        "poder": 3
       }
     },
     {
@@ -162,19 +171,19 @@
     {
       "id": "raiz",
       "nombre": "Raíz de roble",
-      "texto": "+12 de vida",
+      "texto": "+10 de vida",
       "icono": "aldea",
       "extra": {
-        "vida": 12
+        "vida": 10
       }
     },
     {
       "id": "espejo",
       "nombre": "Espejo lunar",
-      "texto": "+8 de poder y −4 de defensa",
+      "texto": "+6 de poder y −4 de defensa",
       "icono": "cristal",
       "extra": {
-        "poder": 8,
+        "poder": 6,
         "defensa": -4
       }
     },
@@ -204,10 +213,10 @@
     {
       "id": "rosa",
       "nombre": "Rosal de hierro",
-      "texto": "+8 de defensa y −3 de velocidad",
+      "texto": "+6 de defensa y −3 de velocidad",
       "icono": "entreno",
       "extra": {
-        "defensa": 8,
+        "defensa": 6,
         "velocidad": -3
       }
     },
@@ -219,5 +228,10 @@
       "nivel": 1,
       "jefe": true
     }
-  ]
+  ],
+  "desdeOro": 2,
+  "desdeLeyenda": 7,
+  "nivelInicial": 1,
+  "pisosPorNivel": 3,
+  "pisosPorNivelTrasVuelta": 2
 }
