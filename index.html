@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a1210">
+<meta name="theme-color" content="#2a2042">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -14,19 +14,19 @@
   @font-face{font-family:"Nunito";font-weight:600;font-display:swap;src:url("./assets/fuentes/nunito-latin-600-normal.woff2") format("woff2")}
   @font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url("./assets/fuentes/nunito-latin-700-normal.woff2") format("woff2")}
   @font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url("./assets/fuentes/nunito-latin-800-normal.woff2") format("woff2")}
-  @font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url("./assets/fuentes/cinzel-latin-700-normal.woff2") format("woff2")}
-  html,body{margin:0;height:100%;background:#1a1210;overflow:hidden}
+  @font-face{font-family:"Grimorio";font-display:swap;src:url("./assets/fuentes/grimorio-pixel.woff2") format("woff2")}
+  html,body{margin:0;height:100%;background:#2a2042;overflow:hidden}
   #game{position:fixed;inset:0;overflow:hidden}
   #game canvas{display:block}
-  #loading{position:fixed;inset:0;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;color:#f3dfb0;
-    font:700 34px "Cinzel",Georgia,serif;background:radial-gradient(circle at 50% 45%,#3a271a,#1a1210 70%)}
-  #loading small{font:700 16px "Nunito",system-ui,sans-serif;color:#d8c19a}
-  #barra{width:320px;height:14px;background:#2a1a12;border:4px solid #b98a4a;outline:4px solid #24130c;image-rendering:pixelated}
-  #relleno{height:100%;width:0;background:linear-gradient(#8fc0ff 30%,#3f74c8 30% 75%,#2c5296 75%)}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;color:#fff;
+    font:52px "Grimorio","Nunito",sans-serif;background:#7fc4f5;-webkit-text-stroke:10px #2a2042;paint-order:stroke fill;z-index:5}
+  #loading small{font:800 17px "Nunito",system-ui,sans-serif;color:#2a2042;-webkit-text-stroke:0}
+  #barra{width:320px;height:18px;background:#fff6e0;outline:5px solid #2a2042}
+  #relleno{height:100%;width:0;background:#63d14f;box-shadow:inset 0 -5px 0 #36a23a}
 </style>
 </head>
 <body>
-<div id="loading">Gremio de magos<div id="barra"><div id="relleno"></div></div><small>Preparando el grimorio…</small></div>
+<div id="loading">Gremio de magos<div id="barra"><div id="relleno"></div></div><small>Preparando la aldea…</small></div>
 <div id="game"></div>
 <script type="module" src="./src/main.js"></script>
 </body>
