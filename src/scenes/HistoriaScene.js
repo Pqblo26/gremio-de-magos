@@ -36,7 +36,7 @@ import { mostrarEquipos } from '../core/misEquipos.js';
 import { mostrarVinculos } from '../core/album.js';
 import { contarVinculos } from '../core/vinculos.js';
 import { mostrarBusqueda } from '../core/posada.js';
-import { avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
+import { candidatos, avanzarBusqueda, revisarBusqueda } from '../core/busqueda.js';
 import { mostrarCalendario } from '../core/calendario.js';
 import { registrarCruce } from '../core/actas.js';
 import { cerrarCopa } from '../core/copa.js';
@@ -414,12 +414,7 @@ export class HistoriaScene extends Phaser.Scene {
       const focos = [['poder', 'Puntería de Zoltraak'], ['defensa', 'Aguantar la barrera'], ['control', 'Meditar ocultando maná'], ['velocidad', 'Esquivar como Stark']];
       focos.forEach(([st, t], i) => {
         this.add2(boton(this, ex + 120 + (i % 2) * 220, 300 + Math.floor(i / 2) * 58, 210, 48, `${t}\n+${pts} ${STATS[st]}`, () => {
-          for (const id of e.titulares) {
-            const m = (e.mods[id] = e.mods[id] || {});
-            m.extra = { ...m.extra, [st]: (m.extra?.[st] || 0) + pts };
-            if (vidaEntreno(e.aldea)) m.extra.vida = (m.extra.vida || 0) + vidaEntreno(e.aldea);
-          }
-          e.entrenado = true;
+          this.entrenar(st);
           guardar(e);
           this.aviso = `Entrenamiento hecho: +${pts} de ${STATS[st].toLowerCase()} para tus titulares.`;
           this.mostrar();
@@ -748,17 +743,9 @@ export class HistoriaScene extends Phaser.Scene {
 
     this.add2(texto(this, x, 136, this.textoCarruaje(), 17, HEX.tinta));
     if (!e.oferta) {
-      const disponibles = pool(['bronce', 'plata', 'oro', 'leyenda'], e.plantel.filter(id => esDeLaObra(DATA.personajes[id])).map(id => DATA.personajes[id].base));
+      const disponibles = candidatos(e);
       this.add2(boton(this, x + 160, 210, 300, 60, 'Recibir el carruaje', () => {
-        if (e.oferta || !e.carruajes.listos || !disponibles.length) return;
-        e.carruajes.listos--;
-        const bases = e.plantel.filter((id) => esDeLaObra(DATA.personajes[id])).map((id) => DATA.personajes[id].base);
-        e.oferta = [];
-        for (let k = 0; k < Math.min(3, disponibles.length); k++) {
-          const op = barajar(pool([rarezaCarruaje(e.aldea)], bases));
-          const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0] || barajar(disponibles.filter(p => !bases.includes(DATA.personajes[p].base)))[0];
-          if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
-        }
+        if (!this.recibirCarruaje()) return;
         guardar(e); this.animCarruaje = true; this.mostrar();
       }, { fill: 0x3a3218, size: 20 }).setActivo(e.carruajes.listos > 0 && disponibles.length > 0));
       this.add2(texto(this, x, 270, disponibles.length ? 'Cada carruaje trae hasta 3 aventureros nuevos. Puedes aceptarlos o despedirlos a cambio de oro.' : 'Ya tienes a todos los viajeros. Guardaremos el carruaje para futuras incorporaciones.', 15, HEX.tenue));
@@ -1027,9 +1014,7 @@ export class HistoriaScene extends Phaser.Scene {
               this.aviso = 'No queda suficiente oro para esta compra.';
               return this.mostrar();
             }
-            e.oro -= precio;
-            const m = (e.mods[id] = e.mods[id] || {});
-            m.extra = { ...m.extra, [c.stat]: (m.extra?.[c.stat] || 0) + c.valor };
+            this.comprar(c,id);
             this.aviso = `${DATA.personajes[id].nombre}: ${c.desc}.`;
             this.comida = null;
             guardar(e); this.mostrar();
@@ -1141,11 +1126,70 @@ export class HistoriaScene extends Phaser.Scene {
   }
 
   // ===== Fin de temporada =====
+  entrenar(st) {
+    const e = this.e;
+    if (!disponible(e,'entreno') || e.entrenado || e.titulares.length !== 5) return;
+    const pts = puntosEntreno(e.aldea);
+    for (const id of e.titulares) {
+      const m = (e.mods[id] = e.mods[id] || {});
+      m.extra = { ...m.extra, [st]: (m.extra?.[st] || 0) + pts };
+      if (vidaEntreno(e.aldea)) m.extra.vida = (m.extra.vida || 0) + vidaEntreno(e.aldea);
+    }
+    e.entrenado = true;
+  }
+
+  recibirCarruaje() {
+    const e = this.e;
+    const disponibles = candidatos(e);
+    if (e.oferta || !e.carruajes.listos || !disponibles.length) return;
+    e.carruajes.listos--;
+    const bases = e.plantel.filter((id) => esDeLaObra(DATA.personajes[id])).map((id) => DATA.personajes[id].base);
+    e.oferta = [];
+    for (let k = 0; k < Math.min(3, disponibles.length); k++) {
+      const op = barajar(pool([rarezaCarruaje(e.aldea)], bases));
+      const id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0] || barajar(disponibles.filter(p => !bases.includes(DATA.personajes[p].base)))[0];
+      if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
+    }
+    return true;
+  }
+
+  comprar(c,id) {
+    const e = this.e;
+    const precio = this.precioComida(c);
+    if (e.oro < precio || !disponible(e,'despensa')) return;
+    e.oro -= precio;
+    const m = (e.mods[id] = e.mods[id] || {});
+    m.extra = { ...m.extra, [c.stat]: (m.extra?.[c.stat] || 0) + c.valor };
+  }
+
+  renovar() {
+    const e = this.e;
+    const cl = this.clasificacion();
+    const pos = cl.findIndex(f => f.i === 0) + 1;
+    const premio = this.premioLiga(pos), premioCr = CRISTALES.finTemporada(pos);
+    if (!archivar(e, pos, this.nombreGremio(cl[0].i))) return;
+    e.oro += premio;
+    ganarCristales(premioCr);
+    cerrarAnio(e);
+    e.temporada++;
+    e.jornada = 0;
+    e.tabla = Array.from({ length: 16 }, filaVacia);
+    e.calendario = calendario();
+    delete e.actas;
+    e.finTemporada = false;
+    e.ultimos = [];
+    // Los rivales suben un nivel cada temporada (hasta 4).
+    for (const g of e.gremios) for (const id of g.titulares) g.mods[id] = { nivel: Math.min(4, (g.mods[id]?.nivel || 0) + 1) };
+    return true;
+  }
+
+  premioLiga(pos) { return Math.round((17 - pos) * 150 * (pos >= 14 ? 0.5 : 1)); }
+
   pantallaFinTemporada() {
     const e = this.e;
     const cl = this.clasificacion();
     const pos = cl.findIndex((f) => f.i === 0) + 1;
-    const premio = Math.round((16 - pos + 1) * 150 * (pos >= 14 ? 0.5 : 1));
+    const premio = this.premioLiga(pos);
     this.add2(texto(this, 640, 62, pos === 1 ? '¡Campeones de la liga!' : `Fin de la temporada ${e.temporada}`, 48, pos === 1 ? HEX.oro : HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 6 }).setOrigin(0.5));
     const premioCr = CRISTALES.finTemporada(pos);
     this.add2(texto(this, 640, 116, `${e.nombre} acaba en la posición ${pos}.ª · Premio: ${premio} oro y ${premioCr} cristales`, 20, HEX.tinta, { stroke: '#0b0e1c', strokeThickness: 4 }).setOrigin(0.5));
@@ -1191,19 +1235,7 @@ export class HistoriaScene extends Phaser.Scene {
       if (pos <= 3) this.animSede.push(this.tweens.add({ targets: img, y: 670, duration: 260, yoyo: true, repeat: -1, repeatDelay: 500 + i * 80, delay: i * 110, ease: 'Quad.Out' }));
     });
     this.add2(boton(this, 640, 540, 300, 56, 'Nueva temporada', () => {
-      if (!archivar(e, pos, this.nombreGremio(cl[0].i))) return;
-      e.oro += premio;
-      ganarCristales(premioCr);
-      cerrarAnio(e);
-      e.temporada++;
-      e.jornada = 0;
-      e.tabla = Array.from({ length: 16 }, filaVacia);
-      e.calendario = calendario();
-      delete e.actas;
-      e.finTemporada = false;
-      e.ultimos = [];
-      // Los rivales suben un nivel cada temporada (hasta 4).
-      for (const g of e.gremios) for (const id of g.titulares) g.mods[id] = { nivel: Math.min(4, (g.mods[id]?.nivel || 0) + 1) };
+      if (!this.renovar()) return;
       guardar(e);
       this.tab = 'sede';
       this.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio + prima} oro y ${premioCr} cristales de premio.`;
