@@ -1,0 +1,41 @@
+{
+  "_nota": "Una elección por era. El año de visita se paga aparte. Los encargos individuales requieren elegir a un miembro presente.",
+  "relevo": {
+    "titulo": "Formar un relevo",
+    "texto": "La posada guarda las notas de quienes se retiraron. Elige a alguien de su mismo rol para estudiar sus técnicas sin gastar años.",
+    "precioNivel": 70,
+    "nivelMaximo": 2
+  },
+  "fragua": {
+    "titulo": "La fragua del pueblo",
+    "texto": "La herrera prepara la caravana de invierno. Puede reforzar vuestras armaduras o contrataros para escoltar los carros.",
+    "opciones": [
+      { "nombre": "Reforzar armaduras", "oro": -60, "extra": { "defensa": 1 } },
+      { "nombre": "Escoltar los carros", "oro": 40, "anos": 1 }
+    ]
+  },
+  "escuela": {
+    "titulo": "La escuela del paso",
+    "texto": "La maestra guarda un último puesto en su curso de verano. También necesita ayuda para copiar los ejercicios de maná.",
+    "opciones": [
+      { "nombre": "Matricular a alguien", "oro": -80, "individual": true, "xp": 3 },
+      { "nombre": "Copiar los ejercicios", "anos": 1, "extra": { "mana": 5 } }
+    ]
+  },
+  "muralla": {
+    "titulo": "La muralla de hielo",
+    "texto": "El hielo ha abierto una brecha. La guardia ofrece un escudo a medida o un año de instrucción en las rondas nocturnas.",
+    "opciones": [
+      { "nombre": "Encargar un escudo", "oro": -100, "individual": true, "extra": { "vida": 16, "defensa": 2 } },
+      { "nombre": "Patrullar la muralla", "anos": 1, "extra": { "velocidad": 3 } }
+    ]
+  },
+  "refugio": {
+    "titulo": "El último refugio",
+    "texto": "Antes de cruzar el puerto, podéis comprar provisiones de emergencia o afilar un arma con la última piedra del refugio.",
+    "opciones": [
+      { "nombre": "Comprar provisiones", "oro": -150, "intentos": 1 },
+      { "nombre": "Afilar un arma", "oro": -90, "individual": true, "extra": { "poder": 5 } }
+    ]
+  }
+}

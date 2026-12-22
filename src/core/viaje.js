@@ -77,10 +77,15 @@ export function nivelEdad(m) {
   return -Math.min(4, 1 + Math.floor((m.edad - v.declive) / 6));
 }
 
+export function anosHastaRetiro(m) {
+  const vida = VIDA[especie(m.id)];
+  return vida ? Math.max(0, vida.retiro - m.edad) : Infinity;
+}
+
 export function etapaVital(m) {
   const v = VIDA[especie(m.id)];
   if (!v) return { texto: especie(m.id) === 'elfo' ? 'Elfa: el tiempo no le pesa' : 'No envejece', color: '#9fd0f0' };
-  if (m.edad >= v.retiro - 5) return { texto: `Se retirará pronto (${v.retiro} años)`, color: '#ee6b6b' };
+  if (anosHastaRetiro(m) <= 5) return { texto: `Se retirará pronto (${v.retiro} años)`, color: '#ee6b6b' };
   if (m.edad >= v.declive) return { texto: 'Veterano: rinde menos', color: '#f6e27a' };
   if (m.edad < 20) return { texto: 'Joven', color: '#5fcf8a' };
   return { texto: 'En plenitud', color: '#5fcf8a' };
@@ -99,9 +104,18 @@ export function basesDe(e) { return e.grupo.map((m) => DATA.personajes[m.id].bas
 /** Una oferta por rol (para equilibrar el grupo). */
 export function ofertasPorRol(e, rarezas) {
   const usadas = basesDe(e);
-  return ROLES.map((rol) => {
-    const op = barajar(pool(rarezas, usadas, true).filter((id) => DATA.personajes[id].rol === rol));
-    const id = op[0] || azar(pool(['bronce', 'plata', 'oro'], usadas, true));
+  const retiradas = (e.retirados || []).map(r => DATA.personajes[r.id]?.base);
+  const todas = ['bronce', 'plata', 'oro'];
+  return ROLES.map(rol => {
+    const excluir = usadas.concat(retiradas);
+    const candidatos = pool(rarezas, excluir, true);
+    const delRol = candidatos.filter(id => DATA.personajes[id].rol === rol);
+    let id = azar(delRol) || azar(candidatos) || azar(pool(todas, excluir, true));
+    // Solo si se agotó todo el catálogo, permite cubrir una vacante obligatoria.
+    if (!id && e.grupo.length < 5 && usadas.length === e.grupo.length) {
+      id = azar(pool(todas, usadas, true));
+    }
+    if (!id) return null;
     usadas.push(DATA.personajes[id].base);
     return id;
   });
@@ -213,11 +227,12 @@ export function pasarAnos(e, n) {
     const carta = DATA.personajes[m.id];
     if (v && m.edad >= v.retiro) {
       const r = RECUERDO_ROL[carta.rol];
-      e.recuerdos.push({ de: carta.nombre, id: m.id, extra: r.extra, texto: r.texto, ano: e.anos });
+      const repetido = e.recuerdos.some(rec => DATA.personajes[rec.id]?.base === carta.base);
+      if (!repetido) e.recuerdos.push({ de: carta.nombre, id: m.id, extra: r.extra, texto: r.texto, ano: e.anos });
       e.retirados.push({ id: m.id, edad: m.edad, ano: e.anos });
       e.grupo = e.grupo.filter((x) => x !== m);
       e.titulares = e.titulares.filter((id) => id !== m.id);
-      frases.push(`${carta.nombre} se retira a los ${m.edad} años. Su recuerdo os acompaña: ${r.texto} a todo el grupo.`);
+      frases.push(repetido ? `${carta.nombre} se retira. Ya conserváis su recuerdo.` : `${carta.nombre} se retira a los ${m.edad} años. Su recuerdo os acompaña: ${r.texto} a todo el grupo.`);
     } else if (nivelEdad(m) < antes) {
       frases.push(`${carta.nombre} (${m.edad}) empieza a notar los años.`);
     }

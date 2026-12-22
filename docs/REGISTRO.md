@@ -65,3 +65,185 @@ Cierre de pruebas de bd01dd2 · [Resultados](https://github.com/Pqblo26/gremio-d
 ## Preparación de tres relevos
 
 Desde 571d718. [Traspaso maestro](EQUIPO.md) y [turnos](TURNOS.md). V01 y E01 son propuestas iniciales para Viaje y Examen. Integración supervisada por Pablo en codex/desarrollo. Sin cambios jugables, de equilibrio ni guardado.
+
+<a id="v01-fragua"></a>
+## 21 de diciembre de 2026 · V01 · La fragua del pueblo
+
+Primera entrega histórica. La [ampliación de V01](#v01-pueblos) sustituye la repetición de la fragua en las eras posteriores.
+
+- Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde `f8805b5`, idéntico a `codex/desarrollo` al empezar. 223944c marca el turno en curso. 74a140a añade reglas, contenido y pruebas. 4b04a37 incorpora la pantalla.
+- Archivos de juego y pruebas · `src/core/puebloViaje.js`, `src/data/puebloViaje.json`, `src/scenes/ViajeScene.js` y `test/viaje.test.js`. Relevo en `docs/REGISTRO.md` y `docs/TURNOS.md`. El módulo importa su JSON directamente para mantener intacto el acceso compartido a datos.
+- Recorrido · Viaje al norte → elegir inicial y cuatro compañeros → Pueblo (si no sale antes, está disponible junto al jefe) → La fragua del pueblo. Volver conserva ofertas y saldo. Se puede reclutar antes o después, o pulsar «Seguir el viaje» sin participar. La visita normal sigue costando un año.
+- Equilibrio provisional · 60 de oro, el precio de un bronce, dan +1 de defensa a cada miembro presente, incluidos suplentes. Escoltar cuesta otro año, con declive y retiros, y paga 40 de oro como un festival. Una sola elección por era evita acumular premios al repetir pueblo ante el jefe. Máximo de +4 de defensa por miembro o 160 de oro en cuatro eras. Sin cristales.
+- Compatibilidad · El campo opcional `gremio_viaje.fragua[era]` guarda el índice elegido junto al efecto. Su ausencia deja la elección disponible. La pantalla se abre sobre la fase pueblo y al recargar se vuelve al pueblo. Las cartas se conservan.
+- Validación local · `npm run build` y `node --test` (28/28, tres de V01). Chromium con Playwright sobre la compilación, perfil vacío y estado de prueba para forzar pueblo y retiro. Verificados vuelta sin gasto, ambas elecciones, recarga sin duplicar y reclutamiento de sustitución. También pasó `probarPartidas` de `pruebas/partidas.js` (16 etapas de Viaje y cinco pruebas de Examen con victorias inyectadas). No se jugó manualmente una expedición completa.
+- Relevo · Pablo debe comprobar Actions, probar la fragua con grupo lleno y valorar el coste frente a reclutar. Tras integrar y confirmar el turno, actualizar `equipo/examen` por avance rápido desde `codex/desarrollo` si no hay divergencias y empezar E01 según TURNOS. No queda implementación pendiente de V01.
+
+<a id="v01-pueblos"></a>
+## 21 de diciembre de 2026 · V01 · Cuatro encuentros en el camino
+
+Responsable de Viaje (Amigo 1, Codex) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) desde `equipo/viaje` hacia `codex/desarrollo`. Base integrada f8805b5. Se retomó 75dcdca tras comprobar [Actions de la primera entrega](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50919978295). Sin cambios en motores, guardado global, arte, música ni otros modos.
+
+- d40f9f7 introduce encuentros diferentes por era y mejoras individuales para titulares o suplentes.
+- 248ffa2 incorpora confirmación, previsión de retiros, declive y recuerdos. Las cifras de atributos incluyen mejoras y recuerdos antes de los multiplicadores de combate por nivel, vínculos y posición.
+- 853093d permite planificar desde la ruta y consultar el historial al terminar. a84cc57 comprueba todas las combinaciones de decisiones.
+- Archivos · `src/data/puebloViaje.json` contiene las ofertas, `src/core/puebloViaje.js` aplica las reglas, `src/core/guiaPueblosViaje.js` dibuja la consulta y `src/scenes/ViajeScene.js` gestiona la interacción. Pruebas en `test/viaje.test.js`. Relevo en `docs/REGISTRO.md` y `docs/TURNOS.md`.
+
+### Recorrido y equilibrio provisional
+
+Viaje al norte → elegir inicial y cuatro compañeros → Pueblos para comparar opciones sin gastar → Volver al camino → Pueblo. Hay visita garantizada junto a cada jefe. Visitar cuesta un año. Se puede reclutar antes o después del encuentro. Elegir una opción, seleccionar ficha si procede y pulsar Confirmar. Volver al pueblo descarta la selección. Seguir el viaje permite pasar sin participar. La decisión sigue disponible en otra visita de la misma era si se aplazó.
+
+| Era | Primera opción | Segunda opción |
+| --- | --- | --- |
+| Fragua | 60 de oro por +1 de defensa al grupo | Un año por 40 de oro |
+| Escuela | 80 de oro por 3 XP para alguien por debajo de nivel 6 | Un año por +5 de maná al grupo |
+| Muralla | 100 de oro por +16 de vida y +2 de defensa a una persona | Un año por +3 de velocidad al grupo |
+| Refugio | 150 de oro por un intento perdido | 90 de oro por +5 de poder a una persona |
+
+Una decisión por era. Las mejoras de grupo alcanzan a quienes sigan presentes tras los retiros. No se puede pagar por un intento sobrante ni gastar un año en una mejora colectiva sin beneficiarios. Los fichajes posteriores no heredan las mejoras. Sin cristales. El coste máximo de las cuatro decisiones es 390 de oro. La ruta que invierte más tiempo suma tres años además de las visitas.
+
+El campo opcional `gremio_viaje.pueblos[era]` guarda índice, año y, cuando procede, destinatario. Se respeta `fragua[era]` de la primera entrega, incluido el índice cero. Una partida sin ambos campos se puede continuar. Consultar Pueblos y cambiar de opinión no altera la partida. Al recargar sin confirmar se vuelve al pueblo.
+
+### Verificación y relevo
+
+- Compilación con caché de 88 archivos y 37/37 pruebas Node. Las doce de Viaje incluyen 81 rutas (dos opciones o pasar en cada era), recargas, jefe sin cambios y correo. En esas rutas se simula la victoria sobre cada jefe con `avanzar(e, true)`.
+- Chromium con Playwright sobre la compilación, perfil vacío y estados de prueba. Verificadas las ocho opciones, selección de suplente, grupo de ocho, cancelación, recarga, reclutamiento por retiro, planificación e historial mixto. Recorrido general de `pruebas/partidas.js` con victorias inyectadas en Viaje y Examen.
+- Comprobación local adicional con `resolverBatalla` y 240 combates reales de IA. Veinte rivales por jefe, cada uno contra el mismo grupo sin encargo y con cada opción por separado. Stark inicial, Eisen, Fern, Land y Sein a niveles 1 a 4 según la era, con dos intentos y mejoras individuales para Fern. Victorias sin encargo / primera / segunda sobre 20 en orden de era: 19/19/19, 18/18/18, 9/10/12 y 5/5/7. No mide la utilidad del intento extra ni el coste acumulado de oro y años.
+- Pablo debe revisar Actions de la última revisión y probar una expedición manual, especialmente la patrulla frente al escudo y el intento frente al arma. Sin implementación pendiente de V01. Una vez integrada la PR, confirmar el turno en desarrollo y actualizar `equipo/examen` por avance rápido si no hay divergencias. Continuar con E01 según TURNOS.
+
+<a id="v01-expediciones"></a>
+## 21 de diciembre de 2026 · V01 · Tres expediciones completas y formación de relevos
+
+Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde 8b227a1, con f8805b5 de `codex/desarrollo` integrado. [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) sin fusionar. [Actions de la entrega anterior](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50923214010).
+
+### Partidas de principio a fin
+
+Chromium y Playwright, perfil vacío por partida, desde Viaje al norte hasta la pantalla de victoria o derrota. Se pulsaron las opciones de la interfaz, «Turno automático» en cada ronda y «Continuar el viaje» tras cada resultado. Para acelerar solo se omitieron esperas y transiciones visuales del combate. Sin escribir estados de partida, cambiar el azar, llamar al procesador de resultados ni inyectar victorias. Se priorizaron grupos 2-2-1, entrenamientos iniciales, correo, ruinas y una visita antes de cada jefe. Las elecciones y los rivales variaron.
+
+| Inicial | Resultado | Años | Victorias / derrotas | Rondas | Retiros | Intentos finales | Oro final | Cristales |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frieren | Aureole | 57 | 8 / 1 | 105 | 6 | 2 | 1390 | 680 |
+| Fern | Derrota ante Macht | 62 | 8 / 6 | 132 | 4 | 0 | 1000 | 315 |
+| Stark | Aureole | 62 | 6 / 1 | 91 | 5 | 3 | 440 | 650 |
+
+- Frieren en 8b227a1 eligió armaduras, ejercicios, patrulla y arma. Perdió contra Macht en 10 rondas y ganó en 15 al segundo intento. Granat se retiró en los años 19, 37 y 56. Sus reincorporaciones con edad inicial y recuerdos acumulados motivaron 4f1f272.
+- Fern y Stark jugaron con las reglas de 4dfddc9. Fern eligió armaduras, ejercicios, patrulla y provisiones. Formó a Land con las notas de Scharf. Perdió sus dos intentos finales contra Macht en 7 y 9 rondas después de cuatro retiros. La compra permitió un segundo combate.
+- Stark eligió escolta, matrícula, escudo y provisiones. Formó a Kanone, Heiter y Kraft por 600 de oro en total. El escudo se perdió al retirarse Stark un año después de adquirirlo. El grupo venció a Macht en 18 rondas tras gastar 350 de oro en el último pueblo. Entre las tres partidas se usaron las ocho decisiones. Los cambios posteriores a estas partidas son de presentación y previsión.
+
+### Cambios y compatibilidad
+
+- 4f1f272 · `src/core/viaje.js` y `src/core/puebloViaje.js`. Las ofertas nuevas excluyen por identidad a los retirados. Solo si se agotan todos los aspirantes ordinarios y faltan titulares se permite un candidato de emergencia. Un retiro repetido no añade otro recuerdo de la misma identidad. Las partidas anteriores conservan sus ofertas ya guardadas y todos los recuerdos previos.
+- 4dfddc9 · `src/core/relevosViaje.js`, `src/core/puebloViaje.js`, `src/data/puebloViaje.json` y `src/scenes/ViajeScene.js`. Tras un retiro, abrir Pueblo → Formar un relevo. Elegir titular o suplente con un recuerdo del mismo rol y nivel inferior a 2. Pagar 100 de oro por nivel, como máximo hasta nivel 2, una vez por era. El pago es definitivo. Volver antes de pagar conserva la elección. La formación no gasta años, XP, recuerdos ni el encuentro. La visita sigue costando un año. El campo opcional `gremio_viaje.relevos[era]` guarda destinatario, guía, niveles, coste y año.
+- 3d5a932 y 78159ed · `src/core/guiaPueblosViaje.js`, escena y módulos de Viaje. La ruta señala cuántos se retirarán o perderán nivel al llegar. Pueblos conserva el historial de formación. Las mejoras individuales y la formación avisan del tiempo hasta el retiro antes de pagar.
+- Pruebas y documentación en `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md`. Compilación con caché de 88 archivos y 43/43 pruebas Node, 18 de Viaje. En pruebas independientes con estados preparados en Chromium se comprobaron grupo de ocho, aviso de retiro a un año, cancelación, saldo insuficiente, pago de un nivel a un suplente, recarga e historial. La prueba general de Actions sigue inyectando victorias para recorrer pantallas. Los resultados de la tabla proceden exclusivamente de las tres expediciones independientes.
+
+### Equilibrio y siguiente paso
+
+900 duelos adicionales con `resolverBatalla`. Para cada jefe, 20 rivales por grupo y tres grupos a nivel 1, 2, 3 o 4 según la era. Se repitió cada cruce con el mismo azar sin encargo y con cada alternativa. Grupos de referencia en orden de formación 2-2-1: Stark inicial/Eisen/Fern/Land/Sein, Richter/Kraft/Frieren inicial/Genau/Methode y Laufen/Stark/Fern inicial/Übel/Heiter. Escudo para la primera vanguardia, matrícula y arma para la primera posición media.
+
+| Jefe | Sin encargo | Primera opción | Segunda opción |
+| --- | ---: | ---: | ---: |
+| Bandidos | 60/60 | Armaduras 59/60 | Escolta 60/60 |
+| Aura | 48/60 | Matrícula 52/60 | Ejercicios 48/60 |
+| Qual | 37/60 | Escudo 42/60 | Patrulla 43/60 |
+| Macht | 16/60 | Provisiones 16/60 | Arma 22/60 |
+
+Otros 180 duelos ante Macht con el recuerdo de Granat y la primera vanguardia recién incorporada a nivel 0, 1 o 2 dieron 13, 13 y 14 victorias sobre 60. La formación cuesta más por nivel que la matrícula de la escuela porque se puede combinar con el encuentro de cualquier era. El beneficio observado en ese escenario fue pequeño. El oro de la escolta y el intento de las provisiones no se aprovechan en un único duelo. No se modificaron las cifras de los ocho encargos ni los jefes. Tres partidas automáticas no bastan para estimar la dificultad por inicial.
+
+Pablo debe comprobar la última ejecución de Actions, contrastar en juego manual si merece la pena gastar 200 de oro por dos niveles y revisar el aviso de retiro. Para repetirlo, esperar un retiro, reclutar un sustituto de su rol y abrir la formación antes de entrenar. Verificar que al recargar no se puede volver a pagar en la misma era y que el jefe sigue pendiente. No queda implementación abierta. Tras integrar V01, confirmar el turno y actualizar `equipo/examen` desde desarrollo por avance rápido si procede. E01 sigue en espera.
+
+<a id="v01-campamento"></a>
+## 21 de diciembre de 2026 · V01 · Campamento, aprendizaje y precio de los relevos
+
+Responsable de Viaje (Amigo 1, Codex) · `equipo/viaje` desde 26a4778 con la base f8805b5 de `codex/desarrollo`. [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) en revisión. [Pruebas de la entrega anterior](https://github.com/Pqblo26/gremio-de-magos/actions/runs/50926205058). Las cifras de esta entrada sustituyen el precio anterior.
+
+### Recorrido desde el menú y cambios
+
+- b47bcac · Viaje al norte → formar grupo → después de un retiro, Pueblo → Formar un relevo. Ahora cuesta 70 de oro por nivel y 140 por dos, una formación por era y hasta nivel 2. La escuela sigue costando 80 por 3 XP y llega a niveles superiores. El relevo exige recuerdo del mismo rol y en el ensayo anterior pasar del nivel 0 al 2 solo mejoró de 13 a 14 victorias sobre 60 ante Macht. Se mantiene la ventaja de poder combinarlo con el encuentro de pueblo.
+- b9ed6e5 · Desde la ruta → Campamento → comparar opciones y medias → Confirmar preparación. Se paga una vez por era, sin gastar años. El efecto se reserva para los titulares del siguiente combate, aunque se visite el pueblo o se cambie de alineación. Se consume al terminar el combate, incluso con derrota o empate. Interrumpirlo conserva la preparación. Filo de brasa cuesta 65 y aporta +4 poder y −2 defensa. Guardia de hielo cuesta 85 y aporta +10 vida y +2 defensa. Guías del paso cuesta 60, da 1 XP a todo el grupo al resolver el combate y evita dos años adicionales por derrota o empate. Se siguen pagando el intento y los años de la parada.
+- ad9c27d · Reclutar un suplente en el pueblo → Ordenar el grupo → Aprendiz de viaje → elegir suplente de menor nivel que un titular de su rol → Asignar aprendiz. En cada victoria el titular del mismo rol con mayor nivel cede 1 XP del premio habitual, incluso si al nivel 6 la perdería. El mentor se recalcula según la alineación. La plaza se libera si al volver a la ruta el aprendiz es titular o ya no tiene mentor. Se puede cancelar desde la misma pantalla. No se reparten las bonificaciones de cartas ni guías.
+- d56d05b · El grupo identifica al aprendiz y el campamento usado muestra coste, año y resultado. Se acorta el indicador del atajo para que no se solape con el título. Comprobada la interacción con el nivel máximo.
+- Compatibilidad · En `gremio_viaje` son opcionales `campamentos[era]` (id, coste, año y resultado cuando procede) y `aprendiz` (id del suplente). Los costes guardados de antiguos relevos permanecen intactos. Sin cambio en motores, guardado global, arte, música, banners ni otros modos.
+- Archivos · `src/data/puebloViaje.json`, `src/data/campamentoViaje.json`, `src/core/campamentoViaje.js`, `src/core/vistaCampamentoViaje.js`, `src/core/aprendizViaje.js`, `src/core/vistaAprendizViaje.js`, `src/scenes/ViajeScene.js`, `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md`.
+
+### Cuatro partidas completas sin victorias inyectadas
+
+Chromium y Playwright, cada vez con perfil vacío, desde portada hasta victoria o derrota. Se pulsaron los controles del juego, incluido Turno automático en cada ronda y Continuar el viaje tras cada resultado. Solo se omitieron esperas y transiciones visuales de los combates. Sin escribir la partida, fijar el azar o sustituir resultados. Las dos primeras partidas probaron b9ed6e5 y las siguientes incorporaron ad9c27d. Los cambios posteriores de presentación se comprobaron aparte.
+
+| Inicial y estrategia | Final | Años | Victorias / derrotas | Rondas | Retiros | Niveles de relevo | Gasto en relevos | Gasto en campamento | Oro final |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frieren, preparar jefes | Aureole | 61 | 6 / 0 | 57 | 6 | 5 | 350 | 210 | 420 |
+| Fern, preparar el primer combate de cada era | Aureole | 69 | 9 / 1 | 112 | 7 | 7 | 490 | 295 | 685 |
+| Stark, contratar y formar suplentes | Aureole | 70 | 7 / 1 | 84 | 8 | 2 | 140 | 270 | 380 |
+| Frieren, aprendizaje con menos años de entreno | Derrota ante Macht | 58 | 7 / 4 | 98 | 4 | 2 | 140 | 275 | 40 |
+
+35 combates, 351 rondas. En la cuarta partida Frieren y Ehre cedieron XP a Neu, que llegó al nivel 3. Macht rompió el sello en los tres intentos finales. Los 16 niveles costaron 1120 de oro frente a 1600 a la tarifa previa para las mismas compras. Es una comparación de precios, no una repetición de las partidas. Stark llegó al jefe con 5 de oro tras pagar 70 por un relevo y 60 por los guías. El coste anterior habría impedido combinar ambas compras con ese saldo. Mantener 70 por ahora.
+
+### Equilibrio, pruebas y relevo
+
+960 combates de IA adicionales con el mismo motor, los tres grupos de referencia de la entrega anterior y niveles 1 a 4 según la era. Para cada jefe se generaron 20 rivales por grupo y se repitió cada cruce con el mismo azar en cuatro condiciones. Victorias sobre 60 en cada columna.
+
+| Jefe | Sin preparación | Filo | Guardia | Guías |
+| --- | ---: | ---: | ---: | ---: |
+| Bandidos | 60 | 59 | 60 | 60 |
+| Aura | 48 | 53 | 55 | 48 |
+| Qual | 37 | 50 | 47 | 37 |
+| Macht | 16 | 24 | 28 | 16 |
+
+Filo obtuvo más victorias ante Qual y Guardia ante Macht. Los guías actúan tras el combate. En las expediciones se ganaron los cinco combates con guías, así que el ahorro por retirada solo se comprobó en las pruebas lógicas. La muestra no permite estimar tasas de victoria de jugadores ni aislar el efecto del precio.
+
+Compilación con caché de 88 archivos y 51/51 pruebas Node, 26 de Viaje. En Chromium se comprobaron también cancelación sin gasto, persistencia al recargar, imposibilidad de repetir la compra, selección y retirada del aprendiz. El recorrido general de Actions usa victorias inyectadas y se contabiliza aparte.
+
+Pendiente de revisión humana por Pablo. Probar los guías antes de un atajo difícil y comprobar que perder cuesta un intento sin sumar los dos años extra. Comparar después el coste del relevo con formar un aprendiz antes de que se retire su mentor. No queda implementación pendiente de esta entrega. Pablo revisa Actions y la PR antes de habilitar E01 tras la integración. El siguiente responsable debe actualizar `equipo/examen` desde desarrollo por avance rápido si no hay divergencias.
+
+<a id="v01-historias"></a>
+## 2026-12-22 · V01 · Cierre jugable de Viaje al norte
+
+Amigo 1 · Codex · `equipo/viaje` · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1) hacia `codex/desarrollo`. Base integrada `f8805b5`. Desde `2453c7a` se añadieron lógica y datos en `52bef29`, interfaz en `1c43451` y ajustes de dificultad y previsión en `243b9f0`.
+
+### Cómo jugar y retomar una partida
+
+- Abrir **Nueva historia** en el mapa. Cada era sortea uno de dos sucesos y dos voces del grupo. Se puede cerrar, responder antes de dejar la era o ignorarlo. Hay ocho historias en total. Las conversaciones se pueden consultar aunque los compañeros se hayan retirado.
+- Cada respuesta concede una reliquia sin gastar tiempo ni oro. Hay diez posibles entre todas las partidas, incluidas dos exclusivas. Las tres primeras se equipan automáticamente. En **Reliquias** se puede quitar una y equipar otra. Se aplican al grupo sin modificar las fichas originales.
+- Tras responder en las eras 2 y 4, desde la tercera parada, abrir **Desvío secreto**, investigar y desafiar a Revolte o Solitär. Solo se resuelve una vez por era. Consume la preparación del campamento y mantiene la ruta y el jefe obligatorio. Ganar cuesta un año y concede experiencia y la reliquia exclusiva, sin oro ni cristales. Perder o empatar cuesta un intento y tres años, uno con Guías. Puede terminar la partida.
+- En **Leer el desenlace** hay cinco finales de victoria por orden de prioridad. Vencer a ambos guardianes, ayudar al menos tres veces, acumular al menos tres retiradas o llegar en hasta 40 años o en más de 40. Las dos derrotas distinguen si hubo retiradas. La colección queda en modo lectura.
+- El guardado `gremio_viaje` admite los campos opcionales `historias[era]` (índice, voces, año, elección y resultado del desafío) y `equipadas`. Se reconstruyen los hallazgos desde las decisiones. Una partida antigua puede empezar en su era sin premios retroactivos. Mantener el orden de sucesos y los identificadores al editar el JSON.
+- Se conserva la formación de relevos a 70 de oro por nivel. Quedan fuera el hambre, la gestión de provisiones y la fabricación de equipo. Sin cambios en motores compartidos, recursos gráficos, música ni banners.
+
+### Equilibrio
+
+1.080 combates de referencia tras el ajuste con `resolverBatalla`. Tres grupos 2-2-1 de las [primeras expediciones](#v01-expediciones), nivel igual al número de era, 20 semillas por grupo y el mismo rival en cada comparación. Victorias de 60 por celda, sin campamento. Las columnas de respuestas usan las tres últimas reliquias disponibles de esa línea, sin las exclusivas.
+
+| Rival | Sin reliquias | Primeras respuestas | Segundas respuestas |
+| --- | ---: | ---: | ---: |
+| Bandidos | 59 | 59 | 58 |
+| Ejército de Aura | 49 | 52 | 48 |
+| Qual | 31 | 38 | 42 |
+| Macht | 16 | 22 | 17 |
+| Revolte | 27 | 33 | 37 |
+| Solitär | 24 | 23 | 27 |
+
+Sin reliquias se ganaban 58 y 51 duelos contra los guardianes en niveles 2 y 4. Se subieron a 5 y 6 para que el riesgo de perder un intento pese en la decisión. Los niveles obligatorios se mantienen. La mayor mejora observada fue contra Qual con las segundas respuestas. Las formaciones, la progresión y el equipo que elija una persona pueden cambiar estos resultados.
+
+### Pruebas
+
+Pasaron 59 pruebas de Node, 34 de Viaje, la compilación de producción y `git diff --check`. En Chromium se comprobó también cancelar, recargar, volver desde la vista previa y el máximo de tres reliquias con escenarios preparados aparte.
+
+Expediciones desde el título en perfiles nuevos sobre la compilación de producción, con botones de Phaser, **Turno automático** y **Continuar el viaje**. Se aceleraron las esperas visuales sin modificar el azar ni inyectar victorias. Se separan de las simulaciones y de las pruebas generales de integración.
+
+| Inicio | Versión | Años | Combates ganados/total | Guardianes vencidos | Desenlace |
+| --- | --- | ---: | ---: | ---: | --- |
+| Frieren | Inicial | 58 | 10/10 | 2 | Al otro lado del espejo |
+| Fern | Inicial | 58 | 10/12 | 0, omitidos | Una luz en cada casa |
+| Stark | Ajustada | 65 | 10/13 | 2 | Al otro lado del espejo |
+| Frieren | Ajustada | 57 | 12/13 | 1 | La mesa de los ausentes |
+
+Las cuatro llegaron a Aureole. En la última, Frieren perdió contra Revolte, conservó la ruta y venció a Solitär y Macht. Stark necesitó dos intentos contra Macht. Se observaron tres desenlaces en partidas completas y los siete se cubrieron en pruebas de lógica. Dos expediciones ajustadas con entrenamiento deliberado son insuficientes para estimar la dificultad para principiantes.
+
+### Archivos y relevo
+
+- `src/data/historiasViaje.json` contiene textos, umbrales, bonificaciones y rivales. `src/core/historiasViaje.js` resuelve decisiones, colección, desvíos y finales.
+- `src/core/vistaHistoriasViaje.js` y `src/scenes/ViajeScene.js` enlazan mapa, diálogo, combate y cierre. `src/core/campamentoViaje.js` y `src/core/puebloViaje.js` aplican efectos al combate y las previsiones.
+- `test/viaje.test.js`, `docs/REGISTRO.md` y `docs/TURNOS.md` recogen regresiones y relevo.
+
+Desarrollo solicitado de Viaje completo. Pendiente de revisión humana por Pablo. Probar una partida antigua, omitir la primera historia y comparar en la tercera era la previsión de Qual con y sin reliquias. En la cuarta, cancelar el desvío y comprobar que sigue disponible Macht. Si hace falta ajustar, empezar por los valores del JSON y repetir `node --test` y `npm run build`. Mantener la PR abierta. E01 espera a que Pablo integre V01 y confirme el relevo.

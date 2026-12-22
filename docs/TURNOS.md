@@ -1,16 +1,18 @@
 # Turnos y hoja de ruta
 
-**Turno inicial disponible · V01, Viaje.** Base anterior a la preparación del equipo 571d718. No hay tareas de implementación iniciadas en este reparto.
+**V01 en revisión · Cierre jugable de Viaje al norte.**
 
 | Orden | Responsable | Rama | Tarea | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | Disponible |
+| 1 | Amigo 1 | equipo/viaje | V01 | En revisión |
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
 
 ## V01 · Encuentros en el pueblo
 
-Propuesta inicial. Añadir un encuentro opcional de dos decisiones al visitar el pueblo de Viaje. Mostrar costes y efectos. Permitir seguir sin participar. Evitar repetir el premio al recargar, respetar el envejecimiento y no saltar jefes. Conservar el reclutamiento y el correo. Limitarse a ViajeScene.js, viaje.js, módulos y JSON propios de Viaje y test/viaje.test.js, además de los dos documentos del relevo.
+Encargo original. Añadir un encuentro opcional de dos decisiones al visitar el pueblo de Viaje. Mostrar costes y efectos. Permitir seguir sin participar. Evitar repetir el premio al recargar, respetar el envejecimiento y no saltar jefes. Conservar el reclutamiento y el correo. Limitarse a ViajeScene.js, viaje.js, módulos y JSON propios de Viaje y test/viaje.test.js, además de los dos documentos del relevo.
+
+[Historias, reliquias, guardianes y desenlaces](REGISTRO.md#v01-historias) · [Campamento y cuatro partidas](REGISTRO.md#v01-campamento) · [Primeras expediciones y relevos](REGISTRO.md#v01-expediciones) · [Encuentros](REGISTRO.md#v01-pueblos) · [PR #1](https://github.com/Pqblo26/gremio-de-magos/pull/1). Siguiente turno propuesto: E01 cuando Pablo integre V01 y confirme el relevo.
 
 ## E01 · Comparación de recompensas
 
