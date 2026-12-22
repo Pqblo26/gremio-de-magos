@@ -1,5 +1,28 @@
 # Registro de desarrollo
 
+<a id="e01"></a>
+## 22 de diciembre de 2026 · E01 en revisión · Examen de magos
+
+Codex de Examen · `equipo/examen` · Inicio en `f8805b5`, idéntico a `codex/desarrollo`. Encargo directo de E01 con [V01](https://github.com/Pqblo26/gremio-de-magos/pull/1) aún en revisión en `cda7d5e`. Se mantiene el orden de integración. Solo coinciden los dos documentos del relevo.
+
+### Cambios y recorrido desde la portada
+
+- `b2a4c4f` registra el inicio en `docs/TURNOS.md`. Este cierre actualiza también `docs/REGISTRO.md`.
+- `47c110b` · Examen de magos → elegir inicial y cuatro compañeros → ganar una de las cuatro primeras pruebas → Fichar. La tabla compara cada oferta con cada titular. La media redondeada usa los niveles como en la preparación. El cambio es hipotético. Solo el botón de fichar añade al banquillo y respeta el máximo de ocho.
+- `98a3cf4` · Volver → Copiar hechizo → elegir hechizo. Se preselecciona la primera técnica del primer miembro apto. Pulsar otra compara nombre, coste, recarga y efecto. Se puede volver dos veces y consultar los mismos fichajes. Solo «Olvidar…» sustituye la técnica seleccionada. También funciona con suplentes y copias anteriores.
+- `src/scenes/ExamenScene.js` dibuja y gestiona las elecciones. `src/core/recompensasExamen.js` calcula los cambios y valida la confirmación. Si una partida antigua conserva únicamente la lista visible, se reutiliza en el campo existente de ofertas. La selección provisional de técnica se reinicia al recargar. Sin claves nuevas.
+
+### Validación y equilibrio
+
+- `npm ci` con caché temporal, `npm run build` con 88 archivos iniciales y `node --test` con 29 pruebas superadas. Las cuatro de `test/examen.test.js` cubren relevos, límites, ofertas antiguas, copias, suplentes y confirmación repetida.
+- Chromium a 1280 × 720 con Playwright por falta de ChromeDriver local. Se ejecutó `probarPartidas` de `pruebas/partidas.js` sobre la compilación, con 30 jornadas, cambio de temporada, 16 etapas de Viaje y cinco pruebas de Examen. Reinicio sin red correcto. Viaje y Examen usan victorias inyectadas. No se ha jugado un Examen completo a mano.
+- Prueba adicional con ratón y guardado preparado. Cargar siete miembros sin ofertas persistentes, volver, verificar las tres ofertas y fichar al octavo. Recargar en copia, seleccionar la segunda técnica de Stark, comprobar que el guardado sigue intacto, volver, repetir y confirmar. Magia defensiva pasó a Zoltraak. Se conservaron las otras dos técnicas, nivel 2, Temple usado y 90 cristales.
+- Sin cambios de estadísticas, sorteo, rivales ni premios. La tabla orienta sobre la media y deja fuera vínculos y posición. `node pruebas/equilibrio.js` reproduce la referencia con cuatro entrenamientos, 2-2-1 y final de nivel 2. Frieren gana 20/50, Fern 2/50 y Stark 7/50. Son simulaciones independientes que no miden el efecto de elegir mejor las recompensas.
+
+### Relevo para Pablo e I01
+
+Revisar V01 primero. Tras su integración, comprobar la base y los dos documentos conservando ambas entradas. Ejecutar `npm run build`, `node --test`, `node pruebas/navegador.js` con ChromeDriver y `node pruebas/equilibrio.js`. Probar manualmente una partida anterior guardada en `copiarUnidad`, cancelar, recargar, comparar las mismas opciones y confirmar una copia en un suplente. Verificar al alinearlo que conserva la técnica. Queda para revisión humana valorar la claridad de la preselección y la dificultad en un recorrido completo. Pablo habilita I01 tras ambas integraciones.
+
 ## 21 de diciembre de 2026 · Inicio de la rama de desarrollo
 
 - **Punto de partida** — `codex/desarrollo` se creó desde `main` en [9dd8df1](https://github.com/Pqblo26/gremio-de-magos/commit/9dd8df104d1a18b6da19bd67426639d133f51962). [Historial del registro](https://github.com/Pqblo26/gremio-de-magos/commits/codex/desarrollo/docs/REGISTRO.md).

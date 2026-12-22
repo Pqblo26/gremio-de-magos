@@ -1,12 +1,14 @@
 # Turnos y hoja de ruta
 
-**Turno inicial disponible · V01, Viaje.** Base anterior a la preparación del equipo 571d718. No hay tareas de implementación iniciadas en este reparto.
+**V01 en revisión · Cierre jugable de Viaje al norte.**
 
 | Orden | Responsable | Rama | Tarea | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | Amigo 1 | equipo/viaje | V01 | Disponible |
+| 1 | Amigo 1 | equipo/viaje | V01 | En revisión |
 | 2 | Amigo 2 | equipo/examen | E01 | Espera integración de V01 |
 | 3 | Pablo y Codex | codex/desarrollo | I01 | Espera integración de E01 |
+
+**E01 en revisión en equipo/examen.** El orden de integración se mantiene. [Pruebas y relevo de E01](REGISTRO.md#e01).
 
 ## V01 · Encuentros en el pueblo
 
@@ -14,7 +16,7 @@ Propuesta inicial. Añadir un encuentro opcional de dos decisiones al visitar el
 
 ## E01 · Comparación de recompensas
 
-**En curso en equipo/examen.** La integración sigue pendiente de V01.
+Implementada la comparación de relevos y de técnicas. Tras revisar V01 y E01, Pablo decide cuándo iniciar I01. Comprobar primero una partida antigua en plena recompensa.
 
 Propuesta inicial. Antes de confirmar un fichaje o una copia en el Examen, mostrar qué cambiará en el equipo o qué técnica se sustituirá. Volver sin consumir la elección ni repetir el sorteo. Mantener pergaminos, niveles y cristales. Limitarse a ExamenScene.js, módulos propios de Examen y test/examen.test.js, además de los documentos del relevo.
 
