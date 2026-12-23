@@ -1,5 +1,6 @@
 // Duelo de exhibición: dos grupos cerrados, en el mismo ordenador o contra la IA. No da premios.
-import { ico, t, cromo, encuadre } from './capa.js';
+import { ico, t } from './capa.js';
+import { tablero, enPuestos, miniFormacion } from './estampa.js';
 import { pintarModo } from './marco.js';
 import { DATA, media } from '../core/data.js';
 import { abrirFicha } from './ventana.js';
@@ -15,15 +16,11 @@ const REGLAS = [
 
 export function mostrarDuelo(s, d, { quieta = false } = {}) {
   const { pares, local, ayuda } = d, re = (x) => mostrarDuelo(s, { ...d, ...x }, { quieta: true });
-  const lado = (k) => {
-    const g = GRUPOS[pares[k]], ms = g.cartas.map((id) => media(DATA.personajes[id].stats));
-    return `<div class="panel bando6 ${k ? 'der' : ''}"><div class="ventana4">${encuadre(g.cartas[0])}</div><div class="que3"><small>${k ? (local ? 'Jugador 2' : 'Rival de práctica') : 'Jugador 1'}</small>
-      <div class="fila3 gira6"><button class="btn chico" data-a="grupo:${k}/-1" aria-label="Grupo anterior">‹</button><b class="t">${t(g.nombre)}</b><button class="btn chico" data-a="grupo:${k}/1" aria-label="Grupo siguiente">›</button></div>
-      <i>Formación ${g.formacion}, media ${Math.round(ms.reduce((a, b) => a + b, 0) / 5)}</i></div><div class="caras3">${g.cartas.map((id, i) => cromo(s, id, ms[i], 9, `data-a="ficha:${id}"`)).join('')}</div></div>`;
-  };
-  pintarModo(s, 'Duelo de exhibición', [], `<div class="fila3"><button class="btn chico ${local ? 'oro' : ''}" data-a="local:1">Dos jugadores</button><button class="btn chico ${local ? '' : 'oro'}" data-a="local:">Contra la IA</button><p class="panel nota3">${local ? 'Compartid la pantalla por turnos. Las órdenes se ocultan hasta que los dos hayáis elegido.' : 'Practica contra cualquiera de los seis grupos.'}</p><button class="btn chico azu" data-a="ayuda">${ayuda ? 'Ver los equipos' : 'Cómo se juega'}</button></div>
-    ${ayuda ? `<div class="apartados5">${REGLAS.map(([i, n, x]) => `<div class="panel">${ico(i, 6)}<span><b class="t">${n}</b><p>${x}</p></span></div>`).join('')}</div>` : `<div class="bandos6">${lado(0)}<b class="tit">VS</b>${lado(1)}</div>`}
-    <div class="panel pie4"><p>Los duelos no dan premios ni cambian nada en tu gremio. Podéis usar el mismo grupo.</p><button class="btn ver" data-a="jugar">Comenzar duelo</button></div>`, {
+  const med = (id) => media(DATA.personajes[id].stats), gr = pares.map((n) => GRUPOS[n]);
+  const gente = (k) => enPuestos(gr[k].cartas, gr[k].formacion, (id) => ({ media: med(id), a: `ficha:${id}` }));
+  const lado = (k) => `<div class="placa11 ${k ? 'der' : ''}"><button class="btn" data-a="grupo:${k}/-1" aria-label="Grupo anterior">‹</button><span><small>${k ? (local ? 'Jugador 2' : 'Rival de práctica') : 'Jugador 1'}</small><b class="t">${t(gr[k].nombre)}</b></span>${miniFormacion(gr[k].formacion)}<strong class="t">${Math.round(gr[k].cartas.reduce((a, id) => a + med(id), 0) / 5)}</strong><button class="btn" data-a="grupo:${k}/1" aria-label="Grupo siguiente">›</button></div>`;
+  pintarModo(s, 'Duelo de exhibición', [], `${ayuda ? `<div class="apartados5">${REGLAS.map(([i, n, x]) => `<div class="panel">${ico(i, 6)}<span><b class="t">${n}</b><p>${x}</p></span></div>`).join('')}</div>` : `<div class="mapa8 llena8 plaza11">${tablero('bt_coliseo', gente(0), gente(1), gr[0].formacion, gr[1].formacion, [], true)}<b class="tit vs11">VS</b></div><div class="placas11">${lado(0)}${lado(1)}</div>`}
+    <div class="fila3 mandos11"><button class="btn chico ${local ? 'oro' : ''}" data-a="local:1">Dos jugadores</button><button class="btn chico ${local ? '' : 'oro'}" data-a="local:">Contra la IA</button><button class="btn chico azu" data-a="ayuda">${ayuda ? 'Ver los equipos' : 'Cómo se juega'}</button><button class="btn ver" data-a="jugar">Comenzar duelo</button></div>`, {
     quieta, clase: 'viaje4 duelo6', acciones: {
       local: (v) => re({ local: !!v, ayuda: false }), ayuda: () => re({ ayuda: !ayuda }), ficha: (id) => abrirFicha(s, id, { tiene: true }),
       grupo: (a) => { const [k, dir] = a.split('/').map(Number), p = [...pares]; p[k] = (p[k] + dir + GRUPOS.length) % GRUPOS.length; re({ pares: p }); },

@@ -50,7 +50,7 @@ export async function probarPartidas() {
   const prestados = await ir('Title','Semanal');
   comprobar(prestados.equipo.length===5 && prestados.d.oferta.length===9,'Préstamos sin Historia');
   const ascenso = await ir('Semanal','Torre');
-  pulsar(ascenso,'Subir con Guardia del alba');
+  tocar('subir:0');
   const vidas = ascenso.partida.actual.intentos;
   pulsar(ascenso,'Subir planta');
   await esperar(()=>escena('TurnBattle'),'Torre sin Historia');

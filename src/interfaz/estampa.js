@@ -23,10 +23,16 @@ const TINTE = { vanguardia: '#ef5a66', media: '#ef8a3a', retaguardia: '#3f9a58' 
  * Tablero con las dos formaciones cara a cara. mios y suyos: [{ id, rol, media, fuera, a, cl }] en el orden de los
  * huecos de su formación. lineas: [[i, j, clase]] une a los tuyos entre sí (j < 5) o con un rival (j − 5).
  */
-export function tablero(fondo, mios, suyos, f1, f2, lineas = []) {
-  const H = (f) => DATA.formaciones[f], p1 = H(f1).map((p) => [p.x * 104 + 1, 10 + p.y * 78]), p2 = H(f2).map((p) => [99 - p.x * 104, 10 + p.y * 78]), todos = [...p1, ...p2];
+export function tablero(fondo, mios, suyos, f1, f2, lineas = [], amplio = false) {
+  const H = (f) => DATA.formaciones[f], XY = (p) => (amplio ? [p.x * 100 + (p.y - .5) * -9, 54 + (p.y - .5) * 104] : [p.x * 104 + 1, 10 + p.y * 78]), p1 = H(f1).map(XY), p2 = H(f2).map((p) => { const [x, y] = XY(p); return [100 - x, y]; }), todos = [...p1, ...p2];
   const ficha = (u, [x, y], der) => `<button class="peon8 ${der ? 'der8' : ''} ${u.cl || ''}" style="left:${x}%;top:${y}%;--c:${TINTE[u.rol]};z-index:${Math.round(y)}" data-a="${u.a}" data-ficha="${u.id}" aria-label="${t(nombre(u.id))}"><i class="px" style="background-image:url(${urlSprite(u.id)})"></i><b class="t">${t(nombre(u.id))}</b><em>${u.media}</em>${u.fuera ? '<u title="Fuera de su rol: rinde un 10 % menos">!</u>' : ''}<small>${ROL3[u.rol]}</small></button>`;
-  return `<div class="tablero8 px" style="background-image:url(assets/fondos/${fondo}.png)"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lineas.map(([i, j, cl]) => { const a = todos[i], b = todos[j]; return `<line class="${cl}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" vector-effect="non-scaling-stroke"/>`; }).join('')}</svg>${mios.map((u, i) => ficha(u, p1[i])).join('')}${suyos.map((u, i) => ficha(u, p2[i], true)).join('')}</div>`;
+  return `<div class="tablero8 px" style="background-image:url(assets/fondos/${fondo}.png)"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lineas.map(([i, j, cl]) => { const a = todos[i], b = todos[j]; return `<line class="${cl}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" vector-effect="non-scaling-stroke"/>`; }).join('')}</svg>${mios.map((u, i) => (u ? ficha(u, p1[i]) : '')).join('')}${suyos.map((u, i) => (u ? ficha(u, p2[i], true) : '')).join('')}</div>`;
+}
+/** Coloca a un grupo en los huecos de una formación: cada uno en su rol y los demás donde quede sitio (null si falta gente). */
+export function enPuestos(ids, f, datos) {
+  const libres = [...ids], roles = DATA.formaciones[f].map((h) => h.rol), rolDe = (id) => DATA.personajes[id].rol;
+  const sitio = roles.map((r) => { const i = libres.findIndex((id) => rolDe(id) === r); return i < 0 ? null : libres.splice(i, 1)[0]; });
+  return sitio.map((x, i) => { const id = x ?? libres.shift(); return id ? { id, rol: rolDe(id), fuera: rolDe(id) !== roles[i], ...datos(id) } : null; });
 }
 /** Dibujo pequeño de una formación. */
 export const miniFormacion = (f) => `<span class="mini8">${DATA.formaciones[f].map((p) => `<i style="left:${(p.x - .08) * 250}%;top:${p.y * 100}%;background:${TINTE[p.rol]}"></i>`).join('')}</span>`;
