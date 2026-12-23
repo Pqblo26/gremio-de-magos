@@ -20,6 +20,9 @@ export const avisosMenu = (e) => [
   e.regresoReciente && 'Encargo de vuelta', e.obraReciente && 'Obra terminada', e.busqueda?.restantes === 0 && 'Viajero en la posada',
 ].filter(Boolean);
 
+/** Botones con icono para saltar a cualquier sección desde las pantallas que no llevan el menú de la izquierda. */
+export const atajos = (e, tab) => `<nav class="atajos0"><button data-a="ir:plaza" aria-label="Aldea">${ico('plaza', 3.6)}<i>Aldea</i></button>${GRUPOS.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => `<button data-a="ir:${Object.keys(p)[0]}" class="${tab in p ? 'si' : ''}" aria-label="${n}">${ico(Object.keys(p)[0], 3.6)}<i>${n}</i></button>`).join('')}</nav>`;
+
 /** Escudo de un gremio como imagen. i = 0 es el tuyo. */
 export function urlEscudo(scene, i) {
   const e = scene.e, g = e.gremios[i - 1];

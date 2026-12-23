@@ -1,5 +1,6 @@
 // Edificios: la aldea pintada a toda pantalla, con el rótulo de cada edificio en su solar, y la lista de mejoras.
 import { pintar, ico, t, barrah } from './capa.js';
+import { atajos } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { alCambiarVista } from '../core/pantalla.js';
 import { pintarAldea, SOLAR, VALLE } from '../core/dibujoAldea.js';
@@ -19,7 +20,7 @@ export function mostrarEdificios(scene, guardar, { quieta = false } = {}) {
   }).join('');
   const meta = (n, tiene, pide) => `<div><small>${n}: ${num(tiene)} de ${num(pide)}</small>${barrah(tiene / pide * 100)}</div>`;
   const ui = pintar(scene, `<div class="chips"><b class="tit" style="font-size:4.4rem">${FASES[a.fase].nombre}</b><span class="chip">${ico('habitantes', 2.8)}${num(a.habitantes)}</span>
-      <span class="barraeq" style="align-items:center">${disponible(e, 'obras') ? `<button class="btn chico" data-a="ir:obras">Obras públicas</button>` : ''}${disponible(e, 'encargos') ? '<button class="btn chico" data-a="ir:encargos">Encargos</button>' : ''}<span class="chip">${ico('oro', 2.8)}${num(e.oro)}</span><span class="chip">${ico('cristal', 2.8)}${num(cristales())}</span><button class="btn chico" data-a="ir:plaza">Volver a la aldea</button></span></div>
+      <span class="barraeq" style="align-items:center">${disponible(e, 'obras') ? `<button class="btn chico" data-a="ir:obras">Obras públicas</button>` : ''}${disponible(e, 'encargos') ? '<button class="btn chico" data-a="ir:encargos">Encargos</button>' : ''}<span class="chip">${ico('oro', 2.8)}${num(e.oro)}</span><span class="chip">${ico('cristal', 2.8)}${num(cristales())}</span>${atajos(e, 'aldea')}</span></div>
     <div class="abs panel fase0">${falta ? `<b class="t">Para ser ${sig.nombre}</b>${meta('Habitantes', a.habitantes, sig.habitantes)}${meta('Niveles de edificios', sumaNiveles(a), sig.niveles)}` : '<b class="t">Ya es la capital del reino</b>'}${a.construccion ? `<small>Obra en curso: quedan ${a.construccion.restantes} ${a.construccion.restantes === 1 ? 'jornada' : 'jornadas'}</small>` : ''}</div>
     <div id="solares">${abiertos.map((b) => `<button class="lug" data-a="mirar:${b.id}" data-s="${b.id}"><span>${b.nombre.split(' ')[0]}</span></button>`).join('')}</div>
     <div class="abs panel edif0">${filas}</div>

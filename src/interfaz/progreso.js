@@ -1,6 +1,7 @@
 // Mejorar: donde se gasta lo que traen los demás modos. Nivel (experiencia del Viaje), hechizos
 // (pergaminos del Examen) y reliquia (guardianes de la Torre) del personaje elegido abajo.
 import { pintar, viva, retrato, ico, t, nombre, atributos, cromo, barrah, icoHechizo, letra } from './capa.js';
+import { atajos } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
@@ -49,7 +50,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
   const orden = [...e.titulares, ...e.plantel.filter((q) => !e.titulares.includes(q)).sort((x, y) => med(y) - med(x))];
   pintar(scene, `<div class="abs velo0"></div>
     <div class="chips"><b class="tit" style="font-size:4.6rem">Mejorar</b><span class="chip" title="Experiencia">${ico('habitantes', 2.8)}${b.exp} exp.</span><span class="chip" title="Pergaminos de hechizo">${ico('grimorio', 2.8)}${b.pergaminos.length}</span><span class="chip" title="Reliquias">${ico('corona', 2.8)}${rel.length}/${DATA.progreso.reliquias.ids.length}</span>
-      <span class="barraeq"><button class="btn chico" data-a="ir:alineacion">Equipo</button><button class="btn chico" data-a="ir:plaza">Volver a la aldea</button></span></div>
+      <span class="barraeq">${atajos(e, 'progreso')}</span></div>
     <div class="abs heroe" style="left:39rem;right:44rem;top:13rem;bottom:20rem"><div style="position:absolute;inset:0;display:flex;justify-content:center;align-items:end">${viva(id, 40, 'position:relative')}</div></div>
     <b class="abs tit" style="left:39rem;right:44rem;top:9.4rem;font-size:${letra(id, 3.6, 20)}rem;text-align:center">${t(nombre(id))}</b>
     ${nivel}

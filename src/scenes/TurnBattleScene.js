@@ -45,8 +45,10 @@ export class TurnBattleScene extends Phaser.Scene {
       L: { nombre: data.nombre || 'Tu gremio', cartas: data.titulares, formacion: data.formacion, mods: data.mods, bonus: data.bonus },
       R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, mods: rival.mods, bonus: rival.bonus },
     });
+    this.leerOrdenes();
     window.__tb = this.b;
-    this.vel = data.simular ? 3 : Number(localStorage.getItem('gremio_vel_turnos')) || 1;
+    this.vel = data.simular ? 5 : Number(localStorage.getItem('gremio_vel_turnos')) || 1;
+    this.auto = !data.simular && !(data.modo === 'duelo' && data.local) && localStorage.getItem('gremio_auto_si') === '1';
     this.vivo = true;
     this.events.once('shutdown', () => { this.vivo = false; });
     this.modo = 'inicio';
@@ -264,15 +266,18 @@ export class TurnBattleScene extends Phaser.Scene {
     this.tCronica = texto(this, 598, PANEL_Y + 40, '', 13, HEX.tinta, { lineSpacing: 3 }).setDepth(22).setVisible(false);
     this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 1 }).setDepth(22);
     this.tInfo = texto(this, 946, PANEL_Y + 84, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
-    this.bAuto = boton(this, 990, PANEL_Y + 166, 118, 40, 'Turno automático', () => this.turnoAuto(), { size: 12 }).setDepth(22);
-    this.bVel = boton(this, 1099, PANEL_Y + 166, 90, 40, `Velocidad ×${this.vel}`, () => {
-      this.vel = this.vel === 1 ? 2 : this.vel === 2 ? 3 : 1;
-      this.bVel.label.setText(`Velocidad ×${this.vel}`);
+    this.bAuto = boton(this, 976, PANEL_Y + 166, 90, 40, 'Auto', () => this.alternarAuto(), { size: 17 }).setDepth(22);
+    this.bOrdenes = boton(this, 1064, PANEL_Y + 166, 74, 40, 'Órdenes', () => abrirAuto(this.b.unidades.filter((u) => u.equipo === 'L').map((u) => u.id), { mods: this.cfg.mods || {}, ordenes: this.b.bonus.L.ordenes || {} }, () => this.leerOrdenes()), { size: 13 }).setDepth(22);
+    this.bVel = boton(this, 1126, PANEL_Y + 166, 40, 40, `×${this.vel}`, () => {
+      this.vel = { 1: 2, 2: 3, 3: 5 }[this.vel] || 1;
+      this.bVel.label.setText(`×${this.vel}`);
       if (!this.cfg.simular) localStorage.setItem('gremio_vel_turnos', String(this.vel));
     }, { size: 12 }).setDepth(22);
-    boton(this, 1177, PANEL_Y + 166, 56, 40, 'Ayuda', () => abrirReglas('turnos'), { size: 12 }).setDepth(22);
-    boton(this, 1241, PANEL_Y + 166, 62, 40, 'Sonido', () => abrirSonido(), { size: 12 }).setDepth(22);
+    boton(this, 1179, PANEL_Y + 166, 56, 40, 'Ayuda', () => abrirReglas('turnos'), { size: 12 }).setDepth(22);
+    boton(this, 1241, PANEL_Y + 166, 58, 40, 'Sonido', () => abrirSonido(), { size: 12 }).setDepth(22);
+    if (this.cfg.simular || this.dueloLocal) this.bOrdenes.setActivo(false);
     if (this.cfg.simular) this.bAuto.setActivo(false);
+    this.pintarAuto();
     this.refrescarGrupo();
   }
 
@@ -321,6 +326,8 @@ export class TurnBattleScene extends Phaser.Scene {
       z.on('pointerdown', () => { this.cursor = i; this.confirmar(); });
       const t = texto(this, 616, y, it.label, 17, it.ok === false ? '#5c6385' : HEX.tinta, { dato: true }).setDepth(23);
       const s = it.sub ? texto(this, 904, y + 2, it.sub, 12, it.ok === false ? '#5c6385' : HEX.tenue).setOrigin(1, 0).setDepth(23) : null;
+      const cabe = 904 - 616 - (s ? s.width + 10 : 0);
+      if (t.width > cabe) t.setScale(cabe / t.width, 1);
       return { t, s, z };
     });
     if (!this.cursorFlecha) this.cursorFlecha = texto(this, 596, 0, '▶', 15, HEX.oro).setDepth(23);
@@ -337,7 +344,13 @@ export class TurnBattleScene extends Phaser.Scene {
     this.cursorFlecha.setY(PANEL_Y + 41 + this.cursor * 25);
     this.opciones.forEach((o, i) => o.t.setColor(this.items[i].ok === false ? '#5c6385' : i === this.cursor ? HEX.oro : HEX.tinta));
     this.tDesc.setText(it.desc || '');
+    this.encajarDesc();
     this.colocarInfo();
+  }
+
+  /** Una descripción larga baja de tamaño hasta caber en su recuadro. */
+  encajarDesc() {
+    for (let s = 14; s >= 10; s--) { this.tDesc.setFontSize(s); if (this.tDesc.height <= 116) break; }
   }
 
   /** Los datos del personaje van justo debajo de la descripción; si no caben, no salen. */
@@ -435,10 +448,11 @@ export class TurnBattleScene extends Phaser.Scene {
     this.refrescarUnidades();
     if (this.cfg.simular) { this.log('Simulación: los dos gremios juegan solos', HEX.tenue); this.resolver(); return; }
     if (this.dueloLocal) return this.cambiarJugador('L');
-    if (this.b.ronda === 1) reglasPrimeraVez('turnos');
-    this.log('Elige la acción de cada mago', HEX.tenue);
+    if (this.b.ronda === 1 && !this.auto) reglasPrimeraVez('turnos');
     this.pendientes = this.b.aliados('L');
     this.idx = 0;
+    if (this.auto) { this.modo = 'menu'; this.turnoAuto(); return; }
+    this.log('Elige la acción de cada mago', HEX.tenue);
     this.siguienteEleccion();
   }
 
@@ -586,6 +600,27 @@ export class TurnBattleScene extends Phaser.Scene {
     this.siguienteEleccion();
   }
 
+  /** Relee lo que hace cada personaje en Auto. En el duelo local no cuenta. */
+  leerOrdenes() {
+    if (this.dueloLocal || (this.cfg.modo === 'duelo' && this.cfg.local)) return;
+    this.b.bonus.L = { ...this.b.bonus.L, auto: leerAuto() };
+  }
+
+  pintarAuto() {
+    this.bAuto.label.setText(this.auto ? 'Auto: sí' : 'Auto');
+    this.bAuto.setBorde?.(this.auto ? COL.oro : null);
+  }
+
+  /** Auto: juega todo el combate hasta que se vuelve a pulsar. En el duelo local solo da las órdenes de este turno. */
+  alternarAuto() {
+    if (this.dueloLocal) return this.turnoAuto();
+    this.auto = !this.auto;
+    localStorage.setItem('gremio_auto_si', this.auto ? '1' : '0');
+    this.pintarAuto();
+    if (this.auto) this.turnoAuto();
+    return undefined;
+  }
+
   turnoAuto() {
     if (!['menu', 'hechizos', 'objetivo'].includes(this.modo)) return;
     for (let k = this.idx; k < this.pendientes.length; k++) {
@@ -618,7 +653,8 @@ export class TurnBattleScene extends Phaser.Scene {
     this.lista(`Crónica de la ronda ${Math.min(this.b.ronda, MAX_RONDAS)}`, []);
     this.cronica = [];
     this.tCronica.setText('').setVisible(true);
-    this.tDesc.setText('Cada mago actúa por orden de velocidad. Con «Velocidad» pasas más deprisa las animaciones.');
+    this.tDesc.setText('Cada mago actúa por orden de velocidad. Con el botón «×» van más deprisa. Con «Auto» no tienes que elegir nada hasta que lo quites.');
+    this.encajarDesc();
     this.tInfo.setText('');
     if (!this.dueloLocal) this.b.accionesIA('R', this.acciones);
     if (this.cfg.simular) this.b.accionesIA('L', this.acciones);

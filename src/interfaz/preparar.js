@@ -7,6 +7,8 @@ import { mediaCon, ROL } from '../core/tarjeta.js';
 import { agenda } from '../core/agenda.js';
 import { planActual, prepararPartido, vigilar } from '../core/planes.js';
 import { estilo } from '../core/ordenes.js';
+import { modsDe } from '../core/progreso.js';
+import { columnasAuto, accionesAuto } from './auto.js';
 import { abrirFicha } from './ventana.js';
 
 const ICONO = { copa: 'corona', busqueda: 'posada', obras: 'murallas', estrategia: 'espadas', escuela: 'grimorio', vinculos: 'corazon' };
@@ -30,14 +32,14 @@ export function mostrarEstrategia(scene, guardar, { quieta = false } = {}) {
 }
 
 export function mostrarOrdenes(scene, guardar, { quieta = false } = {}) {
-  const e = scene.e, o = e.ordenes || {}, a = estilo(o), pct = (v) => `${Math.round(v * 100)} %`, IC = { vanguardia: 'murallas', media: 'espadas', retaguardia: 'baston' };
+  const e = scene.e, o = e.ordenes || {}, a = estilo(o), pct = (v) => `${Math.round(v * 100)} %`;
   if (!quieta) fondo(scene, 'biblioteca');
   const re = () => { guardar(e); mostrarOrdenes(scene, guardar, { quieta: true }); };
   const fila = (k, i, n, l, act, ayuda) => `<div class="panel orden0">${ico(i, 4.4)}<span><b class="t">${n}</b><small>${t(ayuda)}</small></span><div>${l.map((v) => `<button class="btn chico ${v === act ? 'oro' : ''}" data-a="orden:${k}:${v.id}">${v.nombre}</button>`).join('')}</div></div>`;
-  pintarSeccion(scene, 'Órdenes', ['Para lo que juega la IA por ti'], `<div class="ordenes0">${Object.entries(ROL).map(([r, n]) => { const act = DATA.ordenes.objetivos.find((x) => x.id === o[r]) || DATA.ordenes.objetivos[0]; return fila(r, IC[r], n, DATA.ordenes.objetivos, act, act.ayuda); }).join('')}
+  pintarSeccion(scene, 'Órdenes', ['Qué hace cada uno en Auto'], `<div class="ordenes0">${columnasAuto(e.titulares, { mods: modsDe(e), ordenes: o })}
       ${fila('estilo', 'rayo', 'Ritmo', DATA.ordenes.estilos, a, `Cura por debajo del ${pct(a.curar)} de vida, protege por debajo del ${pct(a.barrera)} e intenta una técnica el ${pct(a.tecnica)} de las veces.`)}
-      <div class="panel pie2"><p>Valen para la liga, los amistosos y la Copa, y no caducan. En los turnos que juegues tú, decides tú.</p><button class="btn chico" data-a="borrar">Restablecer</button><button class="btn chico azu" data-a="ir:estrategia">Volver al plan</button></div></div>`, {
+      <div class="panel pie2"><p>Valen en todos los combates por turnos cuando el Auto juega por ti.</p><button class="btn chico" data-a="borrar">Restablecer</button><button class="btn chico azu" data-a="ir:estrategia">Volver al plan</button></div></div>`, {
     quieta, clase: 'ordenes',
-    acciones: { orden: (x) => { const [k, v] = x.split(':'); e.ordenes = { ...o, [k]: v }; re(); }, borrar: () => { delete e.ordenes; re(); } },
+    acciones: { orden: (x) => { const [k, v] = x.split(':'); e.ordenes = { ...o, [k]: v }; re(); }, ...accionesAuto(e.titulares, re), borrar: () => { delete e.ordenes; accionesAuto(e.titulares, re).borrar(); } },
   });
 }

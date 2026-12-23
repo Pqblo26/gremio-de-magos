@@ -6,6 +6,7 @@ import { mediaCon, ROL } from '../core/tarjeta.js';
 import { GACHA, bannersActivos, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { cristales, CRISTALES } from '../core/cristales.js';
 import { modDe } from '../core/progreso.js';
+import { atajos } from './marco.js';
 import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
@@ -23,12 +24,11 @@ export function mostrarBanners(scene, { quieta = false } = {}) {
   const e = scene.e, activos = bannersActivos();
   if (scene.premiosGacha) return mostrarPremios(scene);
   const b = activos.find((k) => k.id === scene.bannerSel) || activos[0], S = (scene.banSel ??= {});
-  const prox = GACHA.banners.find((k) => k.abierto === false), luego = prox ? `Después: ${prox.nombre.replace('Collab: ', '')}, ${(prox.fecha || 'por anunciar').toLowerCase()}` : '';
   const cr = cristales(), saldo = `<span class="chip" title="Cristales de maná">${ico('cristal', 2.8)}${cr}</span>`;
-  const salir = `<button class="btn chico" data-a="ir:plaza">Volver a la aldea</button>`, ir = (k) => { scene.banSel = null; scene.navegar(k); };
+  const salir = atajos(e, 'banners'), ir = (k) => { scene.banSel = null; scene.navegar(k); };
   if (!b) {
     fondo(scene, 'santuario');
-    return pintar(scene, `<div class="chips">${saldo}<span class="barraeq">${salir}</span></div><div class="abs panel" style="left:39rem;top:24rem;width:50rem;text-align:center"><b class="t" style="font-size:3.4rem">Ahora no hay ningún banner</b><p class="sub">Tus cristales se guardan para el siguiente.${luego ? ` ${t(luego)}.` : ''}</p></div>`, { acciones: { ir } });
+    return pintar(scene, `<div class="chips">${saldo}<span class="barraeq">${salir}</span></div><div class="abs panel" style="left:39rem;top:24rem;width:50rem;text-align:center"><b class="t" style="font-size:3.4rem">Ahora no hay ningún banner</b><p class="sub">Tus cristales se guardan para el siguiente.</p></div>`, { acciones: { ir } });
   }
   scene.bannerSel = b.id;
   const id = b.personajes.includes(S.id) ? S.id : b.personajes[0], carta = DATA.personajes[id], m = modDe(e, id), tiene = (q) => e.plantel.includes(q), desp = (q) => e.mods[q]?.despertar || 0;
@@ -39,7 +39,7 @@ export function mostrarBanners(scene, { quieta = false } = {}) {
   pintar(scene, `<div class="abs diag" style="background:var(--c)"></div><div class="abs diag" style="background:var(--d);width:49rem"></div>
     <div class="abs" style="left:4rem;top:2.6rem;width:44rem;color:#fff"><b class="tit" style="font-size:${Math.min(5.5, 5.5 * 13 / titulo.length).toFixed(2)}rem;line-height:1;display:block;white-space:nowrap">${t(titulo)}</b><p style="font-size:1.8rem;margin-top:.6rem;max-width:38rem;line-height:1.25">${t(b.lema)}</p></div>
     <div class="abs gente0 ${muchos ? 'dos' : ''}" style="left:4rem;top:15rem">${b.personajes.map((q, j) => `<button data-a="ver:${q}" data-ficha="${q}" class="${q === id ? 'si' : ''}" style="--w:${muchos ? 18 : 37 - j * 1.6}rem">${retrato(scene, q, muchos ? 4.4 : 5.4, '#bfe0f7')}<span><b class="t">${t(nombre(q))}</b><small>${tiene(q) ? `En tu gremio · despertar ${desp(q)}/${GACHA.despertarMax}` : muchos ? 'Sin conseguir' : 'Aún no está en tu gremio'}</small></span>${muchos ? '' : `<u class="t">${med(e, q)}</u>`}</button>`).join('')}</div>
-    <div class="abs garantia0" style="left:4rem;bottom:2.4rem"><b class="t">Garantizado en ${faltan} ${faltan === 1 ? 'tirada' : 'tiradas'}</b>${barrah((GACHA.garantia - faltan) / GACHA.garantia * 100)}<small>${t(luego)}</small></div>
+    <div class="abs garantia0" style="left:4rem;bottom:2.4rem"><b class="t">Garantizado en ${faltan} ${faltan === 1 ? 'tirada' : 'tiradas'}</b>${barrah((GACHA.garantia - faltan) / GACHA.garantia * 100)}</div>
     <div class="abs heroe"><div style="position:absolute;inset:0;display:flex;justify-content:center;align-items:end">${viva(id, ALTO[carta.base] || 64, 'position:relative')}</div></div>
     <div class="abs panel ficha0" style="right:3rem;top:9.6rem;width:33rem"><b class="abs t med">${med(e, id)}</b><b class="t" style="font-size:${letra(id, 4.4, 11)}rem;display:block;max-width:25rem;white-space:nowrap;line-height:1.1">${t(carta.nombre)}</b><small>${t(carta.variante || '')}</small><div class="nvl"><b class="t">${ROL[carta.rol]}</b><button class="btn chico" style="margin-left:auto" data-a="ficha:${id}">Ficha</button></div>${atributos(id, m)}<b class="t" style="font-size:2.1rem;display:block;margin:1.1rem 0 .6rem">Hechizos</b>${hechizos(id, m)}<p id="hzd" class="sub">Pulsa un hechizo para ver qué hace.</p></div>
     ${activos.length > 1 ? `<div class="abs otros0">${activos.map((k) => `<button class="btn chico ${k.id === b.id ? 'oro' : ''}" data-a="banner:${k.id}">${t(k.nombre.replace('Collab: ', ''))}</button>`).join('')}</div>` : ''}

@@ -4,10 +4,11 @@
 import { DATA, media } from '../core/data.js';
 import { multEscuela, reduccion } from './rules.js';
 import { CAMPO } from './Battle.js';
+import { esApoyo, puedeApoyar } from '../core/auto.js';
 import { estilo, preferidos } from '../core/ordenes.js';
 
-const VIDA_MULT = 1.6;
-const SELLO_VIDA = 300;
+const VIDA_MULT = 1.1;
+const SELLO_VIDA = 230;
 const RESONANCIA_MAX = 100;
 export const MAX_RONDAS = 30;
 const FILA = { vanguardia: 0, media: 1, retaguardia: 2 };
@@ -357,11 +358,16 @@ export class TurnBattle {
   // ===== IA =====
   /** Elige la acción de una unidad (rival o simulación). */
   decidirIA(u) {
-    const ritmo = estilo(this.bonus[u.equipo].ordenes);
+    const mio = this.bonus[u.equipo].auto?.[u.id] || {};
+    let papel = mio.papel || 'libre';
+    if ((papel === 'cura' || papel === 'cuida') && !puedeApoyar(u.id, u.carta)) papel = 'libre';
+    let ritmo = estilo(this.bonus[u.equipo].ordenes);
+    if (papel === 'cura') ritmo = { ...ritmo, curar: 0.95, barrera: 0.95 };
+    if (papel === 'cuida') ritmo = { ...ritmo, curar: Math.max(0.75, ritmo.curar), barrera: Math.max(0.65, ritmo.barrera) };
     const r = this.rnd;
     const aliados = this.aliados(u.equipo);
     const lado = this.rival(u.equipo);
-    if (u.carta.firma && this.puedeUsar(u, { tipo: 'firma' }) && r() < 0.8) {
+    if (u.carta.firma && mio.firma !== false && (papel !== 'cura' || esApoyo(u.carta.firma)) && this.puedeUsar(u, { tipo: 'firma' }) && r() < 0.8) {
       const acc = { tipo: 'firma' };
       return { ...acc, objetivo: this.mejorObjetivo(u, acc) };
     }
@@ -370,6 +376,8 @@ export class TurnBattle {
       const acc = { tipo: 'hab', i };
       if (!this.puedeUsar(u, acc)) return;
       const h = DATA.habilidades[id];
+      if (papel === 'ataca' && (esApoyo(id) || h.tipo === 'taunt')) return;
+      if (papel === 'cura' && !esApoyo(id)) return;
       if (h.tipo === 'heal') {
         const herido = aliados.filter((a) => a.vida / a.vidaMax < ritmo.curar).sort((a, b) => a.vida / a.vidaMax - b.vida / b.vidaMax)[0];
         if (herido) opciones.push({ peso: 5, acc: { ...acc, objetivo: herido } });
@@ -377,28 +385,34 @@ export class TurnBattle {
         const flojo = aliados.find((a) => a.vida / a.vidaMax < ritmo.barrera && !a.escudo);
         if (flojo) opciones.push({ peso: 3, acc: { ...acc, objetivo: flojo } });
       } else if (h.tipo === 'buff') {
-        if (aliados.length >= 3 && r() < 0.4) opciones.push({ peso: 2, acc });
+        if (aliados.length >= 3 && r() < (papel === 'cura' ? 0.8 : 0.4)) opciones.push({ peso: 2, acc });
       } else if (h.tipo === 'taunt') {
-        if (u.vida / u.vidaMax > 0.5 && r() < 0.35) opciones.push({ peso: 2, acc });
+        if (papel === 'aguanta' ? u.vida / u.vidaMax > 0.3 : u.vida / u.vidaMax > 0.5 && r() < 0.35) opciones.push({ peso: 2, acc });
       } else {
         opciones.push({ peso: 2 + h.dmg, acc: { ...acc, objetivo: this.mejorObjetivo(u, acc) } });
       }
     });
-    if (u.rol === 'media' && !u.oculto && u.control >= 34 && u.mana < u.manaMax * 0.4 && r() < 0.3) return { tipo: 'ocultar' };
+    // Con un papel elegido, ayudar o provocar va antes que cualquier otra cosa
+    if (papel === 'cura' || papel === 'cuida' || papel === 'aguanta') {
+      const antes = opciones.filter((o) => { const id = u.carta.habilidades[o.acc.i]; return papel === 'aguanta' ? DATA.habilidades[id].tipo === 'taunt' : esApoyo(id); }).sort((a, b) => b.peso - a.peso)[0];
+      if (antes) return antes.acc;
+      if (papel === 'cura' || (papel === 'aguanta' && u.vida / u.vidaMax < 0.5 && r() < 0.6)) return { tipo: 'defender' };
+    }
+    if (papel !== 'ataca' && u.rol === 'media' && !u.oculto && u.control >= 34 && u.mana < u.manaMax * 0.4 && r() < 0.3) return { tipo: 'ocultar' };
     if (u.oculto && u.cargas < 2 && r() < 0.6) return { tipo: 'defender' };
     if (opciones.length && r() < ritmo.tecnica) {
       const total = opciones.reduce((s, o) => s + o.peso, 0);
       let x = r() * total;
       for (const o of opciones) { x -= o.peso; if (x <= 0) return o.acc; }
     }
-    if (u.vida / u.vidaMax < 0.25 && r() < ritmo.defensa) return { tipo: 'defender' };
+    if (papel !== 'ataca' && u.vida / u.vidaMax < 0.25 && r() < ritmo.defensa) return { tipo: 'defender' };
     const acc = { tipo: 'basico' };
     return { ...acc, objetivo: this.mejorObjetivo(u, acc) || this.sellos[lado] };
   }
 
   /** Prefiere el sello expuesto, a quien tenga ventaja de escuela y a los heridos. */
   mejorObjetivo(u, acc) {
-    const orden = this.bonus[u.equipo].ordenes?.[u.rol];
+    const orden = this.bonus[u.equipo].auto?.[u.id]?.objetivo || this.bonus[u.equipo].ordenes?.[u.rol];
     const validos = preferidos(this.objetivosValidos(u, acc),orden);
     if (!validos.length) return null;
     let mejor = null, mp = -Infinity;
