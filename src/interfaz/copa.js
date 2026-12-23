@@ -9,8 +9,6 @@ import { amistoso, caraACara } from '../core/actas.js';
 import { tablaCombate } from './resultado.js';
 import { abrirFicha } from './ventana.js';
 
-/** Un cruce: escudo y nombre de cada lado y el marcador en medio. */
-const cruce = (s, [a, b], centro, gana, hecho) => { const l = (i, der) => `<span class="${der ? 'der' : ''} ${hecho && gana === i ? 'gana' : hecho && gana !== null ? 'cae' : ''}">${blason(s, i, 3.4)}<b class="t">${t(s.nombreGremio(i))}</b></span>`; return `<div class="cruce0 ${a === 0 || b === 0 ? 'yo' : ''}">${l(a)}<i class="t ${hecho && gana === null ? 'emp' : ''}">${centro}</i>${l(b, true)}</div>`; };
 const equipo = (s, r) => `<div class="caras0">${r.titulares.map((q) => `<button data-ficha="${q}" data-a="ficha:${q}">${retrato(s, q, 4.6, '#ef9aa0')}</button>`).join('')}</div>`;
 
 /** El cuadro entero: ocho gremios por cada lado, que se van juntando hasta la copa del centro. */
@@ -40,15 +38,25 @@ export function mostrarCopa(scene, guardar, { quieta = false } = {}) {
   });
 }
 
+// Las treinta jornadas, una constelación de tres vueltas: [x, y] en % del cielo.
+const ESTRELLAS = Array.from({ length: 30 }, (_, k) => { const v = Math.floor(k / 10), i = k % 10, x = v % 2 ? 9 - i : i; return [5 + x * 10, 15 + v * 33 + Math.sin(x * 1.25 + v * 2) * 7]; });
+
 export function mostrarCalendario(scene, { quieta = false } = {}) {
   const e = scene.e, j = scene.fecha ?? e.jornada, fecha = e.calendario[j], ir = (n) => { scene.fecha = n; scene.aviso = null; mostrarCalendario(scene, { quieta: true }); };
-  if (!quieta) fondo(scene, 'liga');
+  if (!quieta) fondo(scene, 'santuario', { ancla: 1 });
   const mio = fecha.find((p) => p.includes(0)), idx = mio.find((i) => i !== 0), rival = e.gremios[idx - 1], acta = e.actas?.[j]?.[mio[0]], cfg = amistoso(e, j, idx);
-  const antes = caraACara(e, idx).map(({ jornada, partido, local }) => { const r = partido ? (partido.ganador === null ? 'Empate' : partido.ganador === 0 ? 'Victoria' : 'Derrota') : jornada < e.jornada ? 'Sin acta' : 'Pendiente'; return `<div><b class="t">J${jornada + 1}</b><span>${local ? 'En casa' : 'Fuera'}</span><em class="${r}">${r}</em></div>`; }).join('');
-  pintarSeccion(scene, 'Calendario', [`Jornada ${j + 1}`], `<div class="dias0">${e.calendario.map((_, k) => `<button class="t ${k === j ? 'si' : ''} ${k === e.jornada ? 'hoy' : k < e.jornada ? 'fue' : ''}" data-a="dia:${k}">${k + 1}</button>`).join('')}</div>
-    <div class="panel cuadro0">${fecha.map((p) => { const r = e.actas?.[j]?.[p[0]]; return cruce(scene, p, r ? r.ko.join(' – ') : j < e.jornada ? 'Sin acta' : 'VS', r?.ganador, !!r); }).join('')}<p class="sub">El marcador son los KO. En verde, quien ganó: se puede ganar rompiendo el sello con menos KO.</p></div>
-    <div class="derecha0"><div class="rival0">${viva(rival.titulares[0], 40, 'left:50%;translate:-50% 0;top:0')}</div><div class="panel prox0"><small>Tu rival, en ${rival.formacion}</small><b class="t">${t(rival.nombre)}</b><div class="cara1">${antes}</div>${acta?.stats ? '<button class="btn chico oro" data-a="stats">Ver estadísticas</button>' : ''}<button class="btn chico azu" data-a="amistoso" ${cfg ? '' : 'disabled'}>Jugar amistoso</button><p class="sub">${cfg ? 'Sin premios y sin gastar la jornada.' : 'Necesitas cinco titulares.'}</p></div></div>`, {
-    quieta, clase: 'copa calendario',
+  const deEn = (k) => { const p = e.calendario[k].find((q) => q.includes(0)), r = e.actas?.[k]?.[p[0]]; return { r: p.find((i) => i !== 0), casa: p[0] === 0, f: r ? (r.ganador === null ? 'E' : r.ganador === 0 ? 'V' : 'D') : k < e.jornada ? 'E' : '' }; };
+  const cielo = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${ESTRELLAS.slice(1).map(([x, y], k) => { const [a, b] = ESTRELLAS[k]; return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" class="${k + 1 <= e.jornada ? 'si' : ''}" vector-effect="non-scaling-stroke"/>`; }).join('')}</svg>${ESTRELLAS.map(([x, y], k) => { const d = deEn(k); return `<button class="astro12 ${d.f ? `f-${d.f}` : ''} ${k === e.jornada ? 'hoy' : ''} ${k === j ? 'si' : ''}" data-a="dia:${k}" style="left:${x}%;top:${y}%" title="${t(scene.nombreGremio(d.r))}, ${d.casa ? 'en casa' : 'fuera'}"><i></i>${blason(scene, d.r, 4.4)}<b class="t">${k + 1}</b></button>`; }).join('')}`;
+  const marca = (p) => { const r = e.actas?.[j]?.[p[0]]; return r ? r.ko.join(' – ') : j < e.jornada ? 'Sin acta' : 'VS'; };
+  const otros = fecha.filter((p) => p !== mio).map((p) => { const g = e.actas?.[j]?.[p[0]]?.ganador; return `<span title="${t(scene.nombreGremio(p[0]))} y ${t(scene.nombreGremio(p[1]))}"><i class="${g === p[1] ? 'cae' : ''}">${blason(scene, p[0], 4)}</i><b class="t">${marca(p)}</b><i class="${g === p[0] ? 'cae' : ''}">${blason(scene, p[1], 4)}</i></span>`; }).join('');
+  const antes = caraACara(e, idx).map(({ jornada, partido, local }) => { const r = partido ? (partido.ganador === null ? 'Empate' : partido.ganador === 0 ? 'Victoria' : 'Derrota') : jornada < e.jornada ? 'Sin acta' : 'Pendiente'; return `<span><i class="gema12 f-${partido ? r[0] : ''}"></i>Jornada ${jornada + 1}, ${local ? 'en casa' : 'fuera'} · ${r}</span>`; }).join('');
+  pintarSeccion(scene, 'Calendario', [`Jornada ${j + 1}`, j === e.jornada ? 'Hoy' : j < e.jornada ? 'Jugada' : 'Por jugar'], `
+    <div class="abs cielo12">${cielo}</div>
+    <div class="abs parejas12 luz12">${otros}</div>
+    <div class="abs rivalazo12">${viva(rival.titulares[0], 48, 'right:0;top:0')}<div>${blason(scene, idx, 8)}<b class="nomb12" style="font-size:${Math.min(3.4, 3.4 * 15 / rival.nombre.length).toFixed(2)}rem">${t(rival.nombre)}</b></div>
+      <b class="t marca12">${marca(mio)}</b><div class="cara12 luz12">${antes}</div>
+      <div class="pie12">${acta?.stats ? '<button class="btn chico oro" data-a="stats">Ver estadísticas</button>' : ''}<button class="btn chico azu" data-a="amistoso" ${cfg ? 'title="Sin premios y sin gastar la jornada"' : 'disabled title="Necesitas cinco titulares"'}>Jugar amistoso</button></div></div>`, {
+    quieta, clase: 'calendario12', libre: true, vela: 'der12', bolsas: '',
     acciones: { dia: (k) => ir(+k), amistoso: () => scene.scene.start('TurnBattle', cfg), stats: () => pintarSeccion(scene, 'Calendario', [`Jornada ${j + 1}`], `<div class="informes3">${tablaCombate(scene, { L: e.nombre, R: rival.nombre }, acta.stats)}<button class="btn chico" data-a="volver">Volver a la jornada</button></div>`, { quieta: true, clase: 'informe', acciones: { volver: () => ir(j) } }) },
   });
 }
