@@ -68,7 +68,7 @@
 #capa .gente4{background:rgba(23,17,51,.62);box-shadow:none;color:var(--luz);border-left:.35rem solid #ffffff3a}#capa .gente4.tit4{background:linear-gradient(90deg,#ffd45c3d,rgba(23,17,51,.62) 70%);border-left-color:var(--oro)}#capa .gente4.si{outline:none;background:linear-gradient(90deg,#8bf08f66,rgba(23,17,51,.62));border-left-color:#8bf08f}.gente4>.px{background-color:transparent!important;box-shadow:none!important}
 .gente4 .bien4,.bien4{color:#8bf08f!important}.gente4 .mal4,.mal4{color:#ff9aa6!important}.gente4 .azul4,.azul4{color:#9fdcff!important}.ojo4{color:#ffe08a!important}.gris4{color:#cfc8ea!important}
 .vs8 span,.vs8 span:last-child,.vs8 .duro8,.medias8 b,.medias8 b:last-child,.medias8 b.duro8{background:none!important;box-shadow:none;color:#fff}.vs8 b,.medias8 b{-webkit-text-stroke:.7rem #171133;paint-order:stroke fill}.vs8 b{font-size:5rem;color:#9fd8ff}.vs8 span:last-child b{color:#ffd45c}.vs8 .duro8 b{color:#ff9d95!important}#capa .vs8 small{color:var(--luz);text-shadow:0 0 .4rem #171133,0 0 .3rem #171133;font-size:1.7rem}
-#capa .hueco8{background:none;box-shadow:none;color:var(--luz)}#capa .postal8{background:rgba(23,17,51,.72);color:var(--luz);padding:0;rotate:none!important;clip-path:polygon(2.4rem 0,100% 0,calc(100% - 2.4rem) 100%,0 100%)}#capa .postal8 .panel{background:none;padding:1rem 3rem 1.6rem}#capa .postal8.aqui8{background:linear-gradient(0deg,#6a4a12e0,#ffc93c99)}#capa .postal8 .panel *{color:inherit}.postal8 .ops8{background:#ffffff14;box-shadow:none}
+#capa .hueco8{background:none;box-shadow:none;color:var(--luz)}#capa .postal8{background:rgba(23,17,51,.72);color:var(--luz);padding:0;rotate:none!important;clip-path:polygon(2.4rem 0,100% 0,calc(100% - 2.4rem) 100%,0 100%)}#capa .postal8 .panel{background:none;padding:1rem 3rem 1.6rem}#capa .postal8.aqui8{background:linear-gradient(0deg,#6a4a12e0,#ffc93c99)}#capa .postal8 .panel :not(.btn,.btn *,.efecto8 *,.t){color:inherit}.postal8 .ops8{background:#ffffff14;box-shadow:none}
 #capa .efecto8.mal8 b{color:#ff9aa6}#capa .panel.mal5,#capa .panel.bien5{color:var(--luz)}
 #capa .btn.sale13,#capa .btn.jugar13{position:absolute}
 .modo13 #ui>.vela12:not(.der12){background:linear-gradient(180deg,rgba(var(--noche),.86) 0,rgba(var(--noche),.6) 9rem,transparent 18rem),linear-gradient(0deg,rgba(var(--noche),.82) 0,transparent 20rem)}
@@ -133,3 +133,22 @@
 .lazos13{display:flex;gap:1.6rem;margin-top:.4rem}.lazos13 span{display:flex;align-items:center;gap:.4rem}.lazos13 .px{width:7rem;height:7rem;background-size:contain}.lazos13 b{display:block;font:400 1.8rem/1.1 var(--dato);color:var(--luz)}#capa .lazos13 small{color:#cfc8ea;font-size:1.4rem}
 #capa .cierra13{position:absolute;right:0;top:0}
 #ui>.heroe13{bottom:19rem}#ui>.nota13{bottom:15.8rem}.quien13c:has(.grupo13) .pen12{zoom:.8}.quien13c:has(.grupo13) .runas12{gap:.6rem 1rem!important}.grupo13{margin-top:-.4rem}.grupo13 button{width:6.4rem;height:6.4rem}
+/* pantallas de 16:9 o más estrechas: menos sitio a lo ancho */
+#capa .agenda0 .lamina12>div{padding-left:2.4rem;padding-right:3.4rem}#capa .agenda0 .lamina12>div>b.t{font-size:2.5rem;overflow-wrap:anywhere;hyphens:auto}
+@media (max-aspect-ratio:19/10){#ui>.mando12{gap:1.2rem}.sede12 #ui>.mando12{left:56.5%}.sede12 .btn.jugar12{padding-left:5rem!important;padding-right:5rem!important}.sede12 .mando12 .btn.chico{padding-left:1.6rem;padding-right:1.6rem;font-size:1.7rem}
+#capa .agenda0 .lamina12>div>b.t{font-size:2.05rem}.blason .taller8{zoom:.86}
+.duelo13 #ui>.mando12{left:50%}.cima12>b{font-size:1.4rem}#capa .cima12{width:12rem}}
+.equipo3.ahora .num3,.equipo3.ahora .num3 *{text-shadow:0 0 .4rem #171133,0 0 .3rem #171133}
+@media (max-aspect-ratio:19/10){.caras13 .nomb12{font-size:2rem}.estrecha13 .dice12 .btn{font-size:1.8rem;padding-left:1.8rem;padding-right:1.8rem}}
+.estrecha13 .dice12 .btn{font-size:2rem}
+/* Combates: cartas y rótulos de noche, con el color solo en el borde y en el dato */
+#campal .mano10 button.ataque10,#campal .mano10 button.ulti9,#campal .hech9 button.ulti9,#campal .mano10 button,#campal .hech9 button{--c:#8fd0ff;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 38%,transparent),transparent 62%),linear-gradient(#2b2358f2,#151031f2);box-shadow:0 0 0 .2rem color-mix(in srgb,var(--c) 70%,#151031),0 .8rem 1.4rem #0008;color:#fff}
+#campal .mano10 button.ataque10{--c:#ff8f9c}#campal .mano10 button.ulti9,#campal .hech9 button.ulti9{--c:#ffc93c}#campal .mano10 .cancela10{--c:#ff5a6e}
+#campal .mano10 em{color:var(--c)}
+#campal .mano10 button.si,#campal .hech9 button.elegido{box-shadow:0 0 0 .35rem #ffd75e,0 0 2.6rem #ffc93caa}
+#campal .mano10 button.ulti9.lista,#campal .hech9 button.ulti9.lista{background:radial-gradient(circle at 50% 30%,#fff3b8,#ffc93c 60%,#f0a020);color:#3a1d00}
+#campal .mano10 button.ulti9.lista em{color:#3a1d00}
+#campal .hech9 .sinmana{filter:grayscale(.8) brightness(.75)}
+#campal .carga10{border-top:0;background:linear-gradient(90deg,#ffb52e calc(var(--v)*100%),#0d0922 0)}
+#campal .jugada10>span:not(.px){background:linear-gradient(90deg,#2f5fb4,#1c1645e6);color:#fff}#campal .jugada10>span.R:not(.px){background:linear-gradient(90deg,#b33a52,#3a1238e6)}#campal .jugada10.ulti10>span:not(.px){background:linear-gradient(90deg,#d98a1c,#5a2a10e6)}
+#campal .lazo9{color:#2a2042}#campal .fin9{color:#c9bdf0}#campal .fin9.L{color:#7fe06a}

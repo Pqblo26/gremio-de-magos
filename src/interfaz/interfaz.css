@@ -358,12 +358,6 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .banner .heroe{left:44rem;right:40rem;bottom:10rem}.arte7>.btn{align-self:center}
 
 /* Atajos de sección en las pantallas sin menú lateral */
-.atajos0{display:flex;gap:.7rem;align-items:center}
-.atajos0 button{position:relative;width:5rem;height:4.8rem;display:grid;place-items:center;background:var(--pan);box-shadow:0 0 0 .15rem var(--bor);transition:translate .12s}
-.atajos0 button:hover,.atajos0 .si{background:var(--sel);translate:0 -.2rem}
-.atajos0 i{position:absolute;top:calc(100% + .9rem);left:50%;translate:-50% 0;font:400 1.7rem/1 var(--t);background:var(--ink);color:#ffe08a;padding:.5rem .9rem .8rem;white-space:nowrap;opacity:0;pointer-events:none;z-index:9}
-.atajos0 button:last-child i{left:auto;right:0;translate:0}
-.atajos0 button:hover i,.atajos0 button:focus-visible i{opacity:1}
 
 /* Órdenes del Auto: una columna por personaje */
 .auto0{display:grid;grid-template-columns:repeat(5,1fr);gap:1.3rem}

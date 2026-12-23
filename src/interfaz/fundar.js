@@ -26,7 +26,7 @@ export function mostrarFundar(scene, ids, nombres, { quieta = false } = {}) {
     <b class="abs titulo13 t">Nuevo gremio</b><p class="abs dice13 luz12">Los demonios arrasaron tu aldea. Toca empezar de nuevo.</p>
     <div class="abs funda13"><span class="px" id="blason" style="background-image:url(${blason()})"></span><input id="nombre" aria-label="Nombre del gremio" class="t" maxlength="24" autocomplete="off" spellcheck="false" value="${t(scene.nombre)}"><button class="btn chico" data-a="otro">Proponer otro</button></div>
     <div class="abs llegan13">${LLEGAN.map(([i, n, d]) => `<div>${ico(i, 5)}<span><b class="t">${n}</b><small>${d}</small></span></div>`).join('')}</div>
-    <div class="abs heroe13">${circulo(46, { n: 7, c: 'var(--l)', suelo: true })}${viva(id, 58, 'position:relative')}</div>
+    <div class="abs heroe13">${circulo(46, { n: 7, c: 'var(--l)', suelo: true })}${viva(id, 52, 'position:relative')}</div>
     ${quien(id, {}, { frase: DICHO[id] || c.variante })}
     ${fila(ids, 'ver', (q) => mediaCon(q, 0), { si: id })}
     <button class="abs btn ver jugar13" data-a="fundar">Fundar con ${t(c.nombre)}</button>

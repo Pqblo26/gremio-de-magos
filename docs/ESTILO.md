@@ -1,6 +1,13 @@
 # Guía de estilo visual
 
-Idea: **cielo claro de fantasía**. Paneles crema con borde de tinta grueso y sombra dura, botones de colores vivos, letra pixel en los rótulos y, detrás, un paisaje que se mueve. Las ilustraciones van grandes.
+Idea: **la escena es el menú**. No hay cuadros encima de un fondo: los personajes, grandes y de pie sobre círculos mágicos, son lo que se mira y lo que se pulsa. Alrededor, cielo de noche, constelaciones y runas.
+
+- **Navegar**: una rueda de runas a la izquierda y las pestañas arriba, en línea, con la actual en grande (`marco.js`, `magia.js`).
+- **Dos bandos**: la pantalla se parte en diagonal, cada grupo en su lado y un «VS» en medio (`careo`, `bando` y `hueste` en `careo.js`).
+- **Elegir uno de varios**: figuras en fila con su botón debajo (`eleccion`) o escenas altas inclinadas (`ofrendas`). Nunca tarjetas iguales con texto.
+- **Un personaje**: figura enorme en el centro y, a la derecha, pentágono de atributos y hechizos en runas (`quien`).
+- **Avanzar**: rombos unidos por una línea (`senda`).
+- Los datos van sueltos sobre el paisaje, con sombra de tinta. Los estilos están en `magia.css` (gremio) y `modos.css` (modos, combates y pantallas 16:9).
 
 ## Tres capas
 
@@ -14,7 +21,8 @@ Solo hay una pantalla HTML a la vez. `pintar(escena, html, { pin, acciones })` l
 
 | Color | Significado |
 |---|---|
-| Crema `0xfff6e0` | Paneles y botones normales |
+| Crema `0xfff6e0` | Botones normales y texto |
+| Noche `#151031` | Velos, cartas de combate y ventanas |
 | Tinta `0x2a2042` | Bordes, texto y barras vacías |
 | Verde `0x63d14f` | Seguir: jugar, entrar, confirmar |
 | Amarillo `0xffc93c` | Lo que está elegido |

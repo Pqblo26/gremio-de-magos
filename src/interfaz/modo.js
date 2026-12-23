@@ -59,7 +59,7 @@ export function mostrarModo(scene, i, { quieta = false } = {}) {
     <b class="abs titulo13 t">${M.n}</b><p class="abs dice13 luz12">${t(M.d)}</p>
     <div class="abs ruta13">${M.r.map(([f, n, d, x], j) => `<button data-a="paso:${j}" class="${j === paso ? 'si' : ''} ${j < P.paso ? 'hecha' : j === P.paso ? 'aqui' : ''}"><i class="hexa12"><i class="px" style="background-image:url(assets/fondos/${f}.png)"></i></i><span><b class="t">${t(n)}</b>${j === paso ? `<p>${t(d)}</p><small>${t(x)}</small>` : ''}</span></button>`).join('')}</div>
     <div class="abs premio13">${ico(M.ico, 4.6)}<span><small>Para tu gremio</small><b>${t(M.p)}</b></span></div>
-    <div class="abs heroe13">${circulo(46, { n: 7, c: 'var(--l)', suelo: true })}${viva(id, alto * .92, 'position:relative')}</div>
+    <div class="abs heroe13">${circulo(46, { n: 7, c: 'var(--l)', suelo: true })}${viva(id, alto * .82, 'position:relative')}</div>
     ${quien(id, m, { frase: P.frase?.(id) || carta.variante, abajo: seg ? `<div class="grupo13">${seg.map((q) => `<button class="px" data-a="ficha:${q}" data-ficha="${q}" title="${t(nombre(q))}" style="background-image:url(${urlSprite(q)})"></button>`).join('')}</div>` : '' })}
     ${fila(P.ids, 'ver', (q) => mediaCon(q, P.mods[q]?.nivel || 0, P.mods[q]?.extra), { si: id })}
     <p class="abs nota13 luz12">${t(P.nota)}</p>

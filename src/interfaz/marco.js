@@ -21,9 +21,6 @@ export const avisosMenu = (e) => [
   e.regresoReciente && 'Encargo de vuelta', e.obraReciente && 'Obra terminada', e.busqueda?.restantes === 0 && 'Viajero en la posada',
 ].filter(Boolean);
 
-/** Botones con icono para saltar a cualquier sección desde las pantallas que no llevan el menú de la izquierda. */
-export const atajos = (e, tab) => `<nav class="atajos0"><button data-a="ir:plaza" aria-label="Aldea">${ico('posada', 3.6)}<i>Aldea</i></button>${GRUPOS.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => `<button data-a="ir:${Object.keys(p)[0]}" class="${tab in p ? 'si' : ''}" aria-label="${n}">${ico(Object.keys(p)[0], 3.6)}<i>${n}</i></button>`).join('')}</nav>`;
-
 /** Bolsa con el oro y los cristales de maná. cuales: 'oro', 'cristal' o los dos. */
 export const bolsa = (e, cuales = 'oro cristal') => `<span class="bolsa8">${[['oro', 'moneda', 'Oro', () => e.oro], ['cristal', 'gema', 'Cristales de maná', cristales]].filter(([k]) => cuales.includes(k)).map(([k, f, n, v]) => `<span class="${k}8" title="${n}" aria-label="${n}"><i class="px" style="background-image:url(assets/${f}.png)"></i><b>${v().toLocaleString('es-ES')}</b></span>`).join('')}</span>`;
 

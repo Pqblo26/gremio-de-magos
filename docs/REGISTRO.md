@@ -1,5 +1,17 @@
 # Registro de desarrollo
 
+## 23 de diciembre de 2026 · Menús nuevos: la escena es el menú
+
+Claude · rama `claude/repaso-visual` · Encargo de Pablo: menús innovadores, fieles a la obra y fáciles de entender.
+
+- **Todas las pantallas rehechas** sin cuadros encima del fondo: portada, fundación, aldea, las secciones del gremio, entradas a los modos, Torre, Semanal, Duelo, Viaje, Examen, ficha, resultado y fin de temporada. Reglas en `docs/ESTILO.md`; piezas en `src/interfaz/careo.js` y `src/interfaz/magia.js`.
+- **Combates**: cartas de acción y rótulos con el mismo estilo de noche.
+- **Leyendas más lentas**: cuando solo quedan leyendas por llegar, cada carruaje deja un rastro y 150 de oro, y el sexto trae una.
+
+Equilibrio (`pruebas/historia.js`, liga simulada): al acabar la temporada 3 se tienen unas 2,1 leyendas en lugar de 6, y entre 4,3 y 4,8 en la 4. El puesto medio en la liga apenas cambia: temporada 4, Normal 5,78, Experto 3,70 y Experto+ 1,43 (41 títulos de 60). Los combates no cambian.
+
+Pruebas: 106 de Node, compilación y `pruebas/partidas.js` sin errores. Capturas a 1280×720, 1600×760 y 1920×910. Sin probar en móvil ni medido en un PC real.
+
 ## 23 de diciembre de 2026 · Segunda pasada gráfica
 
 Claude · rama `claude/repaso-visual` · Encargo de Pablo: centrarse en lo visual.

@@ -148,7 +148,7 @@ export class TurnBattleScene extends Phaser.Scene {
       const img = this.add.image(x, y, texturaSello(this, lado)).setScale(4.2).setDepth(5);
       this.tweens.add({ targets: img, y: y - 10, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
       const barras = this.add.graphics().setDepth(6);
-      const etiqueta = texto(this, x, y + 108, '', 13, HEX.tenue, { stroke: '#000', strokeThickness: 3, align: 'center' }).setOrigin(0.5, 0).setDepth(6);
+      const etiqueta = texto(this, x, y + 108, '', 16, '#ffffff', { stroke: '#2a2042', strokeThickness: 6, sinPlaca: true, align: 'center' }).setOrigin(0.5, 0).setDepth(6);
       img.setInteractive({ useHandCursor: true });
       img.on('pointerdown', () => this.clicUnidad(s));
       img.on('pointerover', () => this.info(s));
@@ -190,7 +190,7 @@ export class TurnBattleScene extends Phaser.Scene {
       v.barras.clear();
       barra(v.barras, v.x - 48, v.y + 94, 96, 10, this.vis.get(s) / s.max, lado === 'L' ? 0x6f9cff : 0xef5a66);
       const exp = this.b.selloExpuesto(lado);
-      v.etiqueta.setText(exp ? '¡Expuesto!' : 'Sello').setColor(exp ? HEX.mal : HEX.tenue);
+      v.etiqueta.setText(exp ? '¡Expuesto!' : 'Sello').setColor(exp ? '#ff8f9c' : '#ffffff');
     }
   }
 
