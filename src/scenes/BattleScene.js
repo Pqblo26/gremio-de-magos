@@ -11,6 +11,7 @@ import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
 import { abrirSonido } from '../interfaz/ventana.js';
 import { vista } from '../core/pantalla.js';
 import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
+import { impacto } from '../core/impactos.js';
 import { bola, anillo, trazo, rayoPx } from '../core/pixelFx.js';
 
 const ESCALA = 6.4;
@@ -402,8 +403,9 @@ export class BattleScene extends Phaser.Scene {
           if (f.tipo === 'onda') anillo(g2, f.x, f.y, f.radio * (1.2 - a * 0.4), c, a * 0.45, 4); else anillo(gt, f.x, f.y, f.radio * (1.2 - a * 0.4), c, a, 6);
           break;
         }
-        case 'tajo': trazo(gt, f.x - 14, f.y - 26, f.x + 14, f.y, 4, 0xffffff, a); break;
-        case 'impacto': bola(gt, f.x, f.y - 14, 18 * a, 0xffffff, a); anillo(gt, f.x, f.y - 14, 26 * (1.3 - a), 0xffe29a, a, 4); break;
+        case 'tajo': case 'impacto':
+          if (!f.hecho) { f.hecho = true; if (!this.cfg.simular) impacto(this, f.x, f.y - 34, { clase: f.tipo === 'tajo' ? 'tajo' : 'magia', color: 0xffd35c, dir: Math.random() < 0.5 ? 1 : -1, vel: this.velocidad * 1.5 }); }
+          break;
         case 'bloqueo': bola(gt, f.x, f.y, 10, 0x9fd0f0, a); break;
         case 'cura': anillo(gt, f.x, f.y - 14, 24 * (1.5 - a), 0x7be3a0, a, 4); break;
         case 'ko': bola(gt, f.x, f.y - 14, 30 * (1.4 - a), 0xef5a66, a * 0.6); break;

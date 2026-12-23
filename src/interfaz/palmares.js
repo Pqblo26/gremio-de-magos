@@ -13,9 +13,9 @@ import { sfx } from '../core/sonido.js';
 export function mostrarTemporada(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, hs = e.historial || [], abierto = e.jornada < 5, act = objetivo(e), ver = hs.find((r) => r.temporada === scene.anio) || hs[0], re = () => mostrarTemporada(scene, guardar, { quieta: true });
   if (!quieta) fondo(scene, 'liga');
-  const meta = (o) => {
+  const meta = (o, n) => {
     const { valor, grado } = progreso(e, o), si = o === act;
-    return `<div class="panel meta3 ${si ? 'si' : ''}"><b class="t">${o.nombre}</b><small>${o.unidad}: ${valor}</small>${barrah(valor / o.metas[2] * 100)}<div>${o.metas.map((m, j) => `<span class="${j < grado ? 'si' : ''}"><i class="medalla8 m${j}" title="${['Bronce', 'Plata', 'Oro'][j]}">${j < grado ? '✓' : ''}</i><b>${m}</b><em class="t">${ico('oro', 2)}${o.premios[j]}</em></span>`).join('')}</div>
+    return `<div class="panel meta3 ${si ? 'si' : ''}">${estampa(['bt_patio', 'bt_bosque', 'bt_aldea'][n % 3], e.titulares.slice(0, 5).map((id, k) => muneco(id, [50, 28, 72, 10, 90][(k + n) % 5], { alto: 10, pie: 6, gira: [72, 90].includes([50, 28, 72, 10, 90][(k + n) % 5]) })).join(''), { cl: 'escena11', y: 95 })}<b class="t">${o.nombre}</b><small>${o.unidad}: ${valor}</small>${barrah(valor / o.metas[2] * 100)}<div>${o.metas.map((m, j) => `<span class="${j < grado ? 'si' : ''}"><i class="medalla8 m${j}" title="${['Bronce', 'Plata', 'Oro'][j]}">${j < grado ? '✓' : ''}</i><b>${m}</b><em class="t">${ico('oro', 2)}${o.premios[j]}</em></span>`).join('')}</div>
       <button class="btn chico ${si ? 'oro' : 'ver'}" data-a="objetivo:${o.id}" ${abierto && !si ? '' : 'disabled'}>${si ? 'Objetivo activo' : abierto ? `Elegir ${o.nombre}` : 'Cerrado'}</button></div>`;
   };
   const premios = (r) => CATEGORIAS.map(([k, n]) => {
@@ -27,7 +27,7 @@ export function mostrarTemporada(scene, guardar, { quieta = false } = {}) {
     <p class="panel nota3 aviso3">${abierto ? 'Elige tu objetivo antes de acabar la jornada 5.' : `Objetivo cerrado: ${act.nombre}.`} Al terminar cobras el mejor tramo que alcances. Ahora serían ${progreso(e).prima} de oro.</p>
     ${hs.length ? `<div class="panel tabla1"><table><thead><tr><th>Año</th><th>Campeón</th><th>Puesto</th><th>Pts</th><th>G/E/P</th><th>KO</th><th>Prima</th></tr></thead><tbody>${hs.map((r) => `<tr class="${r === ver ? 'yo' : ''}" data-a="anio:${r.temporada}"><td class="t">${r.temporada}</td><td><span><b class="t">${t(r.campeon)}</b></span></td><td class="t ${r.puesto === 1 ? 'pri' : ''}">${r.puesto}.º</td><td>${r.pts}</td><td>${r.g}/${r.empates}/${r.p}</td><td>${r.kf}-${r.kc}</td><td>${r.prima}</td></tr>`).join('')}</tbody></table></div>
       <div class="panel premios3"><b class="t">Distinciones del año ${ver.temporada}</b>${premios(ver)}<small>Copa: ${t(ver.copa?.campeon || 'sin resolver')}</small></div>`
-    : `<div class="panel vacia3">${ico('temporada', 9)}<b class="t">Palmarés</b><p>Aquí quedarán el puesto, la prima y los mejores de cada temporada que termines.</p></div>`}`, {
+    : `<div class="panel vacia3 vitrina11"><div>${[1, 2, 3, 4, 5].map((k) => `<span>${ico('liga', 7)}<small class="t">Año ${k}</small></span>`).join('')}</div><b class="t">Tu vitrina está vacía</b></div>`}`, {
     quieta, clase: 'temporada', acciones: { objetivo: (id) => { if (!elegirObjetivo(e, id)) return; guardar(e); sfx('ok'); re(); }, anio: (n) => { scene.anio = +n; enSuSitio('.tabla1', re); } },
   });
 }

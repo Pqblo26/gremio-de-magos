@@ -19,6 +19,7 @@ import { leerAuto } from '../core/auto.js';
 import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
 import { campoDe } from '../core/hudCombate.js';
 import { discoPx, aroPx, orbePx, rayoPx, anillo } from '../core/pixelFx.js';
+import { impacto, claseDe, tonoDe } from '../core/impactos.js';
 import { texturaCirculoMagico } from '../core/circuloMagico.js';
 
 const COLUMNAS = { L: [486, 336, 180], R: [794, 944, 1100] }; // x por fila (vanguardia, media, retaguardia)
@@ -531,7 +532,8 @@ export class TurnBattleScene extends Phaser.Scene {
     this.hud.jugada(u, e.nombre, e.firma ? 'corona' : this.iconoDe(u, e), tocados.length ? tocados : destino && e.obj !== u ? [e.obj] : [], e.firma);
     if (e.estilo !== 'golpe' && e.estilo !== 'proyectil') this.enfocar([u, e.obj, ...tocados]);
     if (e.firma) await this.ulti(u, e.nombre);
-    const color = Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color;
+    this.clase = claseDe(e.nombre, e.estilo);
+    const color = tonoDe(this.clase, Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color);
     // Paso al frente
     v.resp.pause();
     await this.tw({ targets: [v.img, v.sombra], x: `+=${24 * dir}`, duration: 160, ease: 'Quad.Out' });
@@ -669,7 +671,7 @@ export class TurnBattleScene extends Phaser.Scene {
       this.vis.set(o, Math.max(0, this.vis.get(o) - gp.n));
       const fuerte = gp.esc > 1, flojo = gp.esc < 1;
       sfx(gp.sello ? 'sello' : fuerte || gp.n >= 40 ? 'fuerte' : 'golpe');
-      this.destello(v.x, v.y - alto * 0.5, color, 40);
+      impacto(this, v.x, v.y - alto * 0.5, { clase: this.clase, color, fuerte: fuerte || gp.n >= 40, dir: o.equipo === 'R' ? 1 : -1, vel: this.vel });
       v.img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
       this.time.delayedCall(90 / this.vel, () => { v.img.clearTint(); v.img.setTintMode(Phaser.TintModes.MULTIPLY); if (v.caido) v.img.setTint(0x777788); });
       const x0 = v.img.x;

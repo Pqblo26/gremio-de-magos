@@ -51,7 +51,7 @@ const REGLAS = {
     ['rayo', 'Mandas y luego actúan', 'Elige qué hace cada uno de los cinco. Después actúan todos por velocidad, en el orden de las caras de arriba.'],
     ['banners', 'Cómo se gana', 'Rompe el sello rival, que solo se puede atacar cuando cae su vanguardia, o deja fuera de combate a los cinco.'],
     ['pocion', 'El maná', 'Los hechizos lo gastan. «Ocultar maná» lo recupera antes y el siguiente hechizo pega más, pero un golpe te descubre.'],
-    ['grimorio', 'Las escuelas', 'Al elegir objetivo, mira a la derecha si tienes ventaja o desventaja de escuela.'],
+    ['grimorio', 'Las escuelas', 'Cada carta enseña las caras a las que hace más o menos daño. Al elegir objetivo sale «¡Eficaz!» encima.'],
     ['corona', 'La resonancia', 'La barra de arriba sube al pelear. Cuando se llena, uno de los tuyos puede usar su Ulti.']]],
   real: ['Cómo se combate en el Examen', [
     ['alineacion', 'Tú das el plan', 'El grupo pelea solo y en formación. Abajo a la derecha eliges si avanza, aguanta o va a por el sello.'],

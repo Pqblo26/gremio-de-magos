@@ -8,6 +8,8 @@ Claude · rama `claude/repaso-visual` · Encargo de Pablo: centrarse en lo visua
 - **Combate del Examen**: la cámara se acerca a la pelea y se abre cuando el grupo se separa. Personajes, barras y números mayores.
 - **Torre, Reto semanal y Duelo**: grupos y rivales dibujados en su escenario, plantas de la torre a la vista.
 - **Copa** con el cuadro entero, **Líderes** con podio, **Buscar viajeros** con carteles y **Posada** con el carruaje.
+- **Impactos** (`src/core/impactos.js`): cada golpe se ve según lo que es: tajo, fuego, hielo, viento, rayo, agua, tierra o magia. Se elige por el nombre del hechizo.
+- **Temporada** con escena en cada objetivo y vitrina de trofeos.
 - Sin cambios en reglas, premios ni dificultad.
 
 ## 22 de diciembre de 2026 · Interfaz nueva «Cielo»
