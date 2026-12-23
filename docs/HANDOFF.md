@@ -216,18 +216,16 @@ src/core/
   aldea.js / dibujoAldea.js Lógica y dibujo de la aldea
   viaje.js                  Lógica del Viaje
   gacha.js / cristales.js   Banners y moneda
-  ficha.js                  Ficha de personaje (overlay)
   tarjeta.js                Tarjeta de personaje y vitrina de iniciales
   sprites.js                Qué textura usa cada personaje (PNG o placeholder)
   placeholders.js           Sprites provisionales generados desde 'aspecto'
   fondos.js                 Escenarios pintados de public/assets/fondos (640×360 ×2) y partículas de ambiente
   hudCombate.js             Listón de cuero de los combates y qué campo toca en cada batalla (campoDe)
   pixelFx.js / circuloMagico.js  Formas de los hechizos en pixel art
-  iconos.js                 Iconos 36×36 de public/assets/iconos.png (respaldo procedural 16×16)
   escudos.js                Escudos de gremio procedurales
   ui.js                     Texto con tinta automática, botones, marcos, cintas y paneles (ui.marco/panel)
   consejos.js               Consejos de primera visita
-  sonido.js / opcionesSonido.js  Efectos Web Audio, música de archivos y música generada
+  sonido.js  Efectos Web Audio, música de archivos y música generada
 src/data/                   TODO el contenido (ver §6)
 public/assets/sprites/      Sprites chibi 64×64 (<id>.png) + LEEME.md
 public/assets/ilustraciones/ Ilustraciones recortadas al contenido (<id>.png)

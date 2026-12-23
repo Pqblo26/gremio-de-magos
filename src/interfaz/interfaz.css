@@ -332,3 +332,22 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .duelo6 .fila3>.nota3{flex:1}.bandos6{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:3rem}.bandos6>.tit{position:absolute;left:50%;top:38%;translate:-50% -50%;font-size:7rem;color:#ffd447!important;z-index:3;pointer-events:none}#capa .bando6{display:grid;grid-template-columns:20rem 1fr;grid-template-rows:minmax(0,1fr) auto;gap:1.2rem 1.6rem;min-height:0}.bando6.der{grid-template-columns:1fr 20rem}.bando6.der .guarda3{order:2;background:#ffcfca}.bando6 .caras3{order:3;grid-column:1/-1;justify-content:space-between}.bando6 .que3{gap:1rem;justify-content:center}.bando6 .que3>p{flex:none}.bando6 .que3>i{font-size:1.8rem;font-weight:700}#capa .gira6 .btn{margin:0;padding:.7rem 1.2rem 1.1rem}.gira6 b{flex:1;text-align:center;font-size:2.6rem;line-height:1.05}.duelo6 .apartados5 b{font-size:2.3rem}.duelo6 .apartados5 p{font-size:1.7rem}
 .bandos6{gap:9rem}.bandos6>.tit{font-size:6rem}.bando6 .ventana4{height:100%}.bando6.der .ventana4{order:2;background:#ffcfca}#capa .duelo6 .apartados5>.panel,#capa.duelo6 .apartados5>.panel{padding:.5rem 1.6rem .9rem}.duelo6 .apartados5{gap:1.2rem}.duelo6 .apartados5 p,.duelo6 .apartados5 b{line-height:1.25}
 .copiar4 .premio5{gap:.4rem}.copiar4 .premio5>.btn{padding-block:.5rem}
+/* ===== Ventanas (ficha y sonido) ===== */
+.ventana7{position:absolute;inset:0;z-index:60;background:#241c3bb8;display:grid;place-items:center;font-size:1.7rem;line-height:1.35;pointer-events:auto;animation:ap7 .16s}
+@keyframes ap7{from{opacity:0}}
+.ficha7{position:relative;width:112rem;height:64rem;padding:2rem;display:grid;grid-template-columns:36rem 1fr;gap:2.4rem;overflow:visible}
+.ficha7>.rojo7{position:absolute;right:2rem;bottom:1.8rem}
+.arte7{display:flex;flex-direction:column;gap:.6rem;min-height:0;text-align:center}.arte7 .ventana4{flex:1;width:100%;padding:0;box-shadow:0 0 0 .5rem var(--r);margin:.5rem .5rem 1rem;width:calc(100% - 1rem)}button.ventana4{cursor:zoom-in}
+.arte7 small{color:#6d5f86}.arte7>b{font-family:var(--dato);font-size:2rem;color:#8a3fb0}.arte7>.falta7{color:#c0364a}
+.datos7{display:flex;flex-direction:column;gap:1rem;min-width:0;font-size:1.9rem}
+.cab7{display:flex;justify-content:space-between;align-items:start}.cab7 span{display:grid}.cab7 span b{line-height:1.05}.cab7 small{color:#6d5f86}
+.media7{font-family:var(--dato);font-size:4rem;line-height:1;background:var(--r);border:.3rem solid #2a2042;padding:.5rem 1.4rem .3rem;display:grid;text-align:center}.media7 small{font-size:1.4rem;color:#2a2042}
+.rasgos7{display:flex;gap:.8rem;margin:0}.rasgos7 b{font-family:var(--dato);font-weight:400;font-size:1.8rem;background:#efe2bf;padding:.2rem 1rem}
+.stats7{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 2.4rem}
+.esc7{margin:0;display:flex;gap:.8rem;align-items:center}.esc7 i{width:1.6rem;height:1.6rem;border:.25rem solid #2a2042}
+.hz7{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.hz7>div{display:flex;gap:.9rem;align-items:center;background:#f6ebcb;border:.2rem solid #d9c79a;padding:.6rem .9rem}.hz7>.firma{background:#ffe28a;border-color:#c9962c}.hz7 span{display:grid;min-width:0}.hz7 b{font-family:var(--dato);font-weight:400;font-size:2.3rem;line-height:1.1}.hz7 small{line-height:1.25;font-size:1.7rem}
+.vinc7{display:flex;gap:.8rem 1.2rem;align-items:center;margin-top:auto;padding-right:14rem;flex-wrap:wrap}.vinc7>b{font-size:2.1rem}.vinc7 span{display:flex;gap:.6rem;align-items:center}.vinc7 span small{display:grid;line-height:1.2;font-size:1.35rem}
+.grande7{height:60rem;max-width:120rem;object-fit:contain}.arteAbierto7{background:#1a1430f2;align-content:center;gap:1rem}
+.sonido7{width:78rem;padding:2.4rem 3rem;display:grid;gap:1.8rem}.sonido7>.t{font-size:3.6rem}.vol7{display:grid;grid-template-columns:auto 11rem 1fr 9rem;gap:1.4rem;align-items:center}.vol7 .t{font-size:2.4rem}
+.vol7 [type=range]{appearance:none;height:1.6rem;background:#cfe6f7;border:.3rem solid #2a2042;margin:0;cursor:pointer}.vol7 [type=range]::-webkit-slider-thumb{appearance:none;width:2.2rem;height:3.6rem;background:#ffc93c;border:.3rem solid #2a2042}.vol7 [type=range]::-moz-range-thumb{width:1.8rem;height:3.2rem;background:#ffc93c;border:.3rem solid #2a2042;border-radius:0}
+.vol7 [type=number]{appearance:textfield;font:2.4rem var(--dato);width:100%;text-align:center;padding:.4rem;border:.3rem solid #2a2042;background:#fff;color:#2a2042}.vol7 [type=number]::-webkit-inner-spin-button{appearance:none}.sonido7 .fila3{justify-content:end}

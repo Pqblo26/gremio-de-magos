@@ -2,6 +2,7 @@
 // entra a todo (sede, liga, viajeros, banners y los demás modos). Frieren da el tutorial y los avisos.
 import { pintar, viva, retrato, ico, t, nombre, urlSprite, animarVivas, alMedir } from './capa.js';
 import { escenario, humo, pajaros, reloj } from './escenario.js';
+import { abrirSonido } from './ventana.js';
 import { fondo } from '../core/fondos.js';
 import { cristales } from '../core/cristales.js';
 import { disponible, apertura, novedad } from '../core/descubrimiento.js';
@@ -68,7 +69,7 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
       <span class="chip" style="margin-left:auto">${ico('oro', 2.8)}${e.oro.toLocaleString('es-ES')}</span><span class="chip">${ico('cristal', 2.8)}${cristales().toLocaleString('es-ES')}</span><button class="chip" data-a="portada">Menú</button></div>
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}
     <button class="abs avisa" data-a="avisos" aria-label="Avisos de Frieren">${retrato(scene, 'frieren', 8, '#7fc4f5')}<span class="aviso">${A.length}</span></button>
-    <div class="abs" style="right:2.4rem;bottom:2.4rem;display:flex;gap:1.4rem"><button class="btn chico azu" data-a="ir:guia">Guía</button><button class="btn chico" data-a="hora">${noche ? 'Ver de día' : 'Ver de noche'}</button></div><div id="globo"></div>`, {
+    <div class="abs" style="right:2.4rem;bottom:2.4rem;display:flex;gap:1.4rem"><button class="btn chico azu" data-a="ir:guia">Guía</button><button class="btn chico" data-a="sonido">Sonido</button><button class="btn chico" data-a="hora">${noche ? 'Ver de día' : 'Ver de noche'}</button></div><div id="globo"></div>`, {
     pin, quieta,
     acciones: {
       fuera: () => { ui.querySelector('#globo').innerHTML = ''; },
@@ -79,6 +80,7 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
       saluda: (id, b) => { b.querySelector('.bocadillo')?.remove(); b.insertAdjacentHTML('beforeend', `<span class="bocadillo"><b class="t">${t(nombre(id))}</b>${e.mods[id]?.nivel ? `Nivel ${e.mods[id].nivel} · ` : ''}Media ${mediaCon(id, e.mods[id]?.nivel, modDe(e, id).extra)}</span>`); setTimeout(() => b.querySelector('.bocadillo')?.remove(), 1800); },
       hora: () => { guardar({ hora: noche ? 'dia' : 'noche' }); mostrarPlaza(scene); },
       avisos: () => { if (ui.querySelector('.habla0')) return hablar([], 0); ui.querySelector('.avisa .aviso')?.remove(); hablar(A, 0); },
+      sonido: () => abrirSonido(),
       calla: () => hablar([], 0), sigue: () => hablar(charla, paso + 1),
     },
   });

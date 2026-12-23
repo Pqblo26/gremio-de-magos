@@ -1,11 +1,11 @@
 // Pantallas del Examen de magos: inicial, aspirantes, preparación, recompensas y final.
 // La lógica está en scenes/ExamenScene.js y core/*Examen.js; la mesa táctica, el oral, el acta y demás, en examenAparte.js.
-import { pintar, ico, t, cromo, retrato, nombre, letra, encuadre, conVentana, urlSprite, icoHechizo } from './capa.js';
+import { pintar, ico, t, cromo, retrato, nombre, letra, encuadre, urlSprite, icoHechizo } from './capa.js';
 import { pintarModo } from './marco.js';
 import { consejoCapa } from './guia.js';
 import { DATA } from '../core/data.js';
 import { ROL, RAREZA, mediaCon, resumenHabilidades } from '../core/tarjeta.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { volverAldea } from '../core/salida.js';
 import { INICIALES, ROLES } from '../core/convocatoriaExamen.js';
 import { candidatos, afinidades } from '../core/seleccionExamen.js';
@@ -28,7 +28,7 @@ export function pantalla(s, clave, titulo, chips, html, acciones = {}) {
   s.ultima = clave;
   return pintarModo(s, titulo, chips, html, {
     quieta, clase: `viaje4 examen4 ${clave}4`,
-    acciones: { ficha: (id) => conVentana(() => abrirFicha(s, id, { mods: s.e?.mods?.[id], tiene: true })), ...acciones },
+    acciones: { ficha: (id) => abrirFicha(s, id, { mods: s.e?.mods?.[id], tiene: true }), ...acciones },
   });
 }
 export const media = (id, m) => mediaCon(id, m?.nivel, m?.extra);
@@ -76,7 +76,7 @@ export function mostrarPreparacion(s) {
         <p>${reto ? `<b>Reto:</b> ${t(reto.texto)}` : 'Pulsa a un rival para ver sus hechizos y su escuela.'}</p>
         <div class="fila3"><button class="btn chico" data-a="abandonar">Abandonar</button><button class="btn ver" data-a="jugar" ${listo ? '' : 'disabled'}>${listo ? 'A la prueba' : 'Elige cinco titulares'}</button></div></div></div>
     <div class="barra4">${b('tactica', 'alineacion', pra ? `Mesa: ${pra.nombre}` : 'Mesa táctica', '', !listo)}${b('pergaminos', per?.icono || 'temporada', per ? per.nombre : `Pergaminos (${DATA.pergaminos.length - (e.usados?.length || 0)})`, per ? 'oro' : '')}${b('meritos', 'encargos', reto ? `Reto: ${reto.nombre}` : creditos(e) ? `Lecciones (${creditos(e)})` : 'Retos', reto || creditos(e) ? 'oro' : '')}${b('oral', 'biblioteca', oral ? `Oral: ${aciertos(e)} de ${N}` : 'Prueba oral', oral ? '' : 'azu')}${e.plantel.some((id) => reserva(e, id).length) ? b('grimorio', 'grimorio', 'Grimorio') : ''}${b('ensayo', 'entreno', 'Ensayo', '', !listo)}${e.acta || e.oral ? b('acta', 'coleccion', 'Acta') : ''}${b('guia', 'baston', 'Guía')}</div>`, {
-    titular: (id) => s.alternarTitular(id), forma: (f) => s.cambiarFormacion(f), rival: (id) => conVentana(() => abrirFicha(s, id, { mods: r.mods[id] })), jugar: () => s.combatir(false), abandonar: () => mostrarAbandono(s),
+    titular: (id) => s.alternarTitular(id), forma: (f) => s.cambiarFormacion(f), rival: (id) => abrirFicha(s, id, { mods: r.mods[id] }), jugar: () => s.combatir(false), abandonar: () => mostrarAbandono(s),
     ...Object.fromEntries(['tactica', 'pergaminos', 'meritos', 'oral', 'grimorio', 'ensayo', 'acta', 'guia'].map((k) => [k, () => s.abrir(k)])),
   });
   consejoCapa(s, 'examen');
@@ -142,7 +142,7 @@ export function mostrarFinal(s) {
     ${!hon && prepararHonor(e, 'espejo') ? '<button class="btn oro" data-a="honor">Duelo de honor (opcional)</button>' : ''}
     <div class="fila3">${e.simulacro ? '' : '<button class="btn chico" data-a="diplomas">Mis diplomas</button>'}<button class="btn chico" data-a="acta">Ver acta</button><button class="btn ver" data-a="nuevo">Nuevo examen</button><button class="btn chico" data-a="salir">A la aldea</button></div></div>`, {
     clase: 'viaje4 examen4 final4', acciones: {
-      ficha: (id) => conVentana(() => abrirFicha(s, id, { mods: e.mods[id], tiene: true })), diplomas: () => s.abrir('diplomas'), acta: () => s.abrir('acta'), honor: () => s.abrir('honor'), nuevo: () => s.otroExamen(), salir: () => { s.olvidar(); volverAldea(s); },
+      ficha: (id) => abrirFicha(s, id, { mods: e.mods[id], tiene: true }), diplomas: () => s.abrir('diplomas'), acta: () => s.abrir('acta'), honor: () => s.abrir('honor'), nuevo: () => s.otroExamen(), salir: () => { s.olvidar(); volverAldea(s); },
     },
   });
 }

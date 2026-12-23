@@ -1,11 +1,11 @@
 // Pantallas del Viaje al norte: salida, compañeros, camino, pueblo, ruinas, grupo y final.
 // La lógica está en scenes/ViajeScene.js y core/*Viaje.js; las consultas (diario, historias…), en viajeAparte.js.
-import { pintar, ico, t, cromo, retrato, nombre, letra, encuadre, conVentana, urlSprite } from './capa.js';
+import { pintar, ico, t, cromo, retrato, nombre, letra, encuadre, urlSprite } from './capa.js';
 import { pintarModo } from './marco.js';
 import { consejoCapa } from './guia.js';
 import { DATA } from '../core/data.js';
 import { ROL, RAREZA, mediaCon, resumenHabilidades } from '../core/tarjeta.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { volverAldea } from '../core/salida.js';
 import { ERAS, ETAPAS_POR_ERA, INICIALES, INTENTOS, MAX_GRUPO, TIPOS, VENTAJAS, entrenosLibres, especie, etapaVital, extraRecuerdos, formacionPara, nivelEdad, precioRecluta } from '../core/viaje.js';
 import { avisoMejora, decisionPueblo, efectoPueblo, encuentro, impedimento, preverEdad, relevo, resumenMejora } from '../core/puebloViaje.js';
@@ -28,7 +28,7 @@ export function pantalla(s, clave, titulo, chips, html, acciones = {}) {
   const mods = (id) => (s.e?.grupo.some((m) => m.id === id) ? modsCampamento(s.e)[id] : undefined);
   return pintarModo(s, titulo, chips, html, {
     quieta, clase: `viaje4 ${clave}4`,
-    acciones: { ficha: (id) => conVentana(() => abrirFicha(s, id, { mods: mods(id), tiene: true })), ...acciones },
+    acciones: { ficha: (id) => abrirFicha(s, id, { mods: mods(id), tiene: true }), ...acciones },
   });
 }
 export const avisoDe = (e) => (e.aviso ? `<p class="panel nota3 aviso4">${t(e.aviso)}</p>` : '');
@@ -88,7 +88,7 @@ export function mostrarCamino(s) {
     <div class="tres4">${e.opciones.map((o, i) => parada(s, o, i)).join('')}</div>
     <div class="barra4">${b('carta', 'encargos', carta ? 'Carta del norte' : 'Leer el diario', carta)}${b('historias', 'biblioteca', nueva ? 'Nueva historia' : sec ? 'Desvío secreto' : 'Historias', nueva || sec)}${b('campamento', 'farolillo', plan?.nombre || (e.campamentos?.[e.era] ? 'Campamento usado' : 'Campamento'), plan)}${b('pueblos', 'posada', 'Pueblos')}${b('mapa', 'temporada', 'Mapa')}${b('grupo', 'alineacion', 'Ordenar el grupo')}</div>
     <div>${cabGrupo(e)}${grupo(s)}</div>${avisoDe(e)}`, {
-    parada: (i) => s.elegirOpcion(e.opciones[i]), rival: (k) => { const [i, id] = k.split('/'); conVentana(() => abrirFicha(s, id, { mods: e.opciones[i].rival.mods[id] })); },
+    parada: (i) => s.elegirOpcion(e.opciones[i]), rival: (k) => { const [i, id] = k.split('/'); abrirFicha(s, id, { mods: e.opciones[i].rival.mods[id] }); },
     carta: () => { e.fase = 'cartas'; s.mostrar(); }, historias: () => s.abrir('historias'), campamento: () => s.abrir('campamento'), pueblos: () => s.abrir('pueblos'),
     mapa: () => { e.fase = 'mundo'; s.mostrar(); }, grupo: () => { e.fase = 'grupo'; s.mostrar(); },
   });
@@ -158,7 +158,7 @@ export function mostrarFin(s) {
     ${e.aviso ? `<p class="panel nota3">${t(e.aviso)}</p>` : ''}
     <div class="fila3">${e.cartas ? '<button class="btn chico" data-a="diario">Leer el diario</button>' : ''}<button class="btn chico" data-a="historias">Historias</button><button class="btn chico" data-a="pueblos">Pueblos</button><button class="btn ver" data-a="nuevo">Nuevo viaje</button><button class="btn chico" data-a="salir">A la aldea</button></div></div>`, {
     clase: 'viaje4 final4', acciones: {
-      ficha: (id) => conVentana(() => abrirFicha(s, id, { tiene: true })), diario: () => { s.leerCartas = true; s.mostrar(); }, historias: () => s.abrir('historias'), pueblos: () => s.abrir('pueblos'), nuevo: () => s.otroViaje(), salir: () => volverAldea(s),
+      ficha: (id) => abrirFicha(s, id, { tiene: true }), diario: () => { s.leerCartas = true; s.mostrar(); }, historias: () => s.abrir('historias'), pueblos: () => s.abrir('pueblos'), nuevo: () => s.otroViaje(), salir: () => volverAldea(s),
     },
   });
 }

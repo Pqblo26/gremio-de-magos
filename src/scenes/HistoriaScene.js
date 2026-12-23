@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { DATA, esDeLaObra, usaCartasRetiradas } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { FASES, aldeaNueva, asegurarAldea, nivel, comprobarFase, ingresosJornada, puntosEntreno, vidaEntreno, descuentoComida, probCarruaje } from '../core/aldea.js';
-import { fondo, entrada } from '../core/fondos.js';
+import { entrada } from '../core/fondos.js';
 import { musica, sfx } from '../core/sonido.js';
 import { cristales, ganarCristales, gastarCristales, CRISTALES } from '../core/cristales.js';
 import { GACHA, bannersActivos, tirar } from '../core/gacha.js';

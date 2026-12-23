@@ -10,6 +10,7 @@ import { texto, boton, barra, COL, HEX, marco, panel, zona, mezcla, FILA, FUENTE
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
+import { abrirSonido } from '../interfaz/ventana.js';
 import { texturaFondo, cubrir, ambiente, entrada, telon } from '../core/fondos.js';
 import { listonHUD, campoDe } from '../core/hudCombate.js';
 import { discoPx, aroPx, orbePx, rayoPx, anillo } from '../core/pixelFx.js';
@@ -22,6 +23,14 @@ const ALTO_PERSONAJE = 8.8; // escala de placeholder (14 px -> ~120 px)
 const abrir = (x) => 640 + (x - 640) * Math.min(1.1, vista.w / 1280);
 const PANEL_Y = 520;
 const ROL = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
+
+/** Flecha de píxeles que apunta hacia abajo, con la punta en (x, y). */
+function flecha(scene, x, y, w, color) {
+  const g = scene.add.graphics({ x, y }), p = 4, n = Math.round(w / p / 2);
+  for (let i = 0; i <= n; i++) g.fillStyle(0x2a2042, 1).fillRect(-(i + 1) * p, -(i + 1) * p - (i === n ? p : 0), (i + 1) * 2 * p, p + (i === n ? p : 0));
+  for (let i = 1; i <= n; i++) g.fillStyle(color, 1).fillRect(-i * p, -(i + 1) * p, i * 2 * p, p);
+  return g;
+}
 
 export class TurnBattleScene extends Phaser.Scene {
   constructor() { super('TurnBattle'); }
@@ -115,8 +124,8 @@ export class TurnBattleScene extends Phaser.Scene {
       img.on('pointerdown', () => this.clicUnidad(u));
       img.on('pointerover', () => this.info(u));
       img.on('pointerout', () => this.info(null));
-      const barras = this.add.graphics().setDepth(p.y / 100 + 4);
-      const estado = texto(this, p.x, p.y + 22, '', 12, HEX.tenue, { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(p.y / 100 + 4);
+      const barras = this.add.graphics().setDepth(9); // por delante de las cabezas de la fila de abajo
+      const estado = texto(this, p.x, p.y + 22, '', 12, HEX.tenue, { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(9);
       // Respiración: pequeño balanceo en reposo
       const escala = img.scaleY;
       const resp = this.tweens.add({ targets: img, scaleY: escala * 1.025, yoyo: true, repeat: -1, duration: 900 + (u.uid % 5) * 90, ease: 'Sine.InOut' });
@@ -140,7 +149,7 @@ export class TurnBattleScene extends Phaser.Scene {
       this.vistaSello[lado] = { img, glow, barras, etiqueta, x, y };
       this.vis.set(s, s.vida);
     }
-    this.flechaTurno = texto(this, 0, 0, '▼', 26, HEX.oro, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(25).setVisible(false);
+    this.flechaTurno = flecha(this, 0, 0, 24, 0xffc93c).setDepth(25).setVisible(false);
     this.tweens.add({ targets: this.flechaTurno, scaleY: 0.8, yoyo: true, repeat: -1, duration: 350 });
     this.marcasObjetivo = [];
     this.refrescarUnidades();
@@ -249,14 +258,15 @@ export class TurnBattleScene extends Phaser.Scene {
     this.tMenuTitulo = texto(this, 598, PANEL_Y + 15, '', 15, HEX.tenue).setDepth(22);
     this.opciones = [];
     this.tCronica = texto(this, 598, PANEL_Y + 40, '', 13, HEX.tinta, { lineSpacing: 3 }).setDepth(22).setVisible(false);
-    this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 4 }).setDepth(22);
+    this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 1 }).setDepth(22);
     this.tInfo = texto(this, 946, PANEL_Y + 84, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
-    this.bAuto = boton(this, 1015, PANEL_Y + 166, 160, 40, 'Turno automático', () => this.turnoAuto(), { size: 13 }).setDepth(22);
-    this.bVel = boton(this, 1190, PANEL_Y + 166, 150, 40, `Velocidad ×${this.vel}`, () => {
+    this.bAuto = boton(this, 1006, PANEL_Y + 166, 150, 40, 'Turno automático', () => this.turnoAuto(), { size: 13 }).setDepth(22);
+    this.bVel = boton(this, 1142, PANEL_Y + 166, 112, 40, `Velocidad ×${this.vel}`, () => {
       this.vel = this.vel === 1 ? 2 : this.vel === 2 ? 3 : 1;
       this.bVel.label.setText(`Velocidad ×${this.vel}`);
       if (!this.cfg.simular) localStorage.setItem('gremio_vel_turnos', String(this.vel));
     }, { size: 13 }).setDepth(22);
+    boton(this, 1237, PANEL_Y + 166, 68, 40, 'Sonido', () => abrirSonido(), { size: 13 }).setDepth(22);
     if (this.cfg.simular) this.bAuto.setActivo(false);
     this.refrescarGrupo();
   }
@@ -322,6 +332,13 @@ export class TurnBattleScene extends Phaser.Scene {
     this.cursorFlecha.setY(PANEL_Y + 41 + this.cursor * 25);
     this.opciones.forEach((o, i) => o.t.setColor(this.items[i].ok === false ? '#5c6385' : i === this.cursor ? HEX.oro : HEX.tinta));
     this.tDesc.setText(it.desc || '');
+    this.colocarInfo();
+  }
+
+  /** Los datos del personaje van justo debajo de la descripción; si no caben, no salen. */
+  colocarInfo() {
+    const y = Math.max(PANEL_Y + 84, this.tDesc.y + this.tDesc.height + 2);
+    this.tInfo.setY(y).setVisible(y + this.tInfo.height <= PANEL_Y + 140);
   }
 
   confirmar() {
@@ -500,6 +517,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.cursor = 1;
     this.pintarLista();
     this.tDesc.setText('Flechas para cambiar, Intro para confirmar. También puedes hacer clic en el personaje.');
+    this.colocarInfo();
     this.pintarObjetivos();
   }
 
@@ -511,7 +529,7 @@ export class TurnBattleScene extends Phaser.Scene {
       const v = this.vistaDe(o);
       const alto = o.sello ? 50 : v.img.displayHeight;
       const sel = i === this.cursorObj;
-      const m = texto(this, v.x, v.y - alto - (sel ? 6 : 0), sel ? '▼' : '▽', sel ? 30 : 18, o.equipo === 'L' ? HEX.vida : HEX.mal, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(26);
+      const m = flecha(this, v.x, v.y - alto - (sel ? 6 : 2), sel ? 32 : 24, sel ? (o.equipo === 'L' ? 0x63d14f : 0xef5a66) : 0xfff6e0).setDepth(26);
       if (sel) this.tweens.add({ targets: m, y: m.y - 8, yoyo: true, repeat: -1, duration: 300 });
       this.marcasObjetivo.push(m);
     });
@@ -577,6 +595,7 @@ export class TurnBattleScene extends Phaser.Scene {
   info(o) {
     if (!o) { this.tInfo?.setText(this.actual && this.modo !== 'objetivo' ? this.textoInfo(this.actual) : ''); return; }
     this.tInfo.setText(this.textoInfo(o));
+    this.colocarInfo();
   }
 
   textoInfo(o) {
@@ -782,7 +801,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   // ===================== Efectos =====================
   flotar(x, y, s, color, size = 22) {
-    const t = texto(this, x, y, s, size, color, { stroke: '#2a2042', strokeThickness: 6, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
+    const t = texto(this, x, y, s, size, color, { stroke: '#2a2042', strokeThickness: 6, sinPlaca: true, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 120 / this.vel, ease: 'Back.Out' });
     return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => t.destroy());
   }

@@ -1,10 +1,10 @@
 // Pantallas del Examen que se abren aparte: guía, simulacro, diplomas, acta, oral, pergaminos, retos y
 // lecciones, mesa táctica, ensayo, grimorio personal y duelo de honor.
-import { ico, t, cromo, nombre, retrato, conVentana, encuadre, icoHechizo } from './capa.js';
+import { ico, t, cromo, nombre, retrato, encuadre, icoHechizo } from './capa.js';
 import { pantalla, persona, grupo, media, vida, costeDe, N } from './examen.js';
 import { DATA } from '../core/data.js';
 import { ROL } from '../core/tarjeta.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { INICIALES, codigoValido } from '../core/convocatoriaExamen.js';
 import { diplomas, expediente, obtenidos } from '../core/diplomasExamen.js';
 import { prepararHonor, iniciarHonor } from '../core/honorExamen.js';
@@ -98,7 +98,7 @@ export function mostrarEnsayo(s) {
   const llevas = [e.formacion, retoActual(e)?.nombre, pergamino(e)?.nombre, e.apoyo && `apoyo de ${nombre(e.apoyo)}`, X.practicas.find((p) => p.id === e.practica)?.nombre].filter(Boolean).join(', ');
   const lado = (n, b, cl) => `<div class="panel opcion4 ${cl}"><b class="t">${t(n)}</b><i>Vida del sello: ${pc(b?.sello)}</i><i>Coste de los hechizos: ${pc(b?.coste)}</i></div>`;
   pantalla(s, 'ensayo', 'Ensayo libre', [vida(e)], `<div class="panel guardian4"><b class="t">${t(rival.nombre)}</b><div class="caras3">${rival.titulares.map((id) => cromo(s, id, media(id, rival.mods[id]), 12, `data-a="rival:${id}"`)).join('')}</div><p>Pruebas tu equipo contra el rival de verdad. No gastas vidas ni pergaminos, no ganas cristales y no cuenta para los retos.</p><span class="fila3"><button class="btn ver" data-a="jugar">Jugar yo</button><button class="btn azu" data-a="mirar">Ver jugar a la IA</button></span></div>
-    <div class="dos4 iguales4">${lado('Tu grupo', bonus, '')}${lado('El rival', rival.bonus, 'mal5')}</div>${pie(`Llevas: ${t(llevas)}.`)}`, { ...volver(s), rival: (id) => conVentana(() => abrirFicha(s, id, { mods: rival.mods[id] })), jugar: () => s.combatir(false, true), mirar: () => s.combatir(true, true) });
+    <div class="dos4 iguales4">${lado('Tu grupo', bonus, '')}${lado('El rival', rival.bonus, 'mal5')}</div>${pie(`Llevas: ${t(llevas)}.`)}`, { ...volver(s), rival: (id) => abrirFicha(s, id, { mods: rival.mods[id] }), jugar: () => s.combatir(false, true), mirar: () => s.combatir(true, true) });
 }
 
 export function mostrarGrimorio(s, id = s.e.plantel.find((x) => reserva(s.e, x).length) || s.e.plantel[0], sale = null, entra = null) {

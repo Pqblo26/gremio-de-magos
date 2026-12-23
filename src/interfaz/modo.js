@@ -1,5 +1,5 @@
 // Entrada a un modo: panel en diagonal que lo explica, personaje grande con su ficha y selector.
-import { pintar, viva, retrato, ico, t, nombre, atributos, hechizos, verHechizo, conVentana, letra } from './capa.js';
+import { pintar, viva, retrato, ico, t, nombre, atributos, hechizos, verHechizo, letra } from './capa.js';
 import { MODOS, COLOR } from './modos.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -7,7 +7,7 @@ import { mediaCon, ROL } from '../core/tarjeta.js';
 import { VENTAJAS, CLAVE_VIAJE } from '../core/viaje.js';
 import { torreNueva, grupoDe, grupoGremio } from '../core/torre.js';
 import { desafio, marca, recuperarEquipo } from '../core/semanal.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const poner = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
@@ -65,7 +65,7 @@ export function mostrarModo(scene, i, { quieta = false } = {}) {
     quieta, clase: 'modo', estilo: `--c:${c[0]};--d:${c[1]};--l:${c[2]}`,
     acciones: {
       paso: (j) => re({ k: +j }), ver: (q) => re({ id: q }), hechizo: verHechizo,
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: P.mods[q], tiene: true })),
+      ficha: (q) => abrirFicha(scene, q, { mods: P.mods[q], tiene: true }),
       entrar: () => P.entrar(id)(), extra: (j) => P.extra[j][1](), volver: () => { scene.modoSel = null; scene.navegar('plaza'); },
     },
   });

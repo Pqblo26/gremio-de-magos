@@ -1,12 +1,12 @@
 // Mercado: comidas y pociones que suben una estadística para siempre. Se elige qué, quién y se compra.
-import { viva, ico, t, nombre, letra, atributos, cromo, conVentana } from './capa.js';
+import { viva, ico, t, nombre, letra, atributos, cromo } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { nivel } from '../core/aldea.js';
 import { modDe } from '../core/progreso.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 export function mostrarMercado(scene, guardar, { quieta = false } = {}) {
@@ -24,7 +24,7 @@ export function mostrarMercado(scene, guardar, { quieta = false } = {}) {
     quieta, clase: 'mercado progreso',
     acciones: {
       comida: (k) => re({ c: k }), ver: (q) => re({ id: q }),
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true })),
+      ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true }),
       comprar: () => { if (e.oro < precio) return; scene.comprar(c, id); guardar(e); sfx('moneda'); scene.aviso = `${nombre(id)}: ${c.desc}.`; re({ id }); },
     },
   });

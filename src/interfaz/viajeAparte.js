@@ -1,10 +1,10 @@
 // Pantallas del Viaje que se consultan aparte: cartas y diario, historias y reliquias, desvío secreto,
 // campamento, guía de pueblos, aprendiz y relevos. Volver no cambia la fase ni gasta nada.
-import { ico, t, cromo, nombre, encuadre, conVentana } from './capa.js';
+import { ico, t, cromo, nombre, encuadre } from './capa.js';
 import { pantalla, grupo, chipsViaje, efectos, anos } from './viaje.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { ERAS, TIPOS } from '../core/viaje.js';
 import { disponible, elegirCarta, decision } from '../core/cartasViaje.js';
 import { asignarAprendiz, mentorDe } from '../core/aprendizViaje.js';
@@ -68,7 +68,7 @@ function mostrarDesvio(s) {
     <div class="panel guardian4"><b class="t">Nivel ${o.rival.nivel}. Tu media: ${s.mediaGrupo()}</b><div class="caras3">${o.rival.titulares.map((id) => cromo(s, id, mediaCon(id, o.rival.mods[id].nivel), 13, `data-a="rival:${id}"`)).join('')}</div></div>
     <div class="dos4 iguales4"><div class="panel opcion4 bien5"><b class="t">Si ganáis</b><i>${t(r.nombre)}: ${efectos(r.extra)}</i><p>Cada titular gana 1 de experiencia y pasa ${anos(1)}.</p></div><div class="panel opcion4 mal5"><b class="t">Si perdéis o empatáis</b><i>Un intento menos y ${demora === 1 ? 'pasa' : 'pasan'} ${anos(demora)}</i><p>${e.intentos === 1 ? 'Es vuestro último intento: el viaje terminaría.' : 'El desvío se cierra para siempre.'}</p></div></div>
     ${pie(plan ? `Se gastará la preparación «${plan.nombre}».` : 'No lleváis ninguna preparación de campamento.', '<button class="btn chico" data-a="volver">Volver a la historia</button><button class="btn chico oro" data-a="luchar">Desafiar al guardián</button>')}`, {
-    volver: () => mostrarHistorias(s), rival: (id) => conVentana(() => abrirFicha(s, id, { mods: o.rival.mods[id] })), luchar: () => { const x = desvio(e); if (x) s.elegirOpcion(x); },
+    volver: () => mostrarHistorias(s), rival: (id) => abrirFicha(s, id, { mods: o.rival.mods[id] }), luchar: () => { const x = desvio(e); if (x) s.elegirOpcion(x); },
   });
 }
 

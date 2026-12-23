@@ -119,15 +119,6 @@ export function ambiente(scene, cont, tipo, area = [vista.x0, vista.y0, vista.w,
   return g;
 }
 
-/** Ventana con marco a un trozo de un escenario. Recorte en píxeles del dibujo; (x, y) es la esquina en pantalla. */
-export function ventana(scene, nombre, [sx, sy, sw, sh], x, y) {
-  const c = scene.add.container(0, 0), g = scene.add.graphics(), w = sw * 2, h = sh * 2;
-  g.fillStyle(0x2a2042, 1).fillRect(x - 6, y - 6, w + 12, h + 12).fillStyle(0xe6cf9c, 1).fillRect(x - 4, y - 4, w + 8, h + 8).fillStyle(0x2a2042, 1).fillRect(x - 2, y - 2, w + 4, h + 4);
-  const img = scene.add.image(x - sx * 2, y - sy * 2, texturaFondo(scene, `fondo_${nombre}`)).setOrigin(0).setScale(2).setCrop(sx, sy, sw, sh);
-  c.add([g, img]);
-  return c;
-}
-
 /** Fundido de entrada corto al abrir una escena. */
 export function entrada(scene, ms = 260) {
   scene.cameras.main.fadeIn(ms, 42, 32, 66);

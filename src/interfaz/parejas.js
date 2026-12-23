@@ -1,5 +1,5 @@
 // Tus equipos guardados, el álbum de vínculos y la búsqueda de un viajero concreto.
-import { ico, t, nombre, cromo, retrato, viva, conVentana, enSuSitio } from './capa.js';
+import { ico, t, nombre, cromo, retrato, viva } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -9,11 +9,11 @@ import { disponible } from '../core/descubrimiento.js';
 import { estadoEquipo, guardarEquipo, usarEquipo } from '../core/equipos.js';
 import { estadoVinculo, proponer } from '../core/vinculos.js';
 import { candidatos, condiciones, buscar, fichar } from '../core/busqueda.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 const med = (e, q) => { const m = modDe(e, q); return mediaCon(q, m.nivel, m.extra); };
-const verFicha = (scene) => (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(scene.e, q), tiene: scene.e.plantel.includes(q) }));
+const verFicha = (scene) => (q) => abrirFicha(scene, q, { mods: modDe(scene.e, q), tiene: scene.e.plantel.includes(q) });
 const jornadas = (n) => (n === 1 ? '1 jornada' : `${n} jornadas`);
 const vinculosDe = (ids) => { const b = ids.map((q) => DATA.personajes[q]?.base); return DATA.vinculos.filter((v) => b.includes(v.a) && b.includes(v.b)).length; };
 

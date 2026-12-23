@@ -273,12 +273,14 @@ export async function probarPartidas() {
   comprobar(h.e.mods[comensal].extra.velocidad >= 5 && h.e.oro < oroAntes, 'Comprar en el mercado');
   const v = await ir('Historia', 'Viaje');
   tocar('ficha:frieren_inicio');
-  const boton = nombre => objetos(v.children).find(o => o.label?.text.replaceAll('\u200C','') === nombre);
-  await esperar(() => boton('Ampliar ilustración'), 'ilustración en ficha');
-  boton('Ampliar ilustración').rect.emit('pointerdown');
-  comprobar(boton('Volver a la ficha'), 'Vista ampliada');
-  boton('Volver a la ficha').rect.emit('pointerdown');
-  boton('Cerrar').rect.emit('pointerdown');
+  const ventanas = () => document.querySelectorAll('.ventana7').length;
+  comprobar(ventanas() === 1, 'Ficha abierta');
+  document.querySelector('.ventana7 [data-a="ampliar"]').click();
+  comprobar(ventanas() === 2, 'Vista ampliada');
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  comprobar(ventanas() === 1, 'Escape cierra solo la vista ampliada');
+  document.querySelector('.ventana7 [data-a="cerrar"]').click();
+  comprobar(ventanas() === 0, 'Ficha cerrada');
   pulsar(v, 'Elegir a Frieren');
   const companero = () => pulsar(v, 'Elegir');
   for (let i = 0; i < 4; i++) companero();
@@ -378,7 +380,7 @@ export async function probarPartidas() {
   await esperar(() => escena('Historia')?.tab === 'plaza','regresar a la aldea');
   // Los modos ya jugados han traído experiencia y pergaminos: se gastan en Mejorar.
   const hg = escena('Historia');
-  comprobar(hg.e.bolsa?.exp >= 38 && hg.e.bolsa.pergaminos.length === 3,'Premios del Viaje y del Examen para el gremio');
+  comprobar(hg.e.bolsa?.exp >= 38 && hg.e.bolsa.pergaminos.length === 3,'Premios del Viaje y del Examen para el gremio: ' + JSON.stringify(hg.e.bolsa));
   hg.navegar('progreso');
   const elegido = hg.pr.id, media0 = hg.mediaDe(elegido);
   tocar('subir');

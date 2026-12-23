@@ -1,13 +1,13 @@
 // Equipo: los cinco titulares en su formación con su ilustración, la ficha del elegido, los vínculos
 // activos y la reserva abajo. Se elige un hueco del campo y luego quién entra desde la reserva.
-import { pintar, retrato, t, nombre, atributos, hechizos, verHechizo, conVentana, encuadre, cromo, letra } from './capa.js';
+import { pintar, retrato, t, nombre, atributos, hechizos, verHechizo, encuadre, cromo, letra } from './capa.js';
 import { fondo } from '../core/fondos.js';
 import { DATA, esDeLaObra } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { ausente } from '../core/encargos.js';
 import { disponible } from '../core/descubrimiento.js';
 import { modDe, bonoLazos, pendientes } from '../core/progreso.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 const ROLES = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
 const COLOR = { vanguardia: '#ef5a66', media: '#ffb52e', retaguardia: '#3fa35a' }, SUAVE = { vanguardia: '#ff9f8a', media: '#ffd673', retaguardia: '#8fd6a0' };
@@ -43,7 +43,7 @@ export function mostrarEquipo(scene, guardar, { quieta = false } = {}) {
     <div class="abs reserva0"><div class="rol0"><b class="t" style="font-size:2.2rem">Reserva</b>${[['', 'Todos'], ...Object.entries(ROLES), ['especial', 'Promos']].map(([k, n]) => `<button data-a="rol:${k}" class="${(S.rol || '') === k ? 'si' : ''}">${n}</button>`).join('')}</div><div class="cinta0">${res.map((q) => cromo(scene, q, med(q), 9, `data-a="entra:${q}"`)).join('') || '<p style="padding:3rem 0">Aún no tienes a nadie en esta categoría.</p>'}</div></div>`, {
     quieta, clase: 'equipo',
     acciones: {
-      ir: (k) => scene.navegar(k), mejorar: (q) => { scene.pr = { id: q }; scene.navegar('progreso'); }, hechizo: verHechizo, ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true })),
+      ir: (k) => scene.navegar(k), mejorar: (q) => { scene.pr = { id: q }; scene.navegar('progreso'); }, hechizo: verHechizo, ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true }),
       hueco: (i) => re({ h: +i }), rol: (k) => re({ rol: k }), forma: (f) => { e.formacion = f; guardar(e); re(); },
       mejor: () => { scene.alinearAuto(); guardar(e); re(); },
       entra: (q) => {

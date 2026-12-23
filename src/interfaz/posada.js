@@ -1,5 +1,5 @@
 // La Posada: llega el carruaje y bajan hasta tres viajeros. Aceptar es gratis; despedir da oro.
-import { ico, t, nombre, letra, encuadre, hechizos, verHechizo, conVentana } from './capa.js';
+import { ico, t, nombre, letra, encuadre, hechizos, verHechizo } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -7,7 +7,7 @@ import { mediaCon, ROL } from '../core/tarjeta.js';
 import { candidatos } from '../core/busqueda.js';
 import { bannersActivos } from '../core/gacha.js';
 import { disponible } from '../core/descubrimiento.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 export const PRECIO_DESPIDO = { bronce: 50, plata: 120, oro: 300, leyenda: 800 };
@@ -34,7 +34,7 @@ export function mostrarPosada(scene, { quieta = false } = {}) {
     quieta, clase: 'posada',
     acciones: {
       recibir: () => scene.abrirCarruaje(), aceptar: (id) => scene.aceptarViajero(id), despedir: (id) => scene.despedirViajero(id), girar: (i) => girar(+i),
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { tiene: false })),
+      ficha: (q) => abrirFicha(scene, q, { tiene: false }),
       hz: (arg, b) => { const [i, h] = arg.split(':'), caja0 = ui.querySelector(`.viajero0[data-i="${i}"]`), p = caja0.querySelector('.hzt'); p.id = 'hzd'; verHechizo(h, b); p.removeAttribute('id'); },
     },
   });

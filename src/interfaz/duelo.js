@@ -1,8 +1,8 @@
 // Duelo de exhibición: dos grupos cerrados, en el mismo ordenador o contra la IA. No da premios.
-import { ico, t, cromo, encuadre, conVentana } from './capa.js';
+import { ico, t, cromo, encuadre } from './capa.js';
 import { pintarModo } from './marco.js';
 import { DATA, media } from '../core/data.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 const GRUPOS = [...DATA.torre.grupos, ...DATA.torre.jefes];
 const REGLAS = [
@@ -25,7 +25,7 @@ export function mostrarDuelo(s, d, { quieta = false } = {}) {
     ${ayuda ? `<div class="apartados5">${REGLAS.map(([i, n, x]) => `<div class="panel">${ico(i, 6)}<span><b class="t">${n}</b><p>${x}</p></span></div>`).join('')}</div>` : `<div class="bandos6">${lado(0)}<b class="tit">VS</b>${lado(1)}</div>`}
     <div class="panel pie4"><p>Los duelos no dan premios ni cambian nada en tu gremio. Podéis usar el mismo grupo.</p><button class="btn ver" data-a="jugar">Comenzar duelo</button></div>`, {
     quieta, clase: 'viaje4 duelo6', acciones: {
-      local: (v) => re({ local: !!v, ayuda: false }), ayuda: () => re({ ayuda: !ayuda }), ficha: (id) => conVentana(() => abrirFicha(s, id, { tiene: true })),
+      local: (v) => re({ local: !!v, ayuda: false }), ayuda: () => re({ ayuda: !ayuda }), ficha: (id) => abrirFicha(s, id, { tiene: true }),
       grupo: (a) => { const [k, dir] = a.split('/').map(Number), p = [...pares]; p[k] = (p[k] + dir + GRUPOS.length) % GRUPOS.length; re({ pares: p }); },
       jugar: () => {
         const eq = (n, nombre) => ({ nombre, titulares: [...GRUPOS[n].cartas], formacion: GRUPOS[n].formacion });

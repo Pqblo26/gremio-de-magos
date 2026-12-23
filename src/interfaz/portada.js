@@ -1,10 +1,10 @@
 // Portada: solo «Historia: Tu gremio». Los demás modos están dentro de la aldea.
-import { pintar, viva, retrato, t, conVentana } from './capa.js';
+import { pintar, viva, retrato, t } from './capa.js';
 import { pajaros, mariposas } from './escenario.js';
 import { fondo } from '../core/fondos.js';
 import { sfx } from '../core/sonido.js';
 import { DATA, usaCartasRetiradas } from '../core/data.js';
-import { abrirOpcionesSonido } from '../core/opcionesSonido.js';
+import { abrirSonido } from './ventana.js';
 
 const leer = () => { try { const e = JSON.parse(localStorage.getItem('gremio_historia')); return e?.nombre ? e : null; } catch { return null; } };
 
@@ -24,7 +24,7 @@ export function mostrarPortada(scene, { espera = false } = {}) {
     <small class="abs pie" style="color:#fff">Juego de fans sin ánimo de lucro · 0.8</small>`, {
     acciones: {
       historia: () => scene.scene.start('Historia'),
-      ajustes: () => conVentana(() => abrirOpcionesSonido(scene)),
+      ajustes: () => abrirSonido(),
       nuevo: () => ui.insertAdjacentHTML('beforeend', `<div class="nuevo"><div class="panel"><b class="t" style="font-size:3.2rem">¿Empezar otro gremio?</b><p>Solo hay sitio para uno: al fundar el nuevo se borrará ${t(e.nombre)}. Hasta ese momento puedes volver atrás.</p><div class="fila"><button class="btn chico" data-a="cancelar">Cancelar</button><button class="btn chico oro" data-a="fundar">Seguir adelante</button></div></div></div>`),
       cancelar: () => ui.querySelector('.nuevo')?.remove(),
       fundar: () => scene.scene.start('Historia', { nuevo: true }),

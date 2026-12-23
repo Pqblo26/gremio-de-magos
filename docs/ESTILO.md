@@ -8,7 +8,7 @@ Idea: **cielo claro de fantasía**. Paneles crema con borde de tinta grueso y so
 2. `#game` (Phaser, transparente): combates, ventanas y las pantallas de dentro de Viaje y Examen.
 3. `#capa` (`src/interfaz/capa.js` + `interfaz.css`): pantallas grandes en HTML: portada, fundar, aldea, entrada a los modos, equipo, mejorar, banners, guía y mapa del Viaje. Todas las secciones del gremio son HTML y comparten el marco de `marco.js` (`pintarSeccion`: título, menú y avisos). Torre, Reto semanal y Aula usan `pintarModo`. Al repintar una lista larga, usar `enSuSitio()` para no perder el desplazamiento.
 
-Solo hay una pantalla HTML a la vez. `pintar(escena, html, { pin, acciones })` la dibuja y `quitar()` la retira. Un botón lleva `data-a="accion:argumento"`. Una ventana de Phaser se abre desde ahí con `conVentana()`. Las medidas van en rem: 128 × 72 rem caben siempre, y 1 rem son 10 unidades del diseño de Phaser.
+Solo hay una pantalla HTML a la vez. `pintar(escena, html, { pin, acciones })` la dibuja y `quitar()` la retira. Un botón lleva `data-a="accion:argumento"`. Las ventanas que van encima (ficha, sonido) se abren con `ventana()` de `src/interfaz/ventana.js`; se cierran con Escape o pulsando fuera. Las medidas van en rem: 128 × 72 rem caben siempre, y 1 rem son 10 unidades del diseño de Phaser.
 
 ## Colores
 
@@ -30,8 +30,7 @@ Cada modo tiene además su color (`COLOR` en `src/interfaz/modos.js`).
 | `panel` / `marco` | Panel crema. Un borde de color marca la rareza o lo elegido. |
 | `boton` | Crema por defecto. `fill: 0x3a3218` sale verde; `COL.elegido` o `setBorde(COL.oro)`, amarillo. |
 | `banda` | Cabecera crema de lado a lado, para que los textos de arriba no floten sobre el dibujo. |
-| `cinta`, `separador`, `barra`, `barraMarco` | Rótulos, divisiones y barras. |
-| `hornacina` (`tarjeta.js`), `ventana` (`fondos.js`) | Retratos y trozos de paisaje. |
+| `cinta`, `barra` | Rótulos y barras. |
 
 ## Texto
 

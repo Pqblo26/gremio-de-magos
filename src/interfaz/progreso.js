@@ -1,11 +1,11 @@
 // Mejorar: donde se gasta lo que traen los demás modos. Nivel (experiencia del Viaje), hechizos
 // (pergaminos del Examen) y reliquia (guardianes de la Torre) del personaje elegido abajo.
-import { pintar, viva, retrato, ico, t, nombre, atributos, conVentana, cromo, barrah, icoHechizo, letra } from './capa.js';
+import { pintar, viva, retrato, ico, t, nombre, atributos, cromo, barrah, icoHechizo, letra } from './capa.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { disponible } from '../core/descubrimiento.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 import { tecnicas, reserva } from '../core/recompensasExamen.js';
 import { bolsa, tope, nivelDe, costeNivel, expDe, puedeSubir, subirNivel, recuperarExp, reliquiasDe, portador, equipar, modDe, aprender, cambiarHechizo, conoce } from '../core/progreso.js';
@@ -58,7 +58,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
     quieta, clase: 'equipo progreso',
     acciones: {
       ir: (k) => scene.navegar(k), ver: (q) => re({ id: q, hueco: null, leer: false }),
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true })),
+      ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true }),
       subir: () => hecho(subirNivel(e, id)), recuperar: () => hecho(recuperarExp(e, id)),
       leer: () => re({ leer: !S.leer, hueco: null }), aprender: (h) => hecho(aprender(e, id, 0, h), { leer: false }),
       hueco: (i) => re({ hueco: S.hueco === +i ? null : +i }), poner: (h) => hecho(cambiarHechizo(e, id, S.hueco, h), { hueco: null }),

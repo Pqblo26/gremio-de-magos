@@ -1,10 +1,10 @@
 // Torre sin fin: elegir grupo, elegir puerta, recoger reliquia y volver a empezar.
-import { ico, t, cromo, viva, conVentana } from './capa.js';
+import { ico, t, cromo, viva } from './capa.js';
 import { pintarModo } from './marco.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { configurarTorre, esJefe, grupoDe, grupoGremio, recoger, torreNueva } from '../core/torre.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 const T = DATA.torre;
@@ -14,7 +14,7 @@ const fila = (scene, ids, mods, w, de) => `<div class="caras3">${ids.map((q) => 
 export function mostrarTorre(scene, { quieta = false } = {}) {
   const p = scene.partida, e = p.actual, record = `Récord: ${p.record || 0} ${p.record === 1 ? 'planta' : 'plantas'}`, mods = {};
   const re = () => { scene.guardar(); mostrarTorre(scene, { quieta: true }); };
-  const ficha = (k) => { const [de, id] = k.split('/'); conVentana(() => abrirFicha(scene, id, { mods: mods[de]?.[id] })); };
+  const ficha = (k) => { const [de, id] = k.split('/'); abrirFicha(scene, id, { mods: mods[de]?.[id] }); };
   if (!e || e.fase === 'fin') {
     let mio = null;
     try { mio = grupoGremio(JSON.parse(localStorage.getItem('gremio_historia'))); } catch { /* sin partida */ }
