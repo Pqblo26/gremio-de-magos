@@ -2,6 +2,7 @@
 // y mapa del viaje). Va encima del lienzo de Phaser. La ficha y el sonido están en
 // ventana.js. Las medidas van en rem: 128 × 72 rem caben siempre en la ventana.
 import './interfaz.css';
+import './magia.css';
 import { DATA } from '../core/data.js';
 import { texturaDe, caraDe } from '../core/sprites.js';
 import { media } from '../core/data.js';

@@ -5,6 +5,7 @@ import { cristales } from '../core/cristales.js';
 import { candidatos } from '../core/busqueda.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { volverAldea } from '../core/salida.js';
+import { rueda, colaSuave } from './magia.js';
 
 /** Secciones del gremio y sus pestañas. Lo usan este marco y el menú de las pantallas de Phaser. */
 export const GRUPOS = [
@@ -33,22 +34,30 @@ export function urlEscudo(scene, i) {
 }
 export const blason = (scene, i, s) => `<span class="px bla0" style="width:${s}rem;height:${s * 9 / 8}rem;background-image:url(${urlEscudo(scene, i)})"></span>`;
 
-/** Pinta una sección: título, chips sueltos, contenido (a la derecha del menú) y sus acciones. */
-export function pintarSeccion(scene, titulo, chips, html, { acciones = {}, clase = '', quieta = false } = {}) {
-  const e = scene.e, tab = scene.tab;
-  const menu = GRUPOS.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => {
-    const ids = Object.keys(p), si = ids.includes(tab), sub = ids.filter((k) => disponible(e, k));
-    return `<button data-a="ir:${ids[0]}" class="${si ? 'si' : ''}">${ico(ids[0], 3)}<b class="t">${n}</b></button>${si && sub.length > 1 ? `<div>${sub.map((k) => `<button data-a="ir:${k}" class="t ${k === tab ? 'si' : ''}">${p[k]}</button>`).join('')}</div>` : ''}`;
-  }).join('');
-  return pintar(scene, `<div class="abs velo0"></div>
-    <div class="chips"><b class="tit" style="font-size:4.4rem">${titulo}</b>${chips.filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('')}
-      <span class="barraeq" style="align-items:center">${bolsa(e)}<button class="btn chico" data-a="ir:plaza">Volver a la aldea</button></span></div>
-    <nav class="abs menu0">${menu}${avisosMenu(e).map((a) => `<em>${a}</em>`).join('')}</nav>
-    <div class="abs seccion0">${html}</div>
+/** Avisos por grupo de la rueda. */
+const avisosRueda = (e) => ({
+  Viajeros: e.oferta ? 'Viajeros esperando' : e.carruajes.listos && candidatos(e).length ? 'Carruaje listo' : e.busqueda?.restantes === 0 ? 'Viajero en la posada' : '',
+  Edificios: e.regresoReciente ? 'Encargo de vuelta' : e.obraReciente ? 'Obra terminada' : '',
+});
+
+/**
+ * Pinta una sección: la rueda a la izquierda, las pestañas arriba (la elegida es el título), los datos sueltos
+ * debajo y el contenido. libre = el contenido se coloca solo, sin el hueco de siempre.
+ */
+export function pintarSeccion(scene, titulo, chips, html, { acciones = {}, clase = '', quieta = false, libre = false, vela = '', bolsas = 'oro cristal' } = {}) {
+  const e = scene.e, tab = scene.tab, g = GRUPOS.find(([, p]) => tab in p)?.[1] || {}, sub = Object.keys(g).filter((k) => k === tab || disponible(e, k));
+  const ui = pintar(scene, `<div class="abs vela12 ${vela}"></div>
+    ${libre ? html : `<div class="abs seccion0">${html}</div>`}
+    <div class="abs tab12">${sub.map((k) => `<button data-a="ir:${k}" class="${k === tab ? 'si' : ''}">${k === tab ? titulo : g[k]}</button>`).join('') || `<button class="si" data-a="ir:${tab}">${titulo}</button>`}</div>
+    <div class="abs dato12 luz12">${chips.filter(Boolean).map((c) => `<span>${c}</span>`).join('')}</div>
+    <div class="abs bolsa12">${bolsas ? bolsa(e, bolsas) : ''}</div>
+    ${rueda(e, tab, GRUPOS, avisosRueda(e))}
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}`, {
     quieta, clase: `seccion ${clase}`,
     acciones: { ir: (k) => scene.navegar(k), 'cerrar-toast': (_, b) => { scene.aviso = null; b.remove(); }, ...acciones },
   });
+  colaSuave(ui);
+  return ui;
 }
 
 /** Pantalla de dentro de un modo (Torre, Reto semanal, Aula): título arriba y el resto libre. */
