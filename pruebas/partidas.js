@@ -437,12 +437,12 @@ export async function probarPartidas() {
   if (previa) window.__DATA.animaciones[prueba] = previa;
   else delete window.__DATA.animaciones[prueba];
   local.tw = local.esperar = async () => {};
-  const pasar = () => pulsar({capa:local.children},'Elegir órdenes');
+  const pasar = () => document.querySelector('.relevo10:not([hidden]) [data-c="pasar"]').click();
   pasar();
   comprobar(local.actual.equipo === 'L','Debe comenzar el lado izquierdo');
   local.turnoAuto();
   comprobar(local.modo === 'relevo' && local.acciones.size === 0 && local.ordenesUno.size === 5 &&
-    local.filas.every(f => !f.accion.text && f.u.equipo === 'R'),'Órdenes del adversario visibles');
+    local.lado === 'R' && [...document.querySelectorAll('.turnos .hace10')].every(x => !x.innerHTML),'Órdenes del adversario visibles');
   pasar();
   comprobar(local.actual.equipo === 'R','Turno derecho');
   local.tecla('1');
