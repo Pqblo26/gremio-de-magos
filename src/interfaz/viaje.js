@@ -12,11 +12,17 @@ import { avisoMejora, decisionPueblo, efectoPueblo, encuentro, impedimento, prev
 import { modsCampamento, preparacionActiva } from '../core/campamentoViaje.js';
 import { mentorDe } from '../core/aprendizViaje.js';
 import { desvio, epilogo } from '../core/historiasViaje.js';
+import { estampa, muneco, pago } from './estampa.js';
 
 const ICONO = { combate: 'espadas', atajo: 'rayo', pueblo: 'posada', ruinas: 'ruinas', entrenar: 'entreno', festival: 'farolillo', jefe: 'calavera' };
 export const anos = (n) => `${n} ${n === 1 ? 'año' : 'años'}`;
 export const stat = (k) => (k === 'mana' ? 'maná' : k);
 export const efectos = (extra) => Object.entries(extra).map(([k, n]) => `${n > 0 ? '+' : '−'}${Math.abs(n)} de ${stat(k)}`).join(' · ');
+/** Dónde ocurre cada parada. Los combates usan el campo de la era. */
+const SITIO = { pueblo: 'villa', ruinas: 'santuario', entrenar: 'patio', festival: 'flores' }, CAMPO = ['bt_aldea', 'bt_bosque', 'bt_paramo', 'bt_nieve'];
+export const PAISAJE = ['pradera', 'bosque', 'paramo', 'nieve'], PUEBLO = ['cocina', 'aula', 'puerta', 'posada'];
+/** Gente repartida de pie por una estampa. */
+export const corro = (ids, { a = 'ficha', alto = 11, pie = 7, gira = false, de = 0, ancho = 100, cl = () => '', rotulo = () => '' } = {}) => ids.map((id, i) => muneco(id, de + (i + .5) / ids.length * ancho, { alto, pie: pie + (i % 2) * 9, gira, a: `${a}${a.endsWith('/') ? '' : ':'}${id}`, cl: cl(id), rotulo: rotulo(id) })).join('');
 const vidas = (n) => Array.from({ length: INTENTOS }, (_, i) => `<span${i < n ? '' : ' class="gasta4"'}>${ico('corazon', 2.4)}</span>`).join('');
 export const chipsViaje = (e) => [`Año ${e.anos}`, `${ico('oro', 2.6)}${e.oro}`, vidas(e.intentos)];
 const edadDe = (id) => ({ humano: 'Humano: se retira a los 68', enano: 'Enano: vive siglos', elfo: 'Elfo: no envejece', demonio: 'Demonio: no envejece' })[especie(id)] || 'Humano: se retira a los 68';
@@ -39,7 +45,7 @@ export function miembro(s, m, o = {}) {
   const tono = { '#ee6b6b': 'mal4', '#f6e27a': 'ojo4', '#5fcf8a': 'bien4' }[v.color] || 'azul4';
   const papel = tit ? 'Titular' : e.aprendiz === m.id && mentorDe(e, m.id) ? 'Aprendiz' : 'Reserva';
   return `<button class="gente4 ${tit ? 'tit4' : ''} ${o.cl || ''}" data-a="${o.a || `ficha:${m.id}`}" data-ficha="${m.id}" ${o.no ? 'disabled' : ''}>${retrato(s, m.id, 7.2, '#bfe0f7')}<span><b class="t" style="font-size:${letra(m.id, 2.1, 13)}rem">${t(c.nombre)}</b>
-    <i>Nivel ${m.nivel}${baja ? ` <em class="mal4">(rinde como ${m.nivel + baja})</em>` : ''} · ${m.edad} años</i><i>${ROL[c.rol]} · ${papel}${m.nivel < 6 ? ` · ${m.xp}/3` : ''}</i><i class="${o.tono || (o.nota ? '' : tono)}">${t(o.nota || v.texto)}</i></span></button>`;
+    <i title="${baja ? `Por la edad rinde como nivel ${m.nivel + baja}` : ''}">Nivel ${m.nivel}${baja ? ` <em class="mal4">(${baja})</em>` : ''} · ${m.edad} años</i><i>${ROL[c.rol]}${papel === 'Titular' ? '' : ` · ${papel}`}</i><i class="${o.tono || (o.nota ? '' : tono)}">${t(o.nota || v.texto)}</i></span></button>`;
 }
 export const grupo = (s, op = () => ({}), lista = s.e.grupo) => `<div class="grupo4 ${lista.length > 5 ? 'lleno4' : ''}" style="--n:${lista.length <= 5 ? 5 : 4}">${lista.map((m, i) => miembro(s, m, op(m, i))).join('')}</div>`;
 function cabGrupo(e) {
@@ -73,13 +79,16 @@ function recorrido(e) {
 }
 function parada(s, o, i) {
   const e = s.e, T = TIPOS[o.tipo], jefe = o.tipo === 'jefe', era = ERAS[e.era], cerrada = o.tipo === 'entrenar' && !entrenosLibres(e), mia = s.mediaGrupo();
-  let cuerpo;
+  const pj = (e.titulares.length ? e.titulares : e.grupo.map((m) => m.id)).slice(0, 3), previa = o.rival ? '' : s.vistaPrevia(o).split('\n').filter(Boolean).map((l) => `<span class="${/^(Ojo|Al llegar)/.test(l) ? 'mal4' : ''}">${t(l)}</span>`).join('');
+  let duelo = '', dentro = corro(pj, { alto: 8.5, de: 16, ancho: 68, pie: 3 }) + (previa ? `<p class="cartel8">${previa}</p>` : '');
   if (o.rival) {
-    const ms = o.rival.titulares.map((id) => mediaCon(id, o.rival.mods[id]?.nivel || 0)), med = Math.round(ms.reduce((a, b) => a + b, 0) / ms.length);
-    cuerpo = `<i class="${med > mia + 4 ? 'mal4' : ''}">${t(o.rival.nombre)}: media ${med}. La tuya: ${mia}</i><div class="caras3">${o.rival.titulares.map((id, k) => cromo(s, id, ms[k], 6, `data-a="rival:${i}/${id}"`)).join('')}</div>`;
-  } else cuerpo = `<i class="previa4">${s.vistaPrevia(o).split('\n').filter(Boolean).map((l, k) => `<span class="${/^(Ojo|Al llegar)/.test(l) ? 'mal4' : ''}">${t(l)}</span>`).join('')}</i><div class="dibujo4">${ico(ICONO[o.tipo], 10)}</div>`;
+    const med = Math.round(o.rival.titulares.reduce((a, id) => a + mediaCon(id, o.rival.mods[id]?.nivel || 0), 0) / o.rival.titulares.length);
+    dentro = `${corro(o.rival.titulares, { a: `rival:${i}/`, alto: jefe ? 12 : 11, gira: true, pie: 4 })}`;
+    duelo = `<div class="medias8"><b class="t">${mia}</b><strong class="t">VS</strong><b class="t ${med > mia + 4 ? 'duro8' : ''}">${med}</b></div>`;
+  }
+  const cuerpo = estampa(SITIO[o.tipo] || CAMPO[e.era], dentro, { cl: previa ? 'llena8 sube8' : 'llena8', y: 90 });
   const boton = { pueblo: 'Ir al pueblo', ruinas: 'Explorar', entrenar: 'Quedarse', festival: 'Ir a la fiesta', jefe: 'Desafiar', atajo: 'Tomar el atajo' }[o.tipo] || 'Luchar';
-  return `<div class="panel parada4 ${jefe ? 'jefe' : ''}"><div class="cab4">${ico(ICONO[o.tipo], 4.4)}<b class="t">${t(jefe ? era.jefe.nombre : T.nombre)}</b><strong class="${o.anos >= 4 ? 'mal4' : ''}">${o.anos ? `+${anos(o.anos)}` : 'Sin años'}</strong></div><p>${t(jefe ? era.jefe.desc : T.desc)}</p>${cuerpo}<button class="btn chico ${jefe ? 'oro' : 'ver'}" data-a="parada:${i}" ${cerrada ? 'disabled' : ''}>${cerrada ? 'Ya habéis entrenado' : boton}</button></div>`;
+  return `<div class="panel parada4 ${jefe ? 'jefe' : ''}" title="${t(jefe ? era.jefe.desc : T.desc)}"><div class="cab4">${ico(ICONO[o.tipo], 4.4)}<b class="t">${t(jefe ? era.jefe.nombre : T.nombre)}</b>${duelo}<strong class="${o.anos >= 4 ? 'mal4' : ''}">${o.anos ? `+${anos(o.anos)}` : 'Sin años'}</strong></div>${cuerpo}<button class="btn chico ${jefe ? 'oro' : 'ver'}" data-a="parada:${i}" ${cerrada ? 'disabled' : ''}>${cerrada ? 'Ya habéis entrenado' : boton}</button></div>`;
 }
 export function mostrarCamino(s) {
   const e = s.e, h = e.historias[e.era], plan = preparacionActiva(e), nueva = h.eleccion == null, sec = desvio(e), carta = !e.cartas?.[e.era];
@@ -114,8 +123,8 @@ export function mostrarEncuentro(s, i = null, id = null) {
     const bajas = riesgos.filter((r) => r.retiro).length;
     frase = o.individual ? (m ? `${nombre(id)}: ${efectoPueblo(o)}. ${avisoMejora(m)}` : 'Elige a alguien del grupo.') : `${efectoPueblo(o)}.${o.anos ? ` ${bajas ? `Se retirarían ${bajas}.` : 'No se retira nadie.'}` : ''}`;
   }
-  pantalla(s, 'encuentro', q.titulo, chipsViaje(e), `<p class="panel nota3">${t(q.texto)}</p>
-    <div class="dos4 iguales4">${q.opciones.map((x, k) => { const no = impedimento(e, x); return `<div class="panel opcion4 ${k === i ? 'si' : ''}"><b class="t">${t(x.nombre)}</b><i>${t(efectoPueblo(x))}</i><p class="${no ? 'mal4' : ''}">${t(no || `${x.individual ? 'Para una persona' : x.extra ? 'Para todo el grupo' : 'Para la expedición'}. Te quedarán ${e.oro + (x.oro || 0)} de oro.`)}</p><button class="btn chico ${k === i ? 'oro' : ''}" data-a="opcion:${k}" ${no ? 'disabled' : ''}>${k === i ? 'Elegida' : 'Elegir'}</button></div>`; }).join('')}</div>
+  pantalla(s, 'encuentro', q.titulo, chipsViaje(e), `${estampa(PUEBLO[e.era], `${corro(e.titulares, { alto: 10.5, de: 14, ancho: 72 })}<p class="cartel8 arriba8">${t(q.texto)}</p>`, { cl: 'baja8', y: 80 })}
+    <div class="dos4 iguales4">${q.opciones.map((x, k) => { const no = impedimento(e, x); return `<div class="panel opcion4 ${k === i ? 'si' : ''}"><b class="t">${t(x.nombre)}</b>${pago(x)}<p class="${no ? 'mal4' : ''}">${t(no || `${x.individual ? 'Para una persona' : x.extra ? 'Para todo el grupo' : 'Para la expedición'}.`)}</p><button class="btn chico ${k === i ? 'oro' : ''}" data-a="opcion:${k}" ${no ? 'disabled' : ''}>${k === i ? 'Elegida' : 'Elegir'}</button></div>`; }).join('')}</div>
     ${grupo(s, (x, k) => {
     const no = o?.individual && impedimento(e, o, x), malo = no || riesgos[k]?.texto;
     const nota = malo || ((o?.extra || o?.xp) && resumenMejora(e, x, o, riesgos[k])) || '';
@@ -139,8 +148,8 @@ export function mostrarGrupo(s) {
   const e = s.e, mentor = mentorDe(e, e.aprendiz);
   pantalla(s, 'grupo', 'Ordenar el grupo', chipsViaje(e), `<p class="panel nota3">Pulsa a alguien para que entre o salga del equipo. Luchan cinco y los demás esperan en la retaguardia del viaje.</p>
     ${grupo(s, (m) => ({ a: `titular:${m.id}`, no: !e.titulares.includes(m.id) && e.titulares.length >= 5 }))}
-    <div class="dos4 iguales4"><div class="panel opcion4"><b class="t">Titulares ${e.titulares.length} de 5</b><i>Formación ${formacionPara(e.titulares)} · media ${s.mediaGrupo()}</i><p>La formación se elige sola según los roles de tus titulares.</p></div>
-      <div class="panel opcion4"><b class="t">Aprendiz de viaje</b><i>${mentor ? t(`${nombre(mentor.id)} enseña a ${nombre(e.aprendiz)}`) : 'Plaza libre'}</i><p>Un suplente puede aprender de un titular de su mismo rol y más nivel.</p><button class="btn chico azu" data-a="aprendiz" ${e.titulares.length === 5 && e.grupo.length > 5 ? '' : 'disabled'}>Elegir aprendiz</button></div></div>
+    ${estampa(PAISAJE[e.era], `${corro(e.titulares, { alto: 13, de: 8, ancho: 84, pie: 5 })}<div class="medias8"><b class="t">${s.mediaGrupo()}</b><strong class="t">${e.titulares.length} de 5</strong><b class="t">${formacionPara(e.titulares)}</b></div>`, { cl: 'llena8', y: 100 })}
+    <div class="panel pie4">${ico('biblioteca', 5)}<p><b class="t">Aprendiz de viaje</b><br>${mentor ? t(`${nombre(mentor.id)} enseña a ${nombre(e.aprendiz)}.`) : 'Un suplente aprende de un titular de su rol con más nivel.'}</p><button class="btn chico azu" data-a="aprendiz" ${e.titulares.length === 5 && e.grupo.length > 5 ? '' : 'disabled'}>Elegir aprendiz</button></div>
     <div class="pie5"><button class="btn ver" data-a="volver">Volver al camino</button></div>`, {
     titular: (id) => s.alternarTitular(id), aprendiz: () => s.abrir('aprendices'), volver: () => s.cerrarGrupo(),
   });

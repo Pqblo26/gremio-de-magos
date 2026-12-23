@@ -15,6 +15,9 @@ export const efecto = (k, n, cl = '') => { const [i, nom] = COSA[k]; const malo 
 /** Pastillas de un objeto { stat: n }. Con multiplicadores (bonus) se enseñan en tanto por ciento. */
 export const efectos8 = (extra = {}, bonus = {}) => Object.entries(extra).map(([k, n]) => efecto(k, n)).join('') + Object.entries(bonus).filter(([k, n]) => COSA[k] && n !== 1).map(([k, n]) => efecto(k, `${n > 1 ? '+' : '−'}${Math.round(Math.abs(n - 1) * 100)} %`, (k === 'coste') === (n > 1) ? 'mal8' : '')).join('');
 
+/** Lo que cuesta y lo que da una elección { anos, oro, intentos, xp, extra }. */
+export const pago = (o) => `<span class="efs8">${['anos', 'oro', 'intentos', 'xp'].filter((k) => o[k]).map((k) => efecto(k, o[k])).join('')}${efectos8(o.extra)}</span>`;
+
 const TINTE = { vanguardia: '#ef5a66', media: '#ef8a3a', retaguardia: '#3f9a58' };
 /**
  * Tablero con las dos formaciones cara a cara. mios y suyos: [{ id, rol, media, fuera, a, cl }] en el orden de los
