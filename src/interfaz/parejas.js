@@ -1,6 +1,7 @@
 // Tus equipos guardados, el álbum de vínculos y la búsqueda de un viajero concreto.
-import { ico, t, nombre, cromo, viva, encuadre, letra, retrato } from './capa.js';
+import { ico, t, nombre, cromo, viva, letra, urlSprite, enSuSitio } from './capa.js';
 import { pintarSeccion } from './marco.js';
+import { auraDe, LUZ } from './magia.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon, ROL } from '../core/tarjeta.js';
@@ -75,7 +76,6 @@ const RANGO = { leyenda: 0, oro: 1, plata: 2, bronce: 3 }, RAR = { bronce: 'Bron
 export function mostrarBusqueda(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, b = e.busqueda, chips = [`Posada de nivel ${e.aldea.edificios.posada}`], ficha = verFicha(scene), re = () => mostrarBusqueda(scene, guardar, { quieta: true });
   if (!quieta) fondo(scene, 'posada');
-  const volver = '<button class="btn chico azu" data-a="ir:carruaje">Volver al carruaje</button>';
   if (b) {
     const c = DATA.personajes[b.id], oferta = e.oferta?.includes(b.id), hechas = b.jornadas - b.restantes;
     return pintarSeccion(scene, 'Buscar viajeros', chips, `<div class="viajan0"><div>${viva(b.id, 46, 'left:50%;translate:-50% 0;bottom:0')}</div></div>
@@ -90,10 +90,12 @@ export function mostrarBusqueda(scene, guardar, { quieta = false } = {}) {
   }
   const rol = scene.rolBusqueda || 'todos', nivel = e.aldea.edificios.posada;
   const lista = candidatos(e).filter((q) => rol === 'todos' || DATA.personajes[q].rol === rol).map((q) => ({ q, c: condiciones(e, q) })).sort((x, y) => (nivel >= y.c.posada) - (nivel >= x.c.posada) || RANGO[DATA.personajes[x.q].rareza] - RANGO[DATA.personajes[y.q].rareza] || y.c.precio - x.c.precio);
-  const cartel = ({ q, c }) => { const P = DATA.personajes[q], oferta = e.oferta?.includes(q), ok = nivel >= c.posada; return `<div class="busca11 r-${P.rareza} ${ok ? '' : 'lejos'}"><button class="ven" data-a="ficha:${q}" data-ficha="${q}">${encuadre(q)}<b class="t me">${mediaCon(q, 0, {})}</b></button><b class="t" style="font-size:${letra(q, 2.3, 12)}rem">${t(P.nombre)}</b><span class="paga0">${ico('oro', 2.4)}${c.precio}<i title="Jornadas que tarda">${ico('temporada', 2.4)}${c.jornadas}</i>${c.contacto ? `<i title="Le conoce ${t(nombre(c.contacto))}: tarda una jornada menos">${retrato(scene, c.contacto, 3, '#7fc4f5')}</i>` : ''}</span>${oferta ? '<small>En el carruaje</small>' : ok ? `<button class="btn chico ver" data-a="buscar:${q}">Iniciar búsqueda</button>` : `<small>${ico('posada', 2.6)}Posada de nivel ${c.posada}</small>`}</div>`; };
-  pintarSeccion(scene, 'Buscar viajeros', chips, `<div class="filtros0">${[['todos', 'Todos'], ...Object.entries(ROL)].map(([k, x]) => `<button class="btn chico ${k === rol ? 'oro' : ''}" data-a="rol:${k}">${x}</button>`).join('')}<span style="margin-left:auto">${volver}</span></div>
-    <div class="buscan11">${lista.map(cartel).join('') || `<div class="vacio3">${ico('posada', 8)}<b class="t">Aquí no queda nadie por buscar</b><p>Ya tienes en el gremio a todos los de este rol.</p></div>`}</div>
-    <div class="panel nota3">Solo se busca a uno a la vez y se paga al fichar.</div>`, {
-    quieta, clase: 'busqueda', acciones: { ficha, rol: (k) => { scene.rolBusqueda = k; re(); }, buscar: (q) => { if (!buscar(e, q)) return; scene.cancelarBusqueda = false; guardar(e); sfx('ok'); mostrarBusqueda(scene, guardar); } },
+  const sel = lista.find((x) => x.q === scene.verBusca) || lista[0], P = sel && DATA.personajes[sel.q], ok = (x) => nivel >= x.c.posada;
+  pintarSeccion(scene, 'Buscar viajeros', chips, `<div class="abs filtro12 arriba12 luz12">${[['todos', 'Todos'], ...Object.entries(ROL)].map(([k, x]) => `<button class="${k === rol ? 'si' : ''}" data-a="rol:${k}">${x}</button>`).join('')}<button class="btn chico azu" data-a="ir:carruaje">Volver al carruaje</button></div>
+    <div class="abs baldas12 calle12">${lista.map((x) => `<button class="${ok(x) ? '' : 'lejos12'} ${x === sel ? 'si' : ''}" data-a="ver:${x.q}" data-ficha="${x.q}" style="--c:${auraDe(x.q)}" aria-label="${t(nombre(x.q))}"><i class="px" style="background-image:url(${urlSprite(x.q)})"></i><b>${mediaCon(x.q, 0, {})}</b>${ok(x) ? '' : `<em>${ico('posada', 2.4)}${x.c.posada}</em>`}</button>`).join('')}</div>
+    ${sel ? `<div class="abs vitrina12" style="--c:${auraDe(sel.q)}">${viva(sel.q, 46, '')}<div><b class="nomb12" style="font-size:${letra(sel.q, 4.6, 14)}rem">${t(P.nombre)}</b><span class="luz12"><b style="color:var(--c)">${RAR[P.rareza]}</b> · <b style="color:${LUZ[P.rol]}">${ROL[P.rol]}</b></span><span class="paga12 luz12">${ico('oro', 2.8)}${sel.c.precio}<em title="Jornadas que tarda">${ico('temporada', 2.8)}${jornadas(sel.c.jornadas)}</em></span>${sel.c.contacto ? `<span class="luz12">${t(nombre(sel.c.contacto))} le conoce: tarda menos</span>` : ''}
+      ${e.oferta?.includes(sel.q) ? '<span class="luz12">Ya está en el carruaje</span>' : ok(sel) ? `<button class="btn ver" data-a="buscar:${sel.q}" title="Solo se busca a uno a la vez y se paga al fichar">Iniciar búsqueda</button>` : `<span class="luz12">Hace falta la posada de nivel ${sel.c.posada}</span>`}<button class="btn chico" data-a="ficha:${sel.q}">Ver ficha</button></div></div>`
+    : '<div class="abs llega12"><b class="nomb12">Aquí no queda nadie por buscar</b><p class="luz12">Ya tienes en el gremio a todos los de este rol.</p></div>'}`, {
+    quieta, clase: 'coleccion12 posada12', libre: true, vela: 'der12', bolsas: '', acciones: { ficha, ver: (q) => { scene.verBusca = q; enSuSitio('.baldas12', re); }, rol: (k) => { scene.rolBusqueda = k; re(); }, buscar: (q) => { if (!buscar(e, q)) return; scene.cancelarBusqueda = false; guardar(e); sfx('ok'); mostrarBusqueda(scene, guardar); } },
   });
 }

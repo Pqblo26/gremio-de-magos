@@ -1,6 +1,8 @@
-// La Posada: llega el carruaje y bajan hasta tres viajeros. Aceptar es gratis; despedir da oro.
-import { ico, t, nombre, letra, encuadre, hechizos, verHechizo } from './capa.js';
+// La Posada: llega el carruaje y los viajeros bajan y se plantan delante. Primero se ve su sombra; al acercarse,
+// quiénes son. Aceptar es gratis; despedir da oro.
+import { ico, t, nombre, letra } from './capa.js';
 import { pintarSeccion } from './marco.js';
+import { persona, pentagono, runas, auraDe, LUZ } from './magia.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon, ROL } from '../core/tarjeta.js';
@@ -16,34 +18,33 @@ const RAR = { bronce: 'Bronce', plata: 'Plata', oro: 'Oro', leyenda: 'Leyenda' }
 export function mostrarPosada(scene, { quieta = false } = {}) {
   const e = scene.e, quedan = candidatos(e).length, listo = e.carruajes.listos > 0 && quedan > 0, llegan = scene.animCarruaje;
   scene.animCarruaje = false;
-  if (!quieta) fondo(scene, 'posada');
-  const caja = (id, i) => {
-    const c = DATA.personajes[id], es = DATA.escuelas.escuelas[c.escuela];
-    return `<div class="tira viajero0 ${llegan ? '' : 'vista'}" data-i="${i}"><div class="giro"><button class="dorso" data-a="girar:${i}" style="--c:#4a6fc8;--d:#36529c;width:auto" aria-label="Descubrir viajero">${ico('carruaje', 12)}</button>
-      <div class="frente r-${c.rareza}"><b class="t me">${mediaCon(id, 0, {})}</b><em class="t">${RAR[c.rareza]}</em><button class="ven" data-a="ficha:${id}" data-ficha="${id}">${encuadre(id)}</button>
-        <div class="datos0"><b class="t" style="font-size:${letra(id, 3, 15)}rem">${t(nombre(id))}</b><small>${ROL[c.rol]} · ${es.nombre}</small>${hechizos(id).replaceAll('data-a="hechizo:', `data-a="hz:${i}:`)}<p class="hzt">Pulsa un hechizo para ver qué hace.</p>
-        <div class="dos0"><button class="btn chico ver" data-a="aceptar:${id}">Aceptar</button><button class="btn chico" data-a="despedir:${id}">Despedir ${ico('oro', 2.2)}${PRECIO_DESPIDO[c.rareza]}</button></div></div></div></div></div>`;
-  };
-  const coche = scene.textures.getBase64('aldea_atlas', 'carruaje');
-  const cuerpo = e.oferta ? `<div class="viajeros0">${e.oferta.map(caja).join('')}${e.oferta.length < 3 ? `<img class="px coche11" src="${coche}" alt="" style="grid-column:span ${3 - e.oferta.length}">` : ''}</div>`
-    : `<img class="px coche0 ${listo ? 'listo' : ''}" src="${coche}" alt="">
-      <div class="panel espera0"><b class="t">${listo ? 'Ha llegado un carruaje' : quedan ? 'El carruaje está en camino' : 'No queda nadie por llegar'}</b><p>${t(scene.textoCarruaje())}</p><p>${quedan ? 'Bajan hasta tres viajeros. Quedarse con ellos es gratis y despedirlos da oro.' : 'Guardaremos el carruaje para futuras incorporaciones.'}</p>
-      <button class="btn ver" data-a="recibir" ${listo ? '' : 'disabled'}>Recibir el carruaje</button></div>
-      <div class="otras0">${disponible(e, 'busqueda') ? `<button class="panel" data-a="ir:busqueda">${ico('posada', 4.4)}<span><b class="t">Buscar a alguien</b><small>Elige a quién quieres y espéralo</small></span></button>` : ''}<button class="panel" data-a="ir:banners">${ico('cristal', 4.4)}<span><b class="t">Fuente de los deseos</b><small>${bannersActivos().length ? `Banner de ${t(bannersActivos()[0].nombre)}` : 'Sin banner abierto'}</small></span></button></div>`;
+  if (!quieta) fondo(scene, 'posada', { ancla: 1 });
+  const coche = scene.textures.getBase64('aldea_atlas', 'carruaje'), of = e.oferta || [], sel = of.includes(scene.verViajero) ? scene.verViajero : of[0];
+  const viajero = (id, i) => { const c = DATA.personajes[id]; return `<div class="viaj12 ${llegan ? '' : 'visto12'} ${id === sel ? 'si' : ''}" data-i="${i}" style="--c:${auraDe(id)}">
+      <div class="sitio12">${persona(id, { x: 50, y: 100, s: 27, a: `ver:${id}`, cl: id === sel ? 'si' : '' })}<b class="quien12b t">?</b></div>
+      <div class="dice12"><b class="nomb12" style="font-size:${letra(id, 3, 13)}rem">${t(nombre(id))}</b><span class="luz12"><b style="color:var(--c)">${RAR[c.rareza]} ${mediaCon(id, 0, {})}</b> · <b style="color:${LUZ[c.rol]}">${ROL[c.rol]}</b></span>
+      <div><button class="btn chico ver" data-a="aceptar:${id}">Aceptar</button><button class="btn chico" data-a="despedir:${id}" title="Se va y deja ${PRECIO_DESPIDO[c.rareza]} de oro">${ico('oro', 2.2)}${PRECIO_DESPIDO[c.rareza]}</button></div></div></div>`; };
+  const cuerpo = of.length ? `<img class="px abs coche12b lejos" src="${coche}" alt=""><div class="abs fila12b">${of.map(viajero).join('')}</div>
+      <div class="abs lee12 ${llegan ? 'oculto12' : ''}"><b class="nomb12" style="font-size:${letra(sel, 4.4, 13)}rem">${t(nombre(sel))}</b><div>${pentagono(sel, {}, 20, auraDe(sel))}</div>${runas(sel)}<button class="btn chico" data-a="ficha:${sel}">Ver ficha</button></div>`
+    : `<img class="px abs coche12b ${listo ? 'listo' : ''}" src="${coche}" alt="">
+      <div class="abs llega12"><b class="nomb12">${listo ? 'Ha llegado un carruaje' : quedan ? 'El carruaje está en camino' : 'No queda nadie por llegar'}</b><p class="luz12">${t(scene.textoCarruaje())}</p>
+      ${quedan ? `<button class="btn ver jugar12" data-a="recibir" ${listo ? '' : 'disabled'}>Recibir el carruaje</button>` : ''}</div>
+      <div class="abs otros12">${disponible(e, 'busqueda') ? `<button data-a="ir:busqueda">${ico('posada', 8)}<b class="t luz12">Buscar a alguien</b></button>` : ''}<button data-a="ir:banners">${ico('cristal', 8)}<b class="t luz12">Fuente de los deseos</b><small>${bannersActivos().length ? t(bannersActivos()[0].nombre) : 'Sin banner abierto'}</small></button></div>`;
   const ui = pintarSeccion(scene, 'Posada', [`${e.plantel.length} en el gremio`], cuerpo, {
-    quieta, clase: 'posada',
+    quieta, clase: 'posada12', libre: true, vela: of.length ? 'der12' : '', bolsas: of.length ? '' : 'oro cristal',
     acciones: {
-      recibir: () => scene.abrirCarruaje(), aceptar: (id) => scene.aceptarViajero(id), despedir: (id) => scene.despedirViajero(id), girar: (i) => girar(+i),
-      ficha: (q) => abrirFicha(scene, q, { tiene: false }),
-      hz: (arg, b) => { const [i, h] = arg.split(':'), caja0 = ui.querySelector(`.viajero0[data-i="${i}"]`), p = caja0.querySelector('.hzt'); p.id = 'hzd'; verHechizo(h, b); p.removeAttribute('id'); },
+      recibir: () => scene.abrirCarruaje(), aceptar: (id) => scene.aceptarViajero(id), despedir: (id) => scene.despedirViajero(id),
+      ver: (id, b) => { const c = b.closest('.viaj12'); if (!c.classList.contains('visto12')) return descubrir(+c.dataset.i); scene.verViajero = id; mostrarPosada(scene, { quieta: true }); },
+      ficha: (q) => abrirFicha(scene, q, { tiene: false }), runa: () => {},
     },
   });
-  function girar(i) {
-    const x = ui.querySelector(`.viajero0[data-i="${i}"]`);
-    if (!x || x.classList.contains('vista')) return;
-    x.classList.add('vista');
-    const r = DATA.personajes[e.oferta[i]].rareza;
+  function descubrir(i) {
+    const x = ui.querySelector(`.viaj12[data-i="${i}"]`);
+    if (!x || x.classList.contains('visto12')) return;
+    x.classList.add('visto12', 'luce12');
+    const r = DATA.personajes[of[i]].rareza;
     sfx(r === 'oro' || r === 'leyenda' ? 'firma' : r === 'plata' ? 'magia' : 'moneda');
+    if (!ui.querySelector('.viaj12:not(.visto12)')) ui.querySelector('.lee12')?.classList.remove('oculto12');
   }
-  if (llegan && e.oferta) e.oferta.forEach((_, i) => setTimeout(() => { if (ui.querySelector('.viajeros0')) girar(i); }, 700 + i * 600));
+  if (llegan) of.forEach((_, i) => setTimeout(() => { if (ui.querySelector('.fila12b')) descubrir(i); }, 900 + i * 650));
 }

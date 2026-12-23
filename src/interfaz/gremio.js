@@ -1,6 +1,7 @@
 // Lo propio del gremio: el escudo, quién enseña en la escuela y las obras públicas.
 import { ico, t, nombre, cromo, viva, enSuSitio } from './capa.js';
 import { pintarSeccion } from './marco.js';
+import { lamina } from './magia.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon, ROL } from '../core/tarjeta.js';
@@ -13,7 +14,6 @@ import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 const PIEZAS = [['forma', 'Forma', FORMAS], ['dibujo', 'Dibujo', Object.keys(DIBUJOS)], ['metal', 'Borde', METALES]];
-import { estampa } from './estampa.js';
 
 export function mostrarBlason(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, C = DATA.blason.colores, libres = insignias(e), re = () => mostrarBlason(scene, guardar, { quieta: true });
@@ -64,16 +64,14 @@ export function mostrarObras(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, a = e.aldea, c = a.construccion, p = scene.propuesta;
   if (!quieta) fondo(scene, 'sur');
   const carta = (o) => {
-    const uso = a.obras?.[o.id], va = c?.id === o.id, puede = puedeConstruir(e, o), elegida = uso || (va && c.ruta);
-    const nota = uso ? 'Terminada' : va ? `Quedan ${c.restantes} ${c.restantes === 1 ? 'jornada' : 'jornadas'}` : a.fase < o.fase ? `Requiere ${DATA.aldea.fases[o.fase].nombre.toLowerCase()}` : c ? 'Hay otra obra en marcha' : e.oro < o.coste ? 'Falta oro' : 'Lista para empezar';
-    return `<div class="panel obra3 ${uso ? 'hecha' : va ? 'va' : ''}"><div class="cab2">${ico(o.icono, 6.4)}<span><b class="t">${t(o.nombre)}</b><small>${nota}</small></span></div>${estampa({ puente: 'posada', huerto: 'sur', faro: 'nieve' }[o.id], '', { y: 65 })}
-      ${o.rutas.map((r) => `<button data-a="ruta:${o.id}/${r.id}" class="${r.id === elegida ? 'hecho' : p?.ruta === r ? 'si' : ''}" ${puede ? '' : 'disabled'}><b class="t">${t(r.nombre)}</b><span class="efs8" title="${t(r.texto)}"><span class="efecto8">${ico(r.oro ? 'oro' : 'habitantes', 3.4)}<b>+${r.oro || r.habitantes || r.regreso}</b></span><small>${r.regreso ? 'en cada encargo' : r.local === true ? 'si juegas en casa' : r.local === false ? 'si juegas fuera' : 'cada jornada'}</small></span></button>`).join('')}
-      <div class="paga0">${ico('oro', 2.6)}${o.coste}<small>${o.duracion} jornadas</small></div>${va ? `<div class="tramos0">${Array.from({ length: o.duracion }, (_, i) => `<i class="${i < o.duracion - c.restantes ? 'si' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+    const uso = a.obras?.[o.id], va = c?.id === o.id, puede = puedeConstruir(e, o), elegida = uso || (va && c.ruta), si = p?.obra === o;
+    const nota = uso ? 'Terminada' : va ? `Quedan ${c.restantes} ${c.restantes === 1 ? 'jornada' : 'jornadas'}` : a.fase < o.fase ? `Requiere ${DATA.aldea.fases[o.fase].nombre.toLowerCase()}` : c ? 'Hay otra obra en marcha' : e.oro < o.coste ? 'Falta oro' : '';
+    return lamina({ puente: 'posada', huerto: 'sur', faro: 'nieve' }[o.id], `<div class="obra12">${ico(o.icono, 11)}</div><b class="t">${t(o.nombre)}</b>${nota ? `<small>${nota}</small>` : ''}
+      <div class="usos12">${o.rutas.map((r) => `<button data-a="ruta:${o.id}/${r.id}" class="${r.id === elegida ? 'hecho' : p?.ruta === r ? 'si' : ''}" ${puede ? '' : 'disabled'} title="${t(r.texto)}"><i class="hexa12">${ico(r.oro ? 'oro' : 'habitantes', 3.6)}</i><span><b class="t">${t(r.nombre)}</b><small><em>+${r.oro || r.habitantes || r.regreso}</em> ${r.regreso ? 'en cada encargo' : r.local === true ? 'si juegas en casa' : r.local === false ? 'si juegas fuera' : 'cada jornada'}</small></span></button>`).join('')}</div>
+      ${va ? `<div class="tramos0">${Array.from({ length: o.duracion }, (_, i) => `<i class="${i < o.duracion - c.restantes ? 'si' : ''}"></i>`).join('')}</div>` : uso ? '' : `<span class="paga12">${ico('oro', 2.6)}${o.coste}<em>${ico('temporada', 2.4)}${o.duracion} jornadas</em></span>`}${si && puede ? '<button class="btn ver" data-a="empezar">Empezar obra</button>' : ''}`, { si: si || va, cl: uso ? 'hecha12' : '' });
   };
-  const lista = p && puedeConstruir(e, p.obra);
-  pintarSeccion(scene, 'Obras públicas', [`${Object.keys(a.obras || {}).length} de ${DATA.obras.length} terminadas`], `<div class="obras3">${DATA.obras.map(carta).join('')}</div>
-    <div class="panel pie2"><p>${lista ? `<strong>${t(p.obra.nombre)}, ${t(p.ruta.nombre.toLowerCase())}.</strong> Cuesta ${p.obra.coste} de oro y el uso no se puede cambiar.` : c ? 'La construcción avanza al terminar cada jornada de liga. Solo puede haber una obra a la vez.' : 'Elige para qué servirá cada obra. El uso es permanente y empieza a notarse cuando se termina.'}</p><button class="btn ver" data-a="empezar" ${lista ? '' : 'disabled'}>Empezar obra</button></div>`, {
-    quieta, clase: 'obras',
+  pintarSeccion(scene, 'Obras públicas', [`${Object.keys(a.obras || {}).length} de ${DATA.obras.length} terminadas`, 'Elige para qué servirá: el uso es para siempre'], `<div class="abs laminas12 alta12">${DATA.obras.map(carta).join('')}</div>`, {
+    quieta, clase: 'obras12', libre: true, vela: 'poca12',
     acciones: {
       ruta: (k) => { const [o, r] = k.split('/'), obra = DATA.obras.find((x) => x.id === o); scene.propuesta = { obra, ruta: obra.rutas.find((x) => x.id === r) }; mostrarObras(scene, guardar, { quieta: true }); },
       empezar: () => { if (!construir(e, p.obra.id, p.ruta.id)) return; guardar(e); sfx('construir'); scene.navegar('aldea'); },

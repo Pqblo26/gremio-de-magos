@@ -74,3 +74,6 @@ export function pasear(pintarOtraVez, base = document.querySelector('#ui')) {
 }
 /** La rueda del ratón mueve la fila de lado. */
 export function colaSuave(base = document.querySelector('#ui')) { base.querySelectorAll('.cola12').forEach((c) => c.addEventListener('wheel', (ev) => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { c.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false })); }
+
+/** Lámina: un paisaje alto con los bordes en diagonal. Varias juntas forman un abanico y la elegida se abre. */
+export const lamina = (fondo, dentro, { a = '', si = false, cl = '', y = 60, detras = '' } = {}) => `<div class="lamina12 ${si ? 'si' : ''} ${cl}" ${a ? `data-a="${a}" role="button" tabindex="0"` : ''}><i class="px" style="background-image:url(assets/fondos/${fondo}.png);background-position:50% ${y}%"></i>${detras}<div>${dentro}</div></div>`;

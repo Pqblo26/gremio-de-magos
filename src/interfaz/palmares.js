@@ -1,7 +1,8 @@
 // Objetivo de la temporada, palmarés de los años anteriores y líderes de la liga.
-import { t, ico, retrato, viva, barrah, enSuSitio } from './capa.js';
+import { t, ico, retrato, enSuSitio } from './capa.js';
 import { estampa, muneco } from './estampa.js';
 import { pintarSeccion, blason } from './marco.js';
+import { lamina } from './magia.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { modDe } from '../core/progreso.js';
@@ -15,20 +16,19 @@ export function mostrarTemporada(scene, guardar, { quieta = false } = {}) {
   if (!quieta) fondo(scene, 'liga');
   const meta = (o, n) => {
     const { valor, grado } = progreso(e, o), si = o === act;
-    return `<div class="panel meta3 ${si ? 'si' : ''}">${estampa(['bt_patio', 'bt_bosque', 'bt_aldea'][n % 3], e.titulares.slice(0, 5).map((id, k) => muneco(id, [50, 28, 72, 10, 90][(k + n) % 5], { alto: 10, pie: 6, gira: [72, 90].includes([50, 28, 72, 10, 90][(k + n) % 5]) })).join(''), { cl: 'escena11', y: 95 })}<b class="t">${o.nombre}</b><small>${o.unidad}: ${valor}</small>${barrah(valor / o.metas[2] * 100)}<div>${o.metas.map((m, j) => `<span class="${j < grado ? 'si' : ''}"><i class="medalla8 m${j}" title="${['Bronce', 'Plata', 'Oro'][j]}">${j < grado ? '✓' : ''}</i><b>${m}</b><em class="t">${ico('oro', 2)}${o.premios[j]}</em></span>`).join('')}</div>
-      <button class="btn chico ${si ? 'oro' : 'ver'}" data-a="objetivo:${o.id}" ${abierto && !si ? '' : 'disabled'}>${si ? 'Objetivo activo' : abierto ? `Elegir ${o.nombre}` : 'Cerrado'}</button></div>`;
+    return lamina(['liga', 'bosque', 'villa'][n % 3], `<div class="tropa12">${e.titulares.slice(0, 3).map((id, k) => muneco(e.titulares[(k + n) % e.titulares.length], [50, 22, 78][k], { alto: k ? 14 : 18, pie: k ? 8 : 0, gira: k === 2 })).join('')}</div><b class="t">${o.nombre}</b><small>${o.unidad}: ${valor}</small>
+      <div class="hitos12"><i style="width:${Math.min(100, valor / o.metas[2] * 100)}%"></i>${o.metas.map((m, j) => `<span class="${j < grado ? 'si' : ''} m${j}" style="left:${m / o.metas[2] * 100}%"><b>${m}</b><em>${ico('oro', 2)}${o.premios[j]}</em></span>`).join('')}</div>
+      ${si ? '<small class="act12">Tu objetivo</small>' : abierto ? `<button class="btn chico ver" data-a="objetivo:${o.id}">Elegir ${o.nombre}</button>` : ''}`, { si, cl: !si && !abierto ? 'lejos12' : '' });
   };
   const premios = (r) => CATEGORIAS.map(([k, n]) => {
     const p = r.distinciones?.find((d) => d.k === k), g = p?.ganadores[0];
     return `<div class="${p?.ganadores.some((x) => x.gremio === 0) ? 'yo' : ''}"><small>${n}</small>${g && DATA.personajes[g.id] ? `${retrato(scene, g.id, 4.2, '#7fc4f5')}<span><b class="t">${t(DATA.personajes[g.id].nombre)}</b><small>${t(scene.nombreGremio(g.gremio))}${p.ganadores.length > 1 ? ` y ${p.ganadores.length - 1} más` : ''}</small></span><i>${p.valor.toLocaleString('es-ES')}</i>` : '<span>Sin registro</span>'}</div>`;
   }).join('');
   const titulos = hs.filter((r) => r.puesto === 1).length, copas = hs.filter((r) => r.copa?.titulo).length;
-  pintarSeccion(scene, 'Temporada', [`Año ${e.temporada}`, hs.length && `${titulos} ligas y ${copas} copas`], `<div class="metas3">${DATA.objetivos.map(meta).join('')}</div>
-    <p class="panel nota3 aviso3">${abierto ? 'Elige tu objetivo antes de acabar la jornada 5.' : `Objetivo cerrado: ${act.nombre}.`} Al terminar cobras el mejor tramo que alcances. Ahora serían ${progreso(e).prima} de oro.</p>
-    ${hs.length ? `<div class="panel tabla1"><table><thead><tr><th>Año</th><th>Campeón</th><th>Puesto</th><th>Pts</th><th>G/E/P</th><th>KO</th><th>Prima</th></tr></thead><tbody>${hs.map((r) => `<tr class="${r === ver ? 'yo' : ''}" data-a="anio:${r.temporada}"><td class="t">${r.temporada}</td><td><span><b class="t">${t(r.campeon)}</b></span></td><td class="t ${r.puesto === 1 ? 'pri' : ''}">${r.puesto}.º</td><td>${r.pts}</td><td>${r.g}/${r.empates}/${r.p}</td><td>${r.kf}-${r.kc}</td><td>${r.prima}</td></tr>`).join('')}</tbody></table></div>
-      <div class="panel premios3"><b class="t">Distinciones del año ${ver.temporada}</b>${premios(ver)}<small>Copa: ${t(ver.copa?.campeon || 'sin resolver')}</small></div>`
-    : `<div class="panel vacia3 vitrina11"><div>${[1, 2, 3, 4, 5].map((k) => `<span>${ico('liga', 7)}<small class="t">Año ${k}</small></span>`).join('')}</div><b class="t">Tu vitrina está vacía</b></div>`}`, {
-    quieta, clase: 'temporada', acciones: { objetivo: (id) => { if (!elegirObjetivo(e, id)) return; guardar(e); sfx('ok'); re(); }, anio: (n) => { scene.anio = +n; enSuSitio('.tabla1', re); } },
+  pintarSeccion(scene, 'Temporada', [`Año ${e.temporada}`, hs.length && `${titulos} ligas y ${copas} copas`, abierto ? 'Elige tu objetivo antes de la jornada 5' : `Al terminar cobrarías ${progreso(e).prima} de oro`], `<div class="abs laminas12 ${hs.length ? 'baja12' : 'alta12'}">${DATA.objetivos.map(meta).join('')}</div>
+    ${hs.length ? `<div class="abs historia12"><div class="panel tabla1"><table><thead><tr><th>Año</th><th>Campeón</th><th>Puesto</th><th>Pts</th><th>G/E/P</th><th>KO</th><th>Prima</th></tr></thead><tbody>${hs.map((r) => `<tr class="${r === ver ? 'yo' : ''}" data-a="anio:${r.temporada}"><td class="t">${r.temporada}</td><td><span><b class="t">${t(r.campeon)}</b></span></td><td class="t ${r.puesto === 1 ? 'pri' : ''}">${r.puesto}.º</td><td>${r.pts}</td><td>${r.g}/${r.empates}/${r.p}</td><td>${r.kf}-${r.kc}</td><td>${r.prima}</td></tr>`).join('')}</tbody></table></div>
+      <div class="panel premios3"><b class="t">Distinciones del año ${ver.temporada}</b>${premios(ver)}<small>Copa: ${t(ver.copa?.campeon || 'sin resolver')}</small></div></div>` : ''}`, {
+    quieta, clase: 'temporada12', libre: true, vela: 'poca12', acciones: { objetivo: (id) => { if (!elegirObjetivo(e, id)) return; guardar(e); sfx('ok'); re(); }, anio: (n) => { scene.anio = +n; enSuSitio('.tabla1', re); } },
   });
 }
 

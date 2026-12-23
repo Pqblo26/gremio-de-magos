@@ -1,11 +1,12 @@
 // Preparar la jornada: agenda de cosas pendientes, plan contra el rival y órdenes automáticas.
 import { ico, t, nombre } from './capa.js';
 import { pintarSeccion, blason } from './marco.js';
+import { lamina } from './magia.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { analizarEquipo } from '../core/tacticaExamen.js';
-import { tablero, estampa, efectos8 } from './estampa.js';
+import { tablero, efectos8 } from './estampa.js';
 import { agenda } from '../core/agenda.js';
 import { planActual, prepararPartido, vigilar } from '../core/planes.js';
 import { estilo } from '../core/ordenes.js';
@@ -18,7 +19,7 @@ const SITIO = { copa: 'liga', carruaje: 'posada', alineacion: 'patio', busqueda:
 export function mostrarAgenda(scene) {
   const e = scene.e, l = agenda(e), n = l.filter((v) => v.urgente).length;
   fondo(scene, 'sede');
-  pintarSeccion(scene, 'Agenda', [`Jornada ${e.jornada + 1}`, n ? `${n} por hacer` : 'Todo al día'], `<div class="agenda0">${[...l].sort((a, b) => !!b.urgente - !!a.urgente).map((v) => `<button class="panel ${v.urgente ? 'urge' : ''}" data-a="ir:${v.tab}">${estampa(SITIO[v.tab] || 'sede', ico(ICONO[v.tab] || v.tab, 7))}<span><b class="t">${t(v.titulo)}</b><small>${t(v.detalle)}</small></span></button>`).join('')}</div>`, { clase: 'agenda' });
+  pintarSeccion(scene, 'Agenda', [`Jornada ${e.jornada + 1}`, n ? `${n} por hacer` : 'Todo al día'], `<div class="abs laminas12 alta12 agenda0">${[...l].sort((a, b) => !!b.urgente - !!a.urgente).map((v) => lamina(SITIO[v.tab] || 'sede', `<div class="obra12">${ico(ICONO[v.tab] || v.tab, 10)}</div><b class="t">${t(v.titulo)}</b><small>${t(v.detalle)}</small>`, { cl: v.urgente ? 'urge12' : '' }).replace('<div class="lamina12', `<button data-a="ir:${v.tab}" class="lamina12`).replace(/<\/div>$/, '</button>')).join('')}</div>`, { clase: 'agenda12', libre: true, vela: 'poca12' });
 }
 
 export function mostrarEstrategia(scene, guardar, { quieta = false } = {}) {
