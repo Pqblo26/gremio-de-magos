@@ -8,7 +8,7 @@ Documento para la IA que continúa el desarrollo (y para quien la revise despué
 
 - Juego de navegador **fan sin ánimo de lucro** basado en *Frieren* (Sousou no Frieren), en **pixel art**, hecho por hobby por Pablo y para jugar con sus amigos antes de publicarlo.
 - Concepto: **gestionas un gremio de magos** (inspirado en la estructura de PokeSoccer: club → gremio, estadio → aldea que crece de ruinas a capital, sobres → carruaje de viajeros, liga de 16 equipos). Más dos modos tipo roguelike: **Viaje al norte** y **Examen de magos**.
-- Combate **5 contra 5**: **por turnos con menús** en Historia/Liga/Batalla rápida/Viaje; **en tiempo real** en el Examen.
+- Combate **5 contra 5**: **por turnos con menús** en Historia/Liga/Viaje; **en tiempo real** en el Examen.
 - Stack: **Phaser 4 + Vite + JavaScript (ES modules)**, sin backend, guardado en `localStorage`, despliegue en **GitHub Pages** con GitHub Actions.
 - Todo el contenido está en `src/data/*.json`, separado de la lógica.
 - Plantel: **50 personajes de la obra**, **15 variantes** de temporada (banners), **23 collabs** de otros animes (banners por tiempo limitado, aún cerrados).
@@ -72,7 +72,7 @@ Claude revisará tu trabajo cuando se le reinicie el límite (~28-12-2026). Para
 | **Historia** | `HistoriaScene` | Turnos (`TurnBattleScene`) | Fundas un gremio, recibes aventureros, mejoras la aldea, juegas la Liga de la Asociación (16 gremios, 30 jornadas, ida y vuelta). Pestañas: Sede, Aldea, Alineación, Liga, Carruaje, Banners, Colección, Despensa. |
 | **Viaje al norte** | `ViajeScene` + `core/viaje.js` | Turnos | Roguelike: 4 eras del sur a Aureole, 3 paradas + jefe por era (jefes Aura, Qual, Macht…). Cada parada (combate, atajo, pueblo, ruinas, entrenar, festival) cuesta años. Humanos rinden menos desde los 50 y se retiran a los 68 dejando un "recuerdo" (+stats al grupo). Elfos y demonios no envejecen; enanos casi. 3 intentos. |
 | **Examen de magos** | `ExamenScene` + `BattleScene` | **Tiempo real** | Roguelike: eliges inicial, draft de 4 compañeros, 5 pruebas seguidas (la final contra la escolta de Serie). Entre pruebas: fichar, entrenar o copiar un hechizo del rival. 1 vida extra. |
-| **Batalla rápida** | `MenuScene` → `TurnBattleScene` | Turnos | Tu gremio contra el Halcón Gris. Prototipo/pruebas. |
+| **Duelo de exhibición** | `MenuScene` → `TurnBattleScene` | Turnos | Dos grupos cerrados, en el mismo ordenador o contra la IA. Sin premios. |
 
 Inicial a elegir en todos los modos (vitrina común, `tarjeta.js vitrina()`): **Frieren, Fern o Stark**, en versión **débil** ("Inicio", rareza plata), no chetados. Equilibrio medido (simulaciones contra Halcón Gris): Stark ~46-67 %, Frieren ~61 %, Fern ~52 % según versión; Stark se bajó a 125 vida / 29 poder / 27 defensa.
 
@@ -202,7 +202,7 @@ src/scenes/
   HistoriaScene.js          Modo Historia (gremio, aldea, liga, carruaje, banners, colección, despensa) ~950 líneas
   ViajeScene.js             Modo Viaje (mapa del mundo pixel)
   ExamenScene.js            Modo Examen (draft, pruebas, recompensas)
-  MenuScene.js              Batalla rápida (inicial, alineación, formación)
+  MenuScene.js              Duelo de exhibición (interfaz/duelo.js)
   TurnBattleScene.js        Dibujo e input del combate por turnos
   BattleScene.js            Dibujo e input del combate en tiempo real
   ResultScene.js            Pantalla de resultado
@@ -221,7 +221,6 @@ src/core/
   sprites.js                Qué textura usa cada personaje (PNG o placeholder)
   placeholders.js           Sprites provisionales generados desde 'aspecto'
   fondos.js                 Escenarios pintados de public/assets/fondos (640×360 ×2) y partículas de ambiente
-  mapaViaje.js              Curva del camino, paradas y medallas del mapa del Viaje
   hudCombate.js             Listón de cuero de los combates y qué campo toca en cada batalla (campoDe)
   pixelFx.js / circuloMagico.js  Formas de los hechizos en pixel art
   iconos.js                 Iconos 36×36 de public/assets/iconos.png (respaldo procedural 16×16)
@@ -246,7 +245,7 @@ public/musica/              LEEME.md con la lista de pistas; los archivos los po
 | `gremio_cristales` | Cristales de maná (global) |
 | `gremio_consejos` | Consejos ya vistos / desactivados |
 | `gremio_audio` | Volúmenes |
-| `gremio_menu`, `gremio_vel_turnos` | Preferencias de menú y velocidad de turnos |
+| `gremio_vel_turnos` | Velocidad de turnos |
 
 **Si cambias el formato de una partida guardada, migra las partidas viejas** (los amigos de Pablo ya juegan); no las rompas.
 

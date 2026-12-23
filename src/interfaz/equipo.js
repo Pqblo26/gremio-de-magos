@@ -9,7 +9,7 @@ import { disponible } from '../core/descubrimiento.js';
 import { modDe, bonoLazos, pendientes } from '../core/progreso.js';
 import { abrirFicha } from '../core/ficha.js';
 
-const ROLES = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
+const ROLES = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
 const COLOR = { vanguardia: '#ef5a66', media: '#ffb52e', retaguardia: '#3fa35a' }, SUAVE = { vanguardia: '#ff9f8a', media: '#ffd673', retaguardia: '#8fd6a0' };
 
 /** Reparte los titulares como en la batalla: cada hueco toma al primero de su rol o, si no hay, al siguiente. */

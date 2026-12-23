@@ -31,7 +31,7 @@ Cada modo tiene además su color (`COLOR` en `src/interfaz/modos.js`).
 | `boton` | Crema por defecto. `fill: 0x3a3218` sale verde; `COL.elegido` o `setBorde(COL.oro)`, amarillo. |
 | `banda` | Cabecera crema de lado a lado, para que los textos de arriba no floten sobre el dibujo. |
 | `cinta`, `separador`, `barra`, `barraMarco` | Rótulos, divisiones y barras. |
-| `hornacina` (`tarjeta.js`), `ventana` (`fondos.js`), `medalla` (`mapaViaje.js`) | Retratos, trozos de paisaje y paradas. |
+| `hornacina` (`tarjeta.js`), `ventana` (`fondos.js`) | Retratos y trozos de paisaje. |
 
 ## Texto
 

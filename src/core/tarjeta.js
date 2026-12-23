@@ -3,7 +3,7 @@ import { DATA, media } from './data.js';
 import { texturaDe, escalar, ilustrar, busto } from './sprites.js';
 import { texto, COL, HEX, marco, boton, panel, mezcla, tono, zona } from './ui.js';
 
-export const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
+export const ROL = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
 export const RAREZA = {
   bronce: { nombre: 'Bronce', color: '#c08a5a', col: 0xc08a5a },
   plata: { nombre: 'Plata', color: '#c8d0e0', col: 0xc8d0e0 },
@@ -121,32 +121,4 @@ export function resumenHabilidades(id, habilidades) {
   const hs = (habilidades || carta.habilidades).map((h) => DATA.habilidades[h].nombre).join(', ');
   const f = carta.firma ? ` · Firma: ${DATA.habilidades[carta.firma].nombre}` : '';
   return hs + f;
-}
-
-/**
- * Vitrina para elegir inicial: panel alto con el personaje grande (que respira), nombre, media,
- * habilidades, una nota opcional y un botón. Devuelve un contenedor con coordenadas absolutas.
- * opts: cy (centro vertical, 450), nota, textoBoton, onClick, onFicha.
- */
-export function vitrina(scene, cx, id, opts = {}) {
-  const c = DATA.personajes[id];
-  const cy = opts.cy ?? 450;
-  const k = scene.add.container(0, 0);
-  const sube = 84; // la hornacina crece hacia arriba para que la ilustración se vea entera y grande
-  k.add(panel(scene, cx, cy - sube / 2, 360, 380 + sube, COL.panel, (RAREZA[c.rareza] || RAREZA.bronce).col, 0.95));
-  const ng = scene.add.graphics();
-  hornacina(ng, cx - 164, cy - 176 - sube, 328, 178 + sube, parseInt(DATA.escuelas.escuelas[c.escuela].color.slice(1), 16), (RAREZA[c.rareza] || RAREZA.bronce).col);
-  k.add(ng);
-  k.add(scene.add.ellipse(cx, cy - 12, 120, 14, 0x000000, 0.4));
-  const img = escalar(scene.add.image(cx, cy - 10, texturaDe(scene, id)).setOrigin(0.5, 1), 17);
-  k.add(img);
-  ilustrar(img, id, 308, 178 + sube - 26);
-  const tw = scene.tweens.add({ targets: img, y: cy - 14, duration: 1000 + (cx % 7) * 40, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-  img.once('destroy', () => tw.remove());
-  k.add(texto(scene, cx, cy + 6, c.nombre, 26, HEX.oro).setOrigin(0.5, 0));
-  k.add(texto(scene, cx, cy + 40, `Media ${mediaCon(id)} · ${ROL[c.rol]}`, 16, HEX.tinta).setOrigin(0.5, 0));
-  k.add(texto(scene, cx, cy + 63, resumenHabilidades(id) + (opts.nota ? `\n${opts.nota}` : ''), 13, HEX.tenue, { align: 'center', wordWrap: { width: 320 } }).setOrigin(0.5, 0));
-  if (opts.onClick) k.add(boton(scene, cx, cy + 148, 200, 46, opts.textoBoton || `Elegir a ${c.nombre}`, opts.onClick, { fill: 0x3a3218, size: 17 }));
-  if (opts.onFicha) img.setInteractive({ useHandCursor: true }).on('pointerdown', opts.onFicha);
-  return k;
 }

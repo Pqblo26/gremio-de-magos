@@ -37,12 +37,6 @@ export async function probarPartidas() {
     comprobar(b && !b.disabled, 'No se encuentra la acción ' + accion);
     b.click();
   }
-  function elegir(s, y) {
-    const c = s.capa.list.find(o => o.x === 240 && o.y === y && o.list);
-    const r = c?.list.find(o => o.input?.enabled);
-    comprobar(r, 'Faltan candidatos en ' + s.e.fase);
-    r.emit('pointerdown', { rightButtonDown: () => false });
-  }
   comprobar(!window.__gremio.textures.getTextureKeys().some(k => k.startsWith('ilu_')), 'La portada precarga ilustraciones');
   comprobar(!localStorage.getItem('gremio_historia'),'Se esperaba un estreno sin gremio');
   document.querySelector('#capa').click();
@@ -313,8 +307,9 @@ export async function probarPartidas() {
   pulsar(v,'Volver al final');
   let x = await ir('Viaje', 'Examen');
   x.empezar('stark_inicio');
-  for (let i = 0; i < 4; i++) elegir(x, 300);
-  pulsar(x,'Pergaminos · 3');
+  for (let i = 0; i < 4; i++) pulsar(x, 'Elegir');
+  for (const a of ['tactica','meritos','oral','ensayo','guia']) { tocar(a); tocar('volver'); }
+  tocar('pergaminos');
   pulsar(x,'Equipar Barrera');
   const sorteo = JSON.stringify(x.e.ultimoRival);
   x.combatir(false);
@@ -335,33 +330,31 @@ export async function probarPartidas() {
     x.procesarResultado('L');
     x.mostrar();
     if (i < 4) {
-      const opcion = cx => x.capa.list.find(o => o.x === cx && o.y === 300 && o.rect).rect.emit('pointerdown');
-      const ver = cx => {
-        opcion(cx);
+      const opcion = q => tocar('premio:' + q);
+      const ver = q => {
+        opcion(q);
         const lista = x.e.ofertas.slice();
         pulsar(x, 'Volver');
         return lista.join(',');
       };
-      const fichajes = ver(240);
-      const hechizos = ver(1040);
+      const fichajes = ver('fichar');
+      const hechizos = ver('copiar');
       comprobar(fichajes && hechizos, 'Recompensa vacía');
       if (i === 0) {
         await ir('Examen','Title');
         x = await ir('Title','Examen');
       }
-      comprobar(ver(240) === fichajes && ver(1040) === hechizos, 'Se ha repetido el sorteo al volver');
+      comprobar(ver('fichar') === fichajes && ver('copiar') === hechizos, 'Se ha repetido el sorteo al volver');
       if (i === 0) {
-        opcion(240);
-        elegir(x, 300);
+        opcion('fichar');
+        pulsar(x, 'Fichar a ' + window.__DATA.personajes[x.e.ofertas[0]].nombre);
         comprobar(x.e.plantel.length === 6, 'No se incorpora el fichaje');
       } else if (i === 1) {
-        opcion(1040);
-        opcion(240);
-        const aprender = x.capa.list.find(o => o.activo && o.label?.text.startsWith('Olvidar'));
-        comprobar(aprender, 'No hay destinatarios para el hechizo');
-        aprender.rect.emit('pointerdown');
+        opcion('copiar');
+        pulsar(x, 'Aprender');
+        pulsar(x, 'Aprender');
         comprobar(Object.values(x.e.mods).some(m => m.habilidades), 'Falta el hechizo aprendido');
-      } else opcion(640);
+      } else opcion('entrenar');
       comprobar(!x.e.ofertasRecompensa, 'Recompensas antiguas sin limpiar');
     }
   }
@@ -424,7 +417,6 @@ export async function probarPartidas() {
   comprobar(torre.partida.actual.fase === 'fin','Retirada');
   await ir('Torre','Title');
   const menu = await ir('Title','Menu');
-  pulsar(menu,'Duelo local o IA');
   // Hoja sintética efímera. No se guarda ningún recurso de prueba.
   const hoja = document.createElement('canvas');
   hoja.width = 128; hoja.height = 64;

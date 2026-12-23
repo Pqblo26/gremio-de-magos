@@ -21,7 +21,7 @@ const ALTO_PERSONAJE = 8.8; // escala de placeholder (14 px -> ~120 px)
 // En ventanas anchas los bandos se separan un poco para ocupar el campo
 const abrir = (x) => 640 + (x - 640) * Math.min(1.1, vista.w / 1280);
 const PANEL_Y = 520;
-const ROL = { vanguardia: 'Vanguardia', media: 'Media', retaguardia: 'Retaguardia' };
+const ROL = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
 
 export class TurnBattleScene extends Phaser.Scene {
   constructor() { super('TurnBattle'); }
