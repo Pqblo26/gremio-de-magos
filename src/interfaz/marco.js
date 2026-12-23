@@ -60,13 +60,17 @@ export function pintarSeccion(scene, titulo, chips, html, { acciones = {}, clase
   return ui;
 }
 
-/** Pantalla de dentro de un modo (Torre, Reto semanal, Aula): título arriba y el resto libre. */
-export function pintarModo(scene, titulo, chips, html, { acciones = {}, clase = '', quieta = false } = {}) {
-  return pintar(scene, `<div class="abs velo0"></div>
-    <div class="chips"><b class="tit" style="font-size:4.4rem">${titulo}</b>${chips.filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('')}<span class="barraeq"><button class="btn chico" data-a="salir">A la aldea</button></span></div>
-    <div class="abs dentro3">${html}</div>
+/** Pantalla de dentro de un modo: título arriba y el resto libre. libre = el contenido se coloca solo. */
+export function pintarModo(scene, titulo, chips, html, { acciones = {}, clase = '', quieta = false, libre = false, vela = '' } = {}) {
+  const ui = pintar(scene, `<div class="abs vela12 ${vela}"></div>
+    ${libre ? html : `<div class="abs dentro3">${html}</div>`}
+    <b class="abs titulo13 t">${titulo}</b>
+    <div class="abs dato12 dato13 luz12">${chips.filter(Boolean).map((c) => `<span>${c}</span>`).join('')}</div>
+    <button class="abs btn chico sale13" data-a="salir">A la aldea</button>
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}`, {
-    quieta, clase: `seccion ${clase}`,
+    quieta, clase: `seccion modo13 ${clase}`,
     acciones: { salir: () => volverAldea(scene), 'cerrar-toast': (_, b) => { scene.aviso = null; b.remove(); }, ...acciones },
   });
+  colaSuave(ui);
+  return ui;
 }

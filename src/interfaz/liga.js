@@ -3,7 +3,7 @@
 import { ico, t } from './capa.js';
 import { pintarSeccion, blason } from './marco.js';
 import { persona } from './magia.js';
-import { repartir } from './equipo.js';
+import { repartir } from './careo.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { disponible } from '../core/descubrimiento.js';

@@ -39,7 +39,7 @@ export class ExamenScene extends Phaser.Scene {
     if (this.e && conservarOfertas(this.e)) guardar(this.e);
     this.ultima = null;
     entrada(this);
-    fondo(this, 'examen');
+    fondo(this, 'examen'); this.lugar = 'examen';
     this.soloPortada = !!data?.portada;
     if (this.e && cerrarHonor(this.e, data?.resultado)) this.terminar(false);
     if (data?.resultado && this.e?.fase === 'combate') this.procesarResultado(data.resultado);

@@ -12,13 +12,6 @@ import { abrirFicha } from './ventana.js';
 
 const ROLES = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
 
-/** Reparte los titulares como en la batalla: cada hueco toma al primero de su rol o, si no hay, al siguiente. */
-export function repartir(titulares, formacion) {
-  const libres = [...titulares], justo = titulares.length === 5;
-  const huecos = DATA.formaciones[formacion].map((s) => { const k = libres.findIndex((id) => DATA.personajes[id].rol === s.rol); return k < 0 ? (justo ? libres.shift() : null) : libres.splice(k, 1)[0]; });
-  return huecos.map((id) => id || libres.shift() || null);
-}
-
 export function mostrarEquipo(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, fo = DATA.formaciones[e.formacion], hu = repartir(e.titulares, e.formacion);
   const S = (scene.eq ??= { h: 0 }), h = Math.min(S.h, 4), id = hu[h], m = modDe(e, id), med = (q) => { const x = modDe(e, q); return mediaCon(q, x.nivel, x.extra); }, lazos = bonoLazos(e);
