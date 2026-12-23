@@ -2,17 +2,18 @@
 import Phaser from 'phaser';
 import { DATA } from '../core/data.js';
 import { texturaSello, figuraCombate } from '../core/sprites.js';
-import { texto, barra, sinLig, COL, HEX, FUENTE, nitidez } from '../core/ui.js';
+import { barra, sinLig, COL, FUENTE_TITULO, nitidez } from '../core/ui.js';
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { montarCampal, PLANES } from '../interfaz/campal.js';
 import { musica, sfx } from '../core/sonido.js';
 import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
 import { abrirSonido } from '../interfaz/ventana.js';
+import { vista } from '../core/pantalla.js';
 import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
 import { bola, anillo, trazo, rayoPx } from '../core/pixelFx.js';
 
-const ESCALA = 5;
+const ESCALA = 6.4;
 
 const SONIDO_FX = { rayo: 'rayo', explosion: 'explosion', estela: 'magia', tajo: 'golpe', impacto: 'fuerte', bloqueo: 'escudo', cura: 'cura', ko: 'ko', firma: 'firma' };
 
@@ -59,8 +60,6 @@ export class BattleScene extends Phaser.Scene {
     });
     this.hud.rotulo('velocidad', `×${this.velocidad}`);
     this.events.once('shutdown', () => this.hud.quitar());
-    this.textoPausa = texto(this, 640, 360, 'Pausa\nPuedes dar órdenes. Espacio para seguir', 30, HEX.oro, { align: 'center' }).setOrigin(0.5).setVisible(false).setDepth(50);
-    this.anuncio = texto(this, 640, 300, '', 40, HEX.oro, { align: 'center', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setDepth(60).setAlpha(0);
 
     this.configurarEntrada();
     if (!data.simular) this.seleccionar(this.battle.aliados('L')[0]);
@@ -214,12 +213,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Para el tiempo mientras hay una ventana abierta. */
-  parar(si) { this.pausa = si; if (!si) { this.textoPausa.setVisible(false); this.hud.rotulo('pausa', 'Pausa'); } }
+  parar(si) { this.pausa = si; if (!si) { this.hud.pausado(false); this.hud.rotulo('pausa', 'Pausa'); } }
 
   alternarPausa() {
     if (this.battle.duelo && !this.cfg.simular) return;
     this.pausa = !this.pausa;
-    this.textoPausa.setVisible(this.pausa); this.hud.rotulo('pausa', this.pausa ? 'Seguir' : 'Pausa');
+    this.hud.pausado(this.pausa); this.hud.rotulo('pausa', this.pausa ? 'Seguir' : 'Pausa');
   }
 
   marca(x, y, color) {
@@ -227,11 +226,26 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: c, scale: 0.3, alpha: 0, duration: 400, onComplete: () => c.destroy() });
   }
 
-  mostrarAnuncio(s) {
-    this.anuncio.setText(s).setAlpha(1).setScale(0.8);
-    this.tweens.killTweensOf(this.anuncio);
-    this.tweens.add({ targets: this.anuncio, scale: 1, duration: 250 });
-    this.tweens.add({ targets: this.anuncio, alpha: 0, delay: 1300, duration: 500 });
+  mostrarAnuncio(s, cl = '') {
+    this.hud.cinta(s, cl);
+    this.quitaCinta?.remove();
+    this.quitaCinta = this.time.delayedCall(1500, () => this.hud.cinta(''));
+  }
+
+  /** La cámara se acerca a donde se pelea y se abre cuando el grupo se separa. */
+  encuadrar(dt) {
+    const v = this.battle.unidades.filter((u) => !u.ko), cam = this.cameras.main, c = (this.cam ??= { x: 640, y: 360, z: 1 });
+    let [x, y, z] = [640, 360, 1];
+    if (v.length && !this.cfg.simular && !this.arrastre) {
+      const xs = v.map((u) => u.x), ys = v.map((u) => u.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      z = Math.max(1, Math.min(1.55, vista.w / (x1 - x0 + 300), vista.h / (y1 - y0 + 390)));
+      x = (x0 + x1) / 2; y = (y0 + y1) / 2 - 20;
+    }
+    const k = 1 - Math.exp(-dt * 1.6);
+    c.z += (z - c.z) * k; c.x += (x - c.x) * k; c.y += (y - c.y) * k;
+    const mw = vista.w / 2 / c.z, mh = vista.h / 2 / c.z, dentro = (n, a, b) => Math.max(a, Math.min(b, n));
+    cam.setZoom(vista.k * c.z).centerOn(dentro(c.x, vista.x0 + mw, vista.x1 - mw), dentro(c.y, vista.y0 + mh, vista.y1 - mh));
+    this.input.activePointer.updateWorldPoint(cam);
   }
 
   // ===== Bucle =====
@@ -243,6 +257,7 @@ export class BattleScene extends Phaser.Scene {
       for (let k = 0; k < pasos && !b.fin; k++) b.update(dt * this.velocidad / pasos);
     }
     if (this.sel?.ko) this.seleccionar(b.aliados('L')[0]);
+    this.encuadrar(Math.min(delta / 1000, 0.05));
     this.dibujar();
     this.hud.pintar();
     this.mostrarTextos();
@@ -251,7 +266,7 @@ export class BattleScene extends Phaser.Scene {
     if (b.fin) {
       if (this.finT === 0) {
         const g = b.fin.ganador;
-        this.mostrarAnuncio(g === 'empate' ? 'Empate' : g === 'L' ? '¡Victoria!' : 'Derrota');
+        this.mostrarAnuncio(g === 'empate' ? 'Empate' : g === 'L' ? '¡Victoria!' : 'Derrota', g === 'L' ? 'gana10' : 'pierde10');
         if (!this.cfg.simular) { musica(null); sfx(g === 'R' ? 'derrota' : 'victoria'); }
       }
       this.finT += delta / 1000;
@@ -300,9 +315,9 @@ export class BattleScene extends Phaser.Scene {
       img.xa = u.x; img.ya = u.y;
       if (img.anims.isPlaying) img.anims.timeScale = this.pausa || u.ko ? 0 : this.velocidad;
       if (u.ko) { img.setVisible(false); continue; }
-      bola(g, u.x, u.y + 8, 20, 0x2a2042, 0.4, 5);
-      anillo(g, u.x, u.y + 8, 24, u.equipo === 'L' ? 0x5f9cf5 : 0xf0605a, 0.95, 4, 9);
-      if (u === this.sel) { anillo(g, u.x, u.y + 8, 30, 0x2a2042, 0.8, 6, 12); anillo(g, u.x, u.y + 8, 30, 0xffc93c, 1, 4, 10); }
+      bola(g, u.x, u.y + 8, 26, 0x2a2042, 0.4, 7);
+      anillo(g, u.x, u.y + 8, 30, u.equipo === 'L' ? 0x5f9cf5 : 0xf0605a, 0.95, 4, 11);
+      if (u === this.sel) { anillo(g, u.x, u.y + 8, 37, 0x2a2042, 0.8, 6, 15); anillo(g, u.x, u.y + 8, 37, 0xffc93c, 1, 4, 13); }
       if (u.equipo === 'L' && u.orden && !this.cfg.simular) {
         g.lineStyle(2, COL.hielo, 0.6);
         if (u.orden.tipo === 'camino') {
@@ -319,7 +334,7 @@ export class BattleScene extends Phaser.Scene {
     // El rival al que van todos
     const foco = b.grupos.L.fijo || b.grupos.L.foco;
     if (foco && !foco.ko && !this.cfg.simular) {
-      const f = b.grupos.L.fijo ? 1 : 0.6, y = foco.y - 106 + Math.sin(this.time.now / 160) * 4, c = b.grupos.L.fijo ? 0xffc93c : 0xffffff;
+      const f = b.grupos.L.fijo ? 1 : 0.6, y = foco.y - 130 + Math.sin(this.time.now / 160) * 4, c = b.grupos.L.fijo ? 0xffc93c : 0xffffff;
       gt.fillStyle(0x2a2042, f).fillTriangle(foco.x - 13, y - 3, foco.x + 13, y - 3, foco.x, y + 16).fillStyle(c, f).fillTriangle(foco.x - 8, y, foco.x + 8, y, foco.x, y + 11);
     }
     // Camino que se está dibujando
@@ -345,10 +360,11 @@ export class BattleScene extends Phaser.Scene {
     // Barras de vida y maná, cargas y estados
     for (const u of b.unidades) {
       if (u.ko) continue;
-      const x = u.x - 22, y = u.y - 82;
-      barra(gt, x, y, 44, 6, u.vida / u.vidaMax, u.equipo === 'L' ? COL.vida : COL.mal);
+      const x = u.x - 29, y = u.y - 104;
+      gt.fillStyle(0x2a2042, 1).fillRect(x - 2, y - 2, 62, 16);
+      barra(gt, x, y, 58, 8, u.vida / u.vidaMax, u.equipo === 'L' ? COL.vida : COL.mal);
       const verMana = u.equipo === 'L' || !u.oculto;
-      if (verMana) barra(gt, x, y + 7, 44, 3, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
+      if (verMana) barra(gt, x, y + 9, 58, 3, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
       if (u.oculto) {
         anillo(gt, u.x, u.y - 14, 26, 0xb79aff, 0.5 + 0.3 * Math.sin(this.time.now / 200), 2);
         if (u.equipo === 'L') for (let k = 0; k < u.cargas; k++) gt.fillStyle(COL.hielo, 1).fillRect(x + k * 9, y - 7, 7, 4);
@@ -392,7 +408,7 @@ export class BattleScene extends Phaser.Scene {
         case 'cura': anillo(gt, f.x, f.y - 14, 24 * (1.5 - a), 0x7be3a0, a, 4); break;
         case 'ko': bola(gt, f.x, f.y - 14, 30 * (1.4 - a), 0xef5a66, a * 0.6); break;
         case 'firma':
-          if (!f.anunciada) { f.anunciada = true; this.mostrarAnuncio(f.nombre); this.cameras.main.shake(250, 0.006); }
+          if (!f.anunciada) { f.anunciada = true; this.mostrarAnuncio(f.nombre, 'corta10'); this.cameras.main.shake(250, 0.006); }
           break;
         default: break;
       }
@@ -407,11 +423,11 @@ export class BattleScene extends Phaser.Scene {
       const junto = t.n && this.textosFlotantes.find((o) => o.de === t.de && this.time.now - o.nace < 420);
       if (junto) { junto.n += t.n; junto.setText(String(junto.n)); if (t.color === '#ffd166') junto.setColor(t.color); junto.setScale(1.15); continue; }
       if (this.textosFlotantes.length > 24) continue;
-      const obj = this.add.text(t.x, t.y, sinLig(t.s), { fontFamily: FUENTE, fontStyle: '800', fontSize: '17px', color: t.color, stroke: '#000', strokeThickness: 4, resolution: nitidez() }).setOrigin(0.5).setDepth(30);
+      const obj = this.add.text(t.x, t.y - 34, sinLig(t.s), { fontFamily: FUENTE_TITULO, fontSize: t.n ? '30px' : '20px', color: t.color, stroke: '#2a2042', strokeThickness: 6, resolution: nitidez() }).setOrigin(0.5).setDepth(30);
       Object.assign(obj, { de: t.de, n: t.n, nace: this.time.now });
       this.textosFlotantes.push(obj);
       this.tweens.add({
-        targets: obj, y: t.y - 30, alpha: 0, duration: 900,
+        targets: obj, y: t.y - 74, alpha: 0, duration: 900,
         onComplete: () => { obj.destroy(); this.textosFlotantes.splice(this.textosFlotantes.indexOf(obj), 1); },
       });
     }

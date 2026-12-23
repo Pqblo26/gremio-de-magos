@@ -29,13 +29,13 @@ export function montarCampal(scene, m) {
   const lado = (l) => `<div class="lado9 ${l}"><span class="px bla0" style="width:6.4rem;height:7.2rem;background-image:url(${esc(l)})"></span><div><b class="t">${t(b.equipos[l].nombre)}</b><div class="sello9"><i></i><em></em></div><div class="res9"><i></i></div></div></div>`;
   raiz.innerHTML = `<div class="caja9">
     <div class="alto9">${lado('L')}<div class="centro9"><b class="reloj9 t"></b><span class="t"><u></u><small>bajas</small><u></u></span></div>${lado('R')}</div>
-    <div class="aviso9 t"></div>
+    <div class="aviso9 t"></div><div class="cinta10 t"></div>
     <div class="util9"><button data-c="pausa" title="Pausa (Espacio)">Pausa</button><button data-c="velocidad" title="Velocidad">×1</button>${m.simular ? '' : '<button data-c="auto" title="Si está puesto, lanzan solos sus hechizos">Hechizos solos: sí</button>'}<button data-c="ayuda">Ayuda</button><button data-c="sonido">Sonido</button></div>
     <div class="bajo9"><div class="tropa9"></div>${m.simular ? '<div class="nota9 t">Simulación en curso</div>' : `<div class="hech9"></div><div class="plan9">${PLANES.map((p, i) => `<button data-c="plan:${i}" data-t="${p.ayuda}">${ico(p.icono, 3.2)}<b class="t">${p.nombre}</b><kbd>${p.tecla}</kbd></button>`).join('')}</div>`}</div>
     <p class="ayuda9"></p><div class="duelo9" hidden></div></div>`;
   document.body.append(raiz);
   const $ = (s) => raiz.querySelector(s), $$ = (s) => [...raiz.querySelectorAll(s)];
-  const [selL, selR] = $$('.sello9'), [resL, resR] = $$('.res9 i'), bajas = $$('.centro9 u'), tropa = $('.tropa9'), hech = $('.hech9'), duelo = $('.duelo9'), ayuda = $('.ayuda9'), aviso = $('.aviso9');
+  const [selL, selR] = $$('.sello9'), [resL, resR] = $$('.res9 i'), bajas = $$('.centro9 u'), tropa = $('.tropa9'), hech = $('.hech9'), duelo = $('.duelo9'), ayuda = $('.ayuda9'), aviso = $('.aviso9'), cinta = $('.cinta10');
   const ya = new Map(), pon = (el, k, v) => { if (!el) return; const c = ya.get(el) || ya.set(el, {}).get(el); if (c[k] === v) return; c[k] = v; if (k === 'text') el.textContent = v; else if (k.startsWith('--')) el.style.setProperty(k, v); else el.classList.toggle(k, v); };
 
   raiz.addEventListener('click', (ev) => {
@@ -50,14 +50,14 @@ export function montarCampal(scene, m) {
 
   // ===== Tu grupo y los hechizos del elegido =====
   const mios = b.unidades.filter((u) => u.equipo === 'L');
-  tropa.innerHTML = mios.map((u) => `<button data-c="unidad:${u.uid}" data-t="${t(`${u.carta.nombre}, ${ROL[u.rol].toLowerCase()} · ${DATA.escuelas.escuelas[u.carta.escuela].nombre}`)}">${retrato(scene, u.id, 6, '#bfe0f7')}<i class="vida9"></i><i class="mana9"></i><b class="t">${t(u.carta.nombre)}</b><em class="t"></em><s>${ico('corona', 2.4)}</s></button>`).join('');
+  tropa.innerHTML = mios.map((u) => `<button data-c="unidad:${u.uid}" data-t="${t(`${u.carta.nombre}, ${ROL[u.rol].toLowerCase()} · ${DATA.escuelas.escuelas[u.carta.escuela].nombre}`)}">${retrato(scene, u.id, 7.6, '#bfe0f7')}<i class="vida9"></i><i class="mana9"></i><b class="t">${t(u.carta.nombre)}</b><em class="t"></em><s>${ico('corona', 2.4)}</s></button>`).join('');
   const cartas = [...tropa.children];
   let deQuien = null;
   function hechizosDe(u) {
     if (!hech) return;
     deQuien = u;
     if (!u) { hech.innerHTML = ''; return; }
-    const uno = (h, i, firma) => { const H = DATA.habilidades[h]; return `<button data-c="${firma ? 'ulti' : `hechizo:${i}`}" class="${firma ? 'ulti9' : ''}" data-t="${t(H.desc || H.nombre)}"><i class="cd9"></i>${ico(firma ? 'corona' : icoHechizo(h), 3.4)}<b>${t(H.nombre)}</b><kbd>${firma ? 'R' : i + 1}</kbd><em class="t"></em></button>`; };
+    const uno = (h, i, firma) => { const H = DATA.habilidades[h]; return `<button data-c="${firma ? 'ulti' : `hechizo:${i}`}" class="${firma ? 'ulti9' : ''}" data-t="${t(H.desc || H.nombre)}"><i class="cd9"></i>${ico(firma ? 'corona' : icoHechizo(h), 4)}<b>${t(H.nombre)}</b><kbd>${firma ? 'R' : i + 1}</kbd><em class="t"></em></button>`; };
     hech.innerHTML = u.carta.habilidades.slice(0, 3).map((h, i) => uno(h, i)).join('') + (u.carta.firma ? uno(u.carta.firma, 3, true) : '');
   }
 
@@ -97,6 +97,8 @@ export function montarCampal(scene, m) {
   }
   return {
     avisar,
+    cinta(s, cl = '') { cinta.innerHTML = s ? `<b>${t(s)}</b>` : ''; cinta.className = `cinta10 t ${cl}`; if (s) { void cinta.offsetWidth; cinta.classList.add('si'); } },
+    pausado(si) { raiz.classList.toggle('pausa9', si); },
     pintar() {
       const s = Math.ceil(b.restante);
       pon($('.reloj9'), 'text', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); pon($('.reloj9'), 'prisa', s <= 20);
