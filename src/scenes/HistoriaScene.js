@@ -1,3 +1,4 @@
+import { PRUEBAS, llenar } from '../core/pruebas.js';
 import { disponible } from '../core/descubrimiento.js';
 // Modo Historia, parte 1: tu gremio, la plantilla, el carruaje de viajeros, la despensa,
 // el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
@@ -111,6 +112,7 @@ export class HistoriaScene extends Phaser.Scene {
     data = recogerPendiente('copa', recogerPendiente('historia', data));
     // «Nuevo gremio» no borra la partida anterior hasta que se funda el nuevo.
     this.e = data?.nuevo ? null : cargar();
+    if (PRUEBAS && !this.e) { this.nombre = 'Gremio de pruebas'; this.tab = 'plaza'; this.escenario = this.add.container(0, 0); this.capa = this.add.container(0, 0); this.fundar('frieren_inicio'); }
     if (this.e) asegurarAldea(this.e);
     entrada(this);
     this.escenario = this.add.container(0, 0);
@@ -165,6 +167,7 @@ export class HistoriaScene extends Phaser.Scene {
     (this.animSede || []).forEach((t) => t.remove());
     this.animSede = [];
     this.capa.removeAll(true);
+    if (PRUEBAS && llenar(this.e) && this.e) { altas(this.e); this.alinearAuto(); guardar(this.e); }
     if (this.e && !this.e.finTemporada) {
       if (this.tab === 'modo' ? !this.modo : !disponible(this.e, this.tab)) this.tab = 'plaza';
       this.actualizarCarruajes();

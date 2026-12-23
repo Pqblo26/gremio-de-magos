@@ -1,6 +1,7 @@
 import { DATA } from './data.js';
 import { CLAVE_TORRE } from './torre.js';
 import { FORMAS,DIBUJOS,METALES } from './escudos.js';
+import { PRUEBAS } from './pruebas.js';
 import { CLAVE_RECORD_VIAJE } from './viaje.js';
 
 const leer = clave => {
@@ -25,7 +26,7 @@ export function insignias(e,obtener = leer) {
     sol:hs.filter(r => r.puesto === 1).length >= 3,
     torre:obtener(CLAVE_TORRE).record >= 5,
   };
-  return DATA.blason.simbolos.filter(x => abiertas[x.id] || e.blason?.simbolo === x.id);
+  return DATA.blason.simbolos.filter(x => PRUEBAS || abiertas[x.id] || e.blason?.simbolo === x.id);
 }
 
 /** Guarda el escudo. adorno: { forma, dibujo, metal, color2 }, todo opcional para las partidas de antes. */

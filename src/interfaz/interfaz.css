@@ -396,3 +396,6 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .sim8>div:not(.tintes3){display:grid;grid-template-columns:repeat(9,1fr)}.sim8 button{display:grid;justify-items:center;gap:.2rem}.sim8 i{font:400 1.25rem/1 var(--n,Nunito);font-weight:700;text-align:center}.sim8 :disabled{background:#d9d3df}.sim8 :disabled .bla0{filter:brightness(.25) saturate(0);opacity:.45}
 .pieza8 .tintes3{grid-template-columns:repeat(16,1fr)}
 .equipo .ficha0 .hz button{padding-top:.35rem;padding-bottom:.45rem}.equipo .ficha0 #hzd{font-size:1.3rem;line-height:1.2}
+/* Partida de pruebas */
+.pruebas8{position:fixed;right:0;top:50%;z-index:9;writing-mode:vertical-rl;padding:1.2rem .5rem;border:0;background:#ef5a66;color:#fff;font:400 1.9rem/1 Grimorio,Nunito,sans-serif;box-shadow:0 0 0 .3rem #2a2042;cursor:pointer;translate:0 -50%;opacity:.85}.pruebas8:hover{opacity:1}
+.vpruebas8{width:62rem;display:grid;gap:1.6rem}.vpruebas8>b{font-size:3.6rem}.vpruebas8>div{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
