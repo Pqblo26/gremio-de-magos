@@ -68,11 +68,11 @@ export function abrirFicha(scene, id, { mods, tiene } = {}) {
 }
 
 /** Volumen de la música y de los efectos, de 0 a 100. */
-export function abrirSonido() {
+export function abrirSonido(alCerrar) {
   const fila = (k, n, i) => { const v = Math.round(opciones()[k] * 100); return `<label class="vol7">${ico(i, 3.4)}<b class="t">${n}</b><input type="range" min="0" max="100" value="${v}" data-k="${k}" aria-label="${n}"><input type="number" min="0" max="100" value="${v}" data-k="${k}" aria-label="${n}, de 0 a 100"></label>`; };
   const mudo = () => (opciones().mudo ? 'Activar sonido' : 'Silenciar todo');
   const { v } = ventana(`<div class="panel sonido7"><b class="t">Sonido</b>${fila('musica', 'Música', 'te')}${fila('efectos', 'Efectos', 'espadas')}<div class="fila3"><button class="btn chico" data-a="mudo">${mudo()}</button><button class="btn chico ver" data-a="cerrar">Cerrar</button></div></div>`, {
-    acciones: { mudo: (_, b) => { cambiar('mudo', !opciones().mudo); b.textContent = mudo(); } },
+    acciones: { mudo: (_, b) => { cambiar('mudo', !opciones().mudo); b.textContent = mudo(); } }, alCerrar,
   });
   v.addEventListener('input', ({ target: q }) => {
     const n = Math.max(0, Math.min(100, Math.round(Number(q.value) || 0)));

@@ -32,7 +32,7 @@
     { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 0 },
     { "nombre": "Tercera prueba", "desc": "Combate entre los grupos que han llegado hasta aquí.", "rarezas": ["plata"], "nivel": 1 },
     { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 1 },
-    { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 2 }
+    { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 1 }
   ],
   "retos": [
     [
@@ -77,9 +77,9 @@
     { "id": "versatil", "nombre": "Formación completa", "texto": "Aprueba tras fichar, copiar y entrenar en el mismo examen.", "icono": "alineacion" }
   ],
   "oral": [
-    { "tipo": "duelo", "nombre": "El primer choque", "enunciado": "En un duelo, tu oponente elige {rival}. ¿Qué técnica gana siempre contra esa elección?", "explicacion": "{solucion} vence a {rival} en su triángulo. El poder del rival no cambia esa relación." },
+    { "tipo": "duelo", "nombre": "El primer choque", "enunciado": "En un duelo, tu oponente elige {rival}. ¿Qué técnica gana siempre contra esa elección?", "explicacion": "{solucion} siempre gana a {rival}, por fuerte que sea el rival." },
     { "tipo": "ataque", "nombre": "Leer la defensa", "enunciado": "La escuela del objetivo es {rival}. ¿Qué escuela tiene ventaja al atacarle?", "explicacion": "{solucion} tiene ventaja contra {rival}. Su daño se multiplica por 1,45 antes de aplicar la defensa." },
-    { "tipo": "duelo", "nombre": "Combate cercano", "enunciado": "En el segundo triángulo del duelo, el rival usa {rival}. ¿Con qué técnica puedes derrotarlo sin depender del azar?", "explicacion": "{solucion} vence a {rival}. Repetir la elección del rival produciría un empate." },
+    { "tipo": "duelo", "nombre": "Combate cercano", "enunciado": "Un guerrero se te echa encima y prepara {rival}. ¿Con qué técnica le ganas el duelo?", "explicacion": "{solucion} gana a {rival}. Si hacéis lo mismo, empatáis." },
     { "tipo": "defensa", "nombre": "Proteger el sello", "enunciado": "Te ataca un mago de la escuela {rival}. ¿Qué escuela recibiría menos daño por afinidad?", "explicacion": "{rival} inflige un 25 % menos de daño contra {solucion} por la afinidad de escuelas." },
     { "tipo": "cadena", "nombre": "El último contrahechizo", "enunciado": "Tu rival sabe que has usado {pista} y responde con la técnica que la vence. ¿Qué debes elegir ahora para ganar el duelo?", "explicacion": "El rival eligió {rival} para vencer a {pista}. La respuesta ganadora es {solucion}." }
   ],

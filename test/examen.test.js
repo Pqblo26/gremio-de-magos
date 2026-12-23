@@ -426,7 +426,7 @@ test('El tribunal fijo varía la última pregunta según la convocatoria, sin ca
     assert.deepEqual(q,oral.pregunta(structuredClone(e)));
     soluciones.add(q.solucion);
   }
-  assert.equal(soluciones.size,6);
+  assert.equal(soluciones.size,3);
 });
 
 test('El acta conserva el apoyo y la práctica del último intento oficial de cada ronda', () => {

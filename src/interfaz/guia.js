@@ -54,11 +54,11 @@ const REGLAS = {
     ['grimorio', 'Las escuelas', 'Al elegir objetivo, mira a la derecha si tienes ventaja o desventaja de escuela.'],
     ['corona', 'La resonancia', 'La barra de arriba sube al pelear. Cuando se llena, uno de los tuyos puede usar su Ulti.']]],
   real: ['Cómo se combate en el Examen', [
-    ['espadas', 'Pelean solos, tú diriges', 'Arrastra desde uno de los tuyos para marcarle un camino, o elígelo y pulsa a un rival para que vaya a por él.'],
-    ['rayo', 'Hechizos', 'Con las teclas 1, 2 y 3 usa los suyos y con R su Ulti. Si no dices nada, los lanzan ellos.'],
-    ['temporada', 'Pausa', 'Con Espacio se para el tiempo y puedes dar órdenes con calma.'],
-    ['baston', 'Duelo de hechizos', 'Si dos chocan, elige un hechizo antes de que se acabe el tiempo. Cada botón dice a cuál le gana.'],
-    ['banners', 'Cómo se gana', 'Rompe el sello rival, deja fuera a todo su grupo o llega con ventaja al final del tiempo.']]],
+    ['alineacion', 'Tú das el plan', 'El grupo pelea solo y en formación. Abajo a la derecha eliges si avanza, aguanta o va a por el sello.'],
+    ['espadas', 'Todos a por uno', 'Pulsa a un rival y todo tu grupo irá a por él. Tumbarlos de uno en uno es la clave.'],
+    ['rayo', 'Hechizos y Ulti', 'Los lanzan ellos. Si quieres elegir tú el momento, pulsa a uno de los tuyos y usa sus botones.'],
+    ['cristal', 'Cómo se gana', 'El sello rival solo se abre con dos de los suyos fuera. Rómpelo, o tumba a los cinco a la vez.'],
+    ['baston', 'Duelo de hechizos', 'Verás qué suele usar el rival. Respóndele con lo que le gana antes de que acabe el tiempo.']]],
 };
 /** Ventana con las reglas del combate. */
 export function abrirReglas(tipo, alCerrar) {
