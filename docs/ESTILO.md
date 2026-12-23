@@ -39,6 +39,10 @@ Cada modo tiene además su color (`COLOR` en `src/interfaz/modos.js`).
 - A la letra pixel le faltan ★ ☆ ♥ ♡ → y el signo menos: esos salen en Nunito.
 - La tinta se elige según lo que haya debajo. Un texto suelto pequeño recibe una plaquita crema. Si dibujas una superficie propia con `Graphics`, avisa con `zona()`.
 
+## Enseñar antes que escribir (`src/interfaz/estampa.js`)
+
+Una pantalla no puede ser solo texto. Usa `estampa` para el lugar y la gente, `tablero` para las formaciones y `efectos8` o `pago` para lo que se gana o se pierde (icono y cifra, verde o rojo). El texto que quede, en una frase.
+
 ## Escenarios (`src/core/fondos.js`)
 
 - Pantallas 640×360 (el mapa, 768×340), batallas por turnos 640×260 y batallas desde arriba 640×360.

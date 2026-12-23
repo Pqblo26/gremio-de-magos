@@ -376,3 +376,22 @@ El simulador reparte los premios de los modos como una cantidad fija por tempora
 A petición de Pablo, atributos, hechizos, premios y menú de combate dejan la letra pixel y pasan a «Grimorio Lisa»: la misma letra de fantasía sin pixelar. Las cifras se retocan en `scripts/fuente-lisa.py` porque el 1 original parecía una I. Títulos, nombres y botones siguen en pixel. De paso, el aviso «¡Ventaja de escuela!» ya no se sale del panel de combate.
 
 Después, también a petición de Pablo, los atributos y sus cifras pasan a la versión sin negrita; el papel (Media, Vanguardia, Retaguardia), los hechizos y los premios la conservan.
+
+## 23-12 · Lista de Pablo: combates, Examen y menús dibujados
+
+- **Combates por turnos**: el Auto juega entero hasta que se vuelve a pulsar, velocidad ×5, órdenes por personaje (Sede > Órdenes automáticas) y combates más cortos. Los hechizos normales enseñan un solo golpe; la animación entera queda para la Ulti (se puede acortar en Sonido).
+- **Animaciones y Ulti para todos**, collabs y variantes incluidas. Las variantes de San Valentín aún no tienen animación. En Laid-Off se elige cara rara o normal.
+- **Examen**: el duelo de hechizos pasa de seis técnicas a tres con un solo triángulo (Ataque gana a Análisis, Análisis a Barrera y Barrera a Ataque). IA nueva: frente, formación, objetivo común y planes. HUD en HTML (`campal.js`). Los hechizos para copiar ya no pueden ser uno que todo el grupo sepa.
+- **Menús**: `src/interfaz/estampa.js` tiene las piezas para enseñar en vez de escribir: `estampa` (paisaje con gente), `tablero` (dos formaciones cara a cara), `efectos8` y `pago` (icono y cifra). Las usan el Examen, el Viaje, Estrategia, Agenda, Vínculos, Mis equipos, Encargos y Obras.
+- **Escudos** nuevos en la liga y taller para el propio. Monedas y gemas nuevas. Los banners ya no dicen cuál es el siguiente. Atajos entre secciones desde Equipo, Edificios y Banners.
+- **Partida de pruebas** con `?pruebas` en la dirección: todo desbloqueado y guardado aparte (`src/core/pruebas.js`).
+
+Equilibrio: los combates del Examen bajan de unos 170 s a 65-110 s y de 43 a 8-12 bajas. La escolta de Serie baja de nivel 2 a 1. Victorias de la IA en 50 combates con la ventaja de cada inicial y sin fichajes ni hechizos copiados (final con grupos variados en 2-2-1 y cuatro entrenamientos):
+
+| Inicial | 1.ª | 2.ª | 3.ª | Semifinal | Final |
+|---|---:|---:|---:|---:|---:|
+| Frieren | 50 | 45 | 34 | 20 | 25 |
+| Fern | 50 | 49 | 42 | 27 | 20 |
+| Stark | 50 | 39 | 21 | 13 | 19 |
+
+No se ha probado en móvil ni medido en un PC real.

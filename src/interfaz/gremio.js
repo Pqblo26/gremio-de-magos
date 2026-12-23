@@ -13,6 +13,8 @@ import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 const PIEZAS = [['forma', 'Forma', FORMAS], ['dibujo', 'Dibujo', Object.keys(DIBUJOS)], ['metal', 'Borde', METALES]];
+import { estampa } from './estampa.js';
+
 export function mostrarBlason(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, C = DATA.blason.colores, libres = insignias(e), re = () => mostrarBlason(scene, guardar, { quieta: true });
   const m = (scene.muestra ??= { simbolo: 'estrella', color: COLOR_PROPIO, color2: '#f2e8d0', forma: 'clasico', dibujo: 'liso', metal: 'oro', ...e.blason });
@@ -64,8 +66,8 @@ export function mostrarObras(scene, guardar, { quieta = false } = {}) {
   const carta = (o) => {
     const uso = a.obras?.[o.id], va = c?.id === o.id, puede = puedeConstruir(e, o), elegida = uso || (va && c.ruta);
     const nota = uso ? 'Terminada' : va ? `Quedan ${c.restantes} ${c.restantes === 1 ? 'jornada' : 'jornadas'}` : a.fase < o.fase ? `Requiere ${DATA.aldea.fases[o.fase].nombre.toLowerCase()}` : c ? 'Hay otra obra en marcha' : e.oro < o.coste ? 'Falta oro' : 'Lista para empezar';
-    return `<div class="panel obra3 ${uso ? 'hecha' : va ? 'va' : ''}"><div class="cab2">${ico(o.icono, 6.4)}<span><b class="t">${t(o.nombre)}</b><small>${nota}</small></span></div>
-      ${o.rutas.map((r) => `<button data-a="ruta:${o.id}/${r.id}" class="${r.id === elegida ? 'hecho' : p?.ruta === r ? 'si' : ''}" ${puede ? '' : 'disabled'}><b class="t">${t(r.nombre)}</b><small>${t(r.texto)}</small></button>`).join('')}
+    return `<div class="panel obra3 ${uso ? 'hecha' : va ? 'va' : ''}"><div class="cab2">${ico(o.icono, 6.4)}<span><b class="t">${t(o.nombre)}</b><small>${nota}</small></span></div>${estampa({ puente: 'posada', huerto: 'sur', faro: 'nieve' }[o.id], '', { y: 65 })}
+      ${o.rutas.map((r) => `<button data-a="ruta:${o.id}/${r.id}" class="${r.id === elegida ? 'hecho' : p?.ruta === r ? 'si' : ''}" ${puede ? '' : 'disabled'}><b class="t">${t(r.nombre)}</b><span class="efs8" title="${t(r.texto)}"><span class="efecto8">${ico(r.oro ? 'oro' : 'habitantes', 3.4)}<b>+${r.oro || r.habitantes || r.regreso}</b></span><small>${r.regreso ? 'en cada encargo' : r.local === true ? 'si juegas en casa' : r.local === false ? 'si juegas fuera' : 'cada jornada'}</small></span></button>`).join('')}
       <div class="paga0">${ico('oro', 2.6)}${o.coste}<small>${o.duracion} jornadas</small></div>${va ? `<div class="tramos0">${Array.from({ length: o.duracion }, (_, i) => `<i class="${i < o.duracion - c.restantes ? 'si' : ''}"></i>`).join('')}</div>` : ''}</div>`;
   };
   const lista = p && puedeConstruir(e, p.obra);

@@ -19,7 +19,7 @@ export const anos = (n) => `${n} ${n === 1 ? 'año' : 'años'}`;
 export const stat = (k) => (k === 'mana' ? 'maná' : k);
 export const efectos = (extra) => Object.entries(extra).map(([k, n]) => `${n > 0 ? '+' : '−'}${Math.abs(n)} de ${stat(k)}`).join(' · ');
 /** Dónde ocurre cada parada. Los combates usan el campo de la era. */
-const SITIO = { pueblo: 'villa', ruinas: 'santuario', entrenar: 'patio', festival: 'flores' }, CAMPO = ['bt_aldea', 'bt_bosque', 'bt_paramo', 'bt_nieve'];
+const SITIO = { pueblo: 'villa', ruinas: 'santuario', entrenar: 'patio', festival: 'bt_aldea' }, CAMPO = ['bt_aldea', 'bt_bosque', 'bt_paramo', 'bt_nieve'];
 export const PAISAJE = ['pradera', 'bosque', 'paramo', 'nieve'], PUEBLO = ['cocina', 'aula', 'puerta', 'posada'];
 /** Gente repartida de pie por una estampa. */
 export const corro = (ids, { a = 'ficha', alto = 11, pie = 7, gira = false, de = 0, ancho = 100, cl = () => '', rotulo = () => '' } = {}) => ids.map((id, i) => muneco(id, de + (i + .5) / ids.length * ancho, { alto, pie: pie + (i % 2) * 9, gira, a: `${a}${a.endsWith('/') ? '' : ':'}${id}`, cl: cl(id), rotulo: rotulo(id) })).join('');

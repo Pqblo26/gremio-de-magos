@@ -8,6 +8,9 @@ import { modDe } from '../core/progreso.js';
 import { ofertas, premio, enviar } from '../core/encargos.js';
 import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
+import { estampa, muneco } from './estampa.js';
+
+const SITIO = { murallas: 'puerta', plaza: 'villa', posada: 'posada', biblioteca: 'biblioteca', entreno: 'patio', iglesia: 'santuario' };
 
 const pago = (p) => [p.oro && `${ico('oro', 2.4)}${p.oro}`, p.habitantes && `${ico('habitantes', 2.4)}${p.habitantes}`].filter(Boolean).join('');
 const tiempo = (n) => (n === 1 ? '1 jornada' : `${n} jornadas`);
@@ -24,8 +27,8 @@ export function mostrarEncargos(scene, guardar, { quieta = false } = {}) {
   const lista = ofertas(e), m = lista.find((x) => x.id === scene.contrato) || lista[0], grupo = (scene.expedicion ??= []), p = premio(e, m, grupo), edificio = DATA.aldea.edificios.find((b) => b.id === m.edificio).nombre;
   const libres = e.plantel.filter((q) => q !== e.mentor && !e.titulares.includes(q)).sort((a, b) => (DATA.personajes[b].rol === m.rol) - (DATA.personajes[a].rol === m.rol) || med(b) - med(a));
   const extra = (si, n, v) => `<span class="${si ? 'si' : ''}">${t(n)} <b>+${v} %</b></span>`;
-  pintarSeccion(scene, 'Encargos', chips, `<div class="recados0">${lista.map((o) => `<button class="panel ${o === m ? 'si' : ''}" data-a="elegir:${o.id}">${ico(o.edificio, 4)}<b class="t">${t(o.nombre)}</b><p>${t(o.descripcion)}</p><span class="paga0">${pago(o)}<small>${tiempo(o.duracion)}</small></span></button>`).join('')}</div>
-    <div class="panel grupo0"><div class="huecos0">${[0, 1].map((i) => (grupo[i] ? cromo(scene, grupo[i], med(grupo[i]), 10.4, `data-a="quien:${grupo[i]}"`) : `<span class="vacio">?</span>`)).join('')}</div>
+  pintarSeccion(scene, 'Encargos', chips, `<div class="recados0">${lista.map((o) => `<button class="panel ${o === m ? 'si' : ''}" data-a="elegir:${o.id}">${estampa(SITIO[o.edificio], '<i></i>', { y: 60 })}<b class="t">${t(o.nombre)}</b><p>${t(o.descripcion)}</p><span class="paga0">${pago(o)}<small>${tiempo(o.duracion)}</small></span></button>`).join('')}</div>
+    <div class="panel grupo0">${estampa(SITIO[m.edificio], [0, 1].map((i) => (grupo[i] ? muneco(grupo[i], 30 + i * 40, { alto: 15, pie: 6, gira: !!i, a: `quien:${grupo[i]}` }) : `<span class="falta8 t" style="left:${30 + i * 40}%">?</span>`)).join(''), { y: 85 })}
       <div class="extras0"><b class="t">${t(m.nombre)}</b>${extra(p.rol, `Alguien de ${ROL[m.rol].toLowerCase()}`, 20)}${extra(p.vinculo, p.vinculo || 'Dos que se conozcan', 15)}${extra(p.edificio, edificio, p.edificio)}</div>
       <div class="manda0"><small>Al volver</small><span class="paga0">${pago(p)}</span><button class="btn ver" data-a="enviar" ${grupo.length === 2 ? '' : 'disabled'}>Enviar suplentes</button></div></div>
     <div class="panel gente1"><b class="t">Suplentes</b> <small>Elige a dos personas distintas. ${ultimo ? `Último regreso: ${t(ultimo.nombre)}.` : 'Los encargos cambian cada jornada.'}</small><div class="cinta0">${libres.map((q) => `<span class="${grupo.includes(q) ? 'elegido' : ''}">${cromo(scene, q, med(q), 8.6, `data-a="quien:${q}"`)}</span>`).join('') || '<p>No hay suplentes libres.</p>'}</div></div>`, {

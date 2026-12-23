@@ -1,5 +1,5 @@
 // Tus equipos guardados, el álbum de vínculos y la búsqueda de un viajero concreto.
-import { ico, t, nombre, cromo, retrato, viva } from './capa.js';
+import { ico, t, nombre, cromo, viva } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -11,6 +11,9 @@ import { estadoVinculo, proponer } from '../core/vinculos.js';
 import { candidatos, condiciones, buscar, fichar } from '../core/busqueda.js';
 import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
+import { estampa, muneco } from './estampa.js';
+
+const SITIO = ['pradera', 'bosque', 'nieve', 'posada', 'biblioteca', 'villa', 'puerta', 'sur', 'aula', 'liga', 'santuario'];
 
 const med = (e, q) => { const m = modDe(e, q); return mediaCon(q, m.nivel, m.extra); };
 const verFicha = (scene) => (q) => abrirFicha(scene, q, { mods: modDe(scene.e, q), tiene: scene.e.plantel.includes(q) });
@@ -21,13 +24,13 @@ export function mostrarEquipos(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, puedeGuardar = estadoEquipo(e, e).listo, re = () => mostrarEquipos(scene, guardar, { quieta: true });
   if (!quieta) fondo(scene, 'patio');
   const datos = (g) => { const ids = g.titulares.filter((q) => DATA.personajes[q]), n = vinculosDe(ids); return `<b class="t">${g.formacion}</b><small>Media ${Math.round(ids.reduce((s, q) => s + med(e, q), 0) / Math.max(1, ids.length))}</small><small>${n} ${n === 1 ? 'vínculo' : 'vínculos'}</small>`; };
-  const caras = (g) => g.titulares.filter((q) => DATA.personajes[q]).map((q) => cromo(scene, q, med(e, q), 8.4, `data-a="ficha:${q}"`)).join('');
+  const caras = (g) => g.titulares.filter((q) => DATA.personajes[q]).map((q, k, l) => muneco(q, (k + .5) / l.length * 90 + 5, { alto: 11.5, pie: 4 + (k % 2) * 6, a: `ficha:${q}` })).join('');
   const hueco = (i) => {
     const g = e.equipos?.[i], est = estadoEquipo(e, g), igual = g && g.formacion === e.formacion && g.titulares.join() === e.titulares.join(), conf = scene.sobrescribir === i;
-    return `<div class="panel equipo3 ${igual ? 'uso' : ''}"><div class="num3"><strong class="t">Equipo ${i + 1}</strong>${g ? datos(g) : ''}</div><div class="caras3">${g ? caras(g) : '<p>Hueco libre. Guarda aquí a tus titulares de ahora.</p>'}</div>
+    return `<div class="panel equipo3 ${igual ? 'uso' : ''}"><div class="num3"><strong class="t">Equipo ${i + 1}</strong>${g ? datos(g) : ''}</div>${g ? estampa(['pradera', 'bosque', 'nieve'][i], caras(g), { cl: 'llena8', y: 85 }) : '<div class="libre8 t">Hueco libre</div>'}
       <div class="bots3">${g ? `<button class="btn chico ver" data-a="usar:${i}" ${!igual && est.listo ? '' : 'disabled'}>${igual ? 'En uso' : 'Usar equipo'}</button>` : ''}<button class="btn chico ${conf ? 'oro' : ''}" data-a="guardar:${i}" ${!igual && puedeGuardar ? '' : 'disabled'}>${g ? (conf ? 'Confirmar reemplazo' : 'Reemplazar') : 'Guardar aquí'}</button>${est.motivo && g ? `<small class="mal">${t(est.motivo)}</small>` : ''}</div></div>`;
   };
-  pintarSeccion(scene, 'Mis equipos', [], `<div class="panel equipo3 ahora"><div class="num3"><strong class="t">Ahora</strong>${datos(e)}</div><div class="caras3">${caras(e) || '<p>Todavía no has elegido titulares.</p>'}</div><div class="bots3"><button class="btn chico azu" data-a="ir:alineacion">Volver</button></div></div>${[0, 1, 2].map(hueco).join('')}`, {
+  pintarSeccion(scene, 'Mis equipos', [], `<div class="panel equipo3 ahora"><div class="num3"><strong class="t">Ahora</strong>${datos(e)}</div>${estampa('patio', caras(e), { cl: 'llena8', y: 92 })}<div class="bots3"><button class="btn chico azu" data-a="ir:alineacion">Volver</button></div></div>${[0, 1, 2].map(hueco).join('')}`, {
     quieta, clase: 'equipos',
     acciones: {
       ficha: verFicha(scene),
@@ -56,12 +59,13 @@ export function mostrarVinculos(scene, guardar, { quieta = false } = {}) {
     const ids = [v.a, v.b].map((b, j) => cartas[j][0] || b), r = rangoLazo(victorias);
     let b = '';
     if (completo) b = activo ? '<em class="t">En el equipo</em>' : libre ? `<button class="btn chico ver" data-a="proponer:${i}">Proponer equipo</button>` : '<small>Alguien está fuera</small>';
-    else if (conBusqueda) { const falta = cartas[0].length ? v.b : v.a, c = condiciones(e, falta), puede = !e.busqueda && !e.oferta?.includes(falta) && e.aldea.edificios.posada >= c.posada; b = `<button class="btn chico" data-a="${puede ? `busca:${falta}` : 'ir:busqueda'}">${puede ? `Buscar · ${c.precio} oro` : e.busqueda ? 'Ver búsqueda' : 'Ver posada'}</button>`; }
-    return `<div class="${activo ? 'si' : ''}"><span class="par3">${ids.map((q, j) => `<button data-a="ficha:${q}" data-ficha="${q}" class="${cartas[j].length ? '' : 'falta'}">${retrato(scene, q, 6, cartas[j].length ? '#7fc4f5' : '#b9b3c6')}</button>`).join('')}</span><span><b class="t">${t(v.nombre)}</b><small>${ids.map((q) => t(nombre(q))).join(' y ')}</small></span><i>${r.nombre} · +${Math.round(r.bono * 100)} %<br>${r.sig ? `${victorias} de ${r.sig.victorias}` : victorias} victorias</i>${b}</div>`;
+    else if (conBusqueda) { const falta = cartas[0].length ? v.b : v.a, c = condiciones(e, falta), puede = !e.busqueda && !e.oferta?.includes(falta) && e.aldea.edificios.posada >= c.posada; b = `<button class="btn chico" data-a="${puede ? `busca:${falta}` : 'ir:busqueda'}">${puede ? `Buscar ${ico('oro', 2.2)}${c.precio}` : e.busqueda ? 'Ver búsqueda' : 'Ver posada'}</button>`; }
+    const sig = r.sig?.victorias;
+    return `<div class="postal8 ${activo ? 'aqui8' : ''}">${estampa(SITIO[i % SITIO.length], ids.map((q, j) => muneco(q, j ? 72 : 28, { alto: 12.5, pie: 5, gira: !!j, a: `ficha:${q}`, cl: cartas[j].length ? '' : 'sombra8' })).join('') + `<i class="union8 ${completo ? '' : 'no8'}">${ico('corazon', 4)}</i>`, { cl: 'llena8', y: 88 })}<span class="sello8 t">+${Math.round(r.bono * 100)} %</span><div class="panel"><b class="t">${t(v.nombre)}</b><small>${ids.map((q) => t(nombre(q))).join(' y ')}</small><div class="marcha8" title="${r.nombre}: ${victorias} victorias juntos"><div class="barrah"><i style="width:${sig ? Math.min(100, victorias / sig * 100) : 100}%"></i></div><small>${sig ? `${victorias}/${sig}` : 'Máximo'}</small></div>${b}</div></div>`;
   };
   pintarSeccion(scene, 'Vínculos', chips, `<div class="filtros0">${FILTROS.map(([k, x]) => `<button class="btn chico ${k === f ? 'oro' : ''}" data-a="filtro:${k}">${x}</button>`).join('')}</div>
-    <div class="panel lista3">${lista.map(fila).join('') || '<p>No hay vínculos en este grupo.</p>'}</div>
-    <div class="panel nota3">Dos personajes que se conocen ganan un 6 % de vida, poder y defensa si combaten juntos. Con 10 victorias sube al 8 % y con 30, al 10 %. Cuentan las victorias de todos los modos.</div>`, {
+    <div class="lazos8">${lista.map(fila).join('') || '<p>No hay vínculos en este grupo.</p>'}</div>
+    <div class="panel nota3">Si combaten juntos suben su vida, poder y defensa: <b>+6 %</b> al conocerse, <b>+8 %</b> con 10 victorias y <b>+10 %</b> con 30.</div>`, {
     quieta, clase: 'vinculos',
     acciones: { ficha, filtro: (k) => { scene.filtroVinculo = k; re(); }, proponer: (i) => { if (!proponer(e, DATA.vinculos[i], (q) => scene.mediaDe(q))) return; scene.pareja = DATA.vinculos[i]; re(); }, busca: (q) => { if (buscar(e, q)) guardar(e); scene.navegar('busqueda'); } },
   });

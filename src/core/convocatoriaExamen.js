@@ -1,4 +1,5 @@
 import { DATA, esDeLaObra } from './data.js';
+import { reserva, tecnicas } from './recompensasExamen.js';
 
 export const INICIALES = ['frieren_inicio', 'fern_inicio', 'stark_inicio'];
 export const ROLES = ['vanguardia', 'media', 'retaguardia'];
@@ -75,7 +76,10 @@ export function fichajes(e) {
   return salida;
 }
 
+// Solo hechizos que alguien del grupo pueda aprender: uno que ya saben todos no es un premio.
 export function copias(e) {
-  const habilidades = new Set(e.ultimoRival.titulares.flatMap(id=>DATA.personajes[id].habilidades));
+  const sabe = id => new Set([...DATA.personajes[id].habilidades, ...tecnicas(e, id), ...reserva(e, id)]);
+  const saben = e.plantel.map(sabe);
+  const habilidades = [...new Set(e.ultimoRival.titulares.flatMap(id=>DATA.personajes[id].habilidades))].filter(h => saben.some(s => !s.has(h)));
   return barajar(habilidades,generador(e,'copiar')).slice(0,3);
 }
