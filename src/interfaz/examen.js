@@ -15,6 +15,8 @@ import { prepararPrueba, creditos, retoActual, leccionDe } from '../core/meritos
 import { honorDe, prepararHonor } from '../core/honorExamen.js';
 import { aciertos } from '../core/oralExamen.js';
 import { pergamino } from '../core/pergaminos.js';
+import { escudo } from '../core/escudos.js';
+import { estampa, muneco, miniFormacion } from './estampa.js';
 
 const X = DATA.examen;
 export const N = X.pruebas.length;
@@ -37,7 +39,7 @@ export const media = (id, m) => mediaCon(id, m?.nivel, m?.extra);
 export function persona(s, id, o = {}) {
   const e = s.e, c = DATA.personajes[id], tit = e.titulares.includes(id), nv = e.mods[id]?.nivel || 0, le = leccionDe(e, id);
   return `<button class="gente4 ${tit ? 'tit4' : ''} ${o.cl || ''}" data-a="${o.a || `ficha:${id}`}" data-ficha="${id}" ${o.no ? 'disabled' : ''}>${retrato(s, id, 7.2, '#bfe0f7')}<span><b class="t" style="font-size:${letra(id, 2.1, 13)}rem">${t(c.nombre)}</b>
-    <i>Media ${media(id, (o.mods || e.mods)[id])} · ${ROL[c.rol]}</i><i>${tit ? 'Titular' : e.apoyo === id ? 'Da apoyo' : 'Suplente'}${nv ? ` · nivel ${nv}` : ''}${le ? ` · ${t(le.nombre)}` : ''}</i><i class="${o.tono || 'gris4'}">${t(o.nota || resumenHabilidades(id, e.mods[id]?.habilidades))}</i></span></button>`;
+    <i>${ROL[c.rol]} · ${media(id, (o.mods || e.mods)[id])}${nv ? ` · nivel ${nv}` : ''}</i><i class="${o.tono || (tit ? 'bien4' : 'gris4')}">${t(o.nota || (tit ? 'Titular' : e.apoyo === id ? 'Da apoyo' : 'Suplente') + (le ? ` · ${le.nombre}` : ''))}</i></span></button>`;
 }
 export const grupo = (s, op = () => ({}), col = 0) => { const p = s.e.plantel; return `<div class="grupo4 ${p.length > 6 ? 'lleno4' : ''}" style="--n:${col || (p.length <= 5 ? 5 : 4)}">${p.map((id, i) => persona(s, id, op(id, i))).join('')}</div>`; };
 const tuGrupo = (s) => `<div><div class="cabg4"><b class="t">Tu grupo, ${s.e.plantel.length} de ${MAX_PLANTEL}</b></div>${grupo(s)}</div>`;
@@ -65,17 +67,25 @@ export function mostrarDraft(s) {
 
 // ===== Preparación =====
 const ruta = (e) => `<div class="panel camino4 pruebas5">${X.pruebas.map((p, i) => `<span class="${i === e.ronda ? 'aqui' : i < e.ronda ? 'hecha' : ''}"><small>${i + 1}. ${t(p.nombre)}</small><u><i class="${i < e.ronda ? 'si' : i === e.ronda ? 'yo' : ''}"></i></u></span>`).join('')}</div>`;
+export const LUGAR = ['bt_bosque', 'aula', 'bt_patio', 'bt_torre', 'bt_examen'], MESA = ['cen_bosque', 'cen_mazmorra', 'cen_plaza', 'cen_mazmorra', 'cen_santuario'];
+/** Los dos grupos cara a cara en el lugar de la prueba. */
+export function careo(s, { r, mods, extra = '', alto = 27, pulsa = 'ficha' }) {
+  const e = s.e, suma = (ids, m) => Math.round(ids.reduce((n, id) => n + media(id, m[id]), 0) / Math.max(1, ids.length)), mia = suma(e.titulares, mods), suya = suma(r.titulares, r.mods);
+  const fila = (ids, f, der) => { const l = DATA.formaciones[f]; return ids.map((id, i) => { const p = l[i]; return muneco(id, der ? 93 - p.x * 80 : 7 + p.x * 80, { alto: 13.5, pie: 30 - p.y * 26, gira: der, a: der ? `rival:${id}` : `${pulsa}:${id}` }); }).join(''); };
+  const orden = (ids, f, de) => analizarEquipo(ids, f, []).filas.map((q) => q.id);
+  const k = escudo(s, r.nombre, DATA.liga.gremios.find((g) => g.nombre === r.nombre)?.color || '#8a3a6a', r.nombre.startsWith('La escolta') ? { simbolo: 'corona', metal: 'oro', forma: 'torneo' } : {});
+  return estampa(LUGAR[e.ronda], `${e.titulares.length === 5 ? fila(orden(e.titulares, e.formacion), e.formacion) : ''}${fila(orden(r.titulares, r.formacion), r.formacion, true)}
+    <div class="vs8"><span><b class="t">${mia}</b><small>Tu grupo</small></span><strong class="t">VS</strong><span class="${suya > mia + 4 ? 'duro8' : ''}"><b class="t">${suya}</b><small>${t(r.nombre)}</small></span></div>
+    <span class="px bla0 escudo8" style="background-image:url(${s.textures.getBase64(k)})"></span>${extra}`, { cl: 'careo8', y: 88, estilo: `height:${alto}rem` });
+}
 export function mostrarPreparacion(s) {
   const e = s.e, p = X.pruebas[e.ronda], { rival: r, mods } = prepararPrueba(e), listo = e.titulares.length === 5, oral = e.oral?.[e.ronda], per = pergamino(e), pra = practicaActiva(e), reto = retoActual(e);
-  const suma = (ids, m) => Math.round(ids.reduce((n, id) => n + media(id, m[id]), 0) / Math.max(1, ids.length)), mia = suma(e.titulares, mods), suya = suma(r.titulares, r.mods);
-  const b = (a, i, n, cl = '', no = false) => `<button class="btn chico ${cl}" data-a="${a}" ${no ? 'disabled' : ''}>${ico(i, 2.8)}${t(n)}</button>`;
-  pantalla(s, 'hub', p.nombre, [`Prueba ${e.ronda + 1} de ${N}`, vida(e), codigoDe(e)], `${ruta(e)}<p class="panel nota3">${t(p.desc)}${e.aviso ? ` <b class="azul4">${t(e.aviso)}</b>` : ''}</p>
-    <div class="hub5"><div class="panel equipo5"><div class="cabp3"><b class="t">Tu grupo</b><small>Pulsa para cambiar titulares</small><strong class="t">${e.titulares.length} de 5</strong></div>${grupo(s, (id) => ({ a: `titular:${id}`, mods, no: !e.titulares.includes(id) && listo }), 2)}
-        <div class="formas3">${Object.keys(DATA.formaciones).map((f) => `<button class="btn chico ${f === e.formacion ? 'oro' : ''}" data-a="forma:${f}">${f}</button>`).join('')}</div></div>
-      <div class="panel rival5"><small>Rival, en formación ${r.formacion}</small><b class="t">${t(r.nombre)}</b><i class="${suya > mia + 4 ? 'mal4' : ''}">Su media: ${suya}. La tuya: ${mia}</i><div class="caras3">${r.titulares.map((id) => cromo(s, id, media(id, r.mods[id]), 8.6, `data-a="rival:${id}"`)).join('')}</div>
-        <p>${reto ? `<b>Reto:</b> ${t(reto.texto)}` : 'Pulsa a un rival para ver sus hechizos y su escuela.'}</p>
-        <div class="fila3"><button class="btn chico" data-a="abandonar">Abandonar</button><button class="btn ver" data-a="jugar" ${listo ? '' : 'disabled'}>${listo ? 'A la prueba' : 'Elige cinco titulares'}</button></div></div></div>
-    <div class="barra4">${b('tactica', 'alineacion', pra ? `Mesa: ${pra.nombre}` : 'Mesa táctica', '', !listo)}${b('pergaminos', per?.icono || 'temporada', per ? per.nombre : `Pergaminos (${DATA.pergaminos.length - (e.usados?.length || 0)})`, per ? 'oro' : '')}${b('meritos', 'encargos', reto ? `Reto: ${reto.nombre}` : creditos(e) ? `Lecciones (${creditos(e)})` : 'Retos', reto || creditos(e) ? 'oro' : '')}${b('oral', 'biblioteca', oral ? `Oral: ${aciertos(e)} de ${N}` : 'Prueba oral', oral ? '' : 'azu')}${e.plantel.some((id) => reserva(e, id).length) ? b('grimorio', 'grimorio', 'Grimorio') : ''}${b('ensayo', 'entreno', 'Ensayo', '', !listo)}${e.acta || e.oral ? b('acta', 'coleccion', 'Acta') : ''}${b('guia', 'baston', 'Guía')}</div>`, {
+  const b = (a, i, n, sub = '', cl = '', no = false) => `<button class="util8 ${cl}" data-a="${a}" ${no ? 'disabled' : ''}>${ico(i, 4.4)}<b class="t">${t(n)}</b>${sub ? `<small>${t(sub)}</small>` : ''}</button>`;
+  pantalla(s, 'hub', p.nombre, [`Prueba ${e.ronda + 1} de ${N}`, vida(e), codigoDe(e)], `${ruta(e)}${careo(s, { r, mods, extra: `<p class="cartel8">${t(e.aviso || p.desc)}</p>` })}
+    <div class="hub8"><div class="panel"><div class="fila8">${e.plantel.map((id) => { const tit = e.titulares.includes(id); return `<span class="${tit ? 'si' : ''}">${cromo(s, id, media(id, mods[id]), 10.6, `data-a="titular:${id}" ${!tit && listo ? 'disabled' : ''}`)}${tit ? '' : `<small>${e.apoyo === id ? 'Apoyo' : 'Suplente'}</small>`}</span>`; }).join('')}</div>
+        <div class="formas8">${Object.keys(DATA.formaciones).map((f) => `<button class="${f === e.formacion ? 'si' : ''}" data-a="forma:${f}">${miniFormacion(f)}<b class="t">${f}</b></button>`).join('')}<button class="btn chico" data-a="abandonar">Abandonar</button></div></div>
+      <div class="utiles8">${b('tactica', 'alineacion', 'Mesa táctica', pra?.nombre, pra ? 'si' : '', !listo)}${b('pergaminos', per?.icono || 'temporada', 'Pergaminos', per?.nombre || `Quedan ${DATA.pergaminos.length - (e.usados?.length || 0)}`, per ? 'si' : '')}${b('meritos', 'calavera', 'Retos', reto?.nombre || (creditos(e) ? `Lecciones: ${creditos(e)}` : ''), reto || creditos(e) ? 'si' : '')}${b('oral', 'biblioteca', 'Oral', oral ? `${aciertos(e)} de ${N}` : 'Sin responder', oral ? '' : 'nuevo8')}${b('ensayo', 'entreno', 'Ensayo', '', '', !listo)}${e.plantel.some((id) => reserva(e, id).length) ? b('grimorio', 'grimorio', 'Grimorio') : ''}${e.acta || e.oral ? b('acta', 'coleccion', 'Acta') : ''}${b('guia', 'baston', 'Guía')}
+        <button class="btn ver" data-a="jugar" ${listo ? '' : 'disabled'}>${listo ? 'A la prueba' : 'Elige cinco titulares'}</button></div></div>`, {
     titular: (id) => s.alternarTitular(id), forma: (f) => s.cambiarFormacion(f), rival: (id) => abrirFicha(s, id, { mods: r.mods[id] }), jugar: () => s.combatir(false), abandonar: () => mostrarAbandono(s),
     ...Object.fromEntries(['tactica', 'pergaminos', 'meritos', 'oral', 'grimorio', 'ensayo', 'acta', 'guia'].map((k) => [k, () => s.abrir(k)])),
   });

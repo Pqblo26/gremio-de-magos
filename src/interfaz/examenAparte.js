@@ -1,7 +1,7 @@
 // Pantallas del Examen que se abren aparte: guía, simulacro, diplomas, acta, oral, pergaminos, retos y
 // lecciones, mesa táctica, ensayo, grimorio personal y duelo de honor.
-import { ico, t, cromo, nombre, retrato, encuadre, icoHechizo } from './capa.js';
-import { pantalla, persona, grupo, media, vida, costeDe, N } from './examen.js';
+import { ico, t, viva, cromo, nombre, retrato, encuadre, icoHechizo } from './capa.js';
+import { pantalla, persona, grupo, media, vida, costeDe, careo, MESA, N } from './examen.js';
 import { DATA } from '../core/data.js';
 import { ROL } from '../core/tarjeta.js';
 import { abrirFicha } from './ventana.js';
@@ -14,14 +14,19 @@ import { analizarEquipo, aplicarEquipo, apoyoDe, puedenPracticar } from '../core
 import { equipar, pergamino } from '../core/pergaminos.js';
 import { tecnicas, reserva, recuperar } from '../core/recompensasExamen.js';
 
+import { estampa, muneco, efectos8, efecto, tablero, miniFormacion } from './estampa.js';
+import { medalla } from './campal.js';
+import { TECNICAS } from '../battle/rules.js';
+
 const X = DATA.examen;
 const pie = (frase, botones = '') => `<div class="panel pie4"><p>${frase}</p>${botones}<button class="btn chico" data-a="volver">Volver</button></div>`;
 const volver = (s) => ({ volver: () => s.mostrar() });
 const nombres = (ids) => t(ids.map(nombre).join(', '));
 
+const MAESTRA = ['fern', 'stark', 'frieren', 'heiter'];
 export function mostrarGuia(s, i = 0) {
-  pantalla(s, 'guia5', 'Guía del aspirante', [], `<div class="fila3">${X.guia.map((g, j) => `<button class="btn chico ${i === j ? 'oro' : ''}" data-a="pagina:${j}">${t(g.titulo)}</button>`).join('')}</div>
-    <div class="apartados5">${X.guia[i].apartados.map((a) => `<div class="panel">${ico(a.icono, 9)}<span><b class="t">${t(a.titulo)}</b><p>${t(a.texto)}</p></span></div>`).join('')}</div>${pie('Consultar la guía no gasta nada.')}`, { ...volver(s), pagina: (j) => mostrarGuia(s, +j) });
+  pantalla(s, 'guia5', 'Guía del aspirante', [], `<div class="fila3">${X.guia.map((g, j) => `<button class="btn chico ${i === j ? 'oro' : ''}" data-a="pagina:${j}">${ico(g.icono, 2.6)}${t(g.titulo)}</button>`).join('')}</div>
+    <div class="clase8">${estampa('aula', viva(MAESTRA[i], 44, 'left:50%;translate:-50% 0;bottom:-6rem'), { y: 40 })}<div>${X.guia[i].apartados.map((a, j) => `<div class="panel"><span class="num8 t">${j + 1}</span>${ico(a.icono, 8)}<span><b class="t">${t(a.titulo)}</b><p>${t(a.texto)}</p></span></div>`).join('')}</div></div>${pie('')}`, { ...volver(s), pagina: (j) => mostrarGuia(s, +j) });
 }
 
 export function mostrarConvocatoria(s, codigo = '', inicial = null) {
@@ -57,20 +62,22 @@ function mostrarRepaso(s) {
 export function mostrarOral(s) {
   const e = s.e, q = pregunta(e), d = e.oral?.[e.ronda];
   pantalla(s, 'oral', 'Prueba oral', [`Pregunta ${e.ronda + 1} de ${N}`, `${aciertos(e)} ${aciertos(e) === 1 ? 'acierto' : 'aciertos'}`], `<div class="oral5"><div class="ventana4">${encuadre('frieren')}</div><div class="panel carta4"><small>${t(q.titulo)}</small><b class="t">${t(q.texto)}</b>${d ? `<p><b class="${d.correcta ? 'bien4' : 'mal4'}">${d.correcta ? 'Correcto.' : 'No es eso.'}</b> ${t(q.explicacion)}</p>` : '<p>Solo puedes responder una vez en cada prueba.</p>'}</div></div>
-    <div class="fila3 opciones5">${q.opciones.map((o, i) => `<button class="btn ${d && o === q.solucion ? 'ver' : d?.opcion === o ? 'rojo5' : ''}" data-a="responder:${i}" ${d ? 'disabled' : ''}>${t(o)}</button>`).join('')}</div>${pie(`Con ${minimoOral} aciertos y el aprobado se abre un rival de honor secreto.`)}`, { ...volver(s), responder: (i) => { if (responder(e, q.opciones[i])) { s.guardar(); mostrarOral(s); } } });
+    <div class="fila3 opciones5">${q.opciones.map((o, i) => `<button class="btn ${d && o === q.solucion ? 'ver' : d?.opcion === o ? 'rojo5' : ''}" data-a="responder:${i}" ${d ? 'disabled' : ''}>${TECNICAS.some((x) => x.nombre === o) ? medalla(s, TECNICAS.find((x) => x.nombre === o).id, 4.4) : ''}${t(o)}</button>`).join('')}</div>${pie(`Con ${minimoOral} aciertos y el aprobado se abre un rival de honor secreto.`)}`, { ...volver(s), responder: (i) => { if (responder(e, q.opciones[i])) { s.guardar(); mostrarOral(s); } } });
 }
 
 export function mostrarPergaminos(s) {
   const e = s.e;
-  pantalla(s, 'pergaminos', 'Pergaminos', [], `<p class="panel nota3">Solo uno por combate. Se gasta al ganar o perder. Si empatas, lo conservas.</p><div class="tres4">${DATA.pergaminos.map((p) => { const si = pergamino(e) === p, no = e.usados?.includes(p.id); return `<div class="panel plan4 premio5 ${si ? 'si' : ''} ${no ? 'falta5' : ''}">${ico(p.icono, 13)}<b class="t">${t(p.nombre)}</b><i>${t(p.texto)}</i><p>${t(p.consejo)}</p><button class="btn ${si ? 'oro' : 'ver'}" data-a="equipar:${si ? '' : p.id}" ${no ? 'disabled' : ''}>${no ? 'Gastado' : si ? 'Quitar' : `Equipar ${t(p.nombre)}`}</button></div>`; }).join('')}</div>${pie('Tienes los tres para todo el examen.')}`, { ...volver(s), equipar: (id) => { if (equipar(e, id || null)) s.guardar(); s.mostrar(); } });
+  pantalla(s, 'pergaminos', 'Pergaminos', ['Uno por combate'], `<div class="rollos8">${DATA.pergaminos.map((p) => { const si = pergamino(e) === p, no = e.usados?.includes(p.id); return `<div class="rollo8 ${si ? 'si' : ''} ${no ? 'gastado8' : ''}"><div>${ico(p.icono, 15)}<b class="t">${t(p.nombre)}</b><span class="efs8">${efectos8(p.extra, p.bonus)}</span>${no ? '<strong class="t">Gastado</strong>' : `<button class="btn ${si ? 'oro' : 'ver'}" data-a="equipar:${si ? '' : p.id}">${si ? 'Quitar' : `Equipar ${t(p.nombre)}`}</button>`}</div></div>`; }).join('')}</div>${pie('Tienes estos tres para todo el examen. Se gastan al ganar o al perder, no si empatas.')}`, { ...volver(s), equipar: (id) => { if (equipar(e, id || null)) s.guardar(); s.mostrar(); } });
 }
 
+const LECCION = { impacto: 'espadas', guardia: 'murallas', ritmo: 'rayo' };
 export function mostrarMeritos(s, alumno = null, tema = null) {
   const e = s.e, hay = retos(e), c = creditos(e);
-  pantalla(s, 'meritos', 'Retos y lecciones', [`${c} ${c === 1 ? 'crédito' : 'créditos'}`], `${hay.length ? `<div class="tres4 justo4">${hay.map((r) => `<div class="panel opcion4 ${e.reto === r.id ? 'si' : ''}"><b class="t">${t(r.nombre)}</b><p>${t(r.texto)}</p><button class="btn chico ${e.reto === r.id ? 'oro' : ''}" data-a="reto:${e.reto === r.id ? '' : r.id}">${e.reto === r.id ? 'Quitar reto' : 'Aceptar reto'}</button></div>`).join('')}</div>` : '<p class="panel nota3">En la prueba final no hay retos. Usa los créditos que te queden antes de entrar.</p>'}
-    ${grupo(s, (id) => { const l = leccionDe(e, id); return { a: `alumno:${id}`, no: !!l || !c, cl: alumno === id ? 'si' : '', nota: l ? `Aprendió ${l.nombre}` : c ? 'Puede aprender una lección' : 'Hace falta un crédito', tono: l ? 'bien4' : 'gris4' }; })}
-    <div class="tres4 justo4">${X.lecciones.map((l) => `<div class="panel opcion4 ${tema === l.id ? 'si' : ''}"><b class="t">${t(l.nombre)}</b><i>${t(l.texto)}</i><button class="btn chico ${tema === l.id ? 'oro' : ''}" data-a="tema:${l.id}" ${alumno ? '' : 'disabled'}>${tema === l.id ? 'Elegida' : 'Elegir'}</button></div>`).join('')}</div>
-    ${pie(alumno ? `${t(nombre(alumno))} solo puede aprender una lección en este examen.` : c ? 'Elige primero a quién enseñar y luego la lección.' : 'Un reto hace la prueba más difícil. Si la ganas, te llevas un crédito para enseñar una lección.', `<button class="btn chico ver" data-a="estudiar" ${alumno && tema ? '' : 'disabled'}>Enseñar por 1 crédito</button>`)}`, {
+  const reto = (r) => { const si = e.reto === r.id, l = (n, x) => (x ? `<span class="efs8"><small>${n}</small>${x}</span>` : ''); return `<div class="panel reto8 ${si ? 'si' : ''}">${ico('calavera', 9)}<span><b class="t">${t(r.nombre)}</b>${l('Tú', efectos8({}, r.propio))}${l('Rival', efectos8(r.extra, r.rival))}</span><button class="btn chico ${si ? 'oro' : 'rojo5'}" data-a="reto:${si ? '' : r.id}">${si ? 'Quitar' : 'Aceptar'}</button></div>`; };
+  pantalla(s, 'meritos', 'Retos y lecciones', [`${c} ${c === 1 ? 'crédito' : 'créditos'}`], `${hay.length ? `<div class="retos8">${hay.map(reto).join('')}<div class="premio8"><i>Si ganas con uno puesto</i>${efecto('credito', 1)}</div></div>` : '<p class="panel nota3">En la prueba final no hay retos. Usa los créditos que te queden antes de entrar.</p>'}
+    <div class="escuela8">${estampa('aula', e.plantel.map((id, i, l) => { const le = leccionDe(e, id); return muneco(id, (i + .5) / l.length * 92 + 4, { alto: 13, pie: 12, a: le || !c ? `ficha:${id}` : `alumno:${id}`, cl: `${alumno === id ? 'elegido8' : ''} ${le || !c ? 'no8' : ''}`, rotulo: `<b class="t">${t(nombre(id))}</b>${le ? `<u>${ico(LECCION[le.id], 3)}</u>` : ''}` }); }).join(''), { y: 60 })}
+      <div class="temas8">${X.lecciones.map((l) => `<button class="panel ${tema === l.id ? 'si' : ''}" data-a="tema:${l.id}" ${alumno ? '' : 'disabled'}>${ico(LECCION[l.id], 6)}<span><b class="t">${t(l.nombre)}</b><span class="efs8">${efectos8(l.extra)}</span></span></button>`).join('')}</div></div>
+    ${pie(alumno ? `${t(nombre(alumno))} solo puede aprender una lección en este examen.` : c ? 'Elige a quién enseñar y luego la lección.' : 'Gana una prueba con un reto puesto y podrás enseñar una lección.', `<button class="btn chico ver" data-a="estudiar" ${alumno && tema ? '' : 'disabled'}>Enseñar por 1 crédito</button>`)}`, {
     ...volver(s), reto: (id) => { if (elegirReto(e, id || null)) s.guardar(); mostrarMeritos(s); }, alumno: (id) => mostrarMeritos(s, id, tema), tema: (k) => mostrarMeritos(s, alumno, k), estudiar: () => { if (estudiar(e, alumno, tema)) { s.guardar(); mostrarMeritos(s); } },
   });
 }
@@ -82,11 +89,15 @@ export function mostrarTactica(s, b = null) {
   const re = (x) => mostrarTactica(s, { ...b, ...x }), libre = puedenPracticar(e, b.apoyo, b.ids);
   if (!libre) b.practica = null;
   const { mods } = prepararPrueba({ ...e, titulares: b.ids, apoyo: b.apoyo, practica: b.practica }), { filas, fuera, vinculos } = analizarEquipo(b.ids, b.f, e.ultimoRival.titulares), banco = e.plantel.filter((id) => !b.ids.includes(id));
-  pantalla(s, 'tactica', 'Mesa táctica', [`${fuera} fuera de rol`, `${vinculos.length} ${vinculos.length === 1 ? 'vínculo' : 'vínculos'}`], `<div class="fila3">${Object.keys(DATA.formaciones).map((f) => `<button class="btn chico ${f === b.f ? 'oro' : ''}" data-a="forma:${f}">${f}</button>`).join('')}<p class="panel nota3">Pulsa a un titular y luego a un suplente para cambiarlos. Si pulsas solo al suplente, da su apoyo desde el banquillo.</p></div>
-    <div class="mesa5"><div class="panel lista3">${filas.map((q) => `<button class="${b.sale === q.id ? 'si' : ''}" data-a="sale:${q.id}">${retrato(s, q.id, 4.6, '#bfe0f7')}<span><b class="t">${t(nombre(q.id))}</b><i class="${q.fuera ? 'mal4' : ''}">${ROL[q.rol]}${q.fuera ? ', fuera de su rol' : ''} · media ${media(q.id, mods[q.id])}</i></span><span><i>Ventaja contra ${nombres(q.ventaja) || 'nadie'}</i><i class="${q.aliados.length ? 'bien4' : 'gris4'}">Vínculos: ${nombres(q.aliados) || 'ninguno'}</i></span></button>`).join('')}</div>
-      <div class="panel banco5"><b class="t">Banquillo</b>${banco.map((id) => persona(s, id, { a: `banco:${id}`, cl: b.apoyo === id ? 'si' : '', nota: b.sale ? `Entra por ${nombre(b.sale)}` : `${b.apoyo === id ? 'Activo: ' : ''}${apoyoDe(id).nombre}. ${apoyoDe(id).texto}`, tono: 'bien4' })).join('') || '<p>Cuando fiches a alguien podrás probar cambios y apoyos aquí.</p>'}</div></div>
-    <div class="dos4 iguales4">${X.practicas.map((p) => `<div class="panel encargo4 ${b.practica === p.id ? 'si' : ''}">${ico('espadas', 4)}<span><b class="t">Práctica: ${t(p.nombre)}</b><p>${t(p.texto)}</p></span><button class="btn chico ${b.practica === p.id ? 'oro' : ''}" data-a="practica:${b.practica === p.id ? '' : p.id}" ${libre ? '' : 'disabled'}>${b.practica === p.id ? 'Quitar' : 'Elegir'}</button></div>`).join('')}</div>
-    ${pie(libre ? 'Fuera de su rol se rinde menos. Cada vínculo da un 6 % de vida, poder y defensa a la pareja.' : 'Las prácticas piden un hechizo copiado y el apoyo de un suplente. Cada vínculo da un 6 % de vida, poder y defensa.', '<button class="btn chico ver" data-a="aplicar">Aplicar plan</button>')}`, {
+  const r = e.ultimoRival, suyos = analizarEquipo(r.titulares, r.formacion, []).filas, sale = filas.find((q) => q.id === b.sale), lineas = [];
+  filas.forEach((q, i) => { filas.forEach((x, j) => { if (j > i && q.aliados.includes(x.id)) lineas.push([i, j, 'lazo8']); }); if (q === sale) suyos.forEach((x, j) => { if (q.ventaja.includes(x.id)) lineas.push([i, 5 + j, 'golpe8']); }); });
+  const consejo = b.sale ? (sale.ventaja.length ? `${t(nombre(b.sale))} pega más fuerte a ${nombres(sale.ventaja)}.` : `${t(nombre(b.sale))} no tiene ventaja contra nadie.`) + (banco.length ? ' Pulsa a un suplente para cambiarlos.' : '') : 'Pulsa a uno de los tuyos para ver a quién le gana. Las líneas doradas son vínculos: juntos rinden más.';
+  pantalla(s, 'tactica', 'Mesa táctica', [fuera ? `${fuera} fuera de rol` : 'Todos en su rol', `${vinculos.length} ${vinculos.length === 1 ? 'vínculo' : 'vínculos'}`], `<div class="mesa8"><div>${tablero(MESA[e.ronda], filas.map((q) => ({ ...q, media: media(q.id, mods[q.id]), a: `sale:${q.id}`, cl: b.sale === q.id ? 'si' : '' })), suyos.map((q) => ({ ...q, fuera: false, media: media(q.id, r.mods?.[q.id]), a: `rival:${q.id}`, cl: sale?.ventaja.includes(q.id) ? 'gana8' : sale ? 'lejos8' : '' })), b.f, r.formacion, lineas)}<p class="cartel8">${consejo}</p></div>
+      <div class="lado8"><div class="formas8">${Object.keys(DATA.formaciones).map((f) => `<button class="${f === b.f ? 'si' : ''}" data-a="forma:${f}">${miniFormacion(f)}<b class="t">${f}</b></button>`).join('')}</div>
+        <div class="panel banca8"><b class="t">Banquillo</b>${banco.map((id) => { const ap = apoyoDe(id); return `<button class="${b.apoyo === id ? 'si' : ''}" data-a="banco:${id}" data-ficha="${id}">${retrato(s, id, 6, '#bfe0f7')}<span><b class="t">${t(nombre(id))}</b>${b.sale ? `<small>Entra por ${t(nombre(b.sale))}</small>` : `<span class="efs8">${efectos8(ap.extra, ap.bonus)}</span>`}</span><em class="t">${b.sale ? 'Cambiar' : b.apoyo === id ? 'Apoya' : 'Que apoye'}</em></button>`; }).join('') || '<p>Vacío. Cuando fiches a alguien, podrá apoyar desde aquí.</p>'}</div>
+        <div class="panel banca8"><b class="t">Práctica conjunta</b>${X.practicas.map((p) => `<button class="${b.practica === p.id ? 'si' : ''}" data-a="practica:${b.practica === p.id ? '' : p.id}" ${libre ? '' : 'disabled'}>${ico(p.id === 'defensa' ? 'murallas' : 'espadas', 5)}<span><b class="t">${t(p.nombre)}</b><span class="efs8">${efectos8(p.extra)}</span></span></button>`).join('')}${libre ? '' : '<small>Hace falta un suplente que apoye y un hechizo copiado.</small>'}</div></div></div>
+    ${pie('', '<button class="btn chico ver" data-a="aplicar">Aplicar plan</button>')}`, {
+    rival: (id) => abrirFicha(s, id, { mods: r.mods?.[id] }),
     ...volver(s), forma: (f) => re({ f }), sale: (id) => re({ sale: b.sale === id ? null : id }), practica: (id) => re({ practica: id || null }),
     banco: (id) => { if (!b.sale) return re({ apoyo: b.apoyo === id ? null : id }); re({ ids: b.ids.map((x) => (x === b.sale ? id : x)), sale: null, apoyo: b.apoyo === id ? null : b.apoyo }); },
     aplicar: () => { if (aplicarEquipo(e, b.ids, b.f, b.apoyo, b.practica)) { s.guardar(); s.mostrar(); } },
@@ -94,11 +105,11 @@ export function mostrarTactica(s, b = null) {
 }
 
 export function mostrarEnsayo(s) {
-  const e = s.e, { bonus, rival } = prepararPrueba(e), pc = (n) => `${((n ?? 1) * 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })} %`;
-  const llevas = [e.formacion, retoActual(e)?.nombre, pergamino(e)?.nombre, e.apoyo && `apoyo de ${nombre(e.apoyo)}`, X.practicas.find((p) => p.id === e.practica)?.nombre].filter(Boolean).join(', ');
-  const lado = (n, b, cl) => `<div class="panel opcion4 ${cl}"><b class="t">${t(n)}</b><i>Vida del sello: ${pc(b?.sello)}</i><i>Coste de los hechizos: ${pc(b?.coste)}</i></div>`;
-  pantalla(s, 'ensayo', 'Ensayo libre', [vida(e)], `<div class="panel guardian4"><b class="t">${t(rival.nombre)}</b><div class="caras3">${rival.titulares.map((id) => cromo(s, id, media(id, rival.mods[id]), 12, `data-a="rival:${id}"`)).join('')}</div><p>Pruebas tu equipo contra el rival de verdad. No gastas vidas ni pergaminos, no ganas cristales y no cuenta para los retos.</p><span class="fila3"><button class="btn ver" data-a="jugar">Jugar yo</button><button class="btn azu" data-a="mirar">Ver jugar a la IA</button></span></div>
-    <div class="dos4 iguales4">${lado('Tu grupo', bonus, '')}${lado('El rival', rival.bonus, 'mal5')}</div>${pie(`Llevas: ${t(llevas)}.`)}`, { ...volver(s), rival: (id) => abrirFicha(s, id, { mods: rival.mods[id] }), jugar: () => s.combatir(false, true), mirar: () => s.combatir(true, true) });
+  const e = s.e, { bonus, rival, mods } = prepararPrueba(e), pra = X.practicas.find((p) => p.id === e.practica), reto = retoActual(e), per = pergamino(e);
+  const llevas = [[true, 'alineacion', e.formacion], [per, per?.icono, per?.nombre], [reto, 'calavera', reto?.nombre], [e.apoyo, 'habitantes', e.apoyo && `Apoya ${nombre(e.apoyo)}`], [pra, 'entreno', pra?.nombre]].filter(([si]) => si).map(([, i, n]) => `<span class="efecto8">${ico(i, 2.8)}<b>${t(n)}</b></span>`).join('');
+  pantalla(s, 'ensayo', 'Ensayo', [vida(e)], `${careo(s, { r: rival, mods, alto: 40, extra: '<p class="cartel8">Contra el rival de verdad, pero sin gastar nada ni ganar premios.</p>' })}
+    <div class="dos4 iguales4"><div class="panel llevas8"><b class="t">Llevas puesto</b><span class="efs8">${llevas}${efectos8({}, bonus)}</span></div><div class="panel llevas8 mal5"><b class="t">El rival lleva</b><span class="efs8">${efectos8({}, rival.bonus) || '<i>Nada especial</i>'}</span></div></div>
+    <div class="fila3 grandes8"><button class="btn ver" data-a="jugar">${ico('espadas', 4)}Jugar yo</button><button class="btn azu" data-a="mirar">${ico('biblioteca', 4)}Ver jugar a la IA</button><button class="btn chico" data-a="volver">Volver</button></div>`, { ...volver(s), rival: (id) => abrirFicha(s, id, { mods: rival.mods[id] }), jugar: () => s.combatir(false, true), mirar: () => s.combatir(true, true) });
 }
 
 export function mostrarGrimorio(s, id = s.e.plantel.find((x) => reserva(s.e, x).length) || s.e.plantel[0], sale = null, entra = null) {
