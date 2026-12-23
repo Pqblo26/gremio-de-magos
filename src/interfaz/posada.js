@@ -25,7 +25,7 @@ export function mostrarPosada(scene, { quieta = false } = {}) {
         <div class="dos0"><button class="btn chico ver" data-a="aceptar:${id}">Aceptar</button><button class="btn chico" data-a="despedir:${id}">Despedir ${ico('oro', 2.2)}${PRECIO_DESPIDO[c.rareza]}</button></div></div></div></div></div>`;
   };
   const coche = scene.textures.getBase64('aldea_atlas', 'carruaje');
-  const cuerpo = e.oferta ? `<div class="viajeros0">${e.oferta.map(caja).join('')}</div>`
+  const cuerpo = e.oferta ? `<div class="viajeros0">${e.oferta.map(caja).join('')}${e.oferta.length < 3 ? `<img class="px coche11" src="${coche}" alt="" style="grid-column:span ${3 - e.oferta.length}">` : ''}</div>`
     : `<img class="px coche0 ${listo ? 'listo' : ''}" src="${coche}" alt="">
       <div class="panel espera0"><b class="t">${listo ? 'Ha llegado un carruaje' : quedan ? 'El carruaje está en camino' : 'No queda nadie por llegar'}</b><p>${t(scene.textoCarruaje())}</p><p>${quedan ? 'Bajan hasta tres viajeros. Quedarse con ellos es gratis y despedirlos da oro.' : 'Guardaremos el carruaje para futuras incorporaciones.'}</p>
       <button class="btn ver" data-a="recibir" ${listo ? '' : 'disabled'}>Recibir el carruaje</button></div>

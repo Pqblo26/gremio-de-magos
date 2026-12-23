@@ -1,5 +1,15 @@
 # Registro de desarrollo
 
+## 23 de diciembre de 2026 · Segunda pasada gráfica
+
+Claude · rama `claude/repaso-visual` · Encargo de Pablo: centrarse en lo visual.
+
+- **Combate por turnos**: los mandos pasan a HTML (`src/interfaz/turnos.js`). Cartas de acción con icono, coste y a quién hace más daño; orden de turno con caras; quién hace qué y a quién. El campo ocupa toda la ventana, los personajes son mayores y al lanzar un hechizo se oscurece quien no participa. Sin crónica de texto.
+- **Combate del Examen**: la cámara se acerca a la pelea y se abre cuando el grupo se separa. Personajes, barras y números mayores.
+- **Torre, Reto semanal y Duelo**: grupos y rivales dibujados en su escenario, plantas de la torre a la vista.
+- **Copa** con el cuadro entero, **Líderes** con podio, **Buscar viajeros** con carteles y **Posada** con el carruaje.
+- Sin cambios en reglas, premios ni dificultad.
+
 ## 22 de diciembre de 2026 · Interfaz nueva «Cielo»
 
 Claude · rama `claude/project-thread-0wwzbx` · Maqueta aprobada por Pablo y pasada al juego.

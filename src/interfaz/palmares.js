@@ -1,5 +1,6 @@
 // Objetivo de la temporada, palmarés de los años anteriores y líderes de la liga.
 import { t, ico, retrato, viva, barrah, enSuSitio } from './capa.js';
+import { estampa, muneco } from './estampa.js';
 import { pintarSeccion, blason } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -36,10 +37,9 @@ export function mostrarLideres(scene, { quieta = false } = {}) {
   if (!quieta) fondo(scene, 'liga');
   const mods = (r) => (r.gremio === 0 ? modDe(e, r.id) : e.gremios[r.gremio - 1].mods?.[r.id]), nota = (r) => { const c = DATA.personajes[r.id]; return c.nombre + (c.origen !== 'obra' && c.variante ? ` · ${c.variante}` : ''); };
   const filas = lista.slice(0, 60).map((r) => `<tr class="${r.gremio === 0 ? 'yo' : ''}" data-a="ficha:${r.gremio}/${r.id}" data-ficha="${r.id}"><td class="t ${r[k] === max ? 'pri' : ''}">${lista.findIndex((x) => x[k] === r[k]) + 1}</td><td><span>${retrato(scene, r.id, 4, r.gremio ? '#ef9aa0' : '#7fc4f5')}<b class="t">${t(nota(r))}</b></span></td><td><span>${blason(scene, r.gremio, 2.3)}${t(scene.nombreGremio(r.gremio))}</span></td><td>${r.pj}</td><td><b>${r[k].toLocaleString('es-ES')}</b></td><td>${(r[k] / r.pj).toFixed(1).replace('.', ',')}</td></tr>`).join('');
-  const uno = lista[0];
+  const uno = lista[0], podio = [1, 0, 2].filter((i) => lista[i]).map((i) => { const r = lista[i]; return `<div class="cajon11 p${i}">${muneco(r.id, 50, { alto: i ? 15 : 19, pie: 100, a: `ficha:${r.gremio}/${r.id}` })}<span class="t">${blason(scene, r.gremio, 4)}<b>${r[k].toLocaleString('es-ES')}</b><small>${t(nota(r))}</small></span></div>`; }).join('');
   pintarSeccion(scene, 'Líderes', [`Temporada ${e.temporada}`], `<div class="filtros0">${CATEGORIAS.map(([id, n]) => `<button class="btn chico ${id === k ? 'oro' : ''}" data-a="cat:${id}">${n}</button>`).join('')}<span class="fila3" style="margin-left:auto"><button class="btn chico ${scene.propios ? '' : 'azu'}" data-a="de:">Toda la liga</button><button class="btn chico ${scene.propios ? 'azu' : ''}" data-a="de:1">Mi gremio</button></span></div>
-    ${uno ? `<div class="panel tabla1"><table><thead><tr><th></th><th>Personaje</th><th>Gremio</th><th>PJ</th><th>Total</th><th>Media</th></tr></thead><tbody>${filas}</tbody></table></div>
-      <div class="derecha0"><div class="rival0">${viva(uno.id, 40, 'left:50%;translate:-50% 0;top:0')}</div><div class="panel prox0"><small>Primer puesto en ${CATEGORIAS.find((c) => c[0] === k)[1]}</small><b class="t">${t(nota(uno))}</b><p>${t(scene.nombreGremio(uno.gremio))}</p><p class="sub">Solo cuentan los combates de liga. Quien acabe la temporada en cabeza entra en el palmarés.</p></div></div>`
+    ${uno ? `${estampa('bt_coliseo', podio, { cl: 'podio11', y: 60 })}<div class="panel tabla1"><table><thead><tr><th></th><th>Personaje</th><th>Gremio</th><th>PJ</th><th>Total</th><th>Media</th></tr></thead><tbody>${filas}</tbody></table></div>`
     : `<div class="panel vacia3">${ico('liga', 9)}<b class="t">Aún no hay resultados</b><p>Juega alguna jornada de liga y aparecerán los mejores de cada categoría.</p></div>`}`, {
     quieta, clase: 'lideres', acciones: { cat: (id) => { scene.categoria = id; re(); }, de: (v) => { scene.propios = !!v; re(); }, ficha: (x) => { const [g, id] = x.split('/'); abrirFicha(scene, id, { mods: mods({ gremio: +g, id }) }); } },
   });

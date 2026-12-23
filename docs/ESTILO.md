@@ -51,6 +51,8 @@ Una pantalla no puede ser solo texto. Usa `estampa` para el lugar y la gente, `t
 
 ## Combate
 
+- Los mandos son HTML encima de Phaser: `turnos.js` (por turnos) y `campal.js` (Examen). Phaser solo pinta campo, personajes y efectos. Lo que se dice con una cara o un icono no se escribe.
+
 - `campoDe` (`hudCombate.js`) decide el campo según el modo, la era, la aldea o el rival. Nunca un campo de fútbol.
 - Los hechizos se dibujan con `pixelFx.js` sobre la rejilla de 2×2, sin círculos suaves.
 
