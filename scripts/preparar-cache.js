@@ -8,7 +8,7 @@ const dist = 'dist';
 const rutas = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter(e => e.isFile())
   .map(e => join(e.parentPath, e.name).replaceAll('\\', '/').slice(dist.length + 1))
-  .filter(p => /^(index\.html|manifest\.webmanifest|icon-\d+\.png|assets\/[^/]+\.(js|css)|assets\/(sprites|fondos|viajeros)\/(mascaras\/)?[^/]+\.png|assets\/(aldea|iconos)\.(png|json)|assets\/fuentes\/[^/]+\.woff2)$/.test(p))
+  .filter(p => /^(index\.html|manifest\.webmanifest|icon-\d+\.png|assets\/[^/]+\.(js|css)|assets\/(sprites|fondos|viajeros|animaciones)\/(mascaras\/)?[^/]+\.png|assets\/(aldea|iconos)\.(png|json)|assets\/fuentes\/[^/]+\.woff2)$/.test(p))
   .sort();
 if (!rutas.includes('index.html') || !rutas.some(p => p.endsWith('.js'))) throw Error('Compilación incompleta');
 const hash = createHash('sha256');

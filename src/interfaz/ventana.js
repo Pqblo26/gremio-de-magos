@@ -1,7 +1,7 @@
 // Ventanas que se abren encima de la pantalla: la ficha de un personaje y el sonido.
 // Se cierran con su botón, pulsando fuera o con Escape.
 import { ico, t, nombre, atributos, encuadre, encuadrar, arteDe, urlSprite, retrato, icoHechizo, letra, capaVisible } from './capa.js';
-import { DATA } from '../core/data.js';
+import { DATA, esDeLaObra } from '../core/data.js';
 import { RAREZA, ROL, mediaCon } from '../core/tarjeta.js';
 import { opciones, cambiar, sfx } from '../core/sonido.js';
 
@@ -38,6 +38,15 @@ export function ventana(html, { clase = '', acciones = {} } = {}) {
   return { v, cerrar };
 }
 
+/** El ataque completo, con todos sus efectos. Solo existe para los personajes de la obra; se descarga al pedirlo. */
+const escenaDe = (c) => (esDeLaObra(c) && DATA.animaciones[c.base] ? `assets/ataques/${c.base}.webp` : null);
+function abrirAtaque(id, ruta) {
+  const { v } = ventana(`<div class="panel ataque7"><b class="t">Ataque de ${t(nombre(id))}</b><div><p>Cargando…</p><img class="px" src="${ruta}" alt="Escena del ataque de ${t(nombre(id))}"></div><button class="btn" data-a="cerrar">Volver a la ficha</button></div>`);
+  const img = v.querySelector('img'), p = v.querySelector('p');
+  img.onload = () => p.remove();
+  img.onerror = () => { img.remove(); p.textContent = 'No se ha podido descargar. Comprueba la conexión y vuelve a intentarlo.'; };
+}
+
 /** Ficha de un personaje. mods: nivel, extra, despertar y habilidades. tiene: false avisa de que aún no lo tienes. */
 export function abrirFicha(scene, id, { mods, tiene } = {}) {
   const c = DATA.personajes[id], m = mods || {}, r = RAREZA[c.rareza] || RAREZA.bronce, esc = DATA.escuelas.escuelas[c.escuela], arte = arteDe(id);
@@ -46,7 +55,7 @@ export function abrirFicha(scene, id, { mods, tiene } = {}) {
   const vinc = DATA.vinculos.filter((v) => v.a === c.base || v.b === c.base).map((v) => [deBase(v.a === c.base ? v.b : v.a), v.nombre]).filter(([q]) => q);
   const nota = tiene === false ? '<b class="falta7">Todavía no lo tienes</b>' : m.despertar ? `<b>Despertar ${m.despertar} de ${DATA.banners.despertarMax}</b>` : '';
   ventana(`<div class="panel ficha7">
-    <div class="arte7"><${arte ? 'button data-a="ampliar" title="Ver la ilustración entera"' : 'div'} class="ventana4" style="--r:${r.color}">${encuadre(id)}</${arte ? 'button' : 'div'}><small>${t(c.collab ? `Collab: ${c.collab}` : ORIGEN[c.origen] || '')}</small>${nota}</div>
+    <div class="arte7"><${arte ? 'button data-a="ampliar" title="Ver la ilustración entera"' : 'div'} class="ventana4" style="--r:${r.color}">${encuadre(id)}</${arte ? 'button' : 'div'}><small>${t(c.collab ? `Collab: ${c.collab}` : ORIGEN[c.origen] || '')}</small>${nota}${escenaDe(c) ? '<button class="btn chico azu" data-a="ataque">Ver ataque</button>' : ''}</div>
     <div class="datos7"><div class="cab7"><span><b class="t" style="font-size:${letra(id, 4, 20)}rem">${t(nombre(id))}</b><small>${t(c.variante || '')}</small></span><b class="media7" style="--r:${r.color}">${mediaCon(id, m.nivel || 0, m.extra)}<small>Media</small></b></div>
       <p class="rasgos7"><b>${r.nombre}</b><b>${ROL[c.rol]}</b>${m.nivel ? `<b>Nivel ${m.nivel}</b>` : ''}<b>${ESPECIE[c.especie] || t(c.especie)}</b></p>
       <div class="stats7">${atributos(id, m, true)}</div>
@@ -54,7 +63,7 @@ export function abrirFicha(scene, id, { mods, tiene } = {}) {
       <div class="hz7">${hz.map((h) => { const q = DATA.habilidades[h], f = h === c.firma; return `<div class="${f ? 'firma' : ''}">${ico(f ? 'corona' : icoHechizo(h), 3)}<span><b>${t(q.nombre)}</b><small>${t(q.desc)} ${f ? '' : `${q.coste} de maná.`}</small></span></div>`; }).join('')}</div>
       <div class="vinc7"><b class="t">Vínculos</b>${vinc.map(([q, n]) => `<span title="${t(nombre(q))}">${retrato(scene, q, 3.6, '#bfe0f7')}<small><b>${t(nombre(q))}</b>${t(n)}</small></span>`).join('') || '<small>Ninguno todavía.</small>'}</div>
     </div><button class="btn chico rojo7" data-a="cerrar">Cerrar</button></div>`, {
-    acciones: { ampliar: () => ventana(`<img class="px grande7" src="${arte?.[1] || urlSprite(id)}" alt="${t(nombre(id))}"><button class="btn" data-a="cerrar">Volver a la ficha</button>`, { clase: 'arteAbierto7' }) },
+    acciones: { ataque: () => abrirAtaque(id, escenaDe(c)), ampliar: () => ventana(`<img class="px grande7" src="${arte?.[1] || urlSprite(id)}" alt="${t(nombre(id))}"><button class="btn" data-a="cerrar">Volver a la ficha</button>`, { clase: 'arteAbierto7' }) },
   });
 }
 

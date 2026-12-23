@@ -27,7 +27,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
     <div style="margin:1rem 0 .5rem">${barrah(alTope ? 100 : b.exp / cuesta * 100)}</div>
     <small>${alTope ? (T >= DATA.progreso.topeMaximo ? 'Ha llegado al nivel máximo.' : 'El tope sube uno cada temporada.') : `Tienes ${b.exp} de experiencia y necesita ${cuesta}.`}</small>
     <div style="height:.8rem"></div>${atributos(id, m)}
-    <button class="btn ver" style="width:100%;justify-content:center;margin-top:1.4rem;font-size:2.4rem" data-a="subir" ${puedeSubir(e, id) ? '' : 'disabled'}>${alTope ? 'En el tope' : `Subir a nivel ${n + 1} · ${cuesta}`}</button>
+    <button class="btn ver" style="width:100%;justify-content:center;margin-top:1.4rem;font-size:2.4rem" data-a="subir" ${puedeSubir(e, id) ? '' : 'disabled'}>${alTope ? 'En el tope' : `Subir a nivel ${n + 1} · ${cuesta} exp.`}</button>
     ${alTope ? '' : `<p class="sub" style="margin-top:1.4rem">Media ${med(id)} → ${mediaCon(id, n + 1, m.extra)}. Un nivel da un 8 % de vida, poder y defensa.</p>`}
     <div class="abs" style="left:1.6rem;right:1.6rem;bottom:1.8rem;display:flex;gap:1.4rem"><button class="btn chico" data-a="recuperar" ${n ? '' : 'disabled'} title="Vuelve a nivel 0 y devuelve toda la experiencia">${n ? `Recuperar ${expDe(n)}` : 'Recuperar'}</button><button class="btn chico oro" data-a="ir:despensa" ${disponible(e, 'despensa') ? '' : 'disabled'}>Comidas</button></div></div>`;
 

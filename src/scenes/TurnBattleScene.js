@@ -128,8 +128,9 @@ export class TurnBattleScene extends Phaser.Scene {
       const estado = texto(this, p.x, p.y + 22, '', 12, HEX.tenue, { stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(9);
       // Respiración: pequeño balanceo en reposo
       const escala = img.scaleY;
+      const alto = img.displayHeight;
       const resp = this.tweens.add({ targets: img, scaleY: escala * 1.025, yoyo: true, repeat: -1, duration: 900 + (u.uid % 5) * 90, ease: 'Sine.InOut' });
-      this.vista.set(u, { img, sombra, aura, barras, estado, x: p.x, y: p.y, resp, escala });
+      this.vista.set(u, { img, sombra, aura, barras, estado, x: p.x, y: p.y, resp, escala, get alto() { return img.altura ? img.altura * escala : alto; } });
       this.vis.set(u, u.vida);
     }
     // Sellos: cristales flotando al fondo de cada bando
@@ -166,6 +167,8 @@ export class TurnBattleScene extends Phaser.Scene {
       v.barras.fillStyle(0x2a2042, 0.9).fillRect(x - 2, y - 2, w + 4, 12);
       barra(v.barras, x, y, w, 8, vida / u.vidaMax, u.equipo === 'L' ? COL.vida : 0xe07a5f);
       if (u.escudo > 0) v.barras.fillStyle(0x9fd0f0, 1).fillRect(x, y - 3, Math.min(w, (u.escudo / u.vidaMax) * w), 2);
+      // El motor ya ha resuelto la ronda entera: los estados no se adelantan a lo que se ve
+      if (this.modo === 'animando') continue;
       const marcas = [];
       if (u.oculto) marcas.push(`Oculto ×${1 + 0.5 * u.cargas}`);
       if (u.aturdido > 0) marcas.push('Aturdido');
@@ -451,7 +454,7 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const [w, v] of this.vista) v.aura.setAlpha(w === u ? 0.85 : 0);
     if (u) {
       const v = this.vista.get(u);
-      this.flechaTurno.setPosition(v.x, v.y - v.img.displayHeight - 4).setVisible(true);
+      this.flechaTurno.setPosition(v.x, v.y - v.alto - 4).setVisible(true);
     } else this.flechaTurno.setVisible(false);
     this.refrescarGrupo();
   }
@@ -527,7 +530,7 @@ export class TurnBattleScene extends Phaser.Scene {
     if (this.modo !== 'objetivo') return;
     this.objetivos.forEach((o, i) => {
       const v = this.vistaDe(o);
-      const alto = o.sello ? 50 : v.img.displayHeight;
+      const alto = o.sello ? 50 : v.alto;
       const sel = i === this.cursorObj;
       const m = flecha(this, v.x, v.y - alto - (sel ? 6 : 2), sel ? 32 : 24, sel ? (o.equipo === 'L' ? 0x63d14f : 0xef5a66) : 0xfff6e0).setDepth(26);
       if (sel) this.tweens.add({ targets: m, y: m.y - 8, yoyo: true, repeat: -1, duration: 300 });
@@ -624,6 +627,7 @@ export class TurnBattleScene extends Phaser.Scene {
     }
     if (!this.vivo) return;
     // Fin de ronda: sincronizar con el modelo (regeneración, estados, etc.)
+    this.modo = 'cierre';
     this.acciones = new Map();
     for (const u of this.b.unidades) this.vis.set(u, u.vida);
     this.refrescarUnidades();
@@ -638,7 +642,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const u = e.u, v = this.vista.get(u);
     const nombre = u.carta.nombre;
     const col = u.equipo === 'L' ? '#9fc4ff' : '#ff9c9c';
-    if (e.tipo === 'aturdido') { this.log(`${nombre} está aturdido y pierde el turno`, col); await this.flotar(v.x, v.y - v.img.displayHeight, '✦ Aturdido ✦', '#f6e27a'); return; }
+    if (e.tipo === 'aturdido') { this.log(`${nombre} está aturdido y pierde el turno`, col); await this.flotar(v.x, v.y - v.alto, '✦ Aturdido ✦', '#f6e27a'); return; }
     if (e.tipo === 'ocultar') {
       this.log(`${nombre} oculta su maná`, col);
       sfx('ocultar');
@@ -647,7 +651,7 @@ export class TurnBattleScene extends Phaser.Scene {
       this.refrescarUnidades();
       return;
     }
-    if (e.tipo === 'defender') { this.log(`${nombre} se pone en guardia`, col); sfx('escudo'); this.burbuja(v, 0x6f9cff); await this.flotar(v.x, v.y - v.img.displayHeight, 'Defensa', HEX.hielo); return; }
+    if (e.tipo === 'defender') { this.log(`${nombre} se pone en guardia`, col); sfx('escudo'); this.burbuja(v, 0x6f9cff); await this.flotar(v.x, v.y - v.alto, 'Defensa', HEX.hielo); return; }
     if (e.tipo === 'liberar') {
       this.log(`¡${nombre} libera el maná oculto! ×${e.m}`, HEX.oro);
       v.img.setAlpha(1);
@@ -664,7 +668,6 @@ export class TurnBattleScene extends Phaser.Scene {
     this.log(e.obj && e.obj !== u && ['accion'].includes(e.tipo) && !['heal', 'barrier', 'buff', 'taunt'].includes(e.estilo)
       ? `${nombre} usa ${e.nombre} contra ${objNombre}` : `${nombre} usa ${e.nombre}`, col);
     if (e.firma) await this.cutIn(u, e.nombre);
-    v.img.atacar?.(this.vel);
     const color = Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color;
     // Paso al frente
     v.resp.pause();
@@ -672,8 +675,32 @@ export class TurnBattleScene extends Phaser.Scene {
 
     const estilo = e.estilo;
     const melee = estilo === 'golpe' || estilo === 'strike' || estilo === 'dash';
-    if (!melee) this.conjurar(v, color, e.firma);
-    if (melee) {
+    let fin = 0; // cuándo termina la animación, en el reloj de la escena
+    const animar = async () => {
+      const t = v.img.atacar(this.vel);
+      fin = this.time.now + t.total / this.vel;
+      await this.esperar(t.impacto);
+    };
+    if (!melee) {
+      this.conjurar(v, color, e.firma, !!v.img.atacar);
+      if (v.img.atacar) await animar();
+    }
+    if (melee && destino && v.img.atacar) {
+      // Corre hasta el rival, le pega con su propia animación y vuelve corriendo
+      const x1 = destino.x - 72 * dir;
+      v.img.correr?.(this.vel);
+      if (estilo === 'dash') this.estela(v, color);
+      await this.tw({ targets: v.img, x: x1, y: destino.y + 4, duration: estilo === 'dash' ? 220 : 380, ease: 'Sine.InOut', onUpdate: () => v.sombra.setPosition(v.img.x, v.img.y - 4) });
+      v.img.setDepth(destino.y / 100 + 3.05);
+      await animar();
+      await this.golpes(e, color);
+      if (fin > this.time.now) await this.esperar((fin - this.time.now) * this.vel);
+      if (v.img.correr) v.img.setFlipX(!v.img.flipX).correr(this.vel);
+      await this.tw({ targets: v.img, x: v.x, y: v.y + 4, duration: 320, ease: 'Sine.InOut', onUpdate: () => v.sombra.setPosition(v.img.x, v.img.y - 4) });
+      if (v.img.correr) { v.img.setFlipX(u.equipo === 'R'); v.img.quieto(); }
+      v.img.setDepth(v.y / 100 + 3);
+      v.sombra.setPosition(v.x, v.y);
+    } else if (melee) {
       if (destino) {
         const dx = destino.x - 60 * dir - (v.x + 24 * dir);
         this.tweens.add({ targets: v.img, angle: 8 * dir, duration: 120 / this.vel });
@@ -721,6 +748,7 @@ export class TurnBattleScene extends Phaser.Scene {
     } else await this.golpes(e, color);
 
     // Vuelta a su sitio
+    if (!melee && fin > this.time.now) await this.esperar((fin - this.time.now) * this.vel);
     await this.tw({ targets: [v.img, v.sombra], x: v.x, duration: 180 });
     v.img.setY(v.y + 4);
     v.resp.resume();
@@ -731,11 +759,12 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   /** Quien lanza un hechizo: círculo mágico a sus pies, un saltito y un destello de su color. */
-  conjurar(v, color, firma = false) {
+  conjurar(v, color, firma = false, animado = false) {
     const circ = this.add.image(v.x, v.y + 2, texturaCirculoMagico(this)).setScale(firma ? 2.5 : 1.75).setTint(color)
       .setDepth(v.img.depth - 0.5).setAlpha(0);
     this.tweens.add({ targets: circ, alpha: 0.9, duration: 120 / this.vel, yoyo: true, hold: 380 / this.vel, onComplete: () => circ.destroy() });
     this.tweens.add({ targets: circ, scaleX: circ.scaleX * 1.25, duration: 600 / this.vel });
+    if (animado) return;
     const y0 = v.img.y;
     this.tweens.add({ targets: v.img, y: y0 - 10, yoyo: true, duration: 140 / this.vel, ease: 'Quad.Out', onComplete: () => v.img.setY(y0) });
     v.img.setTint(color);
@@ -753,7 +782,7 @@ export class TurnBattleScene extends Phaser.Scene {
   async golpe(gp, color) {
     const o = gp.u, v = this.vistaDe(o);
     if (!v) return;
-    const alto = o.sello ? 60 : v.img.displayHeight;
+    const alto = o.sello ? 60 : v.alto;
     if (gp.cura) {
       this.vis.set(o, Math.min(o.vidaMax, this.vis.get(o) + gp.cura));
       this.flotar(v.x, v.y - alto, `+${gp.cura}`, HEX.vida, 26);
@@ -899,7 +928,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   estela(v, color) {
     for (let k = 0; k < 4; k++) {
-      const s = this.add.image(v.img.x - k * 18 * (v.img.flipX ? -1 : 1), v.img.y, v.img.texture.key).setOrigin(0.5, 1).setScale(v.img.scaleX, v.img.scaleY).setFlipX(v.img.flipX).setDepth(v.img.depth - 0.1).setAlpha(0.4 - k * 0.08);
+      const s = this.add.image(v.img.x - k * 18 * (v.img.flipX ? -1 : 1), v.img.y, v.img.texture.key).setFrame(v.img.frame.name).setOrigin(0.5, v.img.originY).setScale(v.img.scaleX, v.img.scaleY).setFlipX(v.img.flipX).setDepth(v.img.depth - 0.1).setAlpha(0.4 - k * 0.08);
       s.setTint(color).setTintMode(Phaser.TintModes.FILL);
       this.tweens.add({ targets: s, alpha: 0, duration: 260 / this.vel, onComplete: () => s.destroy() });
     }

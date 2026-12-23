@@ -166,7 +166,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.bOcultar.label.setText(u.oculto ? `Oculto ×${1 + 0.5 * u.cargas} (H)` : 'Ocultar (H)');
     const firma = u.carta.firma && DATA.habilidades[u.carta.firma];
-    this.bFirma.label.setText(firma ? `${firma.nombre} (R)` : 'Sin técnica firma');
+    this.bFirma.label.setText(firma ? `${firma.nombre} (R)` : 'Sin técnica firma').setFontSize(firma?.nombre.length > 12 ? 11 : 14);
     this.bFirma.setActivo(!this.cfg.simular && this.battle.puedeFirma(u));
   }
 
@@ -412,7 +412,18 @@ export class BattleScene extends Phaser.Scene {
     for (const u of b.unidades) {
       if (!this.sprites.has(u)) this.sprites.set(u, figuraCombate(this, u.x, u.y, u.id, ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R'));
       const img = this.sprites.get(u);
-      if (img.gesto !== u.gesto) { img.gesto = u.gesto; img.atacar?.(this.velocidad); }
+      if (img.gesto !== u.gesto) {
+        img.gesto = u.gesto;
+        // El golpe ya ha salido: la animación arranca justo antes del impacto
+        if (img.atacar) { img.corre = false; img.atacando = b.t + img.atacar(this.velocidad, Math.max(0, img.impacto - 2)).total / 1000; }
+      }
+      // Quien pelea cuerpo a cuerpo corre mientras se mueve
+      if (img.correr && !u.ko && !(img.atacando > b.t)) {
+        if (Math.hypot(u.x - (img.xa ?? u.x), u.y - (img.ya ?? u.y)) > 0.3) img.movido = b.t;
+        const corre = b.t - (img.movido ?? -1) < 0.12;
+        if (corre !== !!img.corre) { img.corre = corre; if (corre) img.correr(this.velocidad); else img.quieto(); }
+      }
+      img.xa = u.x; img.ya = u.y;
       if (img.anims.isPlaying) img.anims.timeScale = this.pausa || u.ko ? 0 : this.velocidad;
       if (u.ko) { img.setVisible(false); continue; }
       bola(g, u.x, u.y + 8, 20, 0x2a2042, 0.4, 5);
