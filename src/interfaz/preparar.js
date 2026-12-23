@@ -1,9 +1,11 @@
 // Preparar la jornada: agenda de cosas pendientes, plan contra el rival y órdenes automáticas.
-import { ico, t, nombre, retrato } from './capa.js';
+import { ico, t, nombre } from './capa.js';
 import { pintarSeccion, blason } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
-import { mediaCon, ROL } from '../core/tarjeta.js';
+import { mediaCon } from '../core/tarjeta.js';
+import { analizarEquipo } from '../core/tacticaExamen.js';
+import { tablero, estampa, efectos8 } from './estampa.js';
 import { agenda } from '../core/agenda.js';
 import { planActual, prepararPartido, vigilar } from '../core/planes.js';
 import { estilo } from '../core/ordenes.js';
@@ -12,22 +14,25 @@ import { columnasAuto, accionesAuto } from './auto.js';
 import { abrirFicha } from './ventana.js';
 
 const ICONO = { copa: 'corona', busqueda: 'posada', obras: 'murallas', estrategia: 'espadas', escuela: 'grimorio', vinculos: 'corazon' };
+const SITIO = { copa: 'liga', carruaje: 'posada', alineacion: 'patio', busqueda: 'puerta', sede: 'patio', temporada: 'pradera', encargos: 'bosque', obras: 'villa', aldea: 'villa', estrategia: 'biblioteca' }, PLAN = { normal: 'alineacion', asalto: 'espadas', celeridad: 'rayo', bastion: 'murallas', reserva: 'pocion' };
 export function mostrarAgenda(scene) {
   const e = scene.e, l = agenda(e), n = l.filter((v) => v.urgente).length;
   fondo(scene, 'sede');
-  pintarSeccion(scene, 'Agenda', [`Jornada ${e.jornada + 1}`, n ? `${n} por hacer` : 'Todo al día'], `<div class="agenda0">${[...l].sort((a, b) => !!b.urgente - !!a.urgente).map((v) => `<button class="panel ${v.urgente ? 'urge' : ''}" data-a="ir:${v.tab}">${ico(ICONO[v.tab] || v.tab, 4)}<span><b class="t">${t(v.titulo)}</b><small>${t(v.detalle)}</small></span></button>`).join('')}</div>`, { clase: 'agenda' });
+  pintarSeccion(scene, 'Agenda', [`Jornada ${e.jornada + 1}`, n ? `${n} por hacer` : 'Todo al día'], `<div class="agenda0">${[...l].sort((a, b) => !!b.urgente - !!a.urgente).map((v) => `<button class="panel ${v.urgente ? 'urge' : ''}" data-a="ir:${v.tab}">${estampa(SITIO[v.tab] || 'sede', ico(ICONO[v.tab] || v.tab, 7))}<span><b class="t">${t(v.titulo)}</b><small>${t(v.detalle)}</small></span></button>`).join('')}</div>`, { clase: 'agenda' });
 }
 
 export function mostrarEstrategia(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, { g, local, idx } = scene.rivalDeJornada(), actual = planActual(e), { bonus } = prepararPartido(e, local);
   if (!quieta) fondo(scene, 'biblioteca');
-  const cara = (l, c) => l.map((q) => `<span title="${t(nombre(q))}">${retrato(scene, q, 3.6, c)}</span>`).join('') || '<small>nadie</small>';
-  const bases = g.titulares.map((q) => DATA.personajes[q].base), vin = DATA.vinculos.filter((v) => bases.includes(v.a) && bases.includes(v.b)).map((v) => v.nombre).join(', ');
-  pintarSeccion(scene, 'Estrategia', [`Jornada ${e.jornada + 1} · ${local ? 'en casa' : 'fuera'}`], `<div class="panel espia0"><div class="cab2">${blason(scene, idx, 4)}<span><b class="t">${t(g.nombre)}</b><small>Formación ${g.formacion}${vin ? ` · vínculos: ${t(vin)}` : ''}</small></span></div>
-      ${g.titulares.map((q) => { const v = vigilar(q, e.titulares), c = DATA.personajes[q], m = g.mods[q] || {}; return `<div class="riv1"><button data-a="ficha:${q}" data-ficha="${q}">${retrato(scene, q, 6, '#ef9aa0')}</button><span><b class="t">${t(c.nombre)}</b><small>${ROL[c.rol]} · ${DATA.escuelas.escuelas[c.escuela].nombre}</small></span><u class="t">${mediaCon(q, m.nivel, m.extra)}</u><div class="ven1"><small>Le ganan</small>${cara(v.ventaja, '#a9e6a0')}</div><div class="ven1"><small>Sufren</small>${cara(v.riesgo, '#ffb0a8')}</div></div>`; }).join('')}</div>
-    <div class="panel planes0"><b class="t">Plan de combate</b>${DATA.planes.map((p) => `<button data-a="plan:${p.id}" class="${p === actual ? 'si' : ''}"><b class="t">${p.nombre}</b><small>${t(p.descripcion)}</small></button>`).join('')}<p class="sub">Sello al ${Math.round(bonus.sello * 100)} % y maná al ${Math.round(bonus.coste * 100)} % de coste, contando tu aldea. El plan dura una jornada.</p><div class="dos0"><button class="btn chico" data-a="ir:ordenes">Órdenes</button><button class="btn chico oro" data-a="ir:sede">Volver a sede</button></div></div>`, {
+  const mios = analizarEquipo(e.titulares, e.formacion, []).filas, suyos = analizarEquipo(g.titulares, g.formacion, []).filas, mods = modsDe(e), m = (id, x) => mediaCon(id, x?.nivel, x?.extra);
+  const vig = scene.vigia && g.titulares.includes(scene.vigia) ? scene.vigia : null, v = vig && vigilar(vig, e.titulares), lineas = [], k = suyos.findIndex((q) => q.id === vig);
+  if (v) mios.forEach((q, i) => { if (v.ventaja.includes(q.id)) lineas.push([i, 5 + k, 'golpe8']); if (v.riesgo.includes(q.id)) lineas.push([i, 5 + k, 'peligro8']); });
+  const consejo = !v ? 'Pulsa a un rival para ver quién le gana.' : v.ventaja.length || v.riesgo.length ? `<b class="bien4">Verde</b>: le pega más fuerte. <b class="mal4">Rojo</b>: sufre contra ${t(nombre(vig))}.` : `Nadie tiene ventaja contra ${t(nombre(vig))}.`;
+  pintarSeccion(scene, 'Estrategia', [`Jornada ${e.jornada + 1} · ${local ? 'en casa' : 'fuera'}`], `<div class="mapa8">${tablero('cen_plaza', mios.map((q) => ({ ...q, media: m(q.id, mods[q.id]), a: `mia:${q.id}`, cl: v?.ventaja.includes(q.id) ? 'gana8' : v?.riesgo.includes(q.id) ? 'pierde8' : v ? 'lejos8' : '' })), suyos.map((q) => ({ ...q, media: m(q.id, g.mods[q.id]), a: `vigia:${q.id}`, cl: q.id === vig ? 'si' : '' })), e.formacion, g.formacion, lineas)}
+      <div class="contra8"><b class="t">${t(e.nombre)}</b>${blason(scene, 0, 4)}<strong class="t">VS</strong>${blason(scene, idx, 4)}<b class="t">${t(g.nombre)}</b></div><p class="cartel8">${consejo}${vig ? ` <button class="btn chico" data-a="ficha:${vig}">Ver ficha</button>` : ''}</p></div>
+    <div class="panel planes0"><b class="t">Plan de combate</b>${DATA.planes.map((p) => `<button data-a="plan:${p.id}" class="${p === actual ? 'si' : ''}">${ico(PLAN[p.id], 4.4)}<span><b class="t">${p.nombre}</b><span class="efs8">${efectos8(p.extra, { sello: p.sello || 1, coste: p.coste || 1 }) || '<small>Sin cambios</small>'}</span></span></button>`).join('')}<p class="sub">Con tu aldea: sello al ${Math.round(bonus.sello * 100)} % y maná al ${Math.round(bonus.coste * 100)} %. Dura una jornada.</p><div class="dos0"><button class="btn chico" data-a="ir:ordenes">Órdenes</button><button class="btn chico oro" data-a="ir:sede">Volver a sede</button></div></div>`, {
     quieta, clase: 'estrategia',
-    acciones: { plan: (k) => { e.plan = k; guardar(e); mostrarEstrategia(scene, guardar, { quieta: true }); }, ficha: (q) => abrirFicha(scene, q, { mods: g.mods[q] }) },
+    acciones: { plan: (k) => { e.plan = k; guardar(e); mostrarEstrategia(scene, guardar, { quieta: true }); }, vigia: (q) => { scene.vigia = vig === q ? null : q; mostrarEstrategia(scene, guardar, { quieta: true }); }, mia: (q) => abrirFicha(scene, q, { mods: mods[q], tiene: true }), ficha: (q) => abrirFicha(scene, q, { mods: g.mods[q] }) },
   });
 }
 

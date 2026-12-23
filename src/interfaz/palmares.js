@@ -14,7 +14,7 @@ export function mostrarTemporada(scene, guardar, { quieta = false } = {}) {
   if (!quieta) fondo(scene, 'liga');
   const meta = (o) => {
     const { valor, grado } = progreso(e, o), si = o === act;
-    return `<div class="panel meta3 ${si ? 'si' : ''}"><b class="t">${o.nombre}</b><small>${o.unidad}: ${valor}</small>${barrah(valor / o.metas[2] * 100)}<div>${o.metas.map((m, j) => `<span class="${j < grado ? 'si' : ''}"><i>${['Bronce', 'Plata', 'Oro'][j]}</i><b>${m}</b><em class="t">${ico('oro', 2)}${o.premios[j]}</em></span>`).join('')}</div>
+    return `<div class="panel meta3 ${si ? 'si' : ''}"><b class="t">${o.nombre}</b><small>${o.unidad}: ${valor}</small>${barrah(valor / o.metas[2] * 100)}<div>${o.metas.map((m, j) => `<span class="${j < grado ? 'si' : ''}"><i class="medalla8 m${j}" title="${['Bronce', 'Plata', 'Oro'][j]}">${j < grado ? '✓' : ''}</i><b>${m}</b><em class="t">${ico('oro', 2)}${o.premios[j]}</em></span>`).join('')}</div>
       <button class="btn chico ${si ? 'oro' : 'ver'}" data-a="objetivo:${o.id}" ${abierto && !si ? '' : 'disabled'}>${si ? 'Objetivo activo' : abierto ? `Elegir ${o.nombre}` : 'Cerrado'}</button></div>`;
   };
   const premios = (r) => CATEGORIAS.map(([k, n]) => {
