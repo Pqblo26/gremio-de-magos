@@ -278,9 +278,7 @@ export async function probarPartidas() {
   tocar('comprar');
   comprobar(h.e.mods[comensal].extra.velocidad >= 5 && h.e.oro < oroAntes, 'Comprar en el mercado');
   const v = await ir('Historia', 'Viaje');
-  const figura = () => objetos(v.capa).find(o => o.texture?.key === 'ilu_frieren' && o.input);
-  await esperar(figura, 'ilustración de Frieren');
-  figura().emit('pointerdown');
+  tocar('ficha:frieren_inicio');
   const boton = nombre => objetos(v.children).find(o => o.label?.text.replaceAll('\u200C','') === nombre);
   await esperar(() => boton('Ampliar ilustración'), 'ilustración en ficha');
   boton('Ampliar ilustración').rect.emit('pointerdown');
@@ -288,15 +286,18 @@ export async function probarPartidas() {
   boton('Volver a la ficha').rect.emit('pointerdown');
   boton('Cerrar').rect.emit('pointerdown');
   pulsar(v, 'Elegir a Frieren');
-  for (let i = 0; i < 4; i++) elegir(v, 270);
+  const companero = () => pulsar(v, 'Elegir');
+  for (let i = 0; i < 4; i++) companero();
   for (let i = 0; i < 16; i++) {
-    while (v.e.fase === 'reclutar') elegir(v, 270);
+    while (v.e.fase === 'reclutar') companero();
     if (i % 4 === 0) {
       pulsar(v,'Carta del norte');
       pulsar(v,'Elegir');
-      while (v.e.fase === 'reclutar') elegir(v,270);
+      while (v.e.fase === 'reclutar') companero();
       pulsar(v,'Leer el diario');
       pulsar(v,'Volver al camino');
+      for (const a of ['historias','campamento','pueblos']) { tocar(a); pulsar(v,'Volver al camino'); }
+      tocar('grupo'); pulsar(v,'Volver al camino');
     }
     const o = v.e.opciones.find(op => op.rival);
     comprobar(o && v.e.fase === 'mapa', 'Sin combate en etapa ' + i);
