@@ -1,6 +1,7 @@
 // Ventanas que se abren encima de la pantalla: la ficha de un personaje y el sonido.
 // Se cierran con su botón, pulsando fuera o con Escape.
-import { ico, t, nombre, atributos, encuadre, encuadrar, arteDe, urlSprite, retrato, icoHechizo, letra, capaVisible } from './capa.js';
+import { ico, t, nombre, encuadrar, arteDe, urlSprite, letra, capaVisible } from './capa.js';
+import { circulo, pentagono, runas, auraDe, LUZ } from './magia.js';
 import { DATA } from '../core/data.js';
 import { rutaEscena, CON_CARA, caraNormal, cambiarCara } from './escena.js';
 import { RAREZA, ROL, mediaCon } from '../core/tarjeta.js';
@@ -50,20 +51,20 @@ function abrirAtaque(id, ruta) {
 /** Ficha de un personaje. mods: nivel, extra, despertar y habilidades. tiene: false avisa de que aún no lo tienes. */
 export function abrirFicha(scene, id, { mods, tiene } = {}) {
   const c = DATA.personajes[id], m = mods || {}, r = RAREZA[c.rareza] || RAREZA.bronce, esc = DATA.escuelas.escuelas[c.escuela], arte = arteDe(id);
-  const hz = [...(m.habilidades || c.habilidades), ...(c.firma ? [c.firma] : [])];
   const deBase = (b) => Object.keys(DATA.personajes).find((k) => DATA.personajes[k].base === b && DATA.personajes[k].origen === 'obra' && !k.endsWith('_inicio'));
   const vinc = DATA.vinculos.filter((v) => v.a === c.base || v.b === c.base).map((v) => [deBase(v.a === c.base ? v.b : v.a), v.nombre]).filter(([q]) => q);
   const nota = tiene === false ? '<b class="falta7">Todavía no lo tienes</b>' : m.despertar ? `<b>Despertar ${m.despertar} de ${DATA.banners.despertarMax}</b>` : '';
-  ventana(`<div class="panel ficha7">
-    <div class="arte7"><${arte ? 'button data-a="ampliar" title="Ver la ilustración entera"' : 'div'} class="ventana4" style="--r:${r.color}">${encuadre(id)}</${arte ? 'button' : 'div'}><small>${t(c.collab ? `Collab: ${c.collab}` : ORIGEN[c.origen] || '')}</small>${nota}${rutaEscena(id) ? '<button class="btn chico azu" data-a="ataque">Ver ataque</button>' : ''}</div>
-    <div class="datos7"><div class="cab7"><span><b class="t" style="font-size:${letra(id, 4, 20)}rem">${t(nombre(id))}</b><small>${t(c.variante || '')}</small></span><b class="media7" style="--r:${r.color}">${mediaCon(id, m.nivel || 0, m.extra)}<small>Media</small></b></div>
-      <p class="rasgos7"><b>${r.nombre}</b><b>${ROL[c.rol]}</b>${m.nivel ? `<b>Nivel ${m.nivel}</b>` : ''}<b>${ESPECIE[c.especie] || t(c.especie)}</b></p>
-      <div class="stats7">${atributos(id, m, true)}</div>
-      <p class="esc7"><i style="background:${esc.color}"></i>Escuela ${t(esc.nombre)}: fuerte contra ${t(esc.fuerte.map((k) => DATA.escuelas.escuelas[k].nombre.toLowerCase()).join(' y '))}</p>
-      <div class="hz7">${hz.map((h) => { const q = DATA.habilidades[h], f = h === c.firma; return `<div class="${f ? 'firma' : ''}">${ico(f ? 'corona' : icoHechizo(h), 3)}<span><b>${t(q.nombre)}</b><small>${t(q.desc)} ${f ? '' : `${q.coste} de maná.`}</small></span></div>`; }).join('')}</div>
-      <div class="vinc7"><b class="t">Vínculos</b>${vinc.map(([q, n]) => `<span title="${t(nombre(q))}">${retrato(scene, q, 3.6, '#bfe0f7')}<small><b>${t(nombre(q))}</b>${t(n)}</small></span>`).join('') || '<small>Ninguno todavía.</small>'}</div>
-    </div><button class="btn chico rojo7" data-a="cerrar">Cerrar</button></div>`, {
-    acciones: { ataque: () => abrirAtaque(id, rutaEscena(id)), ampliar: () => ventana(`<img class="px grande7" src="${arte?.[1] || urlSprite(id)}" alt="${t(nombre(id))}"><button class="btn" data-a="cerrar">Volver a la ficha</button>`, { clase: 'arteAbierto7' }) },
+  const c2 = auraDe(id), nv = m.nivel || 0, mana = Math.round((c.stats.mana + (m.extra?.mana || 0)) * (1 + .08 * nv));
+  ventana(`<div class="ficha13" style="--c:${c2}">
+    <div class="arte13">${circulo(44, { n: 7, c: c2, suelo: true })}<${arte ? 'button data-a="ampliar" title="Ver la ilustración entera"' : 'div'} class="px" style="background-image:url(${arte?.[1] || urlSprite(id)})"></${arte ? 'button' : 'div'}>${rutaEscena(id) ? '<button class="btn azu" data-a="ataque">Ver ataque</button>' : ''}</div>
+    <div class="datos13"><b class="nomb12" style="font-size:${letra(id, 5.4, 16)}rem">${t(nombre(id))}</b><p class="luz12">${t(c.variante || '')}</p>
+      <p class="luz12 rasgo13"><b style="color:${c2}">${r.nombre} ${mediaCon(id, nv, m.extra)}</b><b style="color:${LUZ[c.rol]}">${ROL[c.rol]}</b>${nv ? `<b>Nivel ${nv}</b>` : ''}<span>${ESPECIE[c.especie] || t(c.especie)}</span><span>${ico('pocion', 2.4)}${mana} de maná</span></p>
+      <p class="luz12 nota7">${t(c.collab ? `Collab: ${c.collab}` : ORIGEN[c.origen] || '')}${nota ? ` · ${nota}` : ''}</p>
+      <div class="medio13">${pentagono(id, m, 19, c2)}${runas(id, m)}</div>
+      <p class="luz12 esc13"><i style="background:${esc.color}"></i>Escuela ${t(esc.nombre)}: fuerte contra ${t(esc.fuerte.map((k) => DATA.escuelas.escuelas[k].nombre.toLowerCase()).join(' y '))}</p>
+      <div class="lazos13">${vinc.map(([q, n]) => `<span><i class="px" style="background-image:url(${urlSprite(q)})"></i><small><b>${t(nombre(q))}</b>${t(n)}</small></span>`).join('')}</div>
+    </div><button class="btn chico cierra13" data-a="cerrar">Cerrar</button></div>`, {
+    clase: 'fichas13', acciones: { runa: () => {}, ataque: () => abrirAtaque(id, rutaEscena(id)), ampliar: () => ventana(`<img class="px grande7" src="${arte?.[1] || urlSprite(id)}" alt="${t(nombre(id))}"><button class="btn" data-a="cerrar">Volver a la ficha</button>`, { clase: 'arteAbierto7' }) },
   });
 }
 

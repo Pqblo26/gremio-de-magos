@@ -11,7 +11,7 @@ import { bannersActivos } from '../core/gacha.js';
 import { modDe, pendientes } from '../core/progreso.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { MODOS, COLOR } from './modos.js';
-import { bolsa } from './marco.js';
+import { bolsa, blason } from './marco.js';
 
 const TUTO = [
   ['', 'Te doy la bienvenida a tu gremio. Es pequeño, pero todos empezamos por algún sitio. Te enseño la plaza y no te entretengo.'],
@@ -65,9 +65,9 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
   const pin = e.titulares.map((id, i) => `<button class="muneco parado" data-a="saluda:${id}" aria-label="${t(nombre(id))}" style="--z:.8;left:${SITIOS[i][0] / 6.4}%;top:${SITIOS[i][1] / 3.6}%;z-index:${SITIOS[i][1]};background-image:url(${urlSprite(id)});animation-delay:-${i * .37}s"></button>`).join('')
     + L.map((l) => `<button class="lug ${typeof l[3] === 'number' ? 'modo' : ''} ${l.cerrado ? 'cerrado' : ''}" data-a="lugar:${l[0]}" data-l="${l[0]}" style="left:${l[1] / 6.4}%;top:${l[2] / 3.6}%"><span>${l[0]}</span>${l[6] && !l.cerrado ? `<em>${l[6]}</em>` : ''}</button>`).join('');
   const listo = e.titulares.length === 5;
-  const ui = pintar(scene, `<div class="chips"><button class="chip" style="background:#ef5a66;color:#fff" data-a="ir:sede">${ico('corona', 3)}${t(e.nombre)}</button>
-      <div class="liga0"><button data-a="ir:liga" style="display:flex;gap:1rem;align-items:center">${retrato(scene, g.titulares[0], 4.6, '#ef8a92')}<span><small>Liga, jornada ${Math.min(e.jornada + 1, 30)} de 30</small><b class="t">${t(g.nombre)}</b></span></button><button class="t cta" data-a="jugar" ${listo ? '' : 'disabled'}>Combatir</button></div>
-      <span style="margin-left:auto"></span>${bolsa(e)}<button class="chip" data-a="portada">Menú</button></div>
+  const ui = pintar(scene, `<div class="chips"><button class="mio13" data-a="ir:sede">${blason(scene, 0, 5)}<b class="nomb12">${t(e.nombre)}</b></button>
+      <div class="liga0"><button data-a="ir:liga" style="display:flex;gap:1rem;align-items:center">${blason(scene, scene.rivalDeJornada().idx, 4.6)}<span><small>Liga, jornada ${Math.min(e.jornada + 1, 30)} de 30</small><b class="t">${t(g.nombre)}</b></span></button><button class="btn ver" data-a="jugar" ${listo ? '' : 'disabled'}>Combatir</button></div>
+      <span style="margin-left:auto"></span>${bolsa(e)}<button class="btn chico" data-a="portada">Menú</button></div>
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}
     <button class="abs avisa" data-a="avisos" aria-label="Avisos de Frieren">${retrato(scene, 'frieren', 8, '#7fc4f5')}<span class="aviso">${A.length}</span></button>
     <div class="abs" style="right:2.4rem;bottom:2.4rem;display:flex;gap:1.4rem"><button class="btn chico azu" data-a="ir:guia">Guía</button><button class="btn chico" data-a="sonido">Sonido</button><button class="btn chico" data-a="hora">${noche ? 'Ver de día' : 'Ver de noche'}</button></div><div id="globo"></div>`, {

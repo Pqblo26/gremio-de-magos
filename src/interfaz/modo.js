@@ -1,9 +1,12 @@
-// Entrada a un modo: panel en diagonal que lo explica, personaje grande con su ficha y selector.
-import { pintar, viva, retrato, ico, t, nombre, atributos, hechizos, verHechizo, letra } from './capa.js';
+// Entrada a un modo: el lugar a toda pantalla, el recorrido como un sendero de hexágonos, quien lo encabeza en
+// grande sobre su círculo y, a la derecha, lo que sabe hacer.
+import { pintar, viva, ico, t, nombre, letra, urlSprite } from './capa.js';
+import { fila, circulo, colaSuave } from './magia.js';
+import { quien } from './careo.js';
 import { MODOS, COLOR } from './modos.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
-import { mediaCon, ROL } from '../core/tarjeta.js';
+import { mediaCon } from '../core/tarjeta.js';
 import { VENTAJAS, CLAVE_VIAJE } from '../core/viaje.js';
 import { torreNueva, grupoDe, grupoGremio } from '../core/torre.js';
 import { desafio, marca, recuperarEquipo } from '../core/semanal.js';
@@ -52,21 +55,22 @@ export function mostrarModo(scene, i, { quieta = false } = {}) {
   const re = (v) => { Object.assign(S, v); mostrarModo(scene, i, { quieta: true }); };
   const seg = P.grupo?.(id);
   const alto = ALTO[carta.base] || 64;
-  pintar(scene, `<div class="abs diag" style="background:var(--c)"></div><div class="abs diag" style="background:var(--d);width:49rem"></div>
-    <div class="abs" style="left:4rem;top:2.6rem;width:46rem;color:#fff"><b class="tit" style="font-size:5.5rem;line-height:1;display:block;white-space:nowrap">${M.n}</b><p style="font-size:1.9rem;margin-top:.5rem;max-width:40rem;line-height:1.25">${t(M.d)}</p></div>
-    <div class="abs ruta" style="left:4rem;top:15.6rem"><b class="t" style="font-size:2.5rem;color:var(--l)">${M.q}</b>${M.r.map(([f, n, d, x], j) => `<button data-a="paso:${j}" class="${j === paso ? 'si' : ''} ${j < P.paso ? 'hecha' : j === P.paso ? 'aqui' : ''}" style="--w:${39.5 - j * 1.6}rem"><i class="num0 t">${j + 1}</i><span class="mini px" style="background-image:url(assets/fondos/${f}.png)"></span><span class="tx"><b class="t">${t(n)}</b>${j === paso ? `<span>${t(d)}</span>` : ''}<small>${t(x)}</small></span></button>`).join('')}</div>
-    <div class="abs premio0" style="left:4rem;bottom:2.6rem">${ico(M.ico, 3.6)}<span><small>Para tu gremio</small><br><b>${t(M.p)}</b></span></div>
-    <div class="abs heroe"><div style="position:absolute;inset:0;display:flex;justify-content:center;align-items:end">${viva(id, alto, 'position:relative')}</div></div>
-    <div class="abs panel ficha0" style="right:3rem;top:9.6rem;width:33rem"><b class="abs t med">${mediaCon(id, m.nivel || 0, m.extra)}</b><b class="t" style="font-size:${letra(id, 4.4, 11)}rem;display:block;max-width:25rem;white-space:nowrap;line-height:1.1">${t(carta.nombre)}</b><small>${t(P.frase?.(id) || carta.variante)}</small><div class="nvl"><b class="t">${m.nivel ? `Nivel ${m.nivel}` : ROL[carta.rol]}</b></div>${atributos(id, m)}<b class="t" style="font-size:2.1rem;display:block;margin:1.3rem 0 .7rem">Hechizos</b>${hechizos(id, m)}<p id="hzd" class="sub">Pulsa un hechizo para ver qué hace.</p>${seg ? `<div style="display:flex;gap:.8rem;margin-top:.8rem">${seg.map((q) => `<button data-a="ficha:${q}" data-ficha="${q}" title="${t(nombre(q))}" style="box-shadow:0 0 0 .2rem var(--ink);line-height:0">${retrato(scene, q, 4.6, '#bfe0f7')}</button>`).join('')}</div>` : ''}</div>
-    <div class="abs filas0" style="bottom:2.6rem">${P.ids.map((q) => `<button data-a="ver:${q}" data-ficha="${q}" class="${q === id ? 'si' : ''}" aria-label="${t(nombre(q))}">${retrato(scene, q, 7, q === id ? '#ffe28a' : '#bfe0f7')}</button>`).join('')}</div>
-    <div class="abs nota0">${t(P.nota)}</div>
-    <button class="btn ver abs" style="right:3rem;bottom:2.8rem;font-size:3.4rem;padding:1.7rem 1rem 2.2rem;width:33rem;justify-content:center" data-a="entrar" ${P.cerrado ? 'disabled' : ''}>${P.boton || M.b}</button>
-    <div class="abs" style="right:3rem;top:2.4rem;display:flex;gap:1.6rem">${(P.extra || []).map(([n], j) => `<button class="btn chico oro" data-a="extra:${j}">${n}</button>`).join('')}<button class="btn chico" data-a="volver">Volver a la aldea</button></div>`, {
-    quieta, clase: 'modo', estilo: `--c:${c[0]};--d:${c[1]};--l:${c[2]}`,
+  const ui = pintar(scene, `<div class="abs vela12 modo13v"></div>
+    <b class="abs titulo13 t">${M.n}</b><p class="abs dice13 luz12">${t(M.d)}</p>
+    <div class="abs ruta13">${M.r.map(([f, n, d, x], j) => `<button data-a="paso:${j}" class="${j === paso ? 'si' : ''} ${j < P.paso ? 'hecha' : j === P.paso ? 'aqui' : ''}"><i class="hexa12"><i class="px" style="background-image:url(assets/fondos/${f}.png)"></i></i><span><b class="t">${t(n)}</b>${j === paso ? `<p>${t(d)}</p><small>${t(x)}</small>` : ''}</span></button>`).join('')}</div>
+    <div class="abs premio13">${ico(M.ico, 4.6)}<span><small>Para tu gremio</small><b>${t(M.p)}</b></span></div>
+    <div class="abs heroe13">${circulo(46, { n: 7, c: 'var(--l)', suelo: true })}${viva(id, alto * .92, 'position:relative')}</div>
+    ${quien(id, m, { frase: P.frase?.(id) || carta.variante, abajo: seg ? `<div class="grupo13">${seg.map((q) => `<button class="px" data-a="ficha:${q}" data-ficha="${q}" title="${t(nombre(q))}" style="background-image:url(${urlSprite(q)})"></button>`).join('')}</div>` : '' })}
+    ${fila(P.ids, 'ver', (q) => mediaCon(q, P.mods[q]?.nivel || 0, P.mods[q]?.extra), { si: id })}
+    <p class="abs nota13 luz12">${t(P.nota)}</p>
+    <button class="abs btn ver jugar13" data-a="entrar" ${P.cerrado ? 'disabled' : ''}>${P.boton || M.b}</button>
+    <div class="abs salidas13">${(P.extra || []).map(([n], j) => `<button class="btn chico oro" data-a="extra:${j}">${n}</button>`).join('')}<button class="btn chico" data-a="volver">Volver a la aldea</button></div>`, {
+    quieta, clase: 'modo13 entrada13', estilo: `--c:${c[0]};--d:${c[1]};--l:${c[2]}`,
     acciones: {
-      paso: (j) => re({ k: +j }), ver: (q) => re({ id: q }), hechizo: verHechizo,
+      paso: (j) => re({ k: +j }), ver: (q) => re({ id: q }), runa: () => {},
       ficha: (q) => abrirFicha(scene, q, { mods: P.mods[q], tiene: true }),
       entrar: () => P.entrar(id)(), extra: (j) => P.extra[j][1](), volver: () => { scene.modoSel = null; scene.navegar('plaza'); },
     },
   });
+  colaSuave(ui);
 }

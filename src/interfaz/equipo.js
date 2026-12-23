@@ -4,6 +4,7 @@ import { t, nombre, viva, letra } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { persona, fila, pentagono, runas, constela, pasear, LUZ, auraDe } from './magia.js';
 import { fondo } from '../core/fondos.js';
+import { repartir } from './careo.js';
 import { DATA, esDeLaObra } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { ausente } from '../core/encargos.js';

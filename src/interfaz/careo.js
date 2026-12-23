@@ -1,9 +1,9 @@
 // Piezas de los modos: dos grupos cara a cara a toda pantalla, gente que se ofrece de pie, premios que flotan
 // sobre un círculo, el camino de rombos y los accesos en hexágono.
 import { ico, t, nombre, letra } from './capa.js';
-import { persona, circulo, constela, auraDe, LUZ } from './magia.js';
+import { persona, circulo, constela, pentagono, runas, auraDe, LUZ } from './magia.js';
 import { DATA } from '../core/data.js';
-import { ROL } from '../core/tarjeta.js';
+import { ROL, mediaCon } from '../core/tarjeta.js';
 
 /** Reparte a los titulares como en la batalla: cada hueco toma al primero de su rol o, si no hay, al siguiente. */
 export function repartir(titulares, formacion) {
@@ -36,3 +36,7 @@ export const senda = (tramos, cl = '') => `<div class="abs senda13 ${cl}">${tram
 
 /** Accesos en hexágono, uno debajo de otro. lista: [{ a, icono, nombre, nota, cl, no }] */
 export const accesos = (lista, cl = '') => `<nav class="abs accesos13 ${cl}">${lista.filter(Boolean).map((b) => `<button data-a="${b.a}" class="${b.cl || ''}" ${b.no ? 'disabled' : ''}><i class="hexa12">${ico(b.icono, 3.8)}</i><span><b class="t">${t(b.nombre)}</b>${b.nota ? `<small>${t(b.nota)}</small>` : ''}</span></button>`).join('')}</nav>`;
+
+/** Quién es: nombre, media, papel, una frase, el pentágono y sus runas. Columna de la derecha. */
+export const quien = (id, m = {}, { frase = '', abajo = '' } = {}) => { const c = DATA.personajes[id]; return `<div class="abs quien12c quien13c"><b class="nomb12" style="font-size:${letra(id, 4.6, 13)}rem">${t(nombre(id))}</b><span class="luz12"><b style="color:var(--oro)">${mediaCon(id, m.nivel || 0, m.extra)}</b> · <b style="color:${LUZ[c.rol]}">${ROL[c.rol]}</b>${m.nivel ? ` · nivel ${m.nivel}` : ''}</span>${frase ? `<p class="luz12">${t(frase)}</p>` : ''}
+  <div class="pen12">${pentagono(id, m, 17, auraDe(id))}</div>${runas(id, m)}${abajo}</div>`; };
