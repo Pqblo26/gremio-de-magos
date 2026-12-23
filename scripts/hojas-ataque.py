@@ -27,10 +27,12 @@ F = {
 MARGEN = {64: 0, 80: 8, 96: 16, 112: 24}  # hueco a la izquierda del muñeco según el ancho de la celda
 IZQUIERDA = {'methode_ataque', 'ehre_ataque'}  # estas dos lo llevan pegado al borde
 
+AJUSTE = {'land': -2, 'lawine': 1, 'macht': 1}  # estas hojas venían un par de píxeles corridas respecto al sprite quieto
+
 
 def celdas(n):
     im = Image.open(f'{D}/{n}.png').convert('RGBA'); w, h = im.width // 3, im.height // 3
-    m = 0 if n in IZQUIERDA else MARGEN[w]
+    m = 0 if n in IZQUIERDA else MARGEN[w] + AJUSTE.get(n.split('_')[0], 0)
     return [(im.crop((i % 3 * w, i // 3 * h, i % 3 * w + w, i // 3 * h + h)), m) for i in range(9)]
 
 
