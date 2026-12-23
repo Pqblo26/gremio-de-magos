@@ -185,7 +185,7 @@ export function musica(nombre) {
   if (!nombre) return;
   if (!url && (!iniciar() || ctx.state !== 'running')) { pendiente = nombre; pista = null; return; }
   if (url) {
-    const audio = audioArchivo = new Audio(url);
+    const audio = audioArchivo = new Audio(bajadas.get(url) || url);
     audio.loop = !SIN_BUCLE.has(nombre);
     if (audio.loop) {
       if (porDonde.has(url)) audio.currentTime = porDonde.get(url);
@@ -195,7 +195,7 @@ export function musica(nombre) {
     // Si el archivo no se puede cargar, suena la música generada
     audio.onerror = () => { if (audioArchivo === audio) { audioArchivo = null; generar(nombre); } };
     // Si el navegador aún no deja sonar nada, queda pendiente del primer clic o tecla
-    audio.play().catch((e) => {
+    audio.play().then(adelantar).catch((e) => {
       if (e?.name === 'NotAllowedError' && audioArchivo === audio) { audioArchivo = null; pista = null; pendiente = nombre; }
     });
   } else generar(nombre);
@@ -267,4 +267,22 @@ const ARCHIVOS = typeof __MUSICA__ === 'undefined' ? {} : __MUSICA__;
 function buscarArchivo(nombre) {
   const f = ARCHIVOS[nombre] || ARCHIVOS[PARECIDA[nombre]];
   return f ? `${import.meta.env.BASE_URL}musica/${encodeURIComponent(f)}` : null;
+}
+
+// Al sonar la primera canción se descargan las demás de una en una, sin prisa, para que al entrar
+// en cada sitio su música empiece al momento. Con el ahorro de datos activado o sin sonido, no.
+const bajadas = new Map();
+let adelantando = false;
+async function adelantar() {
+  if (adelantando || conf.mudo || !conf.musica || navigator.connection?.saveData) return;
+  adelantando = true;
+  await new Promise((r) => setTimeout(r, 3000));
+  for (const f of new Set(['gremio', 'aldea', 'combate', 'victoria', 'derrota', ...Object.keys(ARCHIVOS)])) {
+    const url = ARCHIVOS[f] && buscarArchivo(f);
+    if (!url || bajadas.has(url)) continue;
+    try {
+      const r = await fetch(url, { priority: 'low' });
+      if (r.ok) bajadas.set(url, URL.createObjectURL(await r.blob()));
+    } catch { adelantando = false; return; } // sin conexión: se reintenta con la siguiente canción
+  }
 }

@@ -353,7 +353,11 @@ test('Hojas opcionales de 64 px: rango de cuadros, dimensiones y rutas', async (
   assert.ok(!valida(f,63,128));
   assert.ok(!valida(f,64,64));
   const { readFileSync } = await import('node:fs');
+  assert.ok(valida({...f,celda:[96,80]},192,80));
+  assert.ok(!valida({...f,celda:[96,80]},128,64));
   for (const [id,ficha] of Object.entries(DATA.animaciones)) {
+    if (id.startsWith('_')) continue;
+    assert.ok(!ficha.ataque.impacto || ficha.ataque.impacto < ficha.ataque.cuadros.length);
     assert.ok(DATA.personajes[id] || Object.values(DATA.personajes).some(p => p.base === id));
     const png = readFileSync('public/' + ficha.ruta);
     assert.ok(valida(ficha,png.readUInt32BE(16),png.readUInt32BE(20)));

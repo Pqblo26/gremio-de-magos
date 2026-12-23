@@ -1,6 +1,6 @@
 // Capa de interfaz en HTML para las pantallas grandes (portada, aldea, entrada a los modos, equipo
-// y mapa del viaje). Va encima del lienzo de Phaser; las ventanas de Phaser (ficha, sonido) se abren
-// escondiendo la capa un momento. Las medidas van en rem: 128 × 72 rem caben siempre en la ventana.
+// y mapa del viaje). Va encima del lienzo de Phaser. La ficha y el sonido están en
+// ventana.js. Las medidas van en rem: 128 × 72 rem caben siempre en la ventana.
 import './interfaz.css';
 import { DATA } from '../core/data.js';
 import { texturaDe, caraDe } from '../core/sprites.js';
@@ -28,6 +28,12 @@ function preparar() {
     if (b.dataset.mudo === undefined) sfx('ok');
     manejar[a]?.(arg, b, ev);
   });
+  // Escape hace lo mismo que el botón de volver que haya en pantalla
+  addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || ev.defaultPrevented || ev.repeat || raiz.hidden || raiz.querySelector('.ventana7')) return;
+    if (ev.target.matches?.('input')) { ev.target.blur(); return; }
+    for (const a of ['calla', 'cerrar', 'volver', 'ir:plaza', 'salir']) { const b = ui.querySelector(`[data-a="${a}"]:not(:disabled)`); if (b) { b.click(); return; } }
+  });
   raiz.addEventListener('contextmenu', (ev) => { const b = ev.target.closest('[data-ficha]'); ev.preventDefault(); if (b) manejar.ficha?.(b.dataset.ficha, b, ev); });
 }
 
@@ -43,6 +49,7 @@ export function pintar(scene, html, { pin = '', acciones = {}, clase = '', estil
   preparar();
   if (escena !== scene) { escena = scene; scene.events.once('shutdown', () => { if (escena === scene) quitar(); }); }
   manejar = acciones; ajustes.clear();
+  raiz.querySelectorAll('.ventana7').forEach((e) => e.remove());
   raiz.hidden = false; raiz.className = clase; raiz.style.cssText = estilo;
   if (!conserva) escenario().pin.innerHTML = pin;
   ui.className = quieta ? '' : 'en';
@@ -50,19 +57,18 @@ export function pintar(scene, html, { pin = '', acciones = {}, clase = '', estil
   [...ui.children].forEach((e, i) => e.style.setProperty('--i', i));
   if (!quieta) { raiz.querySelectorAll('.cortina,.consejo0').forEach((e) => e.remove()); const c = document.createElement('div'); c.className = 'cortina'; raiz.append(c); setTimeout(() => c.remove(), 450); }
   escenario().medir();
-  animarVivas(); alMedir(encuadrar);
+  animarVivas(); alMedir(() => encuadrar(raiz));
   return ui;
 }
-export function quitar() { if (!raiz) return; raiz.hidden = true; ui.innerHTML = ''; raiz.querySelector('.consejo0')?.remove(); escenario().pin.innerHTML = ''; manejar = {}; escena = null; ajustes.clear(); }
-export const visible = () => !!raiz && !raiz.hidden;
-/** Abre una ventana de Phaser encima (abrir devuelve su contenedor) y vuelve a la capa al cerrarla. */
-export function conVentana(abrir) {
-  const antes = escena; raiz.hidden = true;
-  const c = abrir();
-  c.once('destroy', () => { if (escena === antes && antes) raiz.hidden = false; });
-  return c;
+export function quitar() { if (!raiz) return; raiz.hidden = true; ui.innerHTML = ''; raiz.querySelectorAll('.consejo0,.ventana7').forEach((e) => e.remove()); escenario().pin.innerHTML = ''; manejar = {}; escena = null; ajustes.clear(); }
+/** La capa para poner una ventana encima. Si estaba escondida (combates), solo sale mientras dura la ventana. */
+export function capaVisible() {
+  preparar();
+  if (!raiz.hidden) return { raiz, soltar() {} };
+  raiz.className = 'suelta'; raiz.style.cssText = ''; raiz.hidden = false;
+  return { raiz, soltar: () => { if (raiz.className === 'suelta' && !raiz.querySelector('.ventana7')) raiz.hidden = true; } };
 }
-
+export const visible = () => !!raiz && !raiz.hidden;
 /** Vuelve a pintar sin perder por dónde iba el desplazamiento de una lista. */
 export function enSuSitio(sel, pintarOtraVez) { const y = ui.querySelector(sel)?.scrollTop || 0; pintarOtraVez(); const c = ui.querySelector(sel); if (c) c.scrollTop = y; }
 
@@ -98,7 +104,6 @@ export function arteDe(id) {
 export const nombre = (id) => DATA.personajes[id].nombre;
 /** Tamaño de letra para que un nombre largo quepa en una línea: tam vale hasta `cabe` letras. */
 export const letra = (id, tam, cabe) => `${Math.min(tam, tam * cabe / nombre(id).length).toFixed(2)}`;
-export const mediaBase = (id) => media(DATA.personajes[id].stats);
 
 // Ilustraciones vivas: el pelo y la ropa se mueven con el viento desplazando píxeles enteros.
 const ramp = (v) => Math.max(0, Math.min(1, v));
@@ -177,8 +182,8 @@ export function encuadre(id) {
   const a = arteDe(id);
   return a ? `<img class="px im" data-z="${(ZOOM[a[0]] || [.5, .16, 1.3]).join()}" src="${a[1]}" alt="">` : `<img class="px im" data-z=".5,.3,1.1" src="${urlSprite(id)}" alt="">`;
 }
-function encuadrar() {
-  ui.querySelectorAll('[data-z]').forEach((e) => {
+export function encuadrar(base = ui) {
+  base.querySelectorAll('[data-z]').forEach((e) => {
     const poner = () => { const [x, y, z] = e.dataset.z.split(',').map(Number), W = e.parentNode.clientWidth, H = e.parentNode.clientHeight, b = W * z, a = b * e.naturalHeight / e.naturalWidth; Object.assign(e.style, { width: `${b}px`, height: `${a}px`, left: `${W / 2 - b * x}px`, top: `${Math.min(H * .06, H * .42 - a * y)}px`, visibility: 'visible' }); };
     if (e.complete && e.naturalWidth) poner(); else e.onload = poner;
   });
@@ -188,9 +193,9 @@ export const ROL3 = { vanguardia: 'VAN', media: 'MED', retaguardia: 'RET' };
 export const cromo = (scene, id, med, w, atributos = '') => { const c = DATA.personajes[id], v = c.origen && c.origen !== 'obra'; return `<button class="cromo r-${v ? 'promo' : c.rareza}" style="--w:${w}rem" data-ficha="${id}" ${atributos}><b>${med}</b><i>${ROL3[c.rol]}</i><span class="cara">${retrato(scene, id, w * .86, 'transparent', 'position:absolute;left:0;top:0;height:100%', 30)}</span><u style="font-size:${letra(id, 1.95, 13)}em">${t(c.nombre)}</u></button>`; };
 export const barrah = (p) => `<div class="barrah"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
 
-const COLST = { vida: ['Vida', 220, '#5fd35a'], poder: ['Poder', 60, '#ff8a4a'], defensa: ['Defensa', 60, '#4aa3f0'], velocidad: ['Velocidad', 110, '#ffc93c'], control: ['Control', 60, '#b98aff'] };
+const COLST = { vida: ['Vida', 220, '#5fd35a'], mana: ['Maná', 200, '#4a7bf0'], poder: ['Poder', 60, '#ff8a4a'], defensa: ['Defensa', 60, '#4aa3f0'], velocidad: ['Velocidad', 110, '#ffc93c'], control: ['Control', 60, '#b98aff'] };
 /** Barras de atributos. extra = mejoras permanentes; nivel = +8 % por nivel. */
-export const atributos = (id, m = {}) => Object.entries(COLST).map(([k, [n, max, c]]) => { const v = Math.round((DATA.personajes[id].stats[k] + (m.extra?.[k] || 0)) * (1 + .08 * (m.nivel || 0))); return `<div class="st"><span>${n}</span><i><b style="width:${Math.min(100, v / max * 100)}%;background:${c}"></b></i><u>${v}</u></div>`; }).join('');
+export const atributos = (id, m = {}, conMana = false) => Object.entries(COLST).filter(([k]) => k !== 'mana' || conMana).map(([k, [n, max, c]]) => { const v = Math.round((DATA.personajes[id].stats[k] + (m.extra?.[k] || 0)) * (1 + .08 * (m.nivel || 0))); return `<div class="st"><span>${n}</span><i><b style="width:${Math.min(100, v / max * 100)}%;background:${c}"></b></i><u>${v}</u></div>`; }).join('');
 export const icoHechizo = (h) => ICOH[DATA.habilidades[h].tipo] || 'baston';
 const ICOH = { heal: 'corazon', barrier: 'murallas', buff: 'estofado', strike: 'espadas', dash: 'espadas', taunt: 'murallas' };
 /** Botones de hechizos: al pulsarlos, su descripción sale en #hzd. */

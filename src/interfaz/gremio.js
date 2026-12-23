@@ -1,5 +1,5 @@
 // Lo propio del gremio: el escudo, quién enseña en la escuela y las obras públicas.
-import { ico, t, nombre, cromo, viva, conVentana, enSuSitio } from './capa.js';
+import { ico, t, nombre, cromo, viva, enSuSitio } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -9,7 +9,7 @@ import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { insignias, personalizar } from '../core/insignias.js';
 import { asignar, trayectoria, puedeEnsenar } from '../core/trayectorias.js';
 import { puedeConstruir, construir } from '../core/obras.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 export function mostrarBlason(scene, guardar, { quieta = false } = {}) {
@@ -45,7 +45,7 @@ export function mostrarEscuela(scene, guardar, { quieta = false } = {}) {
       <div class="panel prox0">${prof ? `<small>${ROL[DATA.personajes[prof].rol]}</small><b class="t">${t(nombre(prof))}</b><p>Da <strong>+${c.puntos} de ${c.stat}</strong> a tus cinco titulares mientras enseña.</p><button class="btn chico" data-a="vuelve">Volver a competir</button>` : '<b class="t">Elige un maestro</b><p>Un suplente puede dar clase y mejorar a los cinco titulares.</p>'}
       <p class="sub">Enseñan los veteranos, quien lleve un año o quien haya jugado ${R.partidos} partidos. El maestro no combate ni sale de encargo.</p>
       <div class="cara1">${R.rangos.map((r) => `<div><b class="t">+${r.puntos}</b><span>${r.partidos ? `Desde ${r.partidos} partidos` : 'Al empezar'}</span></div>`).join('')}</div></div></div>`, {
-    quieta, clase: 'escuela', acciones: { ensena: poner, vuelve: () => poner(null), ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true })) },
+    quieta, clase: 'escuela', acciones: { ensena: poner, vuelve: () => poner(null), ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true }) },
   });
 }
 

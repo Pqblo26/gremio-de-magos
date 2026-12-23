@@ -1,12 +1,12 @@
 // Banners: escaparate del banner abierto con su gente en grande, y el resultado de las tiradas.
-import { pintar, viva, retrato, ico, t, nombre, atributos, hechizos, verHechizo, conVentana, letra, cromo, barrah } from './capa.js';
+import { pintar, viva, retrato, ico, t, nombre, atributos, hechizos, verHechizo, letra, cromo, barrah } from './capa.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon, ROL } from '../core/tarjeta.js';
 import { GACHA, bannersActivos, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { cristales, CRISTALES } from '../core/cristales.js';
 import { modDe } from '../core/progreso.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 // Paisaje de cada banner: [fondo, ambiente, color, color oscuro, color claro].
@@ -49,7 +49,7 @@ export function mostrarBanners(scene, { quieta = false } = {}) {
     quieta, clase: 'modo banner', estilo: `--c:${c};--d:${d};--l:${l}`,
     acciones: {
       ir, ver: (q) => { sfx('menu'); re({ id: q }); }, hechizo: verHechizo, banner: (k) => { scene.bannerSel = k; scene.banSel = null; mostrarBanners(scene); },
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: tiene(q) })),
+      ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: tiene(q) }),
       tirar: (n) => scene.tirarBanner(b, +n),
     },
   });
@@ -66,7 +66,7 @@ function mostrarPremios(scene) {
     <div class="abs pie1"><button class="btn ver" id="seguir" data-a="seguir">${vistos ? 'Continuar' : 'Ver todo'}</button></div>`, {
     clase: 'premios', acciones: {
       girar: (i) => girar(+i), seguir: () => { if (quedan().length) return quedan().forEach((x) => girar(+x.dataset.i, true)); parar(); scene.premiosGacha = null; mostrarBanners(scene); },
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: e.plantel.includes(q) })),
+      ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: e.plantel.includes(q) }),
     },
   });
   const caja = document.querySelector('.premios0'), quedan = () => [...caja.querySelectorAll('.tira:not(.vista)')];

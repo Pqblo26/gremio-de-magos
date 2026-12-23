@@ -1,10 +1,10 @@
 // Reto semanal: nueve préstamos, una regla y cinco rivales iguales para todo el mundo.
-import { ico, t, cromo, urlSprite, conVentana } from './capa.js';
+import { ico, t, cromo, urlSprite } from './capa.js';
 import { pintarModo } from './marco.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { equipoPorRol, configurar, extraEcos, iniciarSemanal, semanaActual } from '../core/semanal.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 export function mostrarSemanal(scene, { quieta = false } = {}) {
   const d = scene.d, m = scene.marca, R = d.regla, S = DATA.semanal, ecos = extraEcos(d), re = () => mostrarSemanal(scene, { quieta: true });
@@ -25,7 +25,7 @@ export function mostrarSemanal(scene, { quieta = false } = {}) {
     quieta, clase: 'semanal',
     acciones: {
       quien: (id) => { const e = scene.equipo, i = e.indexOf(id); scene.aviso0 = ''; if (i >= 0) e.splice(i, 1); else if (e.length < 5) e.push(id); else scene.aviso0 = 'Quita a alguien antes de añadir a otro.'; re(); },
-      ficha: (id) => conVentana(() => abrirFicha(scene, id, { mods: { extra: R.extra } })), eco: (id) => conVentana(() => abrirFicha(scene, id, { mods: { extra: ecos } })),
+      ficha: (id) => abrirFicha(scene, id, { mods: { extra: R.extra } }), eco: (id) => abrirFicha(scene, id, { mods: { extra: ecos } }),
       forma: (f) => { scene.formacion = f; re(); }, ajustar: () => { scene.equipo = equipoPorRol(d.oferta, scene.formacion); scene.aviso0 = ''; re(); },
       jugar: () => {
         if (semanaActual() !== d.semana) return scene.scene.restart();

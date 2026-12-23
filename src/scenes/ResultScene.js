@@ -27,7 +27,7 @@ export class ResultScene extends Phaser.Scene {
       historia: [['Volver al gremio', ir('Historia', vuelta), 'ver']],
       viaje: [['Continuar el viaje', ir('Viaje', vuelta), 'ver']],
       examen: [['Continuar el examen', ir('Examen', vuelta), 'ver']],
-    }[d.cfg.modo] || [['Revancha', ir(d.cfg.escena || 'Battle', d.cfg), 'ver'], ['Cambiar alineación', ir('Menu')]];
+    }[d.cfg.modo] || [['Revancha', ir(d.cfg.escena || 'Battle', d.cfg), 'ver'], ['Elegir equipos', ir('Menu')]];
     mostrarResultado(this, d, botones, d.cfg.modo === 'semanal' ? registrarSemanal(d) : '');
   }
 

@@ -1,11 +1,11 @@
 // Mejorar: donde se gasta lo que traen los demás modos. Nivel (experiencia del Viaje), hechizos
 // (pergaminos del Examen) y reliquia (guardianes de la Torre) del personaje elegido abajo.
-import { pintar, viva, retrato, ico, t, nombre, atributos, conVentana, cromo, barrah, icoHechizo, letra } from './capa.js';
+import { pintar, viva, retrato, ico, t, nombre, atributos, cromo, barrah, icoHechizo, letra } from './capa.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { disponible } from '../core/descubrimiento.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 import { tecnicas, reserva } from '../core/recompensasExamen.js';
 import { bolsa, tope, nivelDe, costeNivel, expDe, puedeSubir, subirNivel, recuperarExp, reliquiasDe, portador, equipar, modDe, aprender, cambiarHechizo, conoce } from '../core/progreso.js';
@@ -27,7 +27,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
     <div style="margin:1rem 0 .5rem">${barrah(alTope ? 100 : b.exp / cuesta * 100)}</div>
     <small>${alTope ? (T >= DATA.progreso.topeMaximo ? 'Ha llegado al nivel máximo.' : 'El tope sube uno cada temporada.') : `Tienes ${b.exp} de experiencia y necesita ${cuesta}.`}</small>
     <div style="height:.8rem"></div>${atributos(id, m)}
-    <button class="btn ver" style="width:100%;justify-content:center;margin-top:1.4rem;font-size:2.4rem" data-a="subir" ${puedeSubir(e, id) ? '' : 'disabled'}>${alTope ? 'En el tope' : `Subir a nivel ${n + 1} · ${cuesta}`}</button>
+    <button class="btn ver" style="width:100%;justify-content:center;margin-top:1.4rem;font-size:2.4rem" data-a="subir" ${puedeSubir(e, id) ? '' : 'disabled'}>${alTope ? 'En el tope' : `Subir a nivel ${n + 1} · ${cuesta} exp.`}</button>
     ${alTope ? '' : `<p class="sub" style="margin-top:1.4rem">Media ${med(id)} → ${mediaCon(id, n + 1, m.extra)}. Un nivel da un 8 % de vida, poder y defensa.</p>`}
     <div class="abs" style="left:1.6rem;right:1.6rem;bottom:1.8rem;display:flex;gap:1.4rem"><button class="btn chico" data-a="recuperar" ${n ? '' : 'disabled'} title="Vuelve a nivel 0 y devuelve toda la experiencia">${n ? `Recuperar ${expDe(n)}` : 'Recuperar'}</button><button class="btn chico oro" data-a="ir:despensa" ${disponible(e, 'despensa') ? '' : 'disabled'}>Comidas</button></div></div>`;
 
@@ -58,7 +58,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
     quieta, clase: 'equipo progreso',
     acciones: {
       ir: (k) => scene.navegar(k), ver: (q) => re({ id: q, hueco: null, leer: false }),
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true })),
+      ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true }),
       subir: () => hecho(subirNivel(e, id)), recuperar: () => hecho(recuperarExp(e, id)),
       leer: () => re({ leer: !S.leer, hueco: null }), aprender: (h) => hecho(aprender(e, id, 0, h), { leer: false }),
       hueco: (i) => re({ hueco: S.hueco === +i ? null : +i }), poner: (h) => hecho(cambiarHechizo(e, id, S.hueco, h), { hueco: null }),

@@ -1,5 +1,5 @@
 // Copa de la Asociación (eliminatorias) y calendario de la liga con las actas de cada jornada.
-import { t, retrato, conVentana, viva } from './capa.js';
+import { t, retrato, viva } from './capa.js';
 import { pintarSeccion, blason } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
@@ -7,7 +7,7 @@ import { apertura } from '../core/descubrimiento.js';
 import { sortear, jugarCopa, resumenCopa } from '../core/copa.js';
 import { amistoso, caraACara } from '../core/actas.js';
 import { tablaCombate } from './resultado.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 /** Un cruce: escudo y nombre de cada lado y el marcador en medio. */
 const cruce = (s, [a, b], centro, gana, hecho) => { const l = (i, der) => `<span class="${der ? 'der' : ''} ${hecho && gana === i ? 'gana' : hecho && gana !== null ? 'cae' : ''}">${blason(s, i, 2.8)}<b class="t">${t(s.nombreGremio(i))}</b></span>`; return `<div class="cruce0 ${a === 0 || b === 0 ? 'yo' : ''}">${l(a)}<i class="t ${hecho && gana === null ? 'emp' : ''}">${centro}</i>${l(b, true)}</div>`; };
@@ -26,7 +26,7 @@ export function mostrarCopa(scene, guardar, { quieta = false } = {}) {
     ${viva0 ? `<div class="derecha0"><div class="rival0">${viva(r.titulares[0], 40, 'left:50%;translate:-50% 0;top:0')}</div><div class="panel prox0"><small>Rival en ${r.formacion}</small><b class="t">${t(r.nombre)}</b>${equipo(scene, r)}<p>${!abierto ? `Se juega desde la jornada ${fase.jornada}.` : listo ? `Ganar da ${fase.premio} de oro.` : 'Elige cinco titulares en Equipo.'}</p><button class="btn ver" data-a="jugar" ${listo ? '' : 'disabled'}>Jugar Copa</button><button class="btn chico" data-a="simular" ${listo ? '' : 'disabled'}>Simular Copa</button></div></div>`
     : `<div class="derecha0"><div class="panel prox0"><b class="t">${res.campeon ? 'Campeón de Copa' : 'Ronda terminada'}</b><p>${res.campeon ? t(res.campeon) : 'En verde, los gremios que pasan. Elige otra ronda para ver sus cruces.'}</p></div></div>`}`, {
     quieta, clase: 'copa',
-    acciones: { ronda: (i) => { scene.rondaCopa = +i; mostrarCopa(scene, guardar, { quieta: true }); }, jugar: () => jugar(false), simular: () => jugar(true), ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: r?.mods?.[q] })) },
+    acciones: { ronda: (i) => { scene.rondaCopa = +i; mostrarCopa(scene, guardar, { quieta: true }); }, jugar: () => jugar(false), simular: () => jugar(true), ficha: (q) => abrirFicha(scene, q, { mods: r?.mods?.[q] }) },
   });
 }
 

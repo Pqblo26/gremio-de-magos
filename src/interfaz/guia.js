@@ -1,6 +1,7 @@
 // La guía: todo lo que hay que saber del juego contado por Frieren, un tema en cada pestaña.
 // También los consejos de la primera visita para las pantallas de esta capa.
 import { pintar, viva, ico, t, bocadillo } from './capa.js';
+import { ventana } from './ventana.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { GACHA } from '../core/gacha.js';
@@ -43,6 +44,33 @@ const TEMAS = [
     ['rayo', 'Despertar', `Repetir una variante la mejora, hasta ${GACHA.despertarMax} veces.`],
     ['temporada', 'Cuándo tirar', 'Los personajes invitados de otros mundos solo están mientras dura su banner.']])],
 ];
+
+// Lo justo para entender cada tipo de combate la primera vez que se juega
+const REGLAS = {
+  turnos: ['Cómo se combate', [
+    ['rayo', 'Mandas y luego actúan', 'Elige qué hace cada uno de los cinco. Después actúan todos por velocidad, en el orden de las caras de arriba.'],
+    ['banners', 'Cómo se gana', 'Rompe el sello rival, que solo se puede atacar cuando cae su vanguardia, o deja fuera de combate a los cinco.'],
+    ['pocion', 'El maná', 'Los hechizos lo gastan. «Ocultar maná» lo recupera antes y el siguiente hechizo pega más, pero un golpe te descubre.'],
+    ['grimorio', 'Las escuelas', 'Al elegir objetivo, mira a la derecha si tienes ventaja o desventaja de escuela.'],
+    ['corona', 'La resonancia', 'La barra de arriba sube al pelear. Cuando se llena, uno de los tuyos puede usar su técnica firma.']]],
+  real: ['Cómo se combate en el Examen', [
+    ['espadas', 'Pelean solos, tú diriges', 'Arrastra desde uno de los tuyos para marcarle un camino, o elígelo y pulsa a un rival para que vaya a por él.'],
+    ['rayo', 'Hechizos', 'Con las teclas 1, 2 y 3 usa los suyos y con R su técnica firma. Si no dices nada, los lanzan ellos.'],
+    ['temporada', 'Pausa', 'Con Espacio se para el tiempo y puedes dar órdenes con calma.'],
+    ['baston', 'Duelo de hechizos', 'Si dos chocan, elige un hechizo antes de que se acabe el tiempo. Cada botón dice a cuál le gana.'],
+    ['banners', 'Cómo se gana', 'Rompe el sello rival, deja fuera a todo su grupo o llega con ventaja al final del tiempo.']]],
+};
+/** Ventana con las reglas del combate. */
+export function abrirReglas(tipo, alCerrar) {
+  const [n, l] = REGLAS[tipo];
+  ventana(`<div class="panel reglas7 guia"><b class="t">${n}</b>${lista(l)}<button class="btn oro" data-a="cerrar">Entendido</button></div>`, { alCerrar });
+}
+/** Las enseña sola la primera vez. Devuelve si las ha enseñado. */
+export function reglasPrimeraVez(tipo, alCerrar) {
+  if (!tocaConsejo('combate_' + tipo)) return false;
+  abrirReglas(tipo, alCerrar);
+  return true;
+}
 
 export function mostrarGuia(scene, { quieta = false } = {}) {
   const i = scene.temaGuia || 0, [n, , frase, cuerpo] = TEMAS[i];

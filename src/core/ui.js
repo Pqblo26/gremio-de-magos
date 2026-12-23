@@ -238,16 +238,6 @@ export function cinta(scene, x, y, w, h = 44, color = COL.esmalte) {
   return g;
 }
 
-/** Línea divisoria de puntos con un rombo en el centro. */
-export function separador(scene, x, y, w, color = 0xe0c88e) {
-  const g = scene.add.graphics({ x: Math.round(x), y: Math.round(y) });
-  const P = P_UI, m = Math.round(w / 2 / P) * P;
-  g.fillStyle(color, 1);
-  for (let i = 0; i < m - 6 * P; i += 10) g.fillRect(i, 0, 6, 3).fillRect(w - i - 6, 0, 6, 3);
-  g.fillStyle(COL.oro, 1).fillRect(m - P, -2 * P, 2 * P, 5 * P).fillRect(m - 2 * P, -P, 4 * P, 3 * P).fillRect(m - 3 * P, 0, 6 * P, P);
-  return g;
-}
-
 /** Botón con borde de tinta y canto. Devuelve un contenedor con .rect y .label. */
 export function boton(scene, x, y, w, h, label, onClick, opts = {}) {
   const { stroke, color = HEX.tinta, size = 18 } = opts;
@@ -313,10 +303,4 @@ export function barra(g, x, y, w, h, frac, color, fondo = TINTA) {
   g.fillStyle(fondo, 1).fillRect(x, y, w, h);
   g.fillStyle(color, 1).fillRect(x, y, v, h);
   if (h >= 6 && v > 0) g.fillStyle(tono(color, -0.22), 1).fillRect(x, y + h - 3, v, 3);
-}
-
-/** Barra grande con borde de tinta, para paneles. */
-export function barraMarco(g, x, y, w, h, frac, color) {
-  g.fillStyle(TINTA, 1).fillRect(x - 3, y - 3, w + 6, h + 6);
-  barra(g, x, y, w, h, frac, color, 0xe9dcc0);
 }

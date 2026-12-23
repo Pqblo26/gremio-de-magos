@@ -1,5 +1,5 @@
 // La Sede: cartel de la próxima batalla, entrenamiento de la jornada, últimos resultados y carruaje.
-import { viva, ico, t, retrato, conVentana } from './capa.js';
+import { viva, ico, t, retrato } from './capa.js';
 import { pintarSeccion, blason } from './marco.js';
 import { DATA } from '../core/data.js';
 import { fondo } from '../core/fondos.js';
@@ -8,7 +8,7 @@ import { disponible, novedad } from '../core/descubrimiento.js';
 import { planActual } from '../core/planes.js';
 import { candidatos } from '../core/busqueda.js';
 import { modsDe, modDe } from '../core/progreso.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 const FOCOS = [['poder', 'Poder', 'Puntería de Zoltraak', 'espadas'], ['defensa', 'Defensa', 'Aguantar la barrera', 'murallas'], ['control', 'Control', 'Meditar ocultando maná', 'farolillo'], ['velocidad', 'Velocidad', 'Esquivar como Stark', 'rayo']];
 
@@ -42,7 +42,7 @@ export function mostrarSede(scene, guardar, { quieta = false } = {}) {
     acciones: {
       jugar: () => scene.jugar(false), simular: () => scene.jugar(true), rapido: () => scene.rapido(),
       entrenar: (k) => { scene.entrenar(k); guardar(e); scene.aviso = `Tus titulares ganan +${pts} de ${FOCOS.find((f) => f[0] === k)[1].toLowerCase()}${extra}.`; mostrarSede(scene, guardar, { quieta: true }); },
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { mods: e.titulares.includes(q) ? modDe(e, q) : g.mods?.[q], tiene: e.plantel.includes(q) })),
+      ficha: (q) => abrirFicha(scene, q, { mods: e.titulares.includes(q) ? modDe(e, q) : g.mods?.[q], tiene: e.plantel.includes(q) }),
     },
   });
 }

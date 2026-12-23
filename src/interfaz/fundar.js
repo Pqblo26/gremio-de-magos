@@ -1,10 +1,10 @@
 // Fundar el gremio: nombre a la izquierda, tu fundador en grande y su ficha a la derecha.
-import { pintar, viva, retrato, t, nombre, atributos, hechizos, verHechizo, conVentana, ico } from './capa.js';
+import { pintar, viva, retrato, t, nombre, atributos, hechizos, verHechizo, ico } from './capa.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon, ROL } from '../core/tarjeta.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 
 const DICHO = {
   frieren_inicio: 'Mil años de magia, aunque aún no se acuerda de toda.',
@@ -33,7 +33,7 @@ export function mostrarFundar(scene, ids, nombres, { quieta = false } = {}) {
     quieta, clase: 'modo', estilo: '--c:#3b8fe0;--d:#2563b0;--l:#ffe28a',
     acciones: {
       ver: (q) => { scene.fundador = q; re(); }, hechizo: verHechizo, volver: () => scene.scene.start('Title'),
-      ficha: (q) => conVentana(() => abrirFicha(scene, q, { tiene: true })),
+      ficha: (q) => abrirFicha(scene, q, { tiene: true }),
       otro: () => { scene.nombre = nombres[(nombres.indexOf(scene.nombre) + 1) % nombres.length]; re(); },
       fundar: () => { scene.nombre = scene.nombre.trim() || nombres[0]; scene.fundar(id); },
     },

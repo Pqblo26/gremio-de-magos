@@ -7,11 +7,14 @@ import { texto, boton, barra, sinLig, COL, HEX, FUENTE, nitidez, panel, cinta } 
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
+import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
+import { abrirSonido } from '../interfaz/ventana.js';
+import { ROL } from '../core/tarjeta.js';
 import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
 import { bola, anillo, trazo, rayoPx } from '../core/pixelFx.js';
 import { listonHUD } from '../core/hudCombate.js';
 
-const ESCALA = 3;
+const ESCALA = 4;
 
 const SONIDO_FX = { rayo: 'rayo', explosion: 'explosion', estela: 'magia', tajo: 'golpe', impacto: 'fuerte', bloqueo: 'escudo', cura: 'cura', ko: 'ko', firma: 'firma' };
 
@@ -53,10 +56,14 @@ export class BattleScene extends Phaser.Scene {
     this.crearPanel();
     this.crearDuelo();
     this.textoPausa = texto(this, 640, 360, 'PAUSA TÁCTICA\nda órdenes y pulsa Espacio para seguir', 30, HEX.oro, { align: 'center' }).setOrigin(0.5).setVisible(false).setDepth(50);
+    this.bSonido = boton(this, 730, 440, 160, 46, 'Sonido', () => abrirSonido(), { size: 18 }).setDepth(50).setVisible(false);
+    this.bReglas = boton(this, 550, 440, 160, 46, 'Ayuda', () => abrirReglas('real'), { size: 18 }).setDepth(50).setVisible(false);
     this.anuncio = texto(this, 640, 300, '', 40, HEX.oro, { align: 'center', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setDepth(60).setAlpha(0);
 
     this.configurarEntrada();
     if (!data.simular) this.seleccionar(this.battle.aliados('L')[0]);
+    // La primera vez, las reglas con el tiempo parado
+    if (!data.simular) this.pausa = reglasPrimeraVez('real', () => { this.pausa = false; });
     this.mostrarAnuncio(data.simular ? 'Simulación' : '¡Que empiece la batalla!');
   }
 
@@ -147,7 +154,7 @@ export class BattleScene extends Phaser.Scene {
     ponerBusto(this.pRetrato.setVisible(true), u.id, 72, 76);
     const esc = DATA.escuelas.escuelas[u.carta.escuela];
     this.pNombre.setText(`${u.carta.nombre} · media ${u.media}${u.nivel ? ` · nv ${u.nivel}` : ''}`);
-    this.pInfo.setText(`${esc.nombre} · ${u.rol}${u.fueraDeRol ? ' (fuera de rol)' : ''}${u.oculto ? ` · oculto ${u.cargas} cargas` : ''}`);
+    this.pInfo.setText(`${esc.nombre} · ${ROL[u.rol]}${u.fueraDeRol ? ' (fuera de rol)' : ''}${u.oculto ? ` · oculto ${u.cargas} cargas` : ''}`);
     barra(g, 92, 676, 190, 9, u.vida / u.vidaMax, COL.vida);
     barra(g, 92, 690, 190, 7, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
     this.botonesHab.forEach((bt, i) => {
@@ -163,7 +170,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.bOcultar.label.setText(u.oculto ? `Oculto ×${1 + 0.5 * u.cargas} (H)` : 'Ocultar (H)');
     const firma = u.carta.firma && DATA.habilidades[u.carta.firma];
-    this.bFirma.label.setText(firma ? `${firma.nombre} (R)` : 'Sin técnica firma');
+    this.bFirma.label.setText(firma ? `${firma.nombre} (R)` : 'Sin técnica firma').setFontSize(firma?.nombre.length > 12 ? 11 : 14);
     this.bFirma.setActivo(!this.cfg.simular && this.battle.puedeFirma(u));
   }
 
@@ -173,11 +180,14 @@ export class BattleScene extends Phaser.Scene {
     const fondo = panel(this, -430, -186, 860, 382, COL.panel, COL.oro, 1, 0);
     const lazo = cinta(this, 0, -178, 470, 52);
     this.dTitulo = texto(this, 0, -178, '¡Duelo de hechizos!', 30, HEX.oro).setOrigin(0.5);
-    this.dL = texto(this, -390, -128, '', 16, '#9fc4ff', { wordWrap: { width: 360 } });
-    this.dR = texto(this, 390, -128, '', 16, '#ff9c9c', { align: 'right', wordWrap: { width: 360 } }).setOrigin(1, 0);
+    this.dL = texto(this, -262, -124, '', 17, '#9fc4ff', { wordWrap: { width: 230 } });
+    this.dR = texto(this, 262, -124, '', 17, '#ff9c9c', { align: 'right', wordWrap: { width: 230 } }).setOrigin(1, 0);
     this.dBarra = this.add.graphics();
     this.dResultado = texto(this, 0, 10, '', 26, HEX.oro, { align: 'center' }).setOrigin(0.5);
-    c.add([fondo, lazo, this.dTitulo, this.dL, this.dR, this.dBarra, this.dResultado]);
+    const marcos = this.add.graphics();
+    for (const [x, col] of [[-394, 0xbfe0f7], [282, 0xffcfca]]) marcos.fillStyle(0x2a2042, 1).fillRect(x, -130, 112, 98).fillStyle(col, 1).fillRect(x + 4, -126, 104, 90);
+    this.dCaras = [-338, 338].map((x) => this.add.image(x, -81, '__DEFAULT'));
+    c.add([fondo, marcos, ...this.dCaras, lazo, this.dTitulo, this.dL, this.dR, this.dBarra, this.dResultado]);
     this.dBotones = TECNICAS.map((t, i) => {
       const x = -270 + (i % 3) * 270, y = 40 + Math.floor(i / 3) * 70;
       const ganaA = TECNICAS.find((o) => o.id === t.gana).nombre;
@@ -193,11 +203,12 @@ export class BattleScene extends Phaser.Scene {
     this.panelDuelo.setVisible(!!d && !this.cfg.simular);
     if (!d || this.cfg.simular) return;
     const desc = (lado) => lado.map((u, i) => `${i === 0 ? '' : '+ '}${u.carta.nombre}${i === 0 ? ` (${DATA.escuelas.escuelas[u.carta.escuela].nombre}${u.oculto ? `, oculto ×${1 + 0.5 * u.cargas}` : ''})` : ''}`).join('\n');
+    [d.L[0], d.R[0]].forEach((u, i) => { ponerBusto(this.dCaras[i], u.id, 100, 88); });
     this.dL.setText(`Tu lado\n${desc(d.L)}`);
     this.dR.setText(`Rival\n${desc(d.R)}`);
     this.dBarra.clear();
     if (!d.resultado) {
-      barra(this.dBarra, -300, -20, 600, 8, d.tiempo / 6, COL.oro);
+      barra(this.dBarra, -300, -16, 600, 10, d.tiempo / 6, COL.oro);
       this.dResultado.setText('');
       this.dBotones.forEach((b) => b.setVisible(true));
     } else {
@@ -336,7 +347,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.battle.duelo) return;
     this.pausa = !this.pausa;
-    this.textoPausa.setVisible(this.pausa);
+    this.textoPausa.setVisible(this.pausa); this.bSonido.setVisible(this.pausa); this.bReglas.setVisible(this.pausa);
   }
 
   marca(x, y, color) {
@@ -405,11 +416,22 @@ export class BattleScene extends Phaser.Scene {
     for (const u of b.unidades) {
       if (!this.sprites.has(u)) this.sprites.set(u, figuraCombate(this, u.x, u.y, u.id, ESCALA).setOrigin(0.5, 0.8).setFlipX(u.equipo === 'R'));
       const img = this.sprites.get(u);
-      if (img.gesto !== u.gesto) { img.gesto = u.gesto; img.atacar?.(this.velocidad); }
+      if (img.gesto !== u.gesto) {
+        img.gesto = u.gesto;
+        // El golpe ya ha salido: la animación arranca justo antes del impacto
+        if (img.atacar) { img.corre = false; img.atacando = b.t + img.atacar(this.velocidad, Math.max(0, img.impacto - 2)).total / 1000; }
+      }
+      // Quien pelea cuerpo a cuerpo corre mientras se mueve
+      if (img.correr && !u.ko && !(img.atacando > b.t)) {
+        if (Math.hypot(u.x - (img.xa ?? u.x), u.y - (img.ya ?? u.y)) > 0.3) img.movido = b.t;
+        const corre = b.t - (img.movido ?? -1) < 0.12;
+        if (corre !== !!img.corre) { img.corre = corre; if (corre) img.correr(this.velocidad); else img.quieto(); }
+      }
+      img.xa = u.x; img.ya = u.y;
       if (img.anims.isPlaying) img.anims.timeScale = this.pausa || u.ko ? 0 : this.velocidad;
       if (u.ko) { img.setVisible(false); continue; }
-      bola(g, u.x, u.y + 6, 16, 0x2a2042, 0.4, 5);
-      if (u === this.sel) { anillo(g, u.x, u.y + 6, 24, 0x2a2042, 0.8, 6, 10); anillo(g, u.x, u.y + 6, 24, 0xffc93c, 1, 4, 10); }
+      bola(g, u.x, u.y + 8, 20, 0x2a2042, 0.4, 5);
+      if (u === this.sel) { anillo(g, u.x, u.y + 8, 30, 0x2a2042, 0.8, 6, 12); anillo(g, u.x, u.y + 8, 30, 0xffc93c, 1, 4, 10); }
       if (u.equipo === 'L' && u.orden && !this.cfg.simular) {
         g.lineStyle(2, COL.hielo, 0.6);
         if (u.orden.tipo === 'camino') {
@@ -446,10 +468,10 @@ export class BattleScene extends Phaser.Scene {
     // Barras de vida y maná, cargas y estados
     for (const u of b.unidades) {
       if (u.ko) continue;
-      const x = u.x - 18, y = u.y - 52;
-      barra(gt, x, y, 36, 5, u.vida / u.vidaMax, u.equipo === 'L' ? COL.vida : COL.mal);
+      const x = u.x - 22, y = u.y - 68;
+      barra(gt, x, y, 44, 6, u.vida / u.vidaMax, u.equipo === 'L' ? COL.vida : COL.mal);
       const verMana = u.equipo === 'L' || !u.oculto;
-      if (verMana) barra(gt, x, y + 6, 36, 3, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
+      if (verMana) barra(gt, x, y + 7, 44, 3, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
       if (u.oculto) {
         anillo(gt, u.x, u.y - 14, 26, 0xb79aff, 0.5 + 0.3 * Math.sin(this.time.now / 200), 2);
         if (u.equipo === 'L') for (let k = 0; k < u.cargas; k++) gt.fillStyle(COL.hielo, 1).fillRect(x + k * 9, y - 7, 7, 4);

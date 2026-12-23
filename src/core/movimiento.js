@@ -1,7 +1,8 @@
 import { pixelar } from './pantalla.js';
 import { DATA } from './data.js';
 
-// Cada ficha corresponde a una cuadrícula de 64 px sin margen.
+// Hojas de ataque de los personajes: cuadrícula sin margen, con celdas de 64 px o del tamaño que diga `celda`.
+// En cada celda el muñeco de 64 px va centrado y apoyado abajo; lo demás es sitio para la capa y el arma.
 // Los índices empiezan por cero y avanzan de izquierda a derecha por filas.
 export function fichaMovimiento(id) {
   const carta = DATA.personajes[id];
@@ -11,9 +12,10 @@ export function fichaMovimiento(id) {
 }
 
 export function valida(f,w,h) {
-  const n = (w/64)*(h/64);
-  if (!f?.ruta || !n || w % 64 || h % 64 || (!f.reposo && !f.ataque)) return false;
-  return [f.reposo,f.ataque].every(a => a === undefined || (
+  const [cw,ch] = f?.celda || [64,64];
+  const n = (w/cw)*(h/ch);
+  if (!f?.ruta || !n || w % cw || h % ch || (!f.reposo && !f.ataque)) return false;
+  return [f.reposo,f.ataque,f.correr].every(a => a === undefined || (
     Array.isArray(a.cuadros) && a.cuadros.length > 0 && a.cuadros.every(i => Number.isInteger(i) && i >= 0 && i < n) &&
     Number.isFinite(a.fps) && a.fps > 0 && a.fps <= 60
   ));
@@ -32,7 +34,7 @@ function cargar(texturas,f) {
       png.onload = () => {
         if (!valida(f,png.naturalWidth,png.naturalHeight)) return resolve(null);
         try {
-          const t = texturas.addSpriteSheet(k,png,{frameWidth:64,frameHeight:64});
+          const t = texturas.addSpriteSheet(k,png,{frameWidth:(f.celda || [64])[0],frameHeight:(f.celda || [64,64])[1]});
           pixelar(t);
           resolve(k);
         } catch { resolve(null); }
@@ -51,26 +53,42 @@ export function conectarMovimiento(img,id) {
   cargar(img.scene.textures,f).then(key => {
     if (!key || !img.active || !img.scene || img.sinMovimiento) return;
     const anims = img.scene.anims;
-    for (const tipo of ['reposo','ataque']) {
+    for (const tipo of ['reposo','ataque','correr']) {
       const pista = f[tipo], nombre = key + '_' + tipo;
       if (!pista || anims.exists(nombre)) continue;
       anims.create({ key:nombre, frames:pista.cuadros.map(frame => ({key,frame})),
-        frameRate:pista.fps, repeat:tipo === 'reposo' ? -1 : 0 });
+        frameRate:pista.fps, repeat:tipo === 'ataque' ? 0 : -1 });
     }
-    const volver = () => {
+    // El apoyo de los pies no se mueve al pasar del PNG de 64 px a una celda más alta
+    const suelo = img.originY, alto = (f.celda || [64,64])[1];
+    const enHoja = () => img.setOrigin(0.5,(alto - 64 + 64 * suelo) / alto);
+    const quieto = () => {
       if (!img.active || img.sinMovimiento) return;
+      img.stop();
       img.anims.timeScale = 1;
-      if (f.reposo) img.play(key + '_reposo');
-      else img.setTexture(estatica);
+      if (f.reposo) { enHoja(); img.play(key + '_reposo'); }
+      else if (f.gigante) { img.setTexture(key,0); enHoja(); }
+      else img.setTexture(estatica).setOrigin(0.5,suelo);
     };
+    const poner = (tipo,velocidad,desde = 0) => {
+      if (img.sinMovimiento || !img.active) return;
+      enHoja();
+      img.anims.timeScale = velocidad;
+      img.play({key:key + '_' + tipo,startFrame:desde},tipo === 'correr');
+    };
+    img.quieto = quieto;
+    if (f.gigante) img.altura = 128;
+    if (f.correr) img.correr = (velocidad = 1) => poner('correr',velocidad);
     if (f.ataque) {
-      img.on('animationcomplete-' + key + '_ataque',volver);
-      img.atacar = (velocidad = 1) => {
-        if (img.sinMovimiento) return;
-        img.anims.timeScale = velocidad;
-        img.play(key + '_ataque');
+      const { fps, impacto = 0, cuadros } = f.ataque;
+      img.on('animationcomplete-' + key + '_ataque',quieto);
+      // Devuelve cuánto tarda en llegar el golpe y cuánto dura todo, a velocidad normal
+      img.atacar = (velocidad = 1,desde = 0) => {
+        poner('ataque',velocidad,desde);
+        return { impacto:(impacto - desde) * 1000 / fps, total:(cuadros.length - desde) * 1000 / fps };
       };
+      img.impacto = impacto;
     }
-    volver();
+    quieto();
   });
 }

@@ -74,15 +74,9 @@ const RETIRADAS = new Set(['bram', 'gorm', 'ylva', 'brann', 'lise', 'mirelle', '
   // Variantes provisionales sustituidas por las de Navidad, Año Nuevo y San Valentín (20-12)
   'frieren_invierno', 'fern_invierno', 'stark_invierno', 'himmel_invierno', 'heiter_verano', 'eisen_verano', 'ubel_verano', 'kanne_verano',
   'aura_brujas', 'macht_brujas', 'serie_brujas', 'methode_brujas']);
-export const existeCarta = (id) => !!DATA.personajes[id];
 
 /** Media (valoración global) de una carta, de 0 a 99. */
 export function media(stats) {
   const s = stats.poder + stats.defensa + stats.control + stats.velocidad / 2 + stats.vida / 3;
   return Math.min(99, Math.round(s / 2.73));
-}
-
-/** Clave de textura del sprite de una carta. */
-export function spriteKey(id) {
-  return `spr_${id}`;
 }

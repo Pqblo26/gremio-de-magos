@@ -1,12 +1,12 @@
 // Objetivo de la temporada, palmarés de los años anteriores y líderes de la liga.
-import { t, ico, retrato, viva, conVentana, barrah, enSuSitio } from './capa.js';
+import { t, ico, retrato, viva, barrah, enSuSitio } from './capa.js';
 import { pintarSeccion, blason } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { modDe } from '../core/progreso.js';
 import { objetivo, progreso, elegirObjetivo } from '../core/temporada.js';
 import { CATEGORIAS, ranking } from '../core/premiosLiga.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 export function mostrarTemporada(scene, guardar, { quieta = false } = {}) {
@@ -41,6 +41,6 @@ export function mostrarLideres(scene, { quieta = false } = {}) {
     ${uno ? `<div class="panel tabla1"><table><thead><tr><th></th><th>Personaje</th><th>Gremio</th><th>PJ</th><th>Total</th><th>Media</th></tr></thead><tbody>${filas}</tbody></table></div>
       <div class="derecha0"><div class="rival0">${viva(uno.id, 40, 'left:50%;translate:-50% 0;top:0')}</div><div class="panel prox0"><small>Primer puesto en ${CATEGORIAS.find((c) => c[0] === k)[1]}</small><b class="t">${t(nota(uno))}</b><p>${t(scene.nombreGremio(uno.gremio))}</p><p class="sub">Solo cuentan los combates de liga. Quien acabe la temporada en cabeza entra en el palmarés.</p></div></div>`
     : `<div class="panel vacia3">${ico('liga', 9)}<b class="t">Aún no hay resultados</b><p>Juega alguna jornada de liga y aparecerán los mejores de cada categoría.</p></div>`}`, {
-    quieta, clase: 'lideres', acciones: { cat: (id) => { scene.categoria = id; re(); }, de: (v) => { scene.propios = !!v; re(); }, ficha: (x) => { const [g, id] = x.split('/'); conVentana(() => abrirFicha(scene, id, { mods: mods({ gremio: +g, id }) })); } },
+    quieta, clase: 'lideres', acciones: { cat: (id) => { scene.categoria = id; re(); }, de: (v) => { scene.propios = !!v; re(); }, ficha: (x) => { const [g, id] = x.split('/'); abrirFicha(scene, id, { mods: mods({ gremio: +g, id }) }); } },
   });
 }

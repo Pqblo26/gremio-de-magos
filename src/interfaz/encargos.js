@@ -1,12 +1,12 @@
 // Tablón de encargos: tres recados por jornada. Se manda a dos suplentes y vuelven con la recompensa.
-import { ico, t, nombre, cromo, viva, conVentana } from './capa.js';
+import { ico, t, nombre, cromo, viva } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
 import { DATA } from '../core/data.js';
 import { mediaCon, ROL } from '../core/tarjeta.js';
 import { modDe } from '../core/progreso.js';
 import { ofertas, premio, enviar } from '../core/encargos.js';
-import { abrirFicha } from '../core/ficha.js';
+import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
 const pago = (p) => [p.oro && `${ico('oro', 2.4)}${p.oro}`, p.habitantes && `${ico('habitantes', 2.4)}${p.habitantes}`].filter(Boolean).join('');
@@ -15,7 +15,7 @@ const tiempo = (n) => (n === 1 ? '1 jornada' : `${n} jornadas`);
 export function mostrarEncargos(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, activo = e.encargos?.activo, ultimo = e.encargos?.ultimo, med = (q) => { const m = modDe(e, q); return mediaCon(q, m.nivel, m.extra); };
   if (!quieta) fondo(scene, 'posada');
-  const re = () => mostrarEncargos(scene, guardar, { quieta: true }), chips = [`${e.encargos?.completados || 0} completados`], ficha = (q) => conVentana(() => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true }));
+  const re = () => mostrarEncargos(scene, guardar, { quieta: true }), chips = [`${e.encargos?.completados || 0} completados`], ficha = (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: true });
   if (activo) {
     const hechas = activo.duracion - activo.restantes;
     return pintarSeccion(scene, 'Encargos', chips, `<div class="viajan0">${activo.grupo.map((q) => `<div>${viva(q, 42, 'left:50%;translate:-50% 0;bottom:0')}</div>`).join('')}</div>
