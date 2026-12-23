@@ -11,6 +11,7 @@ import { bannersActivos } from '../core/gacha.js';
 import { modDe, pendientes } from '../core/progreso.js';
 import { mediaCon } from '../core/tarjeta.js';
 import { MODOS, COLOR } from './modos.js';
+import { bolsa } from './marco.js';
 
 const TUTO = [
   ['', 'Te doy la bienvenida a tu gremio. Es pequeño, pero todos empezamos por algún sitio. Te enseño la plaza y no te entretengo.'],
@@ -66,7 +67,7 @@ export function mostrarPlaza(scene, { quieta = false } = {}) {
   const listo = e.titulares.length === 5;
   const ui = pintar(scene, `<div class="chips"><button class="chip" style="background:#ef5a66;color:#fff" data-a="ir:sede">${ico('corona', 3)}${t(e.nombre)}</button>
       <div class="liga0"><button data-a="ir:liga" style="display:flex;gap:1rem;align-items:center">${retrato(scene, g.titulares[0], 4.6, '#ef8a92')}<span><small>Liga, jornada ${Math.min(e.jornada + 1, 30)} de 30</small><b class="t">${t(g.nombre)}</b></span></button><button class="t cta" data-a="jugar" ${listo ? '' : 'disabled'}>Combatir</button></div>
-      <span class="chip" style="margin-left:auto">${ico('oro', 2.8)}${e.oro.toLocaleString('es-ES')}</span><span class="chip">${ico('cristal', 2.8)}${cristales().toLocaleString('es-ES')}</span><button class="chip" data-a="portada">Menú</button></div>
+      <span style="margin-left:auto"></span>${bolsa(e)}<button class="chip" data-a="portada">Menú</button></div>
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}
     <button class="abs avisa" data-a="avisos" aria-label="Avisos de Frieren">${retrato(scene, 'frieren', 8, '#7fc4f5')}<span class="aviso">${A.length}</span></button>
     <div class="abs" style="right:2.4rem;bottom:2.4rem;display:flex;gap:1.4rem"><button class="btn chico azu" data-a="ir:guia">Guía</button><button class="btn chico" data-a="sonido">Sonido</button><button class="btn chico" data-a="hora">${noche ? 'Ver de día' : 'Ver de noche'}</button></div><div id="globo"></div>`, {

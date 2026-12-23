@@ -200,8 +200,8 @@ export class TurnBattleScene extends Phaser.Scene {
     this.hud = this.add.graphics().setDepth(20);
     listonHUD(this, 68, 460);
     const propio = ['historia','copa','amistoso'].includes(this.cfg.modo);
-    this.add.image(28, 30, escudo(this, b.equipos.L.nombre, this.cfg.blason?.color || COLOR_PROPIO, { propio, simbolo: this.cfg.blason?.simbolo })).setScale(2.6).setDepth(21);
-    this.add.image(1252, 30, escudo(this, b.equipos.R.nombre, this.cfg.rival?.color || '#8a8f9c')).setScale(2.6).setDepth(21);
+    this.add.image(28, 30, escudo(this, b.equipos.L.nombre, this.cfg.blason?.color || COLOR_PROPIO, { propio, ...(propio && this.cfg.blason) })).setScale(.92).setDepth(21);
+    this.add.image(1252, 30, escudo(this, b.equipos.R.nombre, this.cfg.rival?.color || '#8a8f9c')).setScale(.92).setDepth(21);
     texto(this, 58, 6, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
     texto(this, 1222, 6, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
     texto(this, 58, 36, 'Resonancia', 12, HEX.tenue).setDepth(21);
@@ -873,9 +873,13 @@ export class TurnBattleScene extends Phaser.Scene {
 
   // ===================== Efectos =====================
   flotar(x, y, s, color, size = 22) {
+    // Si sale otro texto en el mismo sitio, los siguientes se apartan a los lados en vez de taparse
+    const ya = (this.flotando ??= []).filter((o) => o.activo && Math.abs(o.x - x) < 40 && Math.abs(o.y - y) < 40), marca = { x, y, activo: true };
+    this.flotando = this.flotando.filter((o) => o.activo).concat(marca);
+    if (ya.length) { x += (ya.length % 2 ? 1 : -1) * 62; y -= Math.floor((ya.length + 1) / 2) * 26 - 10; }
     const t = texto(this, x, y, s, size, color, { stroke: '#2a2042', strokeThickness: 6, sinPlaca: true, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 120 / this.vel, ease: 'Back.Out' });
-    return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => t.destroy());
+    return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => { marca.activo = false; t.destroy(); });
   }
 
   destello(x, y, color, r) {

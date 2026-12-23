@@ -10,7 +10,7 @@ import { tablaCombate } from './resultado.js';
 import { abrirFicha } from './ventana.js';
 
 /** Un cruce: escudo y nombre de cada lado y el marcador en medio. */
-const cruce = (s, [a, b], centro, gana, hecho) => { const l = (i, der) => `<span class="${der ? 'der' : ''} ${hecho && gana === i ? 'gana' : hecho && gana !== null ? 'cae' : ''}">${blason(s, i, 2.8)}<b class="t">${t(s.nombreGremio(i))}</b></span>`; return `<div class="cruce0 ${a === 0 || b === 0 ? 'yo' : ''}">${l(a)}<i class="t ${hecho && gana === null ? 'emp' : ''}">${centro}</i>${l(b, true)}</div>`; };
+const cruce = (s, [a, b], centro, gana, hecho) => { const l = (i, der) => `<span class="${der ? 'der' : ''} ${hecho && gana === i ? 'gana' : hecho && gana !== null ? 'cae' : ''}">${blason(s, i, 3.4)}<b class="t">${t(s.nombreGremio(i))}</b></span>`; return `<div class="cruce0 ${a === 0 || b === 0 ? 'yo' : ''}">${l(a)}<i class="t ${hecho && gana === null ? 'emp' : ''}">${centro}</i>${l(b, true)}</div>`; };
 const equipo = (s, r) => `<div class="caras0">${r.titulares.map((q) => `<button data-ficha="${q}" data-a="ficha:${q}">${retrato(s, q, 4.6, '#ef9aa0')}</button>`).join('')}</div>`;
 
 export function mostrarCopa(scene, guardar, { quieta = false } = {}) {

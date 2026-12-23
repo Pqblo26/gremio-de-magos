@@ -380,3 +380,19 @@ button.muneco{padding:0;cursor:pointer}.parado{transform-origin:50% 100%;animati
 .escena8>b{position:absolute;left:3rem;bottom:2.6rem;font-size:5rem;color:#ffd447;text-shadow:.35rem .35rem 0 #2a2042,-.15rem -.15rem 0 #2a2042;animation:entra9 .35s}#capa .escena8>b small{display:block;font:inherit;font-size:2.2rem;color:#fff}
 .escena8>i{position:absolute;right:3rem;bottom:2.8rem;font-size:1.8rem;font-style:normal;color:#fff9}
 @keyframes entra8{from{opacity:0}}@keyframes entra9{from{transform:translateX(-6rem);opacity:0}}
+
+/* Bolsa de oro y cristales: cápsula de tinta con filo dorado y la pieza asomando */
+.bolsa8{display:flex;gap:2.2rem;align-items:center;padding-left:1.6rem}
+.bolsa8>span{position:relative;display:flex;align-items:center;height:4rem;padding:0 1.5rem .2rem 3.4rem;background:linear-gradient(#3d3266,#2a2042 55%,#211936);box-shadow:0 -.3rem 0 #f0c050,0 .3rem 0 #a8702c,-.3rem 0 0 #d89a38,.3rem 0 0 #d89a38,0 -.6rem 0 var(--ink),0 .6rem 0 var(--ink),-.6rem 0 0 var(--ink),.6rem 0 0 var(--ink),0 1rem 0 #2a204244}
+.bolsa8 .cristal8{box-shadow:0 -.3rem 0 #8fe4ff,0 .3rem 0 #2f6fc0,-.3rem 0 0 #55b0ee,.3rem 0 0 #55b0ee,0 -.6rem 0 var(--ink),0 .6rem 0 var(--ink),-.6rem 0 0 var(--ink),.6rem 0 0 var(--ink),0 1rem 0 #2a204244}
+.bolsa8 i{position:absolute;left:-2.1rem;top:-.65rem;width:5.2rem;height:5.2rem;background-size:contain}
+#capa .bolsa8 b{font:400 2.7rem/1 var(--dato);color:#ffe08a;text-shadow:0 .2rem 0 #120c22;letter-spacing:.05rem}#capa .bolsa8 .cristal8 b{color:#c4f3ff}
+/* Taller del escudo */
+#capa .blason .seccion0,.blason .seccion0{grid-template-columns:36rem 1fr}
+.muestra8{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem}.muestra8>b{font-size:3rem;color:#fff;text-shadow:.25rem .25rem 0 var(--ink),-.15rem 0 0 var(--ink),0 -.15rem 0 var(--ink),.15rem 0 0 var(--ink)}.muestra8>div:last-child{display:flex;gap:1.4rem;align-items:center}
+.gira8{filter:drop-shadow(0 1.2rem 0 #2a204255);animation:mece8 4s ease-in-out infinite}@keyframes mece8{50%{transform:translateY(-.8rem)}}
+#capa .taller8{display:grid;align-content:space-between;gap:.6rem;padding:1.2rem 1.8rem 1.6rem}.pieza8{display:grid;grid-template-columns:11rem 1fr;align-items:center;gap:1rem}.pieza8>b{font-size:2rem;line-height:1.05}.pieza8>div:not(.tintes3){display:flex;flex-wrap:wrap;gap:.9rem}.pieza8>div>button{position:relative}
+.pieza8:not(:has(.tintes3)) button{padding:.4rem .6rem;background:#e3f1fc;box-shadow:0 0 0 .25rem var(--ink)}.pieza8 button:not(:disabled):hover{translate:0 -.3rem}.pieza8 button.si{background:#ffc93c}
+.sim8>div:not(.tintes3){display:grid;grid-template-columns:repeat(9,1fr)}.sim8 button{display:grid;justify-items:center;gap:.2rem}.sim8 i{font:400 1.25rem/1 var(--n,Nunito);font-weight:700;text-align:center}.sim8 :disabled{background:#d9d3df}.sim8 :disabled .bla0{filter:brightness(.25) saturate(0);opacity:.45}
+.pieza8 .tintes3{grid-template-columns:repeat(16,1fr)}
+.equipo .ficha0 .hz button{padding-top:.35rem;padding-bottom:.45rem}.equipo .ficha0 #hzd{font-size:1.3rem;line-height:1.2}

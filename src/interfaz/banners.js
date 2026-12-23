@@ -6,7 +6,7 @@ import { mediaCon, ROL } from '../core/tarjeta.js';
 import { GACHA, bannersActivos, faltanGarantia, textoProbabilidades } from '../core/gacha.js';
 import { cristales, CRISTALES } from '../core/cristales.js';
 import { modDe } from '../core/progreso.js';
-import { atajos } from './marco.js';
+import { atajos, bolsa } from './marco.js';
 import { abrirFicha } from './ventana.js';
 import { sfx } from '../core/sonido.js';
 
@@ -24,7 +24,7 @@ export function mostrarBanners(scene, { quieta = false } = {}) {
   const e = scene.e, activos = bannersActivos();
   if (scene.premiosGacha) return mostrarPremios(scene);
   const b = activos.find((k) => k.id === scene.bannerSel) || activos[0], S = (scene.banSel ??= {});
-  const cr = cristales(), saldo = `<span class="chip" title="Cristales de maná">${ico('cristal', 2.8)}${cr}</span>`;
+  const cr = cristales(), saldo = bolsa(e, 'cristal');
   const salir = atajos(e, 'banners'), ir = (k) => { scene.banSel = null; scene.navegar(k); };
   if (!b) {
     fondo(scene, 'santuario');

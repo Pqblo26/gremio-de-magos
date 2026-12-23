@@ -21,12 +21,15 @@ export const avisosMenu = (e) => [
 ].filter(Boolean);
 
 /** Botones con icono para saltar a cualquier sección desde las pantallas que no llevan el menú de la izquierda. */
-export const atajos = (e, tab) => `<nav class="atajos0"><button data-a="ir:plaza" aria-label="Aldea">${ico('plaza', 3.6)}<i>Aldea</i></button>${GRUPOS.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => `<button data-a="ir:${Object.keys(p)[0]}" class="${tab in p ? 'si' : ''}" aria-label="${n}">${ico(Object.keys(p)[0], 3.6)}<i>${n}</i></button>`).join('')}</nav>`;
+export const atajos = (e, tab) => `<nav class="atajos0"><button data-a="ir:plaza" aria-label="Aldea">${ico('posada', 3.6)}<i>Aldea</i></button>${GRUPOS.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => `<button data-a="ir:${Object.keys(p)[0]}" class="${tab in p ? 'si' : ''}" aria-label="${n}">${ico(Object.keys(p)[0], 3.6)}<i>${n}</i></button>`).join('')}</nav>`;
+
+/** Bolsa con el oro y los cristales de maná. cuales: 'oro', 'cristal' o los dos. */
+export const bolsa = (e, cuales = 'oro cristal') => `<span class="bolsa8">${[['oro', 'moneda', 'Oro', () => e.oro], ['cristal', 'gema', 'Cristales de maná', cristales]].filter(([k]) => cuales.includes(k)).map(([k, f, n, v]) => `<span class="${k}8" title="${n}" aria-label="${n}"><i class="px" style="background-image:url(assets/${f}.png)"></i><b>${v().toLocaleString('es-ES')}</b></span>`).join('')}</span>`;
 
 /** Escudo de un gremio como imagen. i = 0 es el tuyo. */
 export function urlEscudo(scene, i) {
   const e = scene.e, g = e.gremios[i - 1];
-  return scene.textures.getBase64(g ? escudo(scene, g.nombre, g.color, { propio: false, simbolo: undefined }) : escudo(scene, e.nombre, e.blason?.color || COLOR_PROPIO, { propio: true, simbolo: e.blason?.simbolo }));
+  return scene.textures.getBase64(g ? escudo(scene, g.nombre, g.color, {}) : escudo(scene, e.nombre, e.blason?.color || COLOR_PROPIO, { propio: true, ...e.blason }));
 }
 export const blason = (scene, i, s) => `<span class="px bla0" style="width:${s}rem;height:${s * 9 / 8}rem;background-image:url(${urlEscudo(scene, i)})"></span>`;
 
@@ -39,7 +42,7 @@ export function pintarSeccion(scene, titulo, chips, html, { acciones = {}, clase
   }).join('');
   return pintar(scene, `<div class="abs velo0"></div>
     <div class="chips"><b class="tit" style="font-size:4.4rem">${titulo}</b>${chips.filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('')}
-      <span class="barraeq" style="align-items:center"><span class="chip" title="Oro">${ico('oro', 2.8)}${e.oro.toLocaleString('es-ES')}</span><span class="chip" title="Cristales de maná">${ico('cristal', 2.8)}${cristales().toLocaleString('es-ES')}</span><button class="btn chico" data-a="ir:plaza">Volver a la aldea</button></span></div>
+      <span class="barraeq" style="align-items:center">${bolsa(e)}<button class="btn chico" data-a="ir:plaza">Volver a la aldea</button></span></div>
     <nav class="abs menu0">${menu}${avisosMenu(e).map((a) => `<em>${a}</em>`).join('')}</nav>
     <div class="abs seccion0">${html}</div>
     ${scene.aviso ? `<div class="abs panel toast" data-a="cerrar-toast">${t(scene.aviso)}</div>` : ''}`, {

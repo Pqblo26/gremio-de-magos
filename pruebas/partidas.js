@@ -155,7 +155,7 @@ export async function probarPartidas() {
   pulsar(h,'Sede');
   pulsar(h,'Estrategia');
   pulsar(h,'Órdenes automáticas');
-  pulsar(h,'Asedio');
+  pulsar(h,'Solo ataca');
   pulsar(h,'Prudente');
   pulsar(h,'Volver al plan');
   pulsar(h,'Bastión');
@@ -167,7 +167,7 @@ export async function probarPartidas() {
   const combate = escena('TurnBattle');
   comprobar(combate.cfg.blason.simbolo === 'luna','El combate no muestra el escudo del gremio');
   comprobar(combate.b.bonus.L.sello === 1.2, 'Sello de Bastión');
-  comprobar(combate.b.bonus.L.ordenes.vanguardia === 'sello' && combate.b.bonus.L.ordenes.estilo === 'prudente','Órdenes del entrenador');
+  comprobar(Object.values(combate.b.bonus.L.auto || {}).some((o) => o.papel === 'ataca') && combate.b.bonus.L.ordenes.estilo === 'prudente','Órdenes del entrenador');
   combate.tw = combate.esperar = async () => {};
   await esperar(() => escena('Result'), 'resultado simulado');
   delete combate.tw; delete combate.esperar;
