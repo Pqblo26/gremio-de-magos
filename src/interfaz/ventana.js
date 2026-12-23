@@ -9,11 +9,11 @@ const ESPECIE = { humano: 'Humano', elfo: 'Elfo', enano: 'Enano', demonio: 'Demo
 const ORIGEN = { obra: 'Personaje de la obra', variante: 'Variante de temporada', collab: 'Collab' };
 
 /** Abre una ventana con ese contenido. acciones: { nombre(arg, boton) } para sus data-a; «cerrar» ya existe. */
-export function ventana(html, { clase = '', acciones = {} } = {}) {
+export function ventana(html, { clase = '', acciones = {}, alCerrar } = {}) {
   const capa = capaVisible(), antes = document.activeElement, v = document.createElement('div');
   v.className = `ventana7 ${clase}`; v.innerHTML = html;
   v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
-  const cerrar = () => { if (!v.isConnected) return; v.remove(); capa.soltar(); removeEventListener('keydown', tecla, true); if (antes?.isConnected) antes.focus({ preventScroll: true }); };
+  const cerrar = () => { if (!v.isConnected) return; v.remove(); capa.soltar(); removeEventListener('keydown', tecla, true); if (antes?.isConnected) antes.focus({ preventScroll: true }); alCerrar?.(); };
   const tecla = (ev) => {
     if (!v.isConnected) { removeEventListener('keydown', tecla, true); return; }
     if (v !== [...document.querySelectorAll('.ventana7')].pop()) return;

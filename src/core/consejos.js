@@ -1,8 +1,5 @@
 // Consejos de primera visita: un bocadillo abajo con tu personaje inicial explicando cada pantalla.
 // Se muestran una sola vez (se guardan en localStorage) y se pueden apagar todos de golpe.
-import { texto, boton, COL, HEX, panel } from './ui.js';
-import { texturaDe, escalar } from './sprites.js';
-import { DATA } from './data.js';
 
 const CLAVE = 'gremio_consejos';
 
@@ -39,25 +36,3 @@ export function tocaConsejo(clave) {
 }
 /** Apaga todos los consejos o, con false, vuelve a activarlos desde cero. */
 export function apagarConsejos(si = true) { escribir(si ? { ...leer(), _apagados: true } : {}); }
-
-/**
- * Muestra el consejo `clave` si no se ha visto ya. Devuelve el contenedor (o null).
- * quien: id de la carta que habla (por defecto Frieren).
- */
-export function consejo(scene, clave, quien = 'frieren_inicio', x = 250) {
-  if (!CONSEJOS[clave] || !tocaConsejo(clave)) return null;
-  const c = scene.add.container(0, 0).setDepth(900);
-  const y = 584, w = 1004, h = 126;
-  c.add(panel(scene, x, y, w, h, 0x24203a, COL.oro, 0.97, 0));
-  c.add(scene.add.ellipse(x + 64, y + h - 14, 70, 10, 0x000000, 0.35));
-  c.add(escalar(scene.add.image(x + 64, y + h - 12, texturaDe(scene, quien)).setOrigin(0.5, 1), 5));
-  c.add(texto(scene, x + 120, y + 14, DATA.personajes[quien]?.nombre || '', 16, HEX.oro));
-  c.add(texto(scene, x + 120, y + 38, CONSEJOS[clave], 15, HEX.tinta, { wordWrap: { width: w - 330 } }));
-  const cerrar = () => c.destroy();
-  c.add(boton(scene, x + w - 100, y + 40, 160, 40, 'Entendido', cerrar, { size: 16, fill: 0x3a3218 }));
-  c.add(boton(scene, x + w - 100, y + 88, 160, 32, 'No más consejos', () => { apagarConsejos(); cerrar(); }, { size: 12 }));
-  // Aparece deslizándose desde abajo
-  c.y = 140;
-  scene.tweens.add({ targets: c, y: 0, duration: 260, ease: 'Back.Out' });
-  return c;
-}

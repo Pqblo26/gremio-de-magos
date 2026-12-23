@@ -10,6 +10,7 @@ import { texto, boton, barra, COL, HEX, marco, panel, zona, mezcla, FILA, FUENTE
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
+import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
 import { abrirSonido } from '../interfaz/ventana.js';
 import { texturaFondo, cubrir, ambiente, entrada, telon } from '../core/fondos.js';
 import { listonHUD, campoDe } from '../core/hudCombate.js';
@@ -263,13 +264,14 @@ export class TurnBattleScene extends Phaser.Scene {
     this.tCronica = texto(this, 598, PANEL_Y + 40, '', 13, HEX.tinta, { lineSpacing: 3 }).setDepth(22).setVisible(false);
     this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 1 }).setDepth(22);
     this.tInfo = texto(this, 946, PANEL_Y + 84, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
-    this.bAuto = boton(this, 1006, PANEL_Y + 166, 150, 40, 'Turno automático', () => this.turnoAuto(), { size: 13 }).setDepth(22);
-    this.bVel = boton(this, 1142, PANEL_Y + 166, 112, 40, `Velocidad ×${this.vel}`, () => {
+    this.bAuto = boton(this, 990, PANEL_Y + 166, 118, 40, 'Turno automático', () => this.turnoAuto(), { size: 12 }).setDepth(22);
+    this.bVel = boton(this, 1099, PANEL_Y + 166, 90, 40, `Velocidad ×${this.vel}`, () => {
       this.vel = this.vel === 1 ? 2 : this.vel === 2 ? 3 : 1;
       this.bVel.label.setText(`Velocidad ×${this.vel}`);
       if (!this.cfg.simular) localStorage.setItem('gremio_vel_turnos', String(this.vel));
-    }, { size: 13 }).setDepth(22);
-    boton(this, 1237, PANEL_Y + 166, 68, 40, 'Sonido', () => abrirSonido(), { size: 13 }).setDepth(22);
+    }, { size: 12 }).setDepth(22);
+    boton(this, 1177, PANEL_Y + 166, 56, 40, 'Ayuda', () => abrirReglas('turnos'), { size: 12 }).setDepth(22);
+    boton(this, 1241, PANEL_Y + 166, 62, 40, 'Sonido', () => abrirSonido(), { size: 12 }).setDepth(22);
     if (this.cfg.simular) this.bAuto.setActivo(false);
     this.refrescarGrupo();
   }
@@ -433,6 +435,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.refrescarUnidades();
     if (this.cfg.simular) { this.log('Simulación: los dos gremios juegan solos', HEX.tenue); this.resolver(); return; }
     if (this.dueloLocal) return this.cambiarJugador('L');
+    if (this.b.ronda === 1) reglasPrimeraVez('turnos');
     this.log('Elige la acción de cada mago', HEX.tenue);
     this.pendientes = this.b.aliados('L');
     this.idx = 0;

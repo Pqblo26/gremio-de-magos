@@ -7,6 +7,7 @@ import { texto, boton, barra, sinLig, COL, HEX, FUENTE, nitidez, panel, cinta } 
 import { Battle, CAMPO, dist } from '../battle/Battle.js';
 import { TECNICAS } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
+import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
 import { abrirSonido } from '../interfaz/ventana.js';
 import { ROL } from '../core/tarjeta.js';
 import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
@@ -55,11 +56,14 @@ export class BattleScene extends Phaser.Scene {
     this.crearPanel();
     this.crearDuelo();
     this.textoPausa = texto(this, 640, 360, 'PAUSA TÁCTICA\nda órdenes y pulsa Espacio para seguir', 30, HEX.oro, { align: 'center' }).setOrigin(0.5).setVisible(false).setDepth(50);
-    this.bSonido = boton(this, 640, 440, 160, 46, 'Sonido', () => abrirSonido(), { size: 18 }).setDepth(50).setVisible(false);
+    this.bSonido = boton(this, 730, 440, 160, 46, 'Sonido', () => abrirSonido(), { size: 18 }).setDepth(50).setVisible(false);
+    this.bReglas = boton(this, 550, 440, 160, 46, 'Ayuda', () => abrirReglas('real'), { size: 18 }).setDepth(50).setVisible(false);
     this.anuncio = texto(this, 640, 300, '', 40, HEX.oro, { align: 'center', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setDepth(60).setAlpha(0);
 
     this.configurarEntrada();
     if (!data.simular) this.seleccionar(this.battle.aliados('L')[0]);
+    // La primera vez, las reglas con el tiempo parado
+    if (!data.simular) this.pausa = reglasPrimeraVez('real', () => { this.pausa = false; });
     this.mostrarAnuncio(data.simular ? 'Simulación' : '¡Que empiece la batalla!');
   }
 
@@ -343,7 +347,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.battle.duelo) return;
     this.pausa = !this.pausa;
-    this.textoPausa.setVisible(this.pausa); this.bSonido.setVisible(this.pausa);
+    this.textoPausa.setVisible(this.pausa); this.bSonido.setVisible(this.pausa); this.bReglas.setVisible(this.pausa);
   }
 
   marca(x, y, color) {
