@@ -13,6 +13,8 @@ void main(){vec2 q=floor(v*R);vec4 m=texture2D(M,(q+.5)/R);vec2 o=vec2(0.);
  if(m.r>.5)o.x+=floor(.5+sin(t*1.8+q.y*.55)*1.25);
  if(m.b>.05&&m.b<.3){float s0=min(1.,mod(q.x,25.)*.12+.3);o.y+=floor(.5+sin(t*4.5-q.x*.42)*1.5*s0);}
  vec2 u=(q+o+.5)/R;vec4 m2=texture2D(M,u);if(m.r>.5&&m2.r<.5)u=(q+.5)/R;
+ // Solo ondea la tela: el cielo y las montañas que tiene detrás se quedan quietos
+ if(m.b>.05&&m.b<.3&&m.b<.17&&m2.b<.17)u=(q+.5)/R;
  vec3 c=texture2D(T,u).rgb;
  if(m.r>.5){float w=n(vec2(q.x*.09+t*.35,q.y*.5-t*.9));float w2=n(vec2(q.x*.16-t*.5,q.y*.7+t*.3));c+=vec3(.16,.24,.26)*step(.74,w)+vec3(.35,.4,.4)*step(.86,w*.55+w2*.5);}
  // estaciones
