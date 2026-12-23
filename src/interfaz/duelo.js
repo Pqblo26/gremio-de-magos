@@ -9,7 +9,7 @@ const REGLAS = [
   ['liga', 'Cómo se gana', 'Rompe el sello rival o deja fuera de combate a sus cinco. El sello solo se puede atacar cuando ha caído toda su vanguardia. A las 30 rondas gana quien esté más entero.'],
   ['espadas', 'Cada ronda', 'Eliges qué hace cada uno y luego actúan por orden de velocidad. Cuerpo a cuerpo solo se llega a la primera fila; la magia alcanza a cualquiera.'],
   ['baston', 'Maná y escuelas', 'Los hechizos gastan maná y tienen recarga. Ocultar el maná lo recupera antes y tu siguiente hechizo pega más. Cada escuela tiene ventaja sobre otra.'],
-  ['corona', 'Firma', 'Cuando se llena la Resonancia del gremio, uno de los tuyos puede usar su técnica especial.'],
+  ['corona', 'Ulti', 'Cuando se llena la Resonancia del gremio, uno de los tuyos puede usar su técnica especial.'],
   ['entreno', 'Teclado', 'Flechas para moverte, Intro para elegir y Esc para volver. El turno automático deja elegir a la IA por los que falten.'],
 ];
 

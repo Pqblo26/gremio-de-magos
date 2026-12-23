@@ -12,6 +12,9 @@ import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
 import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
 import { abrirSonido } from '../interfaz/ventana.js';
+import { abrirAuto } from '../interfaz/auto.js';
+import { verEscena, bajarEscena, rutaEscena, ultisEnteras } from '../interfaz/escena.js';
+import { leerAuto } from '../core/auto.js';
 import { texturaFondo, cubrir, ambiente, entrada, telon } from '../core/fondos.js';
 import { listonHUD, campoDe } from '../core/hudCombate.js';
 import { discoPx, aroPx, orbePx, rayoPx, anillo } from '../core/pixelFx.js';
@@ -488,8 +491,8 @@ export class TurnBattleScene extends Phaser.Scene {
     this.lista(`${u.carta.nombre} · ¿qué hace?`, [
       { label: 'Atacar', desc: melee ? 'Golpe cuerpo a cuerpo: solo alcanza a la primera fila enemiga.' : 'Proyectil mágico básico: alcanza a cualquier enemigo visible.', run: () => this.pedirObjetivo({ tipo: 'basico' }) },
       { label: 'Hechizos', sub: `${Math.round(u.mana)} maná`, desc: 'Las tres técnicas del personaje. Gastan maná y necesitan recargarse.', run: () => this.menuHechizos() },
-      { label: firma ? `Firma: ${firma.nombre}` : 'Sin técnica firma', sub: firma ? `${Math.floor(b.resonancia[u.equipo])}/100` : '', ok: !!okFirma,
-        desc: firma ? `${firma.desc || ''}\nNecesita la resonancia del gremio llena. Solo una firma por ronda.` : 'Este personaje no tiene técnica firma.', run: () => this.pedirObjetivo({ tipo: 'firma' }) },
+      { label: firma ? `Ulti: ${firma.nombre}` : 'Sin Ulti', sub: firma ? `${Math.floor(b.resonancia[u.equipo])}/100` : '', ok: !!okFirma,
+        desc: firma ? `${firma.desc || ''}\nNecesita la resonancia del gremio llena. Solo una Ulti por ronda.` : 'Este personaje no tiene Ulti.', run: () => this.pedirObjetivo({ tipo: 'firma' }) },
       { label: u.oculto ? 'Seguir oculto' : 'Ocultar maná', ok: !u.oculto, desc: 'Escondes tu maná: recuperas maná más rápido y tu próximo hechizo hace +50 % por cada ronda oculto (máx. 3). Si te golpean, se rompe.', run: () => this.fijar({ tipo: 'ocultar' }) },
       { label: 'Defender', desc: 'Reduce mucho el daño recibido esta ronda y recupera 10 de maná.', run: () => this.fijar({ tipo: 'defender' }) },
       ...(this.idx > 0 ? [{ label: '« Volver', desc: 'Cambiar la acción del mago anterior.', run: () => this.volver() }] : []),
@@ -660,6 +663,7 @@ export class TurnBattleScene extends Phaser.Scene {
     if (this.cfg.simular) this.b.accionesIA('L', this.acciones);
     this.refrescarGrupo();
     const eventos = this.b.resolverRonda(this.acciones);
+    if (ultisEnteras() && !this.cfg.simular) for (const e of eventos) if (e.firma && !this.ultis?.has(e.u.id)) bajarEscena(e.u.id);
     for (const e of eventos) {
       if (!this.vivo) return;
       await this.animarEvento(e);
@@ -706,7 +710,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const objNombre = e.obj ? (e.obj.sello ? 'el sello' : e.obj.carta.nombre) : '';
     this.log(e.obj && e.obj !== u && ['accion'].includes(e.tipo) && !['heal', 'barrier', 'buff', 'taunt'].includes(e.estilo)
       ? `${nombre} usa ${e.nombre} contra ${objNombre}` : `${nombre} usa ${e.nombre}`, col);
-    if (e.firma) await this.cutIn(u, e.nombre);
+    if (e.firma) await this.ulti(u, e.nombre);
     const color = Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color;
     // Paso al frente
     v.resp.pause();
@@ -973,6 +977,17 @@ export class TurnBattleScene extends Phaser.Scene {
     }
   }
 
+  /** La Ulti: la primera vez de cada uno se ve su animación entera; después, solo el corte de cámara. */
+  async ulti(u, nombre) {
+    const vistas = (this.ultis ??= new Set());
+    if (ultisEnteras() && !this.cfg.simular && !vistas.has(u.id) && rutaEscena(u.id)) {
+      vistas.add(u.id);
+      sfx('firma');
+      if (await verEscena(u.id, { velocidad: () => this.vel, espejo: u.equipo === 'R', titulo: nombre, viva: () => this.vivo })) return;
+    }
+    await this.cutIn(u, nombre);
+  }
+
   /** Corte de cámara para las técnicas firma: banda, retrato grande y nombre. */
   async cutIn(u, nombre) {
     sfx('firma');
@@ -986,7 +1001,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const img = escalar(this.add.image(640 - 900 * lado, 350, key), 11).setOrigin(0.5, 1).setDepth(53);
     if (u.equipo === 'R' && esPng(key)) img.setFlipX(true);
     const t = texto(this, 640 + 120 * lado, 280, nombre, 46, HEX.oro, { stroke: '#000', strokeThickness: 8 }).setOrigin(0.5).setDepth(54).setAlpha(0);
-    const sub = texto(this, 640 + 120 * lado, 322, `Técnica firma de ${u.carta.nombre}`, 16, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(54).setAlpha(0);
+    const sub = texto(this, 640 + 120 * lado, 322, `Ulti de ${u.carta.nombre}`, 16, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(54).setAlpha(0);
     this.tweens.add({ targets: velo, fillAlpha: 0.55, alpha: 1, duration: 160 / this.vel });
     velo.setFillStyle(0x000000, 0.55);
     await this.tw({ targets: banda, scaleY: 1, duration: 160, ease: 'Quad.Out' });

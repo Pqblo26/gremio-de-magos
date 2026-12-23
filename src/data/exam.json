@@ -8,7 +8,7 @@
     ] },
     { "titulo": "Combate", "apartados": [
       { "icono": "espadas", "titulo": "Da órdenes con el combate en pausa", "texto": "Pulsa Espacio para parar el tiempo. Selecciona un aliado con un clic o cambia con Tab. Arrastra para trazar una ruta, pulsa un enemigo para presionarlo o el sello rival para atacarlo. Pulsa Espacio para continuar." },
-      { "icono": "rayo", "titulo": "Elige la técnica y apunta", "texto": "Usa 1, 2 o 3 para tus técnicas, R para la firma y H para ocultar el maná. Algunas técnicas se lanzan al instante y otras al pulsar un objetivo. Esc cancela el apuntado." },
+      { "icono": "rayo", "titulo": "Elige la técnica y apunta", "texto": "Usa 1, 2 o 3 para tus técnicas, R para la Ulti y H para ocultar el maná. Algunas técnicas se lanzan al instante y otras al pulsar un objetivo. Esc cancela el apuntado." },
       { "icono": "murallas", "titulo": "Protege tu sello", "texto": "Ganas al romper el sello contrario o dejar a los cinco rivales fuera de combate a la vez. A los tres minutos se compara el porcentaje de vida de los sellos. Si la diferencia es menor de 15 puntos, deciden las bajas. El sello apenas recibe daño con todos los defensores en pie: túmbalos primero. Quien va a por el sello se detiene si le golpean." }
     ] },
     { "titulo": "Recompensas", "apartados": [

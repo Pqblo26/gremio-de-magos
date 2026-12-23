@@ -94,7 +94,7 @@ export class BattleScene extends Phaser.Scene {
     this.tNombreL = texto(this, 40, 5, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
     this.tNombreR = texto(this, 1240, 5, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
     this.tReloj = texto(this, 640, 4, '3:00', 32, HEX.oro).setOrigin(0.5, 0).setDepth(21);
-    this.tAyuda = texto(this, 640, 98, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R firma · Espacio pausa', 13, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(21);
+    this.tAyuda = texto(this, 640, 98, 'Arrastra desde un aliado: camino · Clic: mover / presionar / sello · 1-3 hechizos · H ocultar · R Ulti · Espacio pausa', 13, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(21);
     texto(this, 40, 33, 'Sello', 12, HEX.tenue).setDepth(21);
     texto(this, 40, 49, 'Resonancia', 12, HEX.tenue).setDepth(21);
     texto(this, 1240, 33, 'Sello', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
@@ -128,7 +128,7 @@ export class BattleScene extends Phaser.Scene {
       return bt;
     });
     this.bOcultar = boton(this, 1000, y - 18, 150, 34, 'Ocultar (H)', () => this.sel && this.battle.alternarOculto(this.sel), { size: 14 }).setDepth(21);
-    this.bFirma = boton(this, 1000, y + 20, 150, 34, 'Firma (R)', () => this.pulsarFirma(), { size: 14 }).setDepth(21);
+    this.bFirma = boton(this, 1000, y + 20, 150, 34, 'Ulti (R)', () => this.pulsarFirma(), { size: 14 }).setDepth(21);
     this.bAuto = boton(this, 1170, y - 18, 170, 34, 'Hechizos auto: sí', () => {
       this.battle.hechizosAuto = this.battle.hechizosAuto === false;
       this.bAuto.label.setText(`Hechizos auto: ${this.battle.hechizosAuto === false ? 'no' : 'sí'}`);
@@ -170,7 +170,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.bOcultar.label.setText(u.oculto ? `Oculto ×${1 + 0.5 * u.cargas} (H)` : 'Ocultar (H)');
     const firma = u.carta.firma && DATA.habilidades[u.carta.firma];
-    this.bFirma.label.setText(firma ? `${firma.nombre} (R)` : 'Sin técnica firma').setFontSize(firma?.nombre.length > 12 ? 11 : 14);
+    this.bFirma.label.setText(firma ? `${firma.nombre} (R)` : 'Sin Ulti').setFontSize(firma?.nombre.length > 12 ? 11 : 14);
     this.bFirma.setActivo(!this.cfg.simular && this.battle.puedeFirma(u));
   }
 
@@ -419,7 +419,7 @@ export class BattleScene extends Phaser.Scene {
       if (img.gesto !== u.gesto) {
         img.gesto = u.gesto;
         // El golpe ya ha salido: la animación arranca justo antes del impacto
-        if (img.atacar) { img.corre = false; img.atacando = b.t + img.atacar(this.velocidad, Math.max(0, img.impacto - 2)).total / 1000; }
+        if (img.atacar) { img.corre = false; img.atacando = b.t + img.atacar(this.velocidad).total / 1000; }
       }
       // Quien pelea cuerpo a cuerpo corre mientras se mueve
       if (img.correr && !u.ko && !(img.atacando > b.t)) {

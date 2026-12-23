@@ -14,17 +14,25 @@ E = dict(zorida='niebla', serie='cielo', hermon='niebla', revolte='cuatro_espada
          frieren='zoltraak_v2', ubel='reelseiden', wirbel='sorganeil', falsch='sombra', richter='bargland', draht='hilos', linie='hacha', land='clones', yun='engano',
          sein='llama_v2', heiter='luz_v2', eisen='completo', stark='completo', himmel='completo')
 
+# Collabs y variantes. En Laid-Off la buena es la de la cara rara; la normal se guarda con «_normal» para poder elegir.
+E.update(ais='lil_rafaga', arisu='matraz', bell='argonaut', grid='danza_pagma', hestia='vesta', hisako='sprint', jishuka='phoenix_arrow', komaro='bollo',
+         kousuke='tercera_mano', ludivine='tornado', nanami='flecha_de_luz', ryu='luminous_wind', satoko='luciernagas', satomi='tizas', shinpei='mil_cortes',
+         tan='megafono', ume='tinta', yukine='ojo_de_la_mente', yura='dark_storm', rein='daga_cara_rara', lily='llamas_cara_rara', margaret='tiempo_cara_rara',
+         mirabelle='sombra_cara_rara', rein_normal='daga', lily_normal='llamas', margaret_normal='tiempo', mirabelle_normal='sombra')
+VARIANTES = ('frieren_navidad fern_navidad stark_navidad himmel_navidad aura_navidad ubel_ano_nuevo flamme_ano_nuevo frieren_ano_nuevo laufen_ano_nuevo sein_ano_nuevo').split()
+E.update({v: '' for v in VARIANTES})
+
 
 def pasar(id_):
-    im = Image.open(f'{D}/{id_}_{E[id_]}.gif'); fr, ms = [], []
+    im = Image.open(f"{D}/{id_.removesuffix('_normal')}{'_' if E[id_] else ''}{E[id_]}.gif"); fr, ms, z = [], [], 3 if im.width == 816 else 4
     for f in ImageSequence.Iterator(im):
-        ms.append(f.info.get('duration', 60)); fr.append(f.convert('RGB').resize((im.width // 4, im.height // 4), Image.NEAREST))
+        ms.append(f.info.get('duration', 60)); fr.append(f.convert('RGB').resize((im.width // z, im.height // z), Image.NEAREST))
     o = f'public/assets/ataques/{id_}.webp'
     fr[0].save(o, save_all=True, append_images=fr[1:], duration=ms, loop=0, lossless=True, quality=60, method=4)
     return id_, fr[0].size, len(fr), sum(ms), os.path.getsize(o) // 1024
 
 
 if __name__ == '__main__':
-    with ProcessPoolExecutor() as p: r = list(p.map(pasar, E))
+    with ProcessPoolExecutor() as p: r = list(p.map(pasar, sys.argv[2:] or E))
     for x in r: print(*x)
     print(len(r), 'escenas', sum(x[4] for x in r), 'KB')

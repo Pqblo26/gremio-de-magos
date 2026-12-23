@@ -206,5 +206,5 @@ export function hechizos(id, m = {}) {
 export function verHechizo(h, b) {
   const q = DATA.habilidades[h];
   ui.querySelectorAll('.hz button').forEach((z) => z.classList.toggle('si', z === b));
-  ui.querySelector('#hzd').textContent = `${q.desc} ${q.coste ? `Cuesta ${q.coste} de maná.` : 'Técnica firma.'}`;
+  ui.querySelector('#hzd').textContent = `${q.desc} ${q.coste ? `Cuesta ${q.coste} de maná.` : 'Es su Ulti.'}`;
 }

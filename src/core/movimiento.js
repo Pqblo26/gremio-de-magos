@@ -82,10 +82,15 @@ export function conectarMovimiento(img,id) {
     if (f.ataque) {
       const { fps, impacto = 0, cuadros } = f.ataque;
       img.on('animationcomplete-' + key + '_ataque',quieto);
-      // Devuelve cuánto tarda en llegar el golpe y cuánto dura todo, a velocidad normal
-      img.atacar = (velocidad = 1,desde = 0) => {
+      // Golpe corto: arranca justo antes del impacto y vuelve al reposo enseguida. La animación entera es la Ulti.
+      // Devuelve cuánto tarda en llegar el golpe y cuánto dura todo, a velocidad normal.
+      let turno = 0;
+      img.atacar = (velocidad = 1) => {
+        const antes = fps >= 20 ? 4 : 3, desde = Math.max(0,impacto - antes), hasta = Math.min(cuadros.length,impacto + antes), mio = ++turno;
         poner('ataque',velocidad,desde);
-        return { impacto:(impacto - desde) * 1000 / fps, total:(cuadros.length - desde) * 1000 / fps };
+        const total = (hasta - desde) * 1000 / fps;
+        img.scene?.time.delayedCall(total / velocidad,() => { if (mio === turno && img.active && img.anims?.currentAnim?.key === key + '_ataque') quieto(); });
+        return { impacto:(impacto - desde) * 1000 / fps, total };
       };
       img.impacto = impacto;
     }
