@@ -30,7 +30,7 @@ export function mostrarPosada(scene, { quieta = false } = {}) {
       <div class="abs llega12"><b class="nomb12">${listo ? 'Ha llegado un carruaje' : quedan ? 'El carruaje está en camino' : 'No queda nadie por llegar'}</b><p class="luz12">${t(scene.textoCarruaje())}</p>
       ${quedan ? `<button class="btn ver jugar12" data-a="recibir" ${listo ? '' : 'disabled'}>Recibir el carruaje</button>` : ''}</div>
       <div class="abs otros12">${disponible(e, 'busqueda') ? `<button data-a="ir:busqueda">${ico('posada', 8)}<b class="t luz12">Buscar a alguien</b></button>` : ''}<button data-a="ir:banners">${ico('cristal', 8)}<b class="t luz12">Fuente de los deseos</b><small>${bannersActivos().length ? t(bannersActivos()[0].nombre) : 'Sin banner abierto'}</small></button></div>`;
-  const ui = pintarSeccion(scene, 'Posada', [`${e.plantel.length} en el gremio`], cuerpo, {
+  const ui = pintarSeccion(scene, 'Posada', [`${e.plantel.length} en el gremio`, quedan && candidatos(e).every((id) => DATA.personajes[id].rareza === 'leyenda') && `${ico('corona', 2.4)}Rastro de leyenda: ${e.carruajes.rastro || 0} de 6`], cuerpo, {
     quieta, clase: 'posada12', libre: true, vela: of.length ? 'der12' : '', bolsas: of.length ? '' : 'oro cristal',
     acciones: {
       recibir: () => scene.abrirCarruaje(), aceptar: (id) => scene.aceptarViajero(id), despedir: (id) => scene.despedirViajero(id),
