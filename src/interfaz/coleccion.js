@@ -1,5 +1,5 @@
 // Colección: los personajes de pie en las baldas de la biblioteca; los que faltan, en sombra. El elegido, de cerca.
-import { viva, t, nombre, letra, urlSprite, enSuSitio } from './capa.js';
+import { viva, t, nombre, letra, enSuSitio, busto } from './capa.js';
 import { auraDe, LUZ } from './magia.js';
 import { pintarSeccion } from './marco.js';
 import { fondo } from '../core/fondos.js';
@@ -22,7 +22,7 @@ export function mostrarColeccion(scene, { quieta = false } = {}) {
   const re = () => enSuSitio('.baldas12', () => mostrarColeccion(scene, { quieta: true }));
   pintarSeccion(scene, 'Colección', [`${n} de ${todas.length}`], `
     <div class="abs filtro12 arriba12 luz12">${FILTROS.map(([k, x]) => `<button class="${k === f[0] ? 'si' : ''}" data-a="filtro:${k}">${x}</button>`).join('')}${disponible(e, 'vinculos') ? '<button class="btn chico azu" data-a="ir:vinculos">Álbum de vínculos</button>' : ''}</div>
-    <div class="abs baldas12">${lista.map(([q]) => `<button class="${tiene(q) ? '' : 'falta12'} ${q === id ? 'si' : ''}" data-a="ver:${q}" data-ficha="${q}" style="--c:${auraDe(q)}" aria-label="${t(nombre(q))}"><i class="px" style="background-image:url(${urlSprite(q)})"></i><b>${med(q)}</b></button>`).join('')}</div>
+    <div class="abs baldas12">${lista.map(([q]) => `<button class="${tiene(q) ? '' : 'falta12'} ${q === id ? 'si' : ''}" data-a="ver:${q}" data-ficha="${q}" style="--c:${auraDe(q)}" aria-label="${t(nombre(q))}"><i class="px" style="${busto(q, 11.6)}"></i><b>${med(q)}</b></button>`).join('')}</div>
     <div class="abs vitrina12 ${mio ? '' : 'falta12'}" style="--c:${auraDe(id)}">${viva(id, 52, '')}<div><b class="nomb12" style="font-size:${letra(id, 4.6, 14)}rem">${t(nombre(id))}</b><span class="luz12"><b style="color:var(--c)">${RAR[C.rareza]}</b> · <b style="color:${LUZ[C.rol]}">${ROL[C.rol]}</b>${C.variante ? ` · ${t(C.variante)}` : ''}</span><button class="btn chico ${mio ? 'oro' : ''}" data-a="ficha:${id}">Ver ficha</button></div></div>`, {
     quieta, clase: 'coleccion12', libre: true, vela: 'der12', bolsas: '',
     acciones: { filtro: (k) => { scene.filtroCol = k; mostrarColeccion(scene, { quieta: true }); }, ver: (q) => { scene.verCol = q; re(); }, ficha: (q) => abrirFicha(scene, q, { mods: modDe(e, q), tiene: tiene(q) }) },

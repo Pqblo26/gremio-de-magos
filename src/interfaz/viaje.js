@@ -1,6 +1,6 @@
 // Pantallas del Viaje al norte: salida, compañeros, camino, pueblo, ruinas, grupo y final.
 // La lógica está en scenes/ViajeScene.js y core/*Viaje.js; las consultas (diario, historias…), en viajeAparte.js.
-import { pintar, ico, t, retrato, nombre, letra, urlSprite } from './capa.js';
+import { pintar, ico, t, retrato, nombre, letra, busto, cuerpo } from './capa.js';
 import { pintarModo } from './marco.js';
 import { consejoCapa } from './guia.js';
 import { DATA } from '../core/data.js';
@@ -86,10 +86,10 @@ function parada(s, o, i) {
   const pj = (e.titulares.length ? e.titulares : e.grupo.map((m) => m.id)).slice(0, 3), previa = o.rival ? '' : s.vistaPrevia(o).split('\n').filter(Boolean).map((l) => `<span class="${/^(Ojo|Al llegar)/.test(l) ? 'mal13' : ''}">${t(l)}</span>`).join('');
   let duelo = '', gente;
   if (o.rival) {
-    const R = o.rival.titulares, med = Math.round(R.reduce((a, id) => a + mediaCon(id, o.rival.mods[id]?.nivel || 0), 0) / R.length), H = R.length > 3 ? [[50, 42], [22, 45], [78, 45], [35, 60], [65, 60]] : [[50, 43], [24, 47], [76, 47]];
+    const R = o.rival.titulares, med = Math.round(R.reduce((a, id) => a + mediaCon(id, o.rival.mods[id]?.nivel || 0), 0) / R.length), H = R.length > 3 ? [[50, 36], [20, 38], [80, 38], [35, 49], [65, 49]] : [[50, 37], [24, 40], [76, 40]];
     gente = R.map((id, k) => muneco(id, H[k][0], { pie: H[k][1], alto: (jefe ? 17 : 15) - (k > 2 ? 2 : 0), gira: true, a: `rival:${i}/${id}` })).join('');
     duelo = `<div class="medias13"><b class="t">${mia}</b><small>contra</small><b class="t ${med > mia + 4 ? 'mal13' : ''}">${med}</b></div>`;
-  } else gente = pj.map((id, k) => muneco(id, [50, 26, 74][k], { pie: 43 + (k ? 4 : 0), alto: 15, a: `ficha:${id}` })).join('');
+  } else gente = pj.map((id, k) => muneco(id, [50, 26, 74][k], { pie: 37 + (k ? 4 : 0), alto: 15, a: `ficha:${id}` })).join('');
   const boton = { pueblo: 'Ir al pueblo', ruinas: 'Explorar', entrenar: 'Quedarse', festival: 'Ir a la fiesta', jefe: 'Desafiar', atajo: 'Tomar el atajo' }[o.tipo] || 'Luchar';
   return lamina(SITIO[o.tipo] || CAMPO[e.era], `<b class="t">${t(jefe ? era.jefe.nombre : T.nombre)}</b>${duelo}${previa ? `<small class="previa13">${previa}</small>` : ''}<button class="btn ${jefe ? 'oro' : 'ver'}" data-a="parada:${i}" ${cerrada ? 'disabled' : ''}>${cerrada ? 'Ya habéis entrenado' : boton}</button>`, { cl: jefe ? 'jefe13' : '', y: 100, detras: `<div class="tropa13">${gente}</div><span class="cinta13"><i class="hexa12">${ico(ICONO[o.tipo], 3.6)}</i><b class="t ${o.anos >= 4 ? 'mal13' : ''}">${o.anos ? `+${anos(o.anos)}` : 'Sin años'}</b></span>` });
 }
@@ -168,7 +168,7 @@ export function mostrarFin(s) {
     <b class="tit ${e.ganado ? '' : 'R'}">${e.ganado ? 'Habéis llegado a Aureole' : 'El viaje termina aquí'}</b>
     <div class="chips4"><span class="chip">${anos(e.anos)}</span><span class="chip">${ico('espadas', 2.6)}${e.victorias} ${e.victorias === 1 ? 'victoria' : 'victorias'}</span><span class="chip">${ico('corona', 2.6)}${e.recuerdos.length} recuerdos</span>${e.cristales ? `<span class="chip">${ico('cristal', 2.6)}+${e.cristales}</span>` : ''}</div>
     <div class="panel desenlace4"><b class="t">${t(fin.titulo)}</b><p>${t(fin.texto)}</p>${e.ganado ? '' : `<small>Llegasteis hasta «${t(ERAS[Math.min(e.era, ERAS.length - 1)].nombre)}».</small>`}</div>
-    <div class="panel todos4" style="--n:${gente.length > 7 ? 7 : gente.length}">${gente.map((g) => `<button data-a="ficha:${g.id}" class="${g.r ? 'ido4' : ''}"><span class="px" style="background-image:url(${urlSprite(g.id)})"></span><b class="t" style="font-size:${letra(g.id, 1.9, 12)}rem">${t(nombre(g.id))}</b><i>${g.n}</i><i>${g.s}</i></button>`).join('')}</div>
+    <div class="panel todos4 ${gente.length > 7 ? '' : 'pocos4'}" style="--n:${gente.length > 7 ? 7 : gente.length}">${gente.map((g) => `<button data-a="ficha:${g.id}" class="${g.r ? 'ido4' : ''}"><span class="px" style="${gente.length > 7 ? busto(g.id, 9) : cuerpo(g.id, 24)}"></span><b class="t" style="font-size:${letra(g.id, 1.9, 12)}rem">${t(nombre(g.id))}</b><i>${g.n}</i><i>${g.s}</i></button>`).join('')}</div>
     ${e.aviso ? `<p class="panel nota3">${t(e.aviso)}</p>` : ''}
     <div class="fila3">${e.cartas ? '<button class="btn chico" data-a="diario">Leer el diario</button>' : ''}<button class="btn chico" data-a="historias">Historias</button><button class="btn chico" data-a="pueblos">Pueblos</button><button class="btn ver" data-a="nuevo">Nuevo viaje</button><button class="btn chico" data-a="salir">A la aldea</button></div></div>`, {
     clase: 'viaje4 final4', acciones: {

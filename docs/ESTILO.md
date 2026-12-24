@@ -2,6 +2,8 @@
 
 Idea: **la escena es el menú**. No hay cuadros encima de un fondo: los personajes, grandes y de pie sobre círculos mágicos, son lo que se mira y lo que se pulsa. Alrededor, cielo de noche, constelaciones y runas.
 
+**Quién sale y cómo.** En los menús, siempre la ilustración: `viva` para la figura principal, `cuerpo` para grupos de pie en una escena, `busto` en filas y estanterías, `retrato` cuando solo cabe la cara. Los chibis, solo en la aldea, en el mapa del Viaje y en los combates.
+
 - **Navegar**: una rueda de runas a la izquierda y las pestañas arriba, en línea, con la actual en grande (`marco.js`, `magia.js`).
 - **Dos bandos**: la pantalla se parte en diagonal, cada grupo en su lado y un «VS» en medio (`careo`, `bando` y `hueste` en `careo.js`).
 - **Elegir uno de varios**: figuras en fila con su botón debajo (`eleccion`) o escenas altas inclinadas (`ofrendas`). Nunca tarjetas iguales con texto.

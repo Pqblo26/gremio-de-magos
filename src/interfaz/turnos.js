@@ -1,6 +1,6 @@
 // Lo que se ve encima del combate por turnos: marcador, orden de turno, tu grupo, las cartas de acción y quién
 // hace qué. El campo y las animaciones son de Phaser (scenes/TurnBattleScene.js); aquí solo se lee el modelo.
-import { ico, icoHechizo, retrato, t, letra } from './capa.js';
+import { ico, icoHechizo, retratoChibi, t, letra } from './capa.js';
 import { DATA } from '../core/data.js';
 import { ROL } from '../core/tarjeta.js';
 import { MAX_RONDAS } from '../battle/TurnBattle.js';
@@ -27,7 +27,7 @@ export function montarTurnos(scene, m) {
   document.body.append(raiz);
   const $ = (s) => raiz.querySelector(s), $$ = (s) => [...raiz.querySelectorAll(s)];
   const sellos = $$('.sello9'), res = $$('.res9'), tropa = $('.tropa9'), mano = $('.mano10'), jugada = $('.jugada10'), orden = $('.orden10'), ficha = $('.ficha10'), aviso = $('.aviso10'), cinta = $('.cinta10'), relevo = $('.relevo10');
-  const caras = new Map(), cara = (u, s) => { const k = `${u.uid}/${s}`; if (!caras.has(k)) caras.set(k, retrato(scene, u.id, s, FONDO[u.equipo], u.equipo === 'R' ? 'transform:scaleX(-1)' : '')); return caras.get(k); };
+  const caras = new Map(), cara = (u, s) => { const k = `${u.uid}/${s}`; if (!caras.has(k)) caras.set(k, retratoChibi(scene, u.id, s, FONDO[u.equipo], u.equipo === 'R' ? 'transform:scaleX(-1)' : '')); return caras.get(k); };
   raiz.addEventListener('click', (ev) => {
     const q = ev.target.closest('[data-c]');
     if (!q || q.disabled) return;

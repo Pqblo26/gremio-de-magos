@@ -1,6 +1,6 @@
 // Ventanas que se abren encima de la pantalla: la ficha de un personaje y el sonido.
 // Se cierran con su botón, pulsando fuera o con Escape.
-import { ico, t, nombre, encuadrar, arteDe, urlSprite, letra, capaVisible } from './capa.js';
+import { ico, t, nombre, encuadrar, arteDe, urlSprite, letra, capaVisible, busto } from './capa.js';
 import { circulo, pentagono, runas, auraDe, LUZ } from './magia.js';
 import { DATA } from '../core/data.js';
 import { rutaEscena, CON_CARA, caraNormal, cambiarCara } from './escena.js';
@@ -62,7 +62,7 @@ export function abrirFicha(scene, id, { mods, tiene } = {}) {
       <p class="luz12 nota7">${t(c.collab ? `Collab: ${c.collab}` : ORIGEN[c.origen] || '')}${nota ? ` · ${nota}` : ''}</p>
       <div class="medio13">${pentagono(id, m, 19, c2)}${runas(id, m)}</div>
       <p class="luz12 esc13"><i style="background:${esc.color}"></i>Escuela ${t(esc.nombre)}: fuerte contra ${t(esc.fuerte.map((k) => DATA.escuelas.escuelas[k].nombre.toLowerCase()).join(' y '))}</p>
-      <div class="lazos13">${vinc.map(([q, n]) => `<span><i class="px" style="background-image:url(${urlSprite(q)})"></i><small><b>${t(nombre(q))}</b>${t(n)}</small></span>`).join('')}</div>
+      <div class="lazos13">${vinc.map(([q, n]) => `<span><i class="px" style="${busto(q, 7)}"></i><small><b>${t(nombre(q))}</b>${t(n)}</small></span>`).join('')}</div>
     </div><button class="btn chico cierra13" data-a="cerrar">Cerrar</button></div>`, {
     clase: 'fichas13', acciones: { runa: () => {}, ataque: () => abrirAtaque(id, rutaEscena(id)), ampliar: () => ventana(`<img class="px grande7" src="${arte?.[1] || urlSprite(id)}" alt="${t(nombre(id))}"><button class="btn" data-a="cerrar">Volver a la ficha</button>`, { clase: 'arteAbierto7' }) },
   });

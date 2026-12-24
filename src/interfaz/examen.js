@@ -1,6 +1,6 @@
 // Pantallas del Examen de magos: inicial, aspirantes, preparación, recompensas y final.
 // La lógica está en scenes/ExamenScene.js y core/*Examen.js; la mesa táctica, el oral, el acta y demás, en examenAparte.js.
-import { pintar, ico, t, retrato, nombre, letra, urlSprite, icoHechizo } from './capa.js';
+import { pintar, ico, t, retrato, nombre, letra, icoHechizo, busto } from './capa.js';
 import { pintarModo } from './marco.js';
 import { consejoCapa } from './guia.js';
 import { DATA } from '../core/data.js';
@@ -159,7 +159,7 @@ export function mostrarFinal(s) {
   pintar(s, `${e.ganado ? '<div class="abs rayos3"></div>' : ''}<div class="abs fin4"><b class="tit ${e.ganado ? '' : 'R'}">${titulo}</b>
     <div class="chips4"><span class="chip">${ico('liga', 2.6)}${e.ronda} de ${N} pruebas</span>${e.cristales ? `<span class="chip">${ico('cristal', 2.6)}+${e.cristales}</span>` : ''}${aciertos(e) ? `<span class="chip">${ico('biblioteca', 2.6)}Oral: ${aciertos(e)} de ${N}</span>` : ''}${codigoDe(e) ? `<span class="chip">${codigoDe(e)}</span>` : ''}</div>
     <div class="panel desenlace4"><b class="t">${honor || (usados.length ? `Pergaminos usados: ${t(usados.join(', '))}` : e.ganado && !e.simulacro ? 'Aprobado sin usar pergaminos' : 'Sin pergaminos usados')}</b><p>${e.simulacro ? 'Los simulacros no dan premios ni cuentan para el récord.' : e.ganado ? t(e.gremio?.length ? `Para tu gremio: ${e.gremio.join(', ')}.` : 'La Asociación de Magia ya conoce vuestros nombres.') : 'El examen se convoca siempre: puedes volver a presentarte cuando quieras.'}</p></div>
-    <div class="panel todos4" style="--n:${Math.min(8, e.plantel.length)}">${e.plantel.map((id) => `<button data-a="ficha:${id}"><span class="px" style="background-image:url(${urlSprite(id)})"></span><b class="t" style="font-size:${letra(id, 1.9, 12)}rem">${t(nombre(id))}</b><i>Media ${media(id, e.mods[id])}</i><i>${e.mods[id]?.nivel ? `Nivel ${e.mods[id].nivel}` : e.titulares.includes(id) ? 'Titular' : 'Suplente'}</i></button>`).join('')}</div>
+    <div class="panel todos4" style="--n:${Math.min(8, e.plantel.length)}">${e.plantel.map((id) => `<button data-a="ficha:${id}"><span class="px" style="${busto(id, 9)}"></span><b class="t" style="font-size:${letra(id, 1.9, 12)}rem">${t(nombre(id))}</b><i>Media ${media(id, e.mods[id])}</i><i>${e.mods[id]?.nivel ? `Nivel ${e.mods[id].nivel}` : e.titulares.includes(id) ? 'Titular' : 'Suplente'}</i></button>`).join('')}</div>
     ${!hon && prepararHonor(e, 'espejo') ? '<button class="btn oro" data-a="honor">Duelo de honor (opcional)</button>' : ''}
     <div class="fila3">${e.simulacro ? '' : '<button class="btn chico" data-a="diplomas">Mis diplomas</button>'}<button class="btn chico" data-a="acta">Ver acta</button><button class="btn ver" data-a="nuevo">Nuevo examen</button><button class="btn chico" data-a="salir">A la aldea</button></div></div>`, {
     clase: 'viaje4 examen4 final4', acciones: {

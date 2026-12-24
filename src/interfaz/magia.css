@@ -14,7 +14,7 @@ html{--tx:#fff8e6;--pan:rgba(30,23,66,.78);--cel:rgba(255,255,255,.08);--sel:lin
 .suelo12{scale:1 .34}
 /* gente */
 #capa .gente12{position:absolute;width:0;height:0;overflow:visible}
-.gente12 .cuerpo12{position:absolute;left:calc(var(--h)/-2);bottom:-.06em;width:var(--h);height:var(--h);translate:0 6%;background-size:100% 100%;transform-origin:50% 95%;animation:resp 2.4s var(--d,0s) ease-in-out infinite;filter:drop-shadow(0 0 0 #171133);transition:filter .15s}
+.gente12 .cuerpo12{position:absolute;left:calc(var(--h)*-.6);bottom:-.06em;width:calc(var(--h)*1.2);height:calc(var(--h)*1.2);translate:0 4%;transform-origin:50% 95%;animation:resp 2.4s var(--d,0s) ease-in-out infinite;filter:drop-shadow(0 0 0 #171133);transition:filter .15s}
 .gente12 .cuerpo12.gira12{scale:-1 1}
 .gente12 .suelo12{opacity:.75;transition:opacity .15s}
 .gente12:hover .cuerpo12,.cola12 button:hover .cuerpo12{filter:brightness(1.12) drop-shadow(0 0 .8rem var(--c))}
@@ -31,7 +31,7 @@ html{--tx:#fff8e6;--pan:rgba(30,23,66,.78);--cel:rgba(255,255,255,.08);--sel:lin
 .cola12>button:hover{translate:0 -.7rem;z-index:2}
 .cola12 b{position:absolute;left:0;right:0;bottom:.5rem;font:400 2.2rem/1 var(--t);color:var(--c);text-shadow:0 .2rem 0 #171133,.2rem 0 0 #171133,-.2rem 0 0 #171133,0 -.2rem 0 #171133}
 .cola12 u{position:absolute;left:50%;translate:-50% 0;top:0;text-decoration:none;font:400 1.7rem/1 var(--t);color:var(--luz);white-space:nowrap;opacity:0;text-shadow:0 .2rem 0 #171133,.2rem 0 0 #171133,-.2rem 0 0 #171133,0 -.2rem 0 #171133}
-.cola12 button:hover u,.cola12 .si u{opacity:1}
+.cola12 button:hover u,.cola12 .si u{opacity:1}.cola12 .si:not(:hover) u{max-width:9.4rem;overflow:hidden;text-overflow:ellipsis}.cola12 .si:hover u{z-index:3}
 .cola12 .si{background:radial-gradient(ellipse 50% 13% at 50% 76%,var(--c),transparent)!important}.cola12 .si .cuerpo12{filter:drop-shadow(0 0 .7rem var(--c)) drop-shadow(0 0 .2rem #fff)}
 .nadie12{align-self:center;color:var(--luz);font-size:1.8rem;padding:0 2rem 3rem}
 /* pentágono */
@@ -197,7 +197,7 @@ html{--tx:#fff8e6;--pan:rgba(30,23,66,.78);--cel:rgba(255,255,255,.08);--sel:lin
 .obra12{flex:1;display:grid;place-items:center;filter:drop-shadow(0 0 1.6rem #ffe08a88)}.obra12 .ico{animation:flota 4s ease-in-out infinite}
 .usos12{display:grid;gap:.9rem;--s:5.2rem;width:100%;max-width:27rem}#capa .usos12 button{display:grid;grid-template-columns:5.2rem 1fr;gap:1rem;align-items:center;text-align:left;opacity:.85}#capa .usos12 button:hover:not(:disabled),.usos12 .si,.usos12 .hecho{opacity:1!important}.usos12 .si .hexa12,.usos12 .hecho .hexa12{background:linear-gradient(160deg,#fff6c8,#ffc93c 45%,#a55a12)}.usos12 b{font-size:1.9rem;line-height:1;display:block;margin-bottom:.2rem}.usos12 .si b,.usos12 .hecho b{color:var(--oro)}.usos12 em{font:400 1.8rem/1 var(--dato);color:#8bf08f}.usos12 button:disabled{cursor:default}.hecha12>i{filter:none}
 #capa .laminas12 .lamina12.urge12>div>b{color:var(--oro)}
-.tropa12{position:relative;flex:1;width:100%;min-height:0}.hitos12{position:relative;width:86%;height:.9rem;margin:3.2rem 0 3.4rem;background:rgba(var(--noche),.9);box-shadow:0 0 0 .2rem #fff6}.hitos12>i{display:block;height:100%;background:linear-gradient(90deg,#63e06a,#c8ffb0)}
+.tropa12{position:relative;flex:1;width:100%;min-height:0}.tropa12 .mun8>i,.postal8 .mun8>i{width:120%;height:120%;margin:-20% -10% 0}.hitos12{position:relative;width:86%;height:.9rem;margin:3.2rem 0 3.4rem;background:rgba(var(--noche),.9);box-shadow:0 0 0 .2rem #fff6}.hitos12>i{display:block;height:100%;background:linear-gradient(90deg,#63e06a,#c8ffb0)}
 .hitos12>span{position:absolute;top:50%;width:0;--m:#d98f5a}.hitos12 .m1{--m:#dfe6f5}.hitos12 .m2{--m:#ffd45c}.hitos12>span::before{content:"";position:absolute;width:2rem;height:2rem;translate:-50% -50%;rotate:45deg;background:#2b2560;box-shadow:0 0 0 .3rem var(--m)}.hitos12 .si::before{background:var(--m);box-shadow:0 0 0 .25rem #fff,0 0 1rem var(--m)}
 .hitos12 b,.hitos12 em{position:absolute;translate:-50% 0;white-space:nowrap;font:400 1.7rem/1 var(--dato)}.hitos12 b{bottom:1.7rem}.hitos12 em{top:1.7rem;display:flex;gap:.3rem;align-items:center;font-style:normal;color:var(--oro)}
 #capa .act12{color:var(--oro);font:400 2rem/1 var(--t)}

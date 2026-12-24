@@ -1,5 +1,5 @@
 // Fin de temporada: podio, premio de liga, objetivo del año y tu equipo celebrándolo (o no).
-import { pintar, ico, t, urlSprite, viva } from './capa.js';
+import { pintar, ico, t, viva, cuerpo } from './capa.js';
 import { blason } from './marco.js';
 import { circulo } from './magia.js';
 import { fondo } from '../core/fondos.js';
@@ -18,7 +18,7 @@ export function mostrarFinTemporada(scene, guardar) {
     <div class="abs podio0">${col(1)}${col(0)}${col(2)}</div>
     <div class="abs cobro0"><b class="t">Habéis quedado ${pos}.º</b>${dato('oro', 'Premio de liga', `+${premio}`)}${dato('cristal', 'Cristales', `+${cr}`)}${dato('temporada', `${t(ob.nombre)}<small>${t(ob.unidad)}: ${valor}</small>`, `+${prima}`)}<p class="sub">El nivel máximo de tu gente sube a ${Math.min(10, e.temporada + 1)}. Los rivales también buscan fichajes.</p><button class="btn ver" data-a="nueva">Nueva temporada</button></div>
     <div class="abs resto0">${resto.map(([f, k]) => `<div class="${f.i ? '' : 'yo'}"><b class="t">${k + 1}</b>${blason(scene, f.i, 2.6)}<span class="t">${t(scene.nombreGremio(f.i))}</span><small>${f.pts}</small></div>`).join('')}</div>
-    <div class="abs cinco0 ${pos <= 3 ? 'fiesta' : ''}">${e.titulares.map((q, i) => `<span class="px" style="background-image:url(${urlSprite(q)});animation-delay:${i * .13}s"></span>`).join('')}</div>`, {
+    <div class="abs cinco0 ${pos <= 3 ? 'fiesta' : ''}">${e.titulares.map((q, i) => `<span class="px" style="${cuerpo(q, 18)};animation-delay:${i * .13}s"></span>`).join('')}</div>`, {
     clase: 'finT', acciones: {
       nueva: () => { if (!scene.renovar()) return; guardar(e); scene.tab = 'plaza'; scene.aviso = `Empieza la temporada ${e.temporada}. Has cobrado ${premio + prima} oro y ${cr} cristales de premio.`; scene.mostrar(); },
     },

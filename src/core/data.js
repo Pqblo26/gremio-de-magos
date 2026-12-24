@@ -11,6 +11,7 @@ import aldea from '../data/village.json';
 import sprites from '../data/sprites.json';
 import banners from '../data/banners.json';
 import ilustraciones from '../data/ilustraciones.json';
+import caras from '../data/caras.json';
 import encargos from '../data/encargos.json';
 import planes from '../data/planes.json';
 import objetivos from '../data/objetivos.json';
@@ -43,6 +44,7 @@ export const DATA = {
   sprites,
   banners,
   ilustraciones: sinNotas(ilustraciones),
+  caras: sinNotas(caras),
   encargos,
   planes,
   objetivos,

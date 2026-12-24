@@ -1,5 +1,5 @@
 // Portada: solo «Historia: Tu gremio». Los demás modos están dentro de la aldea.
-import { pintar, viva, t, urlSprite } from './capa.js';
+import { pintar, viva, t, cuerpo } from './capa.js';
 import { pajaros, mariposas } from './escenario.js';
 import { fondo } from '../core/fondos.js';
 import { sfx } from '../core/sonido.js';
@@ -11,7 +11,7 @@ const leer = () => { try { const e = JSON.parse(localStorage.getItem('gremio_his
 export function mostrarPortada(scene, { espera = false } = {}) {
   const e = leer();
   fondo(scene, 'pradera', { clima: 'petalos', ancla: 1, capas: [pajaros(640, 60), mariposas(5)] });
-  const caras = e && !usaCartasRetiradas(e) ? e.titulares.filter((id) => DATA.personajes[id]).map((id, i) => `<i class="px" style="background-image:url(${urlSprite(id)});--d:-${i * .37}s"></i>`).join('') : '';
+  const caras = e && !usaCartasRetiradas(e) ? e.titulares.filter((id) => DATA.personajes[id]).map((id, i) => `<i class="px" style="${cuerpo(id, 12)};--d:-${i * .37}s"></i>`).join('') : '';
   const historia = `<small>Historia: Tu gremio</small>${e ? `<b class="t">${t(e.nombre)}</b>${caras ? `<span class="cinco13">${caras}</span>` : ''}` : '<b class="t">Funda tu gremio</b>'}<span class="btn ver">${e ? 'Continuar' : 'Empezar'}</span>${e ? `<em>Temporada ${e.temporada} · jornada ${Math.min(e.jornada + 1, 30)}</em>` : ''}`;
   const ui = pintar(scene, `<div class="abs vela12 portada13"></div><div class="grupo">${viva('frieren', 74, 'left:9rem;bottom:-7rem;--d:-1s', 'atras')}${viva('stark', 57, 'right:-7rem;bottom:-13rem;--d:-2s')}${viva('fern', 63, 'left:-10rem;bottom:-19rem;--d:-3s')}</div>
     <div class="flores abs" style="background-image:url(assets/fondos/flores.png)"></div>

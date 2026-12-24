@@ -92,16 +92,37 @@ export function urlSprite(id) {
   const c = DATA.personajes[id], r = DATA.sprites[id] || DATA.sprites[c.base];
   return r || escena?.textures.getBase64(texturaDe(escena, id)) || '';
 }
-/** Cara recortada del muñeco. */
-export function retrato(scene, id, s, fondo = '#7fc4f5', extra = '', zona = 27) {
+/** Cara recortada del muñeco: solo para los combates. */
+export function retratoChibi(scene, id, s, fondo = '#7fc4f5', extra = '', zona = 27) {
   const cara = caraDe(scene, texturaDe(scene, id)), z = zona * cara.W / 64, k = s / z;
   return `<span class="px ico" style="width:${s}rem;height:${s}rem;background-color:${fondo};background-image:url(${urlSprite(id)});background-size:${cara.W * k}rem auto;background-position:${-(cara.x - z / 2) * k}rem ${-(cara.y - 1) * k}rem;${extra}"></span>`;
 }
-/** Ilustración grande de una carta: su ruta, o null si aún no la tiene. */
+/** Ilustración grande de una carta: [clave, ruta], o null si no la tiene ni ella ni su personaje. */
 export function arteDe(id) {
-  const c = DATA.personajes[id], I = DATA.ilustraciones;
-  if (I[id]) return [id, I[id]];
-  return (c.origen || 'obra') === 'obra' && I[c.base] ? [c.base, I[c.base]] : null;
+  const c = DATA.personajes[id], I = DATA.ilustraciones, k = I[id] ? id : c.base;
+  return I[k] ? [k, I[k]] : null;
+}
+const LADO = 256; // lado de las ilustraciones
+/** Al reducir una ilustración se suaviza; al ampliarla se conservan los píxeles. */
+const filtro = (rem, trozo) => `image-rendering:${rem * parseFloat(getComputedStyle(document.documentElement).fontSize) * devicePixelRatio < trozo ? 'auto' : 'pixelated'};`;
+/** Estilo de fondo con un trozo cuadrado de la ilustración (z píxeles de lado) que llena su caja. */
+function trozo(id, veces, alto, arriba) {
+  const a = arteDe(id);
+  if (!a) return `background-image:url(${urlSprite(id)});`;
+  const [x, y, s] = DATA.caras[a[0]] || [128, 46, 50], z = Math.min(LADO - 1, s * veces), p = (v) => (v / (LADO - z) * 100).toFixed(1);
+  return `background-image:url(${a[1]});background-repeat:no-repeat;background-size:${(LADO / z * 100).toFixed(1)}% auto;background-position:${p(x - z / 2)}% ${p(y - z * arriba)}%;${filtro(alto, z)}`;
+}
+/** Figura entera, de pie en una caja de `alto` rem. */
+export function cuerpo(id, alto) {
+  const a = arteDe(id);
+  return a ? `background-image:url(${a[1]});background-size:contain;background-repeat:no-repeat;background-position:50% 100%;${filtro(alto, LADO)}` : `background-image:url(${urlSprite(id)});`;
+}
+/** De la cabeza al pecho, para cajas pequeñas. */
+export const busto = (id, alto) => trozo(id, 1.75, alto, .4) + (arteDe(id) ? 'mask-image:linear-gradient(#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect;' : '');
+/** Cara recortada de la ilustración. */
+export function retrato(scene, id, s, fondo = '#7fc4f5', extra = '', zona = 27) {
+  if (!arteDe(id)) return retratoChibi(scene, id, s, fondo, extra, zona);
+  return `<span class="px ico" style="width:${s}rem;height:${s}rem;background-color:${fondo};${trozo(id, 1.12 * zona / 27, s, .54)}${extra}"></span>`;
 }
 export const nombre = (id) => DATA.personajes[id].nombre;
 /** Tamaño de letra para que un nombre largo quepa en una línea: tam vale hasta `cabe` letras. */
@@ -125,11 +146,18 @@ function tela(clave, ruta) {
     const i = new Image();
     i.onerror = () => { TELAS.delete(clave); ok(null); };
     i.onload = () => {
-      const m = MARGEN, c = document.createElement('canvas'), w = c.width = i.width + m * 2, h = c.height = i.height, x = c.getContext('2d', { willReadFrequently: true });
-      x.drawImage(i, m, 0);
+      // La ilustración viene centrada en 256 × 256: se quitan los márgenes de los lados y de abajo, y queda el de
+      // arriba, para que los personajes bajitos se vean más bajitos que los demás.
+      const m = MARGEN, p = document.createElement('canvas'); p.width = i.width; p.height = i.height;
+      const q = p.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0);
+      const al = q.getImageData(0, 0, i.width, i.height).data; let x0 = i.width, x1 = 0, y0 = i.height, y1 = 0;
+      for (let y = 0; y < i.height; y++) for (let X = 0; X < i.width; X++) if (al[(y * i.width + X) * 4 + 3] > 40) { x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2);
+      const c = document.createElement('canvas'), w = c.width = Math.min(i.width, x1 + 3) - x0 + m * 2, h = c.height = Math.min(i.height, y1 + 3), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(p, m - x0, 0);
       const d = x.getImageData(0, 0, w, h), pts = [], f = VIENTO[clave], fij = FIJO[clave];
       const fijo = (k) => fij && d.data[k * 4 + 3] > 40 && fij(d.data[k * 4], d.data[k * 4 + 1], d.data[k * 4 + 2]) && k % w < 96;
-      if (f) for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { const a = f(X - m, y), k = y * w + X; if (a > .2 && !fijo(k)) pts.push(k, X, y, a); }
+      if (f) for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { const a = f(X - m, y - y0), k = y * w + X; if (a > .2 && !fijo(k)) pts.push(k, X, y, a); }
       ok({ w, h, src: new Uint32Array(d.data.buffer), pts, fijo });
     };
     i.src = ruta;
@@ -178,11 +206,11 @@ function mover(ahora, ya) {
 }
 
 // Encuadre de cada ilustración en una ventana: centro de la cara (x, y) y cuántos anchos ocupa
-const ZOOM = { frieren: [.47, .16, 1.55], fern: [.52, .12, 1.45], stark: [.48, .36, 1.6], himmel: [.63, .11, 1.8], heiter: [.45, .11, 1.25], eisen: [.56, .36, 1.7], ubel: [.73, .23, 1.7], rein: [.5, .14, 1.4], lily: [.5, .16, 1.3], margaret: [.5, .12, 1.2], mirabelle: [.5, .14, 1.1] };
+const zoomDe = (k) => { const [x, y, s] = DATA.caras[k] || [128, 46, 50]; return [x / LADO, y / LADO, .42 * LADO / s]; };
 /** Ventana con la ilustración encuadrada (o el muñeco) que llena su caja. */
 export function encuadre(id) {
   const a = arteDe(id);
-  return a ? `<img class="px im" data-z="${(ZOOM[a[0]] || [.5, .16, 1.3]).join()}" src="${a[1]}" alt="">` : `<img class="px im" data-z=".5,.3,1.1" src="${urlSprite(id)}" alt="">`;
+  return a ? `<img class="px im" data-z="${zoomDe(a[0]).map((v) => v.toFixed(3)).join()}" src="${a[1]}" alt="">` : `<img class="px im" data-z=".5,.3,1.1" src="${urlSprite(id)}" alt="">`;
 }
 export function encuadrar(base = ui) {
   base.querySelectorAll('[data-z]').forEach((e) => {

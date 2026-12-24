@@ -1,6 +1,6 @@
 // Lo que se ve encima de la batalla campal del Examen: marcador, tu grupo, hechizos, planes y duelos.
 // El campo lo dibuja Phaser (scenes/BattleScene.js); aquí solo se lee el modelo Battle y se mandan órdenes.
-import { ico, icoHechizo, retrato, t } from './capa.js';
+import { ico, icoHechizo, retratoChibi, t } from './capa.js';
 import { DATA } from '../core/data.js';
 import { ROL } from '../core/tarjeta.js';
 import { TECNICAS, TEC } from '../battle/rules.js';
@@ -50,7 +50,7 @@ export function montarCampal(scene, m) {
 
   // ===== Tu grupo y los hechizos del elegido =====
   const mios = b.unidades.filter((u) => u.equipo === 'L');
-  tropa.innerHTML = mios.map((u) => `<button data-c="unidad:${u.uid}" data-t="${t(`${u.carta.nombre}, ${ROL[u.rol].toLowerCase()} · ${DATA.escuelas.escuelas[u.carta.escuela].nombre}`)}">${retrato(scene, u.id, 7.6, '#bfe0f7')}<i class="vida9"></i><i class="mana9"></i><b class="t">${t(u.carta.nombre)}</b><em class="t"></em><s>${ico('corona', 2.4)}</s></button>`).join('');
+  tropa.innerHTML = mios.map((u) => `<button data-c="unidad:${u.uid}" data-t="${t(`${u.carta.nombre}, ${ROL[u.rol].toLowerCase()} · ${DATA.escuelas.escuelas[u.carta.escuela].nombre}`)}">${retratoChibi(scene, u.id, 7.6, '#bfe0f7')}<i class="vida9"></i><i class="mana9"></i><b class="t">${t(u.carta.nombre)}</b><em class="t"></em><s>${ico('corona', 2.4)}</s></button>`).join('');
   const cartas = [...tropa.children];
   let deQuien = null;
   function hechizosDe(u) {
@@ -69,7 +69,7 @@ export function montarCampal(scene, m) {
       dueloDe = d; revelado = false; duelo.hidden = !d;
       if (!d) return;
       sfx('magia');
-      const cara = (u, l) => `<div class="cara9 ${l}">${retrato(scene, u.id, 15, l === 'L' ? '#bfe0f7' : '#ffcfca')}<b class="t">${t(u.carta.nombre)}</b></div>`;
+      const cara = (u, l) => `<div class="cara9 ${l}">${retratoChibi(scene, u.id, 15, l === 'L' ? '#bfe0f7' : '#ffcfca')}<b class="t">${t(u.carta.nombre)}</b></div>`;
       duelo.innerHTML = `<div class="panel9"><b class="lazo9 t">¡Duelo de hechizos!</b>${cara(d.L[0], 'L')}
         <div class="lee9"><small>${t(d.R[0].carta.nombre)} suele usar</small><div>${Object.entries(d.habitos.R).map(([id, p]) => `<span style="--p:${p}">${medalla(scene, id, 3.4 + p * 6)}<b class="t">${TEC[id].nombre}</b><i>${Math.round(p * 100)} %</i></span>`).join('')}</div></div>${cara(d.R[0], 'R')}
         <div class="tiempo9"><i></i></div>

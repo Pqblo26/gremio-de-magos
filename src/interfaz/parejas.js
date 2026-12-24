@@ -1,5 +1,5 @@
 // Tus equipos guardados, el álbum de vínculos y la búsqueda de un viajero concreto.
-import { ico, t, nombre, cromo, viva, letra, urlSprite, enSuSitio } from './capa.js';
+import { ico, t, nombre, cromo, viva, letra, enSuSitio, busto } from './capa.js';
 import { pintarSeccion } from './marco.js';
 import { auraDe, LUZ } from './magia.js';
 import { fondo } from '../core/fondos.js';
@@ -25,7 +25,7 @@ export function mostrarEquipos(scene, guardar, { quieta = false } = {}) {
   const e = scene.e, puedeGuardar = estadoEquipo(e, e).listo, re = () => mostrarEquipos(scene, guardar, { quieta: true });
   if (!quieta) fondo(scene, 'patio');
   const datos = (g) => { const ids = g.titulares.filter((q) => DATA.personajes[q]), n = vinculosDe(ids); return `<b class="t">${g.formacion}</b><small>Media ${Math.round(ids.reduce((s, q) => s + med(e, q), 0) / Math.max(1, ids.length))}</small><small>${n} ${n === 1 ? 'vínculo' : 'vínculos'}</small>`; };
-  const caras = (g) => g.titulares.filter((q) => DATA.personajes[q]).map((q, k, l) => muneco(q, (k + .5) / l.length * 90 + 5, { alto: 11.5, pie: 4 + (k % 2) * 6, a: `ficha:${q}` })).join('');
+  const caras = (g) => g.titulares.filter((q) => DATA.personajes[q]).map((q, k, l) => muneco(q, (k + .5) / l.length * 90 + 5, { alto: 13, pie: 0, pecho: true, a: `ficha:${q}` })).join('');
   const hueco = (i) => {
     const g = e.equipos?.[i], est = estadoEquipo(e, g), igual = g && g.formacion === e.formacion && g.titulares.join() === e.titulares.join(), conf = scene.sobrescribir === i;
     return `<div class="panel equipo3 ${igual ? 'uso' : ''}"><div class="num3"><strong class="t">Equipo ${i + 1}</strong>${g ? datos(g) : ''}</div>${g ? estampa(['pradera', 'bosque', 'nieve'][i], caras(g), { cl: 'llena8', y: 85 }) : '<div class="libre8 t">Hueco libre</div>'}
@@ -92,7 +92,7 @@ export function mostrarBusqueda(scene, guardar, { quieta = false } = {}) {
   const lista = candidatos(e).filter((q) => rol === 'todos' || DATA.personajes[q].rol === rol).map((q) => ({ q, c: condiciones(e, q) })).sort((x, y) => (nivel >= y.c.posada) - (nivel >= x.c.posada) || RANGO[DATA.personajes[x.q].rareza] - RANGO[DATA.personajes[y.q].rareza] || y.c.precio - x.c.precio);
   const sel = lista.find((x) => x.q === scene.verBusca) || lista[0], P = sel && DATA.personajes[sel.q], ok = (x) => nivel >= x.c.posada;
   pintarSeccion(scene, 'Buscar viajeros', chips, `<div class="abs filtro12 arriba12 luz12">${[['todos', 'Todos'], ...Object.entries(ROL)].map(([k, x]) => `<button class="${k === rol ? 'si' : ''}" data-a="rol:${k}">${x}</button>`).join('')}<button class="btn chico azu" data-a="ir:carruaje">Volver al carruaje</button></div>
-    <div class="abs baldas12 calle12">${lista.map((x) => `<button class="${ok(x) ? '' : 'lejos12'} ${x === sel ? 'si' : ''}" data-a="ver:${x.q}" data-ficha="${x.q}" style="--c:${auraDe(x.q)}" aria-label="${t(nombre(x.q))}"><i class="px" style="background-image:url(${urlSprite(x.q)})"></i><b>${mediaCon(x.q, 0, {})}</b>${ok(x) ? '' : `<em>${ico('posada', 2.4)}${x.c.posada}</em>`}</button>`).join('')}</div>
+    <div class="abs baldas12 calle12">${lista.map((x) => `<button class="${ok(x) ? '' : 'lejos12'} ${x === sel ? 'si' : ''}" data-a="ver:${x.q}" data-ficha="${x.q}" style="--c:${auraDe(x.q)}" aria-label="${t(nombre(x.q))}"><i class="px" style="${busto(x.q, 11.6)}"></i><b>${mediaCon(x.q, 0, {})}</b>${ok(x) ? '' : `<em>${ico('posada', 2.4)}${x.c.posada}</em>`}</button>`).join('')}</div>
     ${sel ? `<div class="abs vitrina12" style="--c:${auraDe(sel.q)}">${viva(sel.q, 46, '')}<div><b class="nomb12" style="font-size:${letra(sel.q, 4.6, 14)}rem">${t(P.nombre)}</b><span class="luz12"><b style="color:var(--c)">${RAR[P.rareza]}</b> · <b style="color:${LUZ[P.rol]}">${ROL[P.rol]}</b></span><span class="paga12 luz12">${ico('oro', 2.8)}${sel.c.precio}<em title="Jornadas que tarda">${ico('temporada', 2.8)}${jornadas(sel.c.jornadas)}</em></span>${sel.c.contacto ? `<span class="luz12">${t(nombre(sel.c.contacto))} le conoce: tarda menos</span>` : ''}
       ${e.oferta?.includes(sel.q) ? '<span class="luz12">Ya está en el carruaje</span>' : ok(sel) ? `<button class="btn ver" data-a="buscar:${sel.q}" title="Solo se busca a uno a la vez y se paga al fichar">Iniciar búsqueda</button>` : `<span class="luz12">Hace falta la posada de nivel ${sel.c.posada}</span>`}<button class="btn chico" data-a="ficha:${sel.q}">Ver ficha</button></div></div>`
     : '<div class="abs llega12"><b class="nomb12">Aquí no queda nadie por buscar</b><p class="luz12">Ya tienes en el gremio a todos los de este rol.</p></div>'}`, {

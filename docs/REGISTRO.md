@@ -1,5 +1,15 @@
 # Registro de desarrollo
 
+## 24 de diciembre de 2026 · Ilustraciones en todos los menús
+
+Claude · rama `claude/repaso-visual` · Pablo da por buenas las 83 ilustraciones.
+
+- **Las 83 dentro del juego**, incluidas collabs y las variantes de Navidad y Año Nuevo. Las de San Valentín usan la de su personaje.
+- **Regla de Pablo**: en los menús, ilustraciones; los chibis solo en la aldea y en los combates (y en el mapa por el que se camina en el Viaje).
+- Piezas en `src/interfaz/capa.js`: `viva` (grande), `cuerpo` (de pie en una escena), `busto` (cabeza y pecho, para filas y estanterías) y `retrato` (solo la cara). `retratoChibi` queda para los combates. El encuadre sale de `src/data/caras.json`.
+
+Equilibrio: no cambia nada.
+
 ## 23 de diciembre de 2026 · Menús nuevos: la escena es el menú
 
 Claude · rama `claude/repaso-visual` · Encargo de Pablo: menús innovadores, fieles a la obra y fáciles de entender.

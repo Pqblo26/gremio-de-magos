@@ -1,5 +1,5 @@
 // Resultado de un combate: quién ganó, el mejor de los tuyos y las cifras de los dos lados.
-import { pintar, ico, t, nombre, viva, urlSprite, retrato } from './capa.js';
+import { pintar, ico, t, nombre, viva, retrato, busto } from './capa.js';
 import { DATA } from '../core/data.js';
 import { circulo } from './magia.js';
 import { escudo, COLOR_PROPIO } from '../core/escudos.js';
@@ -27,7 +27,7 @@ export function mostrarResultado(scene, d, botones, nota = '') {
   const fila = (n, a, b, barra) => `<div class="cifra13" style="--a:${(a + b ? a / (a + b) * 100 : 50).toFixed(0)}%"><b class="t ${a > b ? 'top3' : ''}">${barra ? `${a} %` : num(a)}</b><span>${n}</span><b class="t ${b > a ? 'top3' : ''}">${barra ? `${b} %` : num(b)}</b></div>`;
   const s = Math.round(d.tiempo || 0), dura = d.rondas !== undefined ? `${d.rondas} ${d.rondas === 1 ? 'ronda' : 'rondas'}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const motivo = d.rondas !== undefined && d.fin.motivo === 'tiempo' ? 'Fin de las rondas' : MOTIVO[d.fin.motivo] || d.fin.motivo;
-  const equipo = (lista, l) => (lista || []).slice(0, 5).map((q, i) => `<span class="px ${gana === l ? 'salta' : gana === 'empate' ? '' : 'cae'}" style="background-image:url(${urlSprite(q)});animation-delay:${i * .13}s"></span>`).join('');
+  const equipo = (lista, l) => (lista || []).slice(0, 5).map((q, i) => `<span class="px ${gana === l ? 'salta' : gana === 'empate' ? '' : 'cae'}" style="${busto(q, 7.4)};animation-delay:${i * .13}s"></span>`).join('');
   const acciones = Object.fromEntries(botones.map(([, fn], i) => [`b${i}`, fn]));
   const tabla = d.stats.L.detalle && d.stats.R.detalle;
   const ver = (abierta, quieta) => pintar(scene, abierta ? `<div class="abs vela12 poca12"></div><div class="chips"><b class="tit" style="font-size:4.4rem">Informe del combate</b><span class="barraeq"><button class="btn chico" data-a="cerrar">Cerrar informe</button></span></div><div class="abs dentro3 informes3">${tablaCombate(scene, d.nombres, d.stats)}</div>`
