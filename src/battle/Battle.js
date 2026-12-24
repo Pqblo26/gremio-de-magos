@@ -1,12 +1,12 @@
 // Modelo de la batalla 5v5 en tiempo real. No dibuja nada: la escena (BattleScene)
 // lee este estado y lo pinta. Así la lógica se puede probar y simular sin gráficos.
 import { DATA, media } from '../core/data.js';
-import { multEscuela, reduccion, resolverDuelo, eleccionIA, TEC } from './rules.js';
-import { decidir } from './ai.js';
+import { multEscuela, reduccion, resolverDuelo, eleccionIA, eleccionDe, habitos, TEC, TECNICAS } from './rules.js';
+import { decidir, pensarGrupo } from './ai.js';
 
 export const CAMPO = { x: 40, y: 104, w: 1200, h: 520 };
-export const DURACION = 180; // segundos
-const SELLO_VIDA = 350;
+export const DURACION = 120; // segundos
+const SELLO_VIDA = 260;
 // El sello se abre ganando la pelea: daño que recibe según cuántos defensores están fuera de combate.
 const SELLO_ABIERTO = [0.15, 0.45, 1.7, 2.05, 2.4, 2.75];
 // Quien recibe un golpe deja de ir a por el sello y tarda un poco en poder volver a intentarlo.
@@ -17,8 +17,9 @@ const SELLO_VENTAJA = 0.15;
 const SELLO_FIRMA = 0.4;
 const RADIO_UNIDAD = 16;
 const CONTACTO = 50;
-const VIDA_MULT = 4;
-export const REAPARICION = 9; // segundos fuera tras caer // la vida de las cartas se multiplica en batalla para que duren más
+const VIDA_MULT = 6; // la vida de las cartas se multiplica en batalla para que duren más
+export const REAPARICION = 25; // segundos fuera tras caer
+export const TIEMPO_DUELO = 7;
 const RESONANCIA_MAX = 100;
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -53,7 +54,6 @@ export class Battle {
     this.stats = { L: { kos: 0, duelos: 0, danoSello: 0 }, R: { kos: 0, duelos: 0, danoSello: 0 } };
     this.duelo = null;
     this.dueloCd = 6;
-    this.ultimaTecnica = { L: null, R: null };
     this.fin = null; // { ganador: 'L' | 'R' | 'empate', motivo }
     const cy = CAMPO.y + CAMPO.h / 2;
     this.sellos = {
@@ -66,6 +66,10 @@ export class Battle {
       const m = this.bonus[lado].sello || 1;
       this.sellos[lado].vida = this.sellos[lado].max = Math.round(SELLO_VIDA * m);
     }
+    // Lo que hace cada grupo a la vez: plan, línea de frente (x, y) y rival elegido. orden y fijo son del jugador.
+    const grupo = (x) => ({ plan: 'avanzar', orden: null, x, y: cy, foco: null, fijo: null, t: 0 });
+    this.grupos = { L: grupo(CAMPO.x + 300), R: grupo(CAMPO.x + CAMPO.w - 300) };
+    this.lleno = { L: null, R: null }; // desde cuándo está lista la Ulti
     this.banquillo = { L: [], R: [] };
     this.relevos = { L: 0, R: 0 };
     this.pendientes = [];
@@ -190,6 +194,10 @@ export class Battle {
     u.orden = { tipo: 'sello', t: 10 };
     return true;
   }
+  /** Plan para todo tu grupo: 'avanzar', 'aguantar', 'sello' o null (a su aire). */
+  ordenGrupo(plan, lado = 'L') { const g = this.grupos[lado]; g.orden = plan; g.t = 0; }
+  /** Todos a por ese rival hasta que caiga. Repetirlo sobre el mismo lo quita. */
+  marcarFoco(u, lado = 'L') { const g = this.grupos[lado]; g.fijo = g.fijo === u || u?.ko ? null : u; g.t = 0; return !!g.fijo; }
   alternarOculto(u) {
     if (u.ko) return;
     u.oculto = !u.oculto;
@@ -385,7 +393,7 @@ export class Battle {
     // Un golpe saca de la ocultación.
     if (obj.oculto && n > 6) { obj.oculto = false; obj.cargas = 0; }
     const col = esc > 1 ? '#ffd166' : esc < 1 ? '#9aa3c0' : '#ffffff';
-    this.texto(obj.x + (this.rnd() - 0.5) * 16, obj.y - 26, `${n}${esc > 1 ? '!' : ''}`, col);
+    this.textos.push({ x: obj.x + (this.rnd() - 0.5) * 16, y: obj.y - 26, s: `${n}${esc > 1 ? '!' : ''}`, color: col, n, de: obj.uid });
     if (opts.drena) autor.vida = Math.min(autor.vidaMax, autor.vida + Math.round(n * opts.drena));
     if (obj.vida <= 0) this.ko(obj, autor);
     return n;
@@ -398,7 +406,7 @@ export class Battle {
     sello.golpeT = 0.2;
     this.stats[autor.equipo].danoSello += n;
     this.resonancia[autor.equipo] = Math.min(RESONANCIA_MAX, this.resonancia[autor.equipo] + n * 0.06);
-    this.texto(sello.x, sello.y - 40, `${n}`, '#ffe9a8');
+    this.textos.push({ x: sello.x, y: sello.y - 40, s: `${n}`, color: '#ffe9a8', n, de: 'sello' + sello.equipo });
     if (sello.vida <= 0 && !this.fin) this.terminar(autor.equipo, 'sello');
   }
 
@@ -468,18 +476,14 @@ export class Battle {
   abrirDuelo(a, b) {
     const ladoL = [a, ...this.aliados('L').filter((x) => x !== a && dist(x, a) < 140 && x.aturdido <= 0).slice(0, 2)];
     const ladoR = [b, ...this.aliados('R').filter((x) => x !== b && dist(x, b) < 140 && x.aturdido <= 0).slice(0, 2)];
-    this.duelo = { L: ladoL, R: ladoR, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, tiempo: 6, elegidaL: null, elegidaR: null, resultado: null };
-    if (this.simular) this.elegirDuelo(eleccionIA(a, this.ultimaTecnica.R, this.rnd));
+    this.duelo = { L: ladoL, R: ladoR, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, tiempo: TIEMPO_DUELO, elegidaL: null, elegidaR: null, resultado: null, habitos: { L: habitos(a, this.rnd), R: habitos(b, this.rnd) } };
+    if (this.simular) this.elegirDuelo(eleccionIA(this.duelo.habitos.R, this.rnd));
   }
 
-  fuerzaLado(lado, tec) {
+  fuerzaLado(lado) {
     const lider = lado[0];
     let f = lider.poder * (1 + 0.22 * (lado.length - 1)) * (lider.vida / lider.vidaMax * 0.4 + 0.6);
-    if (tec === 'liberar') {
-      if (lider.oculto && lider.cargas) f *= 1.4 + 0.3 * lider.cargas;
-      else if (lider.mana >= 30) f *= 1.4;
-      else f *= 0.7;
-    }
+    if (lider.oculto) f *= 1 + 0.3 * lider.cargas; // el maná escondido sale de golpe
     return f;
   }
 
@@ -487,19 +491,14 @@ export class Battle {
   elegirDuelo(tecL) {
     const d = this.duelo;
     if (!d || d.resultado) return;
-    const tecR = eleccionIA(d.R[0], this.ultimaTecnica.L, this.rnd);
+    const tecR = eleccionDe(d.habitos.R, this.rnd);
     d.elegidaL = tecL;
     d.elegidaR = tecR;
-    this.ultimaTecnica.L = tecL;
-    this.ultimaTecnica.R = tecR;
-    const fL = this.fuerzaLado(d.L, tecL);
-    const fR = this.fuerzaLado(d.R, tecR);
-    const r = resolverDuelo(tecL, tecR, fL, fR, this.rnd);
+    const fL = this.fuerzaLado(d.L);
+    const fR = this.fuerzaLado(d.R);
+    const r = resolverDuelo(tecL, tecR);
     d.resultado = r;
-    // Liberar maná consume el maná del líder pase lo que pase.
-    for (const [lado, tec] of [[d.L, tecL], [d.R, tecR]]) {
-      if (tec === 'liberar') { lado[0].mana = 0; lado[0].oculto = false; lado[0].cargas = 0; }
-    }
+    for (const [x] of [d.L, d.R]) { x.oculto = false; x.cargas = 0; }
     if (r === 'empate') {
       this.danar(d.R[0], d.L[0], 0.4);
       this.danar(d.L[0], d.R[0], 0.4);
@@ -521,8 +520,8 @@ export class Battle {
       this.resonancia[ganan[0].equipo] = Math.min(RESONANCIA_MAX, this.resonancia[ganan[0].equipo] + 18);
     }
     for (const u of [...d.L, ...d.R]) u.dueloCd = 10;
-    this.dueloCd = 12;
-    d.mostrar = this.simular ? 0 : 1.6; // tiempo que la escena enseña el resultado
+    this.dueloCd = 20;
+    d.mostrar = this.simular ? 0 : 1.9; // tiempo que la escena enseña el resultado
   }
 
   // ===== Bucle =====
@@ -533,7 +532,7 @@ export class Battle {
       const d = this.duelo;
       if (!d.resultado) {
         d.tiempo -= dt;
-        if (d.tiempo <= 0) this.elegirDuelo(['zoltraak', 'barrera', 'analisis', 'liberar', 'ilusion', 'cuerpo'][Math.floor(this.rnd() * 6)]);
+        if (d.tiempo <= 0) this.elegirDuelo(TECNICAS[Math.floor(this.rnd() * TECNICAS.length)].id);
       } else {
         d.mostrar -= dt;
         if (d.mostrar <= 0) this.duelo = null;
@@ -544,6 +543,7 @@ export class Battle {
     this.t += dt;
     this.restante = Math.max(0, DURACION - this.t);
     this.dueloCd -= dt;
+    for (const l of ['L', 'R']) { pensarGrupo(this, l, dt); this.lleno[l] = this.resonancia[l] >= RESONANCIA_MAX ? this.lleno[l] ?? this.t : null; }
 
     for (const u of this.unidades) {
       if (u.ko) continue;
@@ -617,7 +617,7 @@ export class Battle {
       for (let j = i + 1; j < vivos.length; j++) {
         const a = vivos[i], b = vivos[j];
         const d = dist(a, b);
-        const min = a.equipo === b.equipo ? 30 : 24;
+        const min = a.equipo === b.equipo ? 56 : 42; // que no se tapen
         if (d > 0 && d < min) {
           const e = (min - d) / 2;
           const nx = (a.x - b.x) / d, ny = (a.y - b.y) / d;

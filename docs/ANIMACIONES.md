@@ -1,6 +1,6 @@
 # Animaciones de ataque
 
-Los 50 personajes de la obra tienen su ataque aprobado por Pablo dentro del juego. Las collabs y las variantes todavía usan el sprite quieto; se añaden cuando se estrenen.
+Los 50 personajes de la obra tienen su ataque aprobado por Pablo dentro del juego. También las collabs y las variantes de Navidad y Año Nuevo. Las de San Valentín todavía usan el sprite quieto.
 
 Hay dos cosas distintas:
 

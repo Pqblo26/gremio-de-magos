@@ -12,6 +12,8 @@ try {
   const navidad = DATA.banners.banners.find(b => b.id === 'navidad');
   const azar = semilla => () => (semilla = semilla * 48271 % 2147483647) / 2147483647;
   const mods = (cartas, nivel) => Object.fromEntries(cartas.map(id => [id, { nivel }]));
+  // En el Examen cada inicial lleva además su ventaja.
+  const modsExamen = (cartas, nivel) => Object.fromEntries(cartas.map(id => [id, { nivel, extra: DATA.examen.iniciales[id]?.extra }]));
   function equipo(id) {
     const cartas = [id];
     for (const hueco of DATA.formaciones['2-2-1']) {
@@ -65,7 +67,7 @@ try {
   for (const [nivel, prueba] of DATA.examen.pruebas.entries()) {
     for (const id of INICIALES) {
       const L = equipo(id);
-      L.mods = mods(L.cartas, nivel);
+      L.mods = modsExamen(L.cartas, nivel);
       const resultados = { L: 0, R: 0, empate: 0 };
       for (let i = 0; i < 50; i++) {
         const R = contrincante(prueba, azar(591 + i * 389));
@@ -105,7 +107,7 @@ try {
           const bolsa = preferidos.length ? preferidos : libres;
           cartas.push(bolsa[Math.floor(rnd() * bolsa.length)]);
         }
-        const L = { cartas, formacion, mods: mods(cartas, 4) };
+        const L = { cartas, formacion, mods: modsExamen(cartas, 4) };
         const R = contrincante({ ...final, nivel }, rnd);
         const b = new Battle({ simular: true, L, R }, azar(1709 + i * 577));
         for (let j = 0; j < 7200 && !b.fin; j++) {

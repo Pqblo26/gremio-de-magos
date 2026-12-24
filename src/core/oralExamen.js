@@ -22,8 +22,7 @@ export function pregunta(e) {
     solucion = escuelas[correcta].nombre;
     opciones = [correcta, otras[semilla % otras.length], otras[(semilla+1) % otras.length]].map(id=>escuelas[id].nombre);
   } else {
-    const tri = modelo.tipo === 'cadena' ? (semilla%2 ? 'A' : 'B') : e.ronda === 0 ? 'A' : 'B';
-    const grupo = TECNICAS.filter(t => t.tri === tri);
+    const grupo = TECNICAS;
     const tecnica = grupo[semilla % grupo.length];
     rival = tecnica.nombre;
     pista = TEC[tecnica.gana].nombre;

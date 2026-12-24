@@ -20,6 +20,6 @@ export function mediaCon(id, nivel = 0, extra = null) {
 export function resumenHabilidades(id, habilidades) {
   const carta = DATA.personajes[id];
   const hs = (habilidades || carta.habilidades).map((h) => DATA.habilidades[h].nombre).join(', ');
-  const f = carta.firma ? ` · Firma: ${DATA.habilidades[carta.firma].nombre}` : '';
+  const f = carta.firma ? ` · Ulti: ${DATA.habilidades[carta.firma].nombre}` : '';
   return hs + f;
 }

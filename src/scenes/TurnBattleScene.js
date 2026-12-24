@@ -3,27 +3,30 @@
 // y la escena lo anima: pasos al frente, rayos, proyectiles, números de daño y KO.
 import Phaser from 'phaser';
 import { SOBRA, vista } from '../core/pantalla.js';
-import { escudo, COLOR_PROPIO } from '../core/escudos.js';
 import { DATA } from '../core/data.js';
-import { texturaDe, texturaSello, escalar, esPng, figuraCombate, busto, ponerBusto, voltearBusto } from '../core/sprites.js';
-import { texto, boton, barra, COL, HEX, marco, panel, zona, mezcla, FILA, FUENTE, FUENTE_TITULO } from '../core/ui.js';
+import { texturaDe, texturaSello, escalar, esPng, figuraCombate } from '../core/sprites.js';
+import { texto, barra, COL, HEX, FUENTE, FUENTE_TITULO } from '../core/ui.js';
 import { TurnBattle, MAX_RONDAS } from '../battle/TurnBattle.js';
 import { multEscuela } from '../battle/rules.js';
 import { musica, sfx } from '../core/sonido.js';
 import { abrirReglas, reglasPrimeraVez } from '../interfaz/guia.js';
 import { abrirSonido } from '../interfaz/ventana.js';
-import { texturaFondo, cubrir, ambiente, entrada, telon } from '../core/fondos.js';
-import { listonHUD, campoDe } from '../core/hudCombate.js';
+import { abrirAuto } from '../interfaz/auto.js';
+import { montarTurnos } from '../interfaz/turnos.js';
+import { ico, icoHechizo, t as limpio } from '../interfaz/capa.js';
+import { verEscena, bajarEscena, rutaEscena, ultisEnteras } from '../interfaz/escena.js';
+import { leerAuto } from '../core/auto.js';
+import { texturaFondo, cubrir, ambiente, entrada } from '../core/fondos.js';
+import { campoDe } from '../core/hudCombate.js';
 import { discoPx, aroPx, orbePx, rayoPx, anillo } from '../core/pixelFx.js';
+import { impacto, claseDe, tonoDe } from '../core/impactos.js';
 import { texturaCirculoMagico } from '../core/circuloMagico.js';
 
-const SUELO = 300; // línea media de los pies en el escenario
-const COLUMNAS = { L: [470, 330, 190], R: [810, 950, 1090] }; // x por fila (vanguardia, media, retaguardia)
-const ALTO_PERSONAJE = 8.8; // escala de placeholder (14 px -> ~120 px)
+const COLUMNAS = { L: [486, 336, 180], R: [794, 944, 1100] }; // x por fila (vanguardia, media, retaguardia)
+const ALTO_PERSONAJE = 10.6; // escala de placeholder (14 px -> ~148 px)
+const PIES = 408; // línea media de los pies
 // En ventanas anchas los bandos se separan un poco para ocupar el campo
 const abrir = (x) => 640 + (x - 640) * Math.min(1.1, vista.w / 1280);
-const PANEL_Y = 520;
-const ROL = { vanguardia: 'Vanguardia', media: 'Línea media', retaguardia: 'Retaguardia' };
 
 /** Flecha de píxeles que apunta hacia abajo, con la punta en (x, y). */
 function flecha(scene, x, y, w, color) {
@@ -45,10 +48,12 @@ export class TurnBattleScene extends Phaser.Scene {
       L: { nombre: data.nombre || 'Tu gremio', cartas: data.titulares, formacion: data.formacion, mods: data.mods, bonus: data.bonus },
       R: { nombre: rival.nombre, cartas: rival.titulares, formacion: rival.formacion, mods: rival.mods, bonus: rival.bonus },
     });
+    this.leerOrdenes();
     window.__tb = this.b;
-    this.vel = data.simular ? 3 : Number(localStorage.getItem('gremio_vel_turnos')) || 1;
+    this.vel = data.simular ? 5 : Number(localStorage.getItem('gremio_vel_turnos')) || 1;
+    this.auto = !data.simular && !(data.modo === 'duelo' && data.local) && localStorage.getItem('gremio_auto_si') === '1';
     this.vivo = true;
-    this.events.once('shutdown', () => { this.vivo = false; });
+    this.events.once('shutdown', () => { this.vivo = false; this.hud?.quitar(); });
     this.modo = 'inicio';
     this.dueloLocal = data.modo === 'duelo' && data.local;
     this.lado = 'L'; this.ordenesUno = null;
@@ -58,7 +63,6 @@ export class TurnBattleScene extends Phaser.Scene {
     this.dibujarEscenario(rival);
     this.crearUnidades();
     this.crearHUD();
-    this.crearPanel();
     this.capaFx = this.add.layer().setDepth(30);
     this.input.keyboard.on('keydown', (e) => this.tecla(e.key));
 
@@ -75,12 +79,12 @@ export class TurnBattleScene extends Phaser.Scene {
 
   esperar(ms) { return new Promise((r) => (this.vivo ? this.time.delayedCall(ms / this.vel, r) : r())); }
 
-  async cartel(s, ms = 900, color = HEX.oro) {
-    const t = texto(this, 640, 140, s, 46, color, { stroke: '#000', strokeThickness: 7, align: 'center' }).setOrigin(0.5).setDepth(60).setAlpha(0).setScale(0.8);
-    await this.tw({ targets: t, alpha: 1, scale: 1, duration: 220, ease: 'Back.Out' });
-    await this.esperar(ms);
-    await this.tw({ targets: t, alpha: 0, y: 152, duration: 220 });
-    t.destroy();
+  async cartel(s, ms = 900, cl = '') {
+    const [a, sub] = s.split('\n');
+    this.hud.cinta(a, sub, cl);
+    await this.esperar(ms + 260);
+    this.hud.cinta('');
+    await this.esperar(120);
   }
 
   // ===================== Escenario =====================
@@ -89,8 +93,9 @@ export class TurnBattleScene extends Phaser.Scene {
     entrada(this);
     const lugar = campoDe({ ...this.cfg, rival });
     const c = this.add.container(0, 0).setDepth(0);
-    c.add(cubrir(this.add.image(0, 0, texturaFondo(this, `campo_${lugar}`, 640, 260)), 520));
-    ambiente(this, c, { aldea: 'petalos', patio: 'hojas', coliseo: 'hojas', capital: 'petalos', sur: 'petalos', bosque: 'luciernagas', paramo: 'cenizas', nieve: 'nieve', examen: 'hojas', torre: 'chispas', semanal: 'mana' }[lugar], [vista.x0, 60, vista.w, 460]);
+    this.campo = cubrir(this.add.image(0, 0, texturaFondo(this, `campo_${lugar}`, 640, 260)));
+    c.add(this.campo);
+    ambiente(this, c, { aldea: 'petalos', patio: 'hojas', coliseo: 'hojas', capital: 'petalos', sur: 'petalos', bosque: 'luciernagas', paramo: 'cenizas', nieve: 'nieve', examen: 'hojas', torre: 'chispas', semanal: 'mana' }[lugar], [vista.x0, 60, vista.w, 620]);
   }
 
   // ===================== Unidades =====================
@@ -101,9 +106,9 @@ export class TurnBattleScene extends Phaser.Scene {
         const grupo = this.b.unidades.filter((u) => u.equipo === lado && u.fila === fila).sort((a, b) => a.y - b.y);
         const n = grupo.length;
         grupo.forEach((u, i) => {
-          const y = [[370], [310, 440], [265, 370, 475]][Math.min(n, 3) - 1][i] ?? 370;
+          const y = [[PIES], [PIES - 68, PIES + 78], [PIES - 108, PIES + 6, PIES + 118]][Math.min(n, 3) - 1][i] ?? PIES;
           // Con tres en la misma fila, el del centro se adelanta un poco para que no se tapen.
-          const dx = (lado === 'L' ? -1 : 1) * ((y - 370) * 0.12 + (n === 3 && i === 1 ? -36 : 0));
+          const dx = (lado === 'L' ? -1 : 1) * ((y - PIES) * 0.12 + (n === 3 && i === 1 ? -36 : 0));
           pos.set(u, { x: abrir(COLUMNAS[lado][fila] + dx), y });
         });
       }
@@ -117,7 +122,7 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const u of this.b.unidades) {
       const p = pos.get(u);
       const key = texturaDe(this, u.id);
-      const sombra = discoPx(this, p.x, p.y, 44, 0x2a2042, 0.45, 9).setDepth(p.y / 100 + 2);
+      const sombra = discoPx(this, p.x, p.y, 52, 0x2a2042, 0.45, 11).setDepth(p.y / 100 + 2);
       const aura = this.add.image(p.x, p.y + 2, texturaCirculoMagico(this)).setTint(0xffc93c).setAlpha(0).setDepth(p.y / 100 + 2);
       const img = figuraCombate(this, p.x, p.y + 4, u.id, ALTO_PERSONAJE).setOrigin(0.5, 1).setDepth(p.y / 100 + 3);
       if (u.equipo === 'R' && esPng(key)) img.setFlipX(true);
@@ -138,12 +143,12 @@ export class TurnBattleScene extends Phaser.Scene {
     this.vistaSello = {};
     for (const lado of ['L', 'R']) {
       const s = this.b.sellos[lado];
-      const x = abrir(lado === 'L' ? 62 : 1218), y = 320;
-      const glow = discoPx(this, x, y + 80, 52, lado === 'L' ? 0x6f9cff : 0xef5a66, 0.35, 11).setDepth(5);
-      const img = this.add.image(x, y, texturaSello(this, lado)).setScale(3.6).setDepth(5);
+      const x = abrir(lado === 'L' ? 62 : 1218), y = 376;
+      const glow = discoPx(this, x, y + 88, 58, lado === 'L' ? 0x6f9cff : 0xef5a66, 0.35, 11).setDepth(5);
+      const img = this.add.image(x, y, texturaSello(this, lado)).setScale(4.2).setDepth(5);
       this.tweens.add({ targets: img, y: y - 10, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
       const barras = this.add.graphics().setDepth(6);
-      const etiqueta = texto(this, x, y + 98, '', 12, HEX.tenue, { stroke: '#000', strokeThickness: 3, align: 'center' }).setOrigin(0.5, 0).setDepth(6);
+      const etiqueta = texto(this, x, y + 108, '', 16, '#ffffff', { stroke: '#2a2042', strokeThickness: 6, sinPlaca: true, align: 'center' }).setOrigin(0.5, 0).setDepth(6);
       img.setInteractive({ useHandCursor: true });
       img.on('pointerdown', () => this.clicUnidad(s));
       img.on('pointerover', () => this.info(s));
@@ -164,9 +169,9 @@ export class TurnBattleScene extends Phaser.Scene {
       const vida = this.vis.get(u);
       v.barras.clear();
       if (u.ko && vida <= 0) { v.estado.setText(''); continue; }
-      const w = 80, x = v.x - w / 2, y = v.y + 12;
-      v.barras.fillStyle(0x2a2042, 0.9).fillRect(x - 2, y - 2, w + 4, 12);
-      barra(v.barras, x, y, w, 8, vida / u.vidaMax, u.equipo === 'L' ? COL.vida : 0xe07a5f);
+      const w = 92, x = v.x - w / 2, y = v.y + 12;
+      v.barras.fillStyle(0x2a2042, 0.9).fillRect(x - 3, y - 3, w + 6, 15);
+      barra(v.barras, x, y, w, 9, vida / u.vidaMax, u.equipo === 'L' ? COL.vida : 0xe07a5f);
       if (u.escudo > 0) v.barras.fillStyle(0x9fd0f0, 1).fillRect(x, y - 3, Math.min(w, (u.escudo / u.vidaMax) * w), 2);
       // El motor ya ha resuelto la ronda entera: los estados no se adelantan a lo que se ve
       if (this.modo === 'animando') continue;
@@ -183,197 +188,76 @@ export class TurnBattleScene extends Phaser.Scene {
     for (const lado of ['L', 'R']) {
       const s = this.b.sellos[lado], v = this.vistaSello[lado];
       v.barras.clear();
-      barra(v.barras, v.x - 48, v.y + 84, 96, 9, this.vis.get(s) / s.max, lado === 'L' ? 0x6f9cff : 0xef5a66);
+      barra(v.barras, v.x - 48, v.y + 94, 96, 10, this.vis.get(s) / s.max, lado === 'L' ? 0x6f9cff : 0xef5a66);
       const exp = this.b.selloExpuesto(lado);
-      v.etiqueta.setText(exp ? '¡Expuesto!' : 'Sello').setColor(exp ? HEX.mal : HEX.tenue);
+      v.etiqueta.setText(exp ? '¡Expuesto!' : 'Sello').setColor(exp ? '#ff8f9c' : '#ffffff');
     }
   }
 
   // ===================== HUD superior =====================
   crearHUD() {
-    const b = this.b;
-    this.hud = this.add.graphics().setDepth(20);
-    listonHUD(this, 68, 460);
-    const propio = ['historia','copa','amistoso'].includes(this.cfg.modo);
-    this.add.image(28, 30, escudo(this, b.equipos.L.nombre, this.cfg.blason?.color || COLOR_PROPIO, { propio, simbolo: this.cfg.blason?.simbolo })).setScale(2.6).setDepth(21);
-    this.add.image(1252, 30, escudo(this, b.equipos.R.nombre, this.cfg.rival?.color || '#8a8f9c')).setScale(2.6).setDepth(21);
-    texto(this, 58, 6, b.equipos.L.nombre, 20, '#9fc4ff').setDepth(21);
-    texto(this, 1222, 6, b.equipos.R.nombre, 20, '#ff9c9c').setOrigin(1, 0).setDepth(21);
-    texto(this, 58, 36, 'Resonancia', 12, HEX.tenue).setDepth(21);
-    texto(this, 1222, 36, 'Resonancia', 12, HEX.tenue).setOrigin(1, 0).setDepth(21);
-    this.tRonda = texto(this, 640, 3, '', 19, HEX.oro, { fontFamily: FUENTE_TITULO }).setOrigin(0.5, 0).setDepth(21);
-    this.tLog = texto(this, 640, 86, '', 17, HEX.tinta).setOrigin(0.5, 0).setDepth(21);
-    this.hudDin = this.add.graphics().setDepth(21);
-    this.ordenIconos = [];
+    this.hechos = new Set();
+    const mios = () => this.b.unidades.filter((u) => u.equipo === 'L').map((u) => u.id);
+    this.hud = montarTurnos(this, {
+      auto: () => this.alternarAuto(), ayuda: () => abrirReglas('turnos'), sonido: () => abrirSonido(),
+      ordenes: () => abrirAuto(mios(), { mods: this.cfg.mods || {}, ordenes: this.b.bonus.L.ordenes || {} }, () => this.leerOrdenes()),
+      velocidad: () => { this.vel = { 1: 2, 2: 3, 3: 5 }[this.vel] || 1; if (!this.cfg.simular) localStorage.setItem('gremio_vel_turnos', String(this.vel)); this.hud.pintar(); },
+      carta: (i) => { this.cursor = i; this.confirmar(); }, mirar: (i) => { if (this.modo === 'menu' && this.items?.[i]) { this.cursor = i; this.pintarMano(); } },
+      unidad: (uid) => { const u = this.b.unidades.find((x) => x.uid === uid); if (this.modo === 'objetivo') this.clicUnidad(u); else this.volverA(u); },
+    });
+    if (this.cfg.simular || this.dueloLocal) this.hud.apagar('ordenes');
+    if (this.cfg.simular) this.hud.apagar('auto');
     this.refrescarHUD();
   }
 
-  refrescarHUD() {
-    const b = this.b, g = this.hudDin;
-    g.clear();
-    for (const x of [138, 918]) g.fillStyle(0x2a2042, 1).fillRect(x - 2, 36, 228, 16).fillStyle(0xe6cf9c, 1).fillRect(x, 38, 224, 12);
-    barra(g, 140, 40, 220, 8, b.resonancia.L / 100, b.resonancia.L >= 100 ? COL.oro : 0x9a7ad0);
-    barra(g, 920, 40, 220, 8, b.resonancia.R / 100, b.resonancia.R >= 100 ? COL.oro : 0x9a7ad0);
-    this.tRonda.setText(`Ronda ${Math.min(this.rondaActual || b.ronda, MAX_RONDAS)} / ${MAX_RONDAS}`);
-    // Orden previsto: por velocidad
-    for (const o of this.ordenIconos) o.destroy();
-    this.ordenIconos = [];
-    const orden = b.unidades.filter((u) => !u.ko).sort((a, c) => c.velocidad * (c.velBuff > 0 ? 1.3 : 1) * (c.lento > 0 ? 0.7 : 1) - a.velocidad * (a.velBuff > 0 ? 1.3 : 1) * (a.lento > 0 ? 0.7 : 1));
-    const paso = 41, x0 = 640 - (orden.length * paso) / 2 + paso / 2;
-    orden.forEach((u, i) => {
-      const x = x0 + i * paso;
-      const marco = this.add.rectangle(x, 49, 36, 38, u.equipo === 'L' ? COL.esmalte : COL.granate).setStrokeStyle(2, i ? 0xe6cf9c : 0xffe29a).setDepth(21);
-      const ic = busto(this, x, 49, u.id, 34, 36, 0.5).setDepth(22);
-      if (u.equipo === 'R') voltearBusto(ic);
-      this.ordenIconos.push(marco, ic);
-    });
-  }
+  refrescarHUD() { this.hud?.pintar(); }
 
-  log(s, color = HEX.tinta) {
-    this.tLog.setText(s).setColor(color);
-    if (this.modo !== 'animando') return;
-    // Lo que va pasando en la ronda queda escrito en el panel del menú
-    this.cronica = [...(this.cronica || []), s].slice(-7);
-    this.tCronica.setText(this.cronica.map((l) => (l.length > 48 ? `${l.slice(0, 46)}…` : l)).join('\n'));
-  }
+  refrescarGrupo() { this.hud?.pintar(); }
 
-  // ===================== Panel inferior =====================
-  crearPanel() {
-    const g = this.add.graphics().setDepth(20);
-    g.fillStyle(0x2a2042, 1).fillRect(SOBRA.x, PANEL_Y - 4, SOBRA.w, 1400).fillStyle(COL.cueroOscuro, 1).fillRect(SOBRA.x, PANEL_Y + 4, SOBRA.w, 1400);
-    g.fillStyle(0xffc93c, 1).fillRect(SOBRA.x, PANEL_Y - 2, SOBRA.w, 2).fillStyle(0xffc93c, 1).fillRect(SOBRA.x, PANEL_Y, SOBRA.w, 2);
-    zona(g, SOBRA.x, PANEL_Y - 4, SOBRA.w, 1400, COL.cueroOscuro);
-    marco(g, 8, PANEL_Y + 6, 564, 190, COL.panel, COL.borde, 1, true);
-    marco(g, 580, PANEL_Y + 6, 342, 190, COL.panel, COL.borde, 1, true);
-    marco(g, 930, PANEL_Y + 6, 342, 136, COL.panel2, COL.borde, 1, true);
-    this.resalte = this.add.graphics().setDepth(21);
-    this.grupo = this.add.graphics().setDepth(21);
-    this.filas = this.b.unidades.filter((u) => u.equipo === 'L').map((u, i) => {
-      const x = 18 + i * 110, y = PANEL_Y + 16;
-      return {
-        u, x, y,
-        nombre: texto(this, x + 52, y + 87, u.carta.nombre, 14, HEX.tinta).setOrigin(0.5, 0).setDepth(22),
-        cifras: texto(this, x + 2, y + 124, '', 11, HEX.tinta).setDepth(23),
-        mana: texto(this, x + 102, y + 124, '', 11, HEX.hielo).setOrigin(1, 0).setDepth(23),
-        accion: texto(this, x + 52, y + 140, '', 11, HEX.oro, { align: 'center', lineSpacing: -3, wordWrap: { width: 106 } }).setOrigin(0.5, 0).setDepth(22),
-        mini: busto(this, x + 52, y + 43, u.id, 96, 78, 0.6).setDepth(22),
-      };
-    });
-    this.tMenuTitulo = texto(this, 598, PANEL_Y + 15, '', 15, HEX.tenue).setDepth(22);
-    this.opciones = [];
-    this.tCronica = texto(this, 598, PANEL_Y + 40, '', 13, HEX.tinta, { lineSpacing: 3 }).setDepth(22).setVisible(false);
-    this.tDesc = texto(this, 946, PANEL_Y + 20, '', 14, HEX.tinta, { wordWrap: { width: 310 }, lineSpacing: 1 }).setDepth(22);
-    this.tInfo = texto(this, 946, PANEL_Y + 84, '', 12, HEX.tenue, { wordWrap: { width: 310 } }).setDepth(22);
-    this.bAuto = boton(this, 990, PANEL_Y + 166, 118, 40, 'Turno automático', () => this.turnoAuto(), { size: 12 }).setDepth(22);
-    this.bVel = boton(this, 1099, PANEL_Y + 166, 90, 40, `Velocidad ×${this.vel}`, () => {
-      this.vel = this.vel === 1 ? 2 : this.vel === 2 ? 3 : 1;
-      this.bVel.label.setText(`Velocidad ×${this.vel}`);
-      if (!this.cfg.simular) localStorage.setItem('gremio_vel_turnos', String(this.vel));
-    }, { size: 12 }).setDepth(22);
-    boton(this, 1177, PANEL_Y + 166, 56, 40, 'Ayuda', () => abrirReglas('turnos'), { size: 12 }).setDepth(22);
-    boton(this, 1241, PANEL_Y + 166, 62, 40, 'Sonido', () => abrirSonido(), { size: 12 }).setDepth(22);
-    if (this.cfg.simular) this.bAuto.setActivo(false);
-    this.refrescarGrupo();
-  }
+  log(s, cl = '') { this.hud.aviso(s, cl); }
 
-  refrescarGrupo() {
-    const g = this.grupo;
-    g.clear();
-    for (const f of this.filas) {
-      const u = f.u, vida = this.vis.get(u);
-      if (this.actual === u) {
-        g.fillStyle(0xe6cf9c, 1).fillRect(f.x - 3, f.y - 3, 110, 176).fillStyle(FILA, 1).fillRect(f.x - 1, f.y - 1, 106, 172);
-      }
-      const esc = parseInt(DATA.escuelas.escuelas[u.carta.escuela].color.slice(1), 16);
-      g.fillStyle(0x2a2042, 1).fillRect(f.x, f.y, 104, 86).fillStyle(this.actual === u ? 0xffe29a : 0xe6cf9c, 1).fillRect(f.x + 2, f.y + 2, 100, 82);
-      g.fillStyle(mezcla(esc, 0x1c1016, 0.6), 1).fillRect(f.x + 4, f.y + 4, 96, 78);
-      barra(g, f.x, f.y + 106, 104, 10, vida / u.vidaMax, vida / u.vidaMax < 0.3 ? COL.mal : COL.vida);
-      barra(g, f.x, f.y + 118, 104, 6, u.mana / u.manaMax, u.oculto ? 0x7a6aa8 : COL.mana);
-      f.cifras.setText(`${Math.max(0, Math.round(vida))}`);
-      f.mana.setText(`${Math.round(u.mana)}`);
-      if (f.nombre.width > 104) f.nombre.setScale(104 / f.nombre.width);
-      f.nombre.setColor(u.ko ? '#666c88' : HEX.tinta);
-      f.mini.setAlpha(u.ko ? 0.35 : 1);
-      const acc = this.acciones.get(u.uid);
-      f.accion.setText(u.ko ? 'Fuera de combate' : acc ? this.resumenAccion(u, acc) : '');
-      f.accion.setColor(u.ko ? '#666c88' : HEX.oro);
-    }
-  }
-
-  resumenAccion(u, acc) {
-    const nombre = acc.tipo === 'basico' ? 'Ataque' : acc.tipo === 'ocultar' ? 'Ocultar maná' : acc.tipo === 'defender' ? 'Defender'
-      : this.b.habilidad(u, acc).nombre;
-    const o = acc.objetivo;
-    return o ? `${nombre} → ${o.sello ? 'Sello' : o.carta.nombre}` : nombre;
-  }
-
-  // ===================== Menús =====================
-  /** items: [{ label, sub, ok, desc, run }] */
-  lista(titulo, items) {
-    for (const o of this.opciones) { o.t.destroy(); o.s?.destroy(); o.z.destroy(); }
-    this.tMenuTitulo.setText(titulo);
-    this.tCronica.setVisible(false);
+  // ===================== Cartas de acción =====================
+  /** items: [{ nombre, icono, sub, ok, desc, run }] */
+  lista(items) {
     this.items = items;
-    this.opciones = items.map((it, i) => {
-      const y = PANEL_Y + 40 + i * 25;
-      const z = this.add.rectangle(750, y + 10, 324, 24, 0xffffff, 0.001).setDepth(22).setInteractive({ useHandCursor: true });
-      z.on('pointerover', () => { this.cursor = i; this.pintarLista(); });
-      z.on('pointerdown', () => { this.cursor = i; this.confirmar(); });
-      const t = texto(this, 616, y, it.label, 17, it.ok === false ? '#5c6385' : HEX.tinta, { dato: true }).setDepth(23);
-      const s = it.sub ? texto(this, 904, y + 2, it.sub, 12, it.ok === false ? '#5c6385' : HEX.tenue).setOrigin(1, 0).setDepth(23) : null;
-      return { t, s, z };
-    });
-    if (!this.cursorFlecha) this.cursorFlecha = texto(this, 596, 0, '▶', 15, HEX.oro).setDepth(23);
-    this.cursorFlecha.setVisible(items.length > 0);
+    this.hud.mano(items.length ? items : null);
     this.cursor = Math.max(0, items.findIndex((it) => it.ok !== false));
-    this.pintarLista();
+    if (items.length) this.pintarMano();
   }
 
-  pintarLista() {
+  pintarMano() {
     const it = this.items?.[this.cursor];
-    this.resalte.clear();
-    if (!it) { this.tDesc.setText(''); return; }
-    this.resalte.fillStyle(0xe6cf9c, 1).fillRect(590, PANEL_Y + 38 + this.cursor * 25, 320, 25).fillStyle(FILA, 1).fillRect(590, PANEL_Y + 40 + this.cursor * 25, 320, 21);
-    this.cursorFlecha.setY(PANEL_Y + 41 + this.cursor * 25);
-    this.opciones.forEach((o, i) => o.t.setColor(this.items[i].ok === false ? '#5c6385' : i === this.cursor ? HEX.oro : HEX.tinta));
-    this.tDesc.setText(it.desc || '');
-    this.colocarInfo();
-  }
-
-  /** Los datos del personaje van justo debajo de la descripción; si no caben, no salen. */
-  colocarInfo() {
-    const y = Math.max(PANEL_Y + 84, this.tDesc.y + this.tDesc.height + 2);
-    this.tInfo.setY(y).setVisible(y + this.tInfo.height <= PANEL_Y + 140);
+    this.hud.elegida(this.cursor);
+    this.hud.explicar(it && `<b class="t">${limpio(it.titulo || it.nombre)}</b><p>${limpio(it.desc || '')}</p>${it.extra || ''}`);
   }
 
   confirmar() {
-    if (this.modo === 'objetivo') { this.elegirObjetivo(this.objetivos[this.cursorObj]); return; }
+    if (this.modo === 'objetivo') { const it = this.items?.[this.cursor]; if (it?.volver) this.volver(); else this.elegirObjetivo(this.objetivos[this.cursorObj]); return; }
     const it = this.items?.[this.cursor];
-    if (!it || it.ok === false) return;
-    sfx(it.label?.startsWith('«') ? 'atras' : 'ok');
+    if (!it || this.modo !== 'menu') return;
+    this.pintarMano();
+    if (it.ok === false) { sfx('atras'); return; }
+    sfx('ok');
     it.run();
   }
 
   tecla(k) {
+    if (document.querySelector('.ventana7')) return;
     if (this.modo === 'objetivo') {
       if (['ArrowLeft', 'ArrowUp'].includes(k)) this.moverObjetivo(-1);
       else if (['ArrowRight', 'ArrowDown'].includes(k)) this.moverObjetivo(1);
-      else if (k === 'Enter' || k === ' ') this.confirmar();
+      else if (k === 'Enter' || k === ' ') this.elegirObjetivo(this.objetivos[this.cursorObj]);
       else if (k === 'Escape' || k === 'Backspace') this.volver();
       return;
     }
-    if (!['menu', 'hechizos'].includes(this.modo) || !this.items) return;
-    if (k === 'ArrowUp' || k === 'ArrowDown') {
-      const d = k === 'ArrowUp' ? -1 : 1;
-      for (let n = 0; n < this.items.length; n++) {
-        this.cursor = (this.cursor + d + this.items.length) % this.items.length;
-        if (this.items[this.cursor].ok !== false) break;
-      }
+    if (this.modo !== 'menu' || !this.items?.length) return;
+    if (['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'].includes(k)) {
+      this.cursor = (this.cursor + (['ArrowLeft', 'ArrowUp'].includes(k) ? -1 : 1) + this.items.length) % this.items.length;
       sfx('menu');
-      this.pintarLista();
+      this.pintarMano();
     } else if (k === 'Enter' || k === ' ') this.confirmar();
     else if (k === 'Escape' || k === 'Backspace') this.volver();
-    else if (/^[1-9]$/.test(k)) { const i = Number(k) - 1; if (this.items[i]) { this.cursor = i; this.confirmar(); } }
+    else if (/^[1-9]$/.test(k) && this.items[k - 1]) { this.cursor = k - 1; this.confirmar(); }
   }
 
   // ===================== Flujo de la ronda =====================
@@ -383,32 +267,14 @@ export class TurnBattleScene extends Phaser.Scene {
     this.modo = 'relevo';
     this.lado = lado;
     this.actual = null;
-    this.lista('',[]);
-    this.tDesc.setText('');
-    this.tInfo.setText('');
-    const equipo = this.b.unidades.filter(u => u.equipo === lado);
-    this.filas.forEach((f,i) => {
-      f.u = equipo[i];
-      f.nombre.setText(f.u.carta.nombre);
-      f.nombre.setScale(1);
-      ponerBusto(f.mini,f.u.id,96,78,0.6);
-    });
+    this.lista([]);
     this.marcarActual();
-    const capa = this.add.container(0,0).setDepth(88);
-    capa.add(this.add.rectangle(640,360,4000,3120,0x2a2042,1).setInteractive());
-    capa.add(telon(this,'patio',0.35));
-    capa.add(panel(this,640,340,860,350,COL.panel,COL.oro,1));
-    const nombre = this.b.equipos[lado].nombre;
-    capa.add(texto(this,640,212,'Ronda ' + this.b.ronda,23,HEX.tenue).setOrigin(0.5));
-    capa.add(texto(this,640,293,'Turno de ' + nombre,44,lado === 'L' ? '#9fc4ff' : '#ff9c9c').setOrigin(0.5));
-    capa.add(texto(this,640,373,'Pasa los controles. Cuando estés a solas con tus órdenes, pulsa para continuar.',18).setOrigin(0.5));
-    capa.add(boton(this,640,467,298,54,'Elegir órdenes',() => {
-      capa.destroy();
-      this.log('Turno de ' + nombre,HEX.oro);
+    this.log('');
+    this.hud.relevo(lado, () => {
       this.pendientes = this.b.aliados(lado);
       this.idx = 0;
       this.siguienteEleccion();
-    },{fill:0x3a3218}));
+    });
   }
 
   completarOrdenes() {
@@ -428,17 +294,17 @@ export class TurnBattleScene extends Phaser.Scene {
   empezarRonda() {
     if (!this.vivo) return;
     this.rondaActual = this.b.ronda;
-    this.acciones = new Map();
+    this.acciones = new Map(); this.hechos.clear(); this.turnoDe = null;
     for (const u of this.b.unidades) this.vis.set(u, u.vida);
     for (const s of Object.values(this.b.sellos)) this.vis.set(s, s.vida);
     this.refrescarHUD();
     this.refrescarUnidades();
-    if (this.cfg.simular) { this.log('Simulación: los dos gremios juegan solos', HEX.tenue); this.resolver(); return; }
+    if (this.cfg.simular) { this.resolver(); return; }
     if (this.dueloLocal) return this.cambiarJugador('L');
-    if (this.b.ronda === 1) reglasPrimeraVez('turnos');
-    this.log('Elige la acción de cada mago', HEX.tenue);
+    if (this.b.ronda === 1 && !this.auto) reglasPrimeraVez('turnos');
     this.pendientes = this.b.aliados('L');
     this.idx = 0;
+    if (this.auto) { this.modo = 'menu'; this.turnoAuto(); return; }
     this.siguienteEleccion();
   }
 
@@ -466,43 +332,31 @@ export class TurnBattleScene extends Phaser.Scene {
     this.modo = 'menu';
     const u = this.actual, b = this.b;
     this.marcarActual();
-    this.info(u);
-    const firma = u.carta.firma && DATA.habilidades[u.carta.firma];
+    this.log(`¿Qué hace ${u.carta.nombre}?`, u.equipo);
+    const firma = u.carta.firma && DATA.habilidades[u.carta.firma], res = b.resonancia[u.equipo];
     const firmaYa = [...this.acciones.values()].some((a) => a.tipo === 'firma');
-    const okFirma = firma && b.puedeUsar(u, { tipo: 'firma' }) && !firmaYa;
     const melee = u.carta.basico === 'melee';
-    this.lista(`${u.carta.nombre} · ¿qué hace?`, [
-      { label: 'Atacar', desc: melee ? 'Golpe cuerpo a cuerpo: solo alcanza a la primera fila enemiga.' : 'Proyectil mágico básico: alcanza a cualquier enemigo visible.', run: () => this.pedirObjetivo({ tipo: 'basico' }) },
-      { label: 'Hechizos', sub: `${Math.round(u.mana)} maná`, desc: 'Las tres técnicas del personaje. Gastan maná y necesitan recargarse.', run: () => this.menuHechizos() },
-      { label: firma ? `Firma: ${firma.nombre}` : 'Sin técnica firma', sub: firma ? `${Math.floor(b.resonancia[u.equipo])}/100` : '', ok: !!okFirma,
-        desc: firma ? `${firma.desc || ''}\nNecesita la resonancia del gremio llena. Solo una firma por ronda.` : 'Este personaje no tiene técnica firma.', run: () => this.pedirObjetivo({ tipo: 'firma' }) },
-      { label: u.oculto ? 'Seguir oculto' : 'Ocultar maná', ok: !u.oculto, desc: 'Escondes tu maná: recuperas maná más rápido y tu próximo hechizo hace +50 % por cada ronda oculto (máx. 3). Si te golpean, se rompe.', run: () => this.fijar({ tipo: 'ocultar' }) },
-      { label: 'Defender', desc: 'Reduce mucho el daño recibido esta ronda y recupera 10 de maná.', run: () => this.fijar({ tipo: 'defender' }) },
-      ...(this.idx > 0 ? [{ label: '« Volver', desc: 'Cambiar la acción del mago anterior.', run: () => this.volver() }] : []),
+    const hechizos = u.carta.habilidades.map((id, i) => {
+      const h = DATA.habilidades[id], acc = { tipo: 'hab', i }, coste = b.coste(u, h), rec = Math.floor(h.cd / 3), espera = u.cds[i];
+      return { nombre: h.nombre, icono: icoHechizo(id), cl: 'hechizo10', ok: b.puedeUsar(u, acc), sub: espera > 0 ? `${ico('temporada', 2)}${espera}` : `${ico('pocion', 2)}${coste}`, desc: h.desc || '',
+        extra: `<p class="nota10">${espera > 0 ? `Se está recargando: ${espera} ${espera === 1 ? 'ronda' : 'rondas'}.` : u.mana < coste ? `Le falta maná: tiene ${Math.round(u.mana)} y cuesta ${coste}.` : rec ? `Después descansa ${rec} ${rec === 1 ? 'ronda' : 'rondas'}.` : 'Se puede usar cada ronda.'}</p>${this.eficaces(u, h)}`, run: () => this.pedirObjetivo(acc) };
+    });
+    this.lista([
+      { nombre: 'Atacar', icono: melee ? 'espadas' : 'baston', cl: 'ataque10', sub: 'Gratis', desc: melee ? 'Golpe cuerpo a cuerpo. Solo alcanza a la primera fila.' : 'Disparo mágico. Alcanza a cualquiera que se vea.', extra: this.eficaces(u, { tipo: 'bolt' }), run: () => this.pedirObjetivo({ tipo: 'basico' }) },
+      ...hechizos,
+      ...(firma ? [{ nombre: firma.nombre, titulo: `Ulti: ${firma.nombre}`, icono: 'corona', cl: `ulti9 ${res >= 100 && !firmaYa ? 'lista' : ''}`, lleno: Math.min(1, res / 100), sub: res >= 100 ? (firmaYa ? 'Ya hay una' : '¡Lista!') : `${Math.floor(res)} %`, ok: b.puedeUsar(u, { tipo: 'firma' }) && !firmaYa,
+        desc: firma.desc || '', extra: '<p class="nota10">Necesita la resonancia llena. Una por ronda.</p>', run: () => this.pedirObjetivo({ tipo: 'firma' }) }] : []),
+      { nombre: u.oculto ? 'Ya oculto' : 'Ocultar', titulo: 'Ocultar maná', icono: 'farolillo', cl: 'mini10', chica: 1, ok: !u.oculto, desc: 'Recupera maná más rápido y su próximo hechizo hace un 50 % más por cada ronda oculto (máximo 3). Si le golpean, se rompe.', run: () => this.fijar({ tipo: 'ocultar' }) },
+      { nombre: 'Defender', icono: 'murallas', cl: 'mini10', chica: 1, desc: 'Recibe mucho menos daño esta ronda y recupera 10 de maná.', run: () => this.fijar({ tipo: 'defender' }) },
     ]);
   }
 
-  menuHechizos() {
-    this.modo = 'hechizos';
-    const u = this.actual, b = this.b;
-    const items = u.carta.habilidades.map((id, i) => {
-      const h = DATA.habilidades[id];
-      const acc = { tipo: 'hab', i };
-      const coste = b.coste(u, h);
-      const ok = b.puedeUsar(u, acc);
-      const rec = Math.floor(h.cd / 3);
-      const sub = u.cds[i] > 0 ? `recarga ${u.cds[i]} r.` : `${coste} maná`;
-      const efect = this.mejorEficacia(u, h);
-      return { label: `${i + 1}. ${h.nombre}`, sub, ok, desc: `${h.desc || ''}\nCoste ${coste} maná · ${rec ? `recarga ${rec} ronda${rec > 1 ? 's' : ''}` : 'se puede usar cada ronda'}${efect}`, run: () => this.pedirObjetivo(acc) };
-    });
-    items.push({ label: '« Volver', desc: '', run: () => this.menuPrincipal() });
-    this.lista(`${u.carta.nombre} · hechizos`, items);
-  }
-
-  mejorEficacia(u, h) {
+  /** Caras de los rivales a los que este hechizo les hace más o menos daño. */
+  eficaces(u, h) {
     if (!['beam', 'bolt', 'area', 'dash', 'strike'].includes(h.tipo)) return '';
-    const fuertes = this.b.enemigos(u.equipo).filter((e) => multEscuela(u.carta.escuela, e.carta.escuela) > 1).map((e) => e.carta.nombre);
-    return fuertes.length ? `\nEficaz contra: ${fuertes.join(', ')}` : '';
+    const de = (f) => this.b.enemigos(u.equipo).filter((e) => f(multEscuela(u.carta.escuela, e.carta.escuela))).map((e) => this.hud.cara(e, 3.6)).join('');
+    const mas = de((x) => x > 1), menos = de((x) => x < 1);
+    return mas || menos ? `<div class="contra10">${mas ? `<span class="mas"><b>Más daño</b>${mas}</span>` : ''}${menos ? `<span class="menos"><b>Menos daño</b>${menos}</span>` : ''}</div>` : '';
   }
 
   pedirObjetivo(acc) {
@@ -516,14 +370,8 @@ export class TurnBattleScene extends Phaser.Scene {
     // Por defecto, el mejor objetivo según la IA (o el aliado más herido).
     const sugerido = tipo === 'aliado' ? this.objetivos.slice().sort((a, c) => a.vida / a.vidaMax - c.vida / c.vidaMax)[0] : b.mejorObjetivo(u, acc);
     this.cursorObj = Math.max(0, this.objetivos.indexOf(sugerido));
-    this.lista(tipo === 'aliado' ? 'Elige a qué aliado' : 'Elige el objetivo', [
-      { label: 'Haz clic en el objetivo', ok: false, desc: '' },
-      { label: '« Cancelar', run: () => this.volver() },
-    ]);
-    this.cursor = 1;
-    this.pintarLista();
-    this.tDesc.setText('Flechas para cambiar, Intro para confirmar. También puedes hacer clic en el personaje.');
-    this.colocarInfo();
+    this.log(tipo === 'aliado' ? 'Elige a quién ayuda' : 'Elige a quién ataca', u.equipo);
+    this.lista([{ nombre: 'Cancelar', cl: 'mini10 cancela10', chica: 1, volver: true }]);
     this.pintarObjetivos();
   }
 
@@ -533,19 +381,15 @@ export class TurnBattleScene extends Phaser.Scene {
     if (this.modo !== 'objetivo') return;
     this.objetivos.forEach((o, i) => {
       const v = this.vistaDe(o);
-      const alto = o.sello ? 50 : v.alto;
+      const alto = o.sello ? 60 : v.alto, mult = o.sello || o.equipo === this.actual.equipo ? 1 : multEscuela(this.actual.carta.escuela, o.carta.escuela);
       const sel = i === this.cursorObj;
       const m = flecha(this, v.x, v.y - alto - (sel ? 6 : 2), sel ? 32 : 24, sel ? (o.equipo === 'L' ? 0x63d14f : 0xef5a66) : 0xfff6e0).setDepth(26);
       if (sel) this.tweens.add({ targets: m, y: m.y - 8, yoyo: true, repeat: -1, duration: 300 });
       this.marcasObjetivo.push(m);
+      if (mult !== 1) this.marcasObjetivo.push(texto(this, v.x, v.y - alto - 34, mult > 1 ? '¡Eficaz!' : 'Poco eficaz', 17, mult > 1 ? '#ffd35c' : '#c9cfe6', { stroke: '#2a2042', strokeThickness: 6, sinPlaca: true, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(26));
     });
     const o = this.objetivos[this.cursorObj];
     this.info(o);
-    if (o && !o.sello && o.equipo !== this.actual.equipo && this.accPendiente) {
-      const h = this.b.habilidad(this.actual, this.accPendiente);
-      const m = multEscuela(this.actual.carta.escuela, o.carta.escuela);
-      if ((h || this.accPendiente.tipo === 'basico') && m !== 1) this.tInfo.setText(`${this.tInfo.text}\n${m > 1 ? '¡Ventaja de escuela!' : 'Desventaja de escuela'}`);
-    }
   }
 
   moverObjetivo(d) {
@@ -575,19 +419,41 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   volver() {
-    if (this.modo === 'objetivo') { this.modo = 'menu'; this.pintarObjetivos(); this.accPendiente?.tipo === 'hab' ? this.menuHechizos() : this.menuPrincipal(); return; }
-    if (this.modo === 'hechizos') { this.menuPrincipal(); return; }
-    // Volver al mago anterior (saltando aturdidos)
+    if (this.modo === 'objetivo') { sfx('atras'); this.modo = 'menu'; this.pintarObjetivos(); this.menuPrincipal(); return; }
+    // Al mago anterior (saltando aturdidos)
     let j = this.idx - 1;
     while (j >= 0 && this.pendientes[j].aturdido > 0) j--;
-    if (j < 0) return;
+    if (j >= 0) this.volverA(this.pendientes[j]);
+  }
+
+  /** Vuelve a elegir desde un mago que ya tenía orden. */
+  volverA(u) {
+    const j = this.pendientes?.indexOf(u) ?? -1;
+    if (this.modo !== 'menu' || j < 0 || j >= this.idx || u.aturdido > 0) return;
+    sfx('atras');
     for (let k = j; k < this.pendientes.length; k++) this.acciones.delete(this.pendientes[k].uid);
     this.idx = j;
     this.siguienteEleccion();
   }
 
+  /** Relee lo que hace cada personaje en Auto. En el duelo local no cuenta. */
+  leerOrdenes() {
+    if (this.dueloLocal || (this.cfg.modo === 'duelo' && this.cfg.local)) return;
+    this.b.bonus.L = { ...this.b.bonus.L, auto: leerAuto() };
+  }
+
+  /** Auto: juega todo el combate hasta que se vuelve a pulsar. En el duelo local solo da las órdenes de este turno. */
+  alternarAuto() {
+    if (this.dueloLocal) return this.turnoAuto();
+    this.auto = !this.auto;
+    localStorage.setItem('gremio_auto_si', this.auto ? '1' : '0');
+    this.hud.pintar();
+    if (this.auto) this.turnoAuto();
+    return undefined;
+  }
+
   turnoAuto() {
-    if (!['menu', 'hechizos', 'objetivo'].includes(this.modo)) return;
+    if (!['menu', 'objetivo'].includes(this.modo)) return;
     for (let k = this.idx; k < this.pendientes.length; k++) {
       const u = this.pendientes[k];
       if (!this.acciones.has(u.uid)) this.acciones.set(u.uid, this.b.decidirIA(u));
@@ -599,15 +465,10 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   info(o) {
-    if (!o) { this.tInfo?.setText(this.actual && this.modo !== 'objetivo' ? this.textoInfo(this.actual) : ''); return; }
-    this.tInfo.setText(this.textoInfo(o));
-    this.colocarInfo();
-  }
-
-  textoInfo(o) {
-    if (o.sello) return `Sello de ${this.b.equipos[o.equipo].nombre}: ${Math.round(this.vis.get(o))}/${o.max}${this.b.selloExpuesto(o.equipo) ? ' · expuesto, se puede atacar' : ' · protegido por la vanguardia'}`;
-    const esc = DATA.escuelas.escuelas[o.carta.escuela];
-    return `${o.carta.nombre} · ${esc?.nombre || ''} · ${ROL[o.rol]}${o.nivel ? ` · nv ${o.nivel}` : ''}\nVida ${Math.max(0, Math.round(this.vis.get(o)))}/${o.vidaMax} · Maná ${Math.round(o.mana)} · Vel ${o.velocidad}`;
+    if (o && !['menu', 'objetivo'].includes(this.modo)) return;
+    if (o) this.hud.explicar(this.hud.persona(o, this.vis.get(o)));
+    else if (this.modo === 'menu' && this.items?.length) this.pintarMano();
+    else if (this.modo !== 'objetivo') this.hud.explicar('');
   }
 
   // ===================== Resolución animada =====================
@@ -615,20 +476,19 @@ export class TurnBattleScene extends Phaser.Scene {
     this.modo = 'animando';
     this.actual = null;
     this.marcarActual();
-    this.lista(`Crónica de la ronda ${Math.min(this.b.ronda, MAX_RONDAS)}`, []);
-    this.cronica = [];
-    this.tCronica.setText('').setVisible(true);
-    this.tDesc.setText('Cada mago actúa por orden de velocidad. Con «Velocidad» pasas más deprisa las animaciones.');
-    this.tInfo.setText('');
+    this.lista([]);
+    this.log('');
     if (!this.dueloLocal) this.b.accionesIA('R', this.acciones);
     if (this.cfg.simular) this.b.accionesIA('L', this.acciones);
     this.refrescarGrupo();
     const eventos = this.b.resolverRonda(this.acciones);
+    if (ultisEnteras() && !this.cfg.simular) for (const e of eventos) if (e.firma && !this.ultis?.has(e.u.id)) bajarEscena(e.u.id);
     for (const e of eventos) {
       if (!this.vivo) return;
       await this.animarEvento(e);
     }
     if (!this.vivo) return;
+    this.turnoDe = null;
     // Fin de ronda: sincronizar con el modelo (regeneración, estados, etc.)
     this.modo = 'cierre';
     this.acciones = new Map();
@@ -643,20 +503,21 @@ export class TurnBattleScene extends Phaser.Scene {
 
   async animarEvento(e) {
     const u = e.u, v = this.vista.get(u);
-    const nombre = u.carta.nombre;
-    const col = u.equipo === 'L' ? '#9fc4ff' : '#ff9c9c';
-    if (e.tipo === 'aturdido') { this.log(`${nombre} está aturdido y pierde el turno`, col); await this.flotar(v.x, v.y - v.alto, '✦ Aturdido ✦', '#f6e27a'); return; }
+    if (this.turnoDe && this.turnoDe !== u) this.hechos.add(this.turnoDe);
+    this.turnoDe = u;
+    this.hud.pintar();
+    if (e.tipo === 'aturdido') { this.hud.jugada(u, 'Pierde el turno', 'temporada'); await this.flotar(v.x, v.y - v.alto, '✦ Aturdido ✦', '#f6e27a'); return; }
     if (e.tipo === 'ocultar') {
-      this.log(`${nombre} oculta su maná`, col);
+      this.hud.jugada(u, 'Oculta su maná', 'farolillo');
       sfx('ocultar');
       this.burbuja(v, 0x8a6fd0);
       await this.tw({ targets: v.img, alpha: 0.55, duration: 400 });
       this.refrescarUnidades();
       return;
     }
-    if (e.tipo === 'defender') { this.log(`${nombre} se pone en guardia`, col); sfx('escudo'); this.burbuja(v, 0x6f9cff); await this.flotar(v.x, v.y - v.alto, 'Defensa', HEX.hielo); return; }
+    if (e.tipo === 'defender') { this.hud.jugada(u, 'Se defiende', 'murallas'); sfx('escudo'); this.burbuja(v, 0x6f9cff); await this.flotar(v.x, v.y - v.alto, 'Defensa', HEX.hielo); return; }
     if (e.tipo === 'liberar') {
-      this.log(`¡${nombre} libera el maná oculto! ×${e.m}`, HEX.oro);
+      this.hud.jugada(u, `¡Libera su maná! ×${e.m}`, 'farolillo');
       v.img.setAlpha(1);
       sfx('magia');
       this.destello(v.x, v.y - 62, 0xffc93c, 100);
@@ -667,11 +528,12 @@ export class TurnBattleScene extends Phaser.Scene {
     if (u.ko && this.vis.get(u) <= 0) return; // cayó antes de actuar (no debería pasar)
     const dir = u.equipo === 'L' ? 1 : -1;
     const destino = e.obj ? this.vistaDe(e.obj) : null;
-    const objNombre = e.obj ? (e.obj.sello ? 'el sello' : e.obj.carta.nombre) : '';
-    this.log(e.obj && e.obj !== u && ['accion'].includes(e.tipo) && !['heal', 'barrier', 'buff', 'taunt'].includes(e.estilo)
-      ? `${nombre} usa ${e.nombre} contra ${objNombre}` : `${nombre} usa ${e.nombre}`, col);
-    if (e.firma) await this.cutIn(u, e.nombre);
-    const color = Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color;
+    const tocados = [...new Set(e.golpes.map((g) => g.u))].filter((o) => o !== u);
+    this.hud.jugada(u, e.nombre, e.firma ? 'corona' : this.iconoDe(u, e), tocados.length ? tocados : destino && e.obj !== u ? [e.obj] : [], e.firma);
+    if (e.estilo !== 'golpe' && e.estilo !== 'proyectil') this.enfocar([u, e.obj, ...tocados]);
+    if (e.firma) await this.ulti(u, e.nombre);
+    this.clase = claseDe(e.nombre, e.estilo);
+    const color = tonoDe(this.clase, Phaser.Display.Color.HexStringToColor(e.color || '#ffffff').color);
     // Paso al frente
     v.resp.pause();
     await this.tw({ targets: [v.img, v.sombra], x: `+=${24 * dir}`, duration: 160, ease: 'Quad.Out' });
@@ -750,6 +612,7 @@ export class TurnBattleScene extends Phaser.Scene {
       await this.golpes(e, color);
     } else await this.golpes(e, color);
 
+    this.enfocar(null);
     // Vuelta a su sitio
     if (!melee && fin > this.time.now) await this.esperar((fin - this.time.now) * this.vel);
     await this.tw({ targets: [v.img, v.sombra], x: v.x, duration: 180 });
@@ -759,6 +622,17 @@ export class TurnBattleScene extends Phaser.Scene {
     this.refrescarGrupo();
     this.refrescarHUD();
     await this.esperar(160);
+  }
+
+  iconoDe(u, e) {
+    const id = u.carta.habilidades.find((k) => DATA.habilidades[k].nombre === e.nombre);
+    return id ? icoHechizo(id) : e.estilo;
+  }
+
+  /** Oscurece el campo y a quien no participa en el hechizo. null lo deja como estaba. */
+  enfocar(l) {
+    this.campo.setTint(l ? 0x8a86b0 : 0xffffff);
+    for (const [u, v] of this.vista) if (!v.caido) { if (l && !l.includes(u)) v.img.setTint(0x8a86b0); else v.img.clearTint(); }
   }
 
   /** Quien lanza un hechizo: círculo mágico a sus pies, un saltito y un destello de su color. */
@@ -788,7 +662,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const alto = o.sello ? 60 : v.alto;
     if (gp.cura) {
       this.vis.set(o, Math.min(o.vidaMax, this.vis.get(o) + gp.cura));
-      this.flotar(v.x, v.y - alto, `+${gp.cura}`, HEX.vida, 26);
+      this.flotar(v.x, v.y - alto, `+${gp.cura}`, '#8df07c', 38, true);
     } else if (gp.escudo) {
       this.flotar(v.x, v.y - alto, `Escudo ${gp.escudo}`, HEX.hielo, 18);
     } else if (gp.buff) {
@@ -797,16 +671,16 @@ export class TurnBattleScene extends Phaser.Scene {
       this.vis.set(o, Math.max(0, this.vis.get(o) - gp.n));
       const fuerte = gp.esc > 1, flojo = gp.esc < 1;
       sfx(gp.sello ? 'sello' : fuerte || gp.n >= 40 ? 'fuerte' : 'golpe');
-      this.destello(v.x, v.y - alto * 0.5, color, 40);
+      impacto(this, v.x, v.y - alto * 0.5, { clase: this.clase, color, fuerte: fuerte || gp.n >= 40, dir: o.equipo === 'R' ? 1 : -1, vel: this.vel });
       v.img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
       this.time.delayedCall(90 / this.vel, () => { v.img.clearTint(); v.img.setTintMode(Phaser.TintModes.MULTIPLY); if (v.caido) v.img.setTint(0x777788); });
       const x0 = v.img.x;
       this.tweens.add({ targets: v.img, x: x0 + 7, yoyo: true, repeat: 2, duration: 40 / this.vel, onComplete: () => v.img.setX(x0) });
       if (gp.n >= 40 || gp.sello) this.cameras.main.shake(120 / this.vel, 0.004);
-      this.flotar(v.x, v.y - alto, `${gp.n}`, fuerte ? '#ffd35c' : flojo ? '#b8bfd8' : '#ffffff', fuerte ? 32 : 26);
+      this.flotar(v.x, v.y - alto, `${gp.n}`, fuerte ? '#ffd35c' : flojo ? '#c9cfe6' : '#ffffff', fuerte || gp.n >= 40 ? 50 : 38, true);
       if (!o.sello) { const lado = o.equipo === 'L' ? -1 : 1; this.tweens.add({ targets: v.img, angle: 6 * lado, yoyo: true, duration: 110 / this.vel, onComplete: () => { if (!v.caido) v.img.setAngle(0); } }); }
-      if (fuerte) this.flotar(v.x, v.y - alto - 28, '¡Eficaz!', '#ffd35c', 15);
-      if (flojo) this.flotar(v.x, v.y - alto - 28, 'Poco eficaz', '#b8bfd8', 14);
+      if (fuerte) this.flotar(v.x, v.y - alto - 44, '¡Eficaz!', '#ffd35c', 19);
+      if (flojo) this.flotar(v.x, v.y - alto - 40, 'Poco eficaz', '#c9cfe6', 17);
       if (gp.absorbido) this.flotar(v.x + 40, v.y - alto + 20, `-${gp.absorbido} escudo`, HEX.hielo, 13);
       if (gp.aturde) this.flotar(v.x, v.y - alto - 50, 'Aturdido', '#f6e27a', 15);
     }
@@ -819,7 +693,8 @@ export class TurnBattleScene extends Phaser.Scene {
   async caer(o) {
     const v = this.vista.get(o);
     if (!v) return;
-    this.log(`¡${o.carta.nombre} queda fuera de combate!`, HEX.mal);
+    this.log(`¡${o.carta.nombre} queda fuera de combate!`, 'mal10');
+    this.time.delayedCall(1100 / this.vel, () => { if (this.modo === 'animando') this.log(''); });
     v.caido = true;
     v.img.sinMovimiento = true; v.img.stop();
     sfx('ko');
@@ -832,10 +707,14 @@ export class TurnBattleScene extends Phaser.Scene {
   }
 
   // ===================== Efectos =====================
-  flotar(x, y, s, color, size = 22) {
-    const t = texto(this, x, y, s, size, color, { stroke: '#2a2042', strokeThickness: 6, sinPlaca: true, fontFamily: FUENTE, fontStyle: '800' }).setOrigin(0.5, 1).setDepth(40).setScale(0.6);
+  flotar(x, y, s, color, size = 22, cifra = false) {
+    // Si sale otro texto en el mismo sitio, los siguientes se apartan a los lados en vez de taparse
+    const ya = (this.flotando ??= []).filter((o) => o.activo && Math.abs(o.x - x) < 40 && Math.abs(o.y - y) < 40), marca = { x, y, activo: true };
+    this.flotando = this.flotando.filter((o) => o.activo).concat(marca);
+    if (ya.length) { x += (ya.length % 2 ? 1 : -1) * 62; y -= Math.floor((ya.length + 1) / 2) * 26 - 10; }
+    const t = texto(this, x, y, s, size, color, { stroke: '#2a2042', strokeThickness: cifra ? 9 : 6, sinPlaca: true, ...(cifra ? { fontFamily: FUENTE_TITULO } : { fontFamily: FUENTE, fontStyle: '800' }) }).setOrigin(0.5, 1).setDepth(40).setScale(cifra ? 1.5 : 0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 120 / this.vel, ease: 'Back.Out' });
-    return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => t.destroy());
+    return this.tw({ targets: t, y: y - 36, alpha: 0, duration: 750, delay: 250 }).then(() => { marca.activo = false; t.destroy(); });
   }
 
   destello(x, y, color, r) {
@@ -937,11 +816,27 @@ export class TurnBattleScene extends Phaser.Scene {
     }
   }
 
+  /** La Ulti: la primera vez de cada uno se ve su animación entera; después, solo el corte de cámara. */
+  async ulti(u, nombre) {
+    this.hud.esconder(true);
+    try { await this.ensenarUlti(u, nombre); } finally { this.hud.esconder(false); }
+  }
+
+  async ensenarUlti(u, nombre) {
+    const vistas = (this.ultis ??= new Set());
+    if (ultisEnteras() && !this.cfg.simular && !vistas.has(u.id) && rutaEscena(u.id)) {
+      vistas.add(u.id);
+      sfx('firma');
+      if (await verEscena(u.id, { velocidad: () => this.vel, espejo: u.equipo === 'R', titulo: nombre, viva: () => this.vivo })) return;
+    }
+    await this.cutIn(u, nombre);
+  }
+
   /** Corte de cámara para las técnicas firma: banda, retrato grande y nombre. */
   async cutIn(u, nombre) {
     sfx('firma');
     const lado = u.equipo === 'L' ? 1 : -1;
-    const velo = this.add.rectangle(640, PANEL_Y / 2 - 2, SOBRA.w, PANEL_Y - 4, 0x2a2042, 0).setDepth(50);
+    const velo = this.add.rectangle(640, 360, SOBRA.w, SOBRA.h, 0x2a2042, 0).setDepth(50);
     const banda = this.add.rectangle(640, 280, SOBRA.w, 150, u.equipo === 'L' ? COL.esmalte : COL.granate, 1).setDepth(51).setScale(1, 0);
     const borde = this.add.graphics().setDepth(52);
     for (const y of [202, 350]) borde.fillStyle(0x2a2042, 1).fillRect(SOBRA.x, y - 2, SOBRA.w, 12).fillStyle(0xffc93c, 1).fillRect(SOBRA.x, y, SOBRA.w, 4).fillStyle(0xffc93c, 1).fillRect(SOBRA.x, y + 4, SOBRA.w, 4);
@@ -950,7 +845,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const img = escalar(this.add.image(640 - 900 * lado, 350, key), 11).setOrigin(0.5, 1).setDepth(53);
     if (u.equipo === 'R' && esPng(key)) img.setFlipX(true);
     const t = texto(this, 640 + 120 * lado, 280, nombre, 46, HEX.oro, { stroke: '#000', strokeThickness: 8 }).setOrigin(0.5).setDepth(54).setAlpha(0);
-    const sub = texto(this, 640 + 120 * lado, 322, `Técnica firma de ${u.carta.nombre}`, 16, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(54).setAlpha(0);
+    const sub = texto(this, 640 + 120 * lado, 322, `Ulti de ${u.carta.nombre}`, 16, HEX.tinta, { stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(54).setAlpha(0);
     this.tweens.add({ targets: velo, fillAlpha: 0.55, alpha: 1, duration: 160 / this.vel });
     velo.setFillStyle(0x000000, 0.55);
     await this.tw({ targets: banda, scaleY: 1, duration: 160, ease: 'Quad.Out' });
@@ -967,6 +862,7 @@ export class TurnBattleScene extends Phaser.Scene {
   async terminar() {
     this.modo = 'fin';
     const f = this.b.fin;
+    this.hud.mano(null); this.log('');
     if (f.motivo === 'sello') {
       const perdedor = f.ganador === 'L' ? 'R' : 'L';
       const vs = this.vistaSello[perdedor];
@@ -986,7 +882,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const titulo = f.ganador === 'empate' ? 'Empate' : this.dueloLocal ? 'Gana ' + this.b.equipos[f.ganador].nombre : f.ganador === 'L' ? '¡Victoria!' : 'Derrota';
     musica(null);
     sfx(f.ganador === 'R' ? 'derrota' : 'victoria');
-    await this.cartel(`${titulo}\n${f.motivo === 'sello' ? 'Sello roto' : f.motivo === 'ko' ? 'Todos fuera de combate' : 'Fin de las rondas'}`, 1200, f.ganador === 'R' ? HEX.mal : HEX.oro);
+    await this.cartel(`${titulo}\n${f.motivo === 'sello' ? 'Sello roto' : f.motivo === 'ko' ? 'Todos fuera de combate' : 'Fin de las rondas'}`, 1300, f.ganador === 'R' && !this.dueloLocal ? 'pierde10' : 'gana10');
     const b = this.b;
     this.scene.start('Result', {
       fin: f, stats: b.stats, nombres: { L: b.equipos.L.nombre, R: b.equipos.R.nombre }, cfg: this.cfg,

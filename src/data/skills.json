@@ -249,7 +249,7 @@
     "dmg": 4.5,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Frieren: un rayo que cruza el campo."
+    "desc": "Un rayo que cruza el campo."
   },
   "lluvia_incesante": {
     "nombre": "Lluvia incesante",
@@ -263,7 +263,7 @@
     "abanico": 0.9,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Fern: doce disparos en abanico."
+    "desc": "Doce disparos en abanico."
   },
   "carga_heroica": {
     "nombre": "Carga del guerrero",
@@ -275,7 +275,7 @@
     "aturde": 1.5,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Stark: embestida que arrasa y aturde."
+    "desc": "Embestida que arrasa y aturde."
   },
   "reelseiden": {
     "nombre": "Reelseiden",
@@ -478,7 +478,7 @@
     "aturde": 1.2,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Himmel: un tajo que cruza el campo."
+    "desc": "Un tajo que cruza el campo."
   },
   "luz_divina": {
     "nombre": "Luz divina",
@@ -490,7 +490,7 @@
     "heal": 3.0,
     "objetivo": "yo",
     "firma": true,
-    "desc": "Técnica firma de Heiter: cura a casi todo el equipo."
+    "desc": "Cura a casi todo el equipo."
   },
   "terremoto": {
     "nombre": "Golpe sísmico",
@@ -504,7 +504,7 @@
     "aturde": 1.6,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Eisen: sacude el suelo y aturde."
+    "desc": "Sacude el suelo y aturde."
   },
   "corte_absoluto": {
     "nombre": "Corte absoluto",
@@ -517,7 +517,7 @@
     "perfora": 0.8,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Übel: lo que se imagina cortado, se corta."
+    "desc": "Lo que se imagina cortado, se corta."
   },
   "ejercito_clones": {
     "nombre": "Ejército de clones",
@@ -531,7 +531,7 @@
     "aturde": 2.0,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Land: clones por todas partes."
+    "desc": "Clones por todas partes."
   },
   "tornado_waldgose": {
     "nombre": "Tornado de Waldgose",
@@ -545,7 +545,7 @@
     "ralentiza": 3,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Denken: un tornado cortante."
+    "desc": "Un tornado cortante."
   },
   "magia_primordial": {
     "nombre": "Magia primordial",
@@ -558,7 +558,7 @@
     "retardo": 0.9,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Serie: magia de la era de los mitos."
+    "desc": "Magia de la era de los mitos."
   },
   "fuego_flamme": {
     "nombre": "Llama de Flamme",
@@ -571,7 +571,7 @@
     "retardo": 0.7,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Flamme: el fuego de la gran maga."
+    "desc": "El fuego de la gran maga."
   },
   "balanza": {
     "nombre": "Balanza de la obediencia",
@@ -586,7 +586,7 @@
     "debilita": 6,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Aura: somete a quien tenga menos maná."
+    "desc": "Somete a quien tenga menos maná."
   },
   "lluvia_flechas_hielo": {
     "nombre": "Glaciar",
@@ -600,7 +600,7 @@
     "ralentiza": 4,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Lawine: congela una zona enorme."
+    "desc": "Congela una zona enorme."
   },
   "furia_monje": {
     "nombre": "Mil golpes",
@@ -612,7 +612,7 @@
     "aturde": 1.0,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma de Kraft: una lluvia de golpes."
+    "desc": "Una lluvia de golpes."
   },
   "prevision": {
     "nombre": "Previsión del futuro",
@@ -624,6 +624,66 @@
     "aturde": 1.4,
     "objetivo": "punto",
     "firma": true,
-    "desc": "Técnica firma del Héroe del Sur: ve el futuro y corta antes de que el rival se mueva."
-  }
+    "desc": "Ve el futuro y corta antes de que el rival se mueva."
+  },
+  "firma_sein": {"nombre": "Llama sagrada", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 2.7, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "El fuego de la Diosa castiga a un grupo."},
+  "firma_wirbel": {"nombre": "Sorganeil", "coste": 0, "cd": 0, "tipo": "area", "alcance": 440, "radio": 185, "dmg": 1.5, "retardo": 0.4, "aturde": 2.0, "objetivo": "punto", "firma": true, "desc": "Nadie se mueve mientras te mire."},
+  "firma_kanne": {"nombre": "Gran ola", "coste": 0, "cd": 0, "tipo": "area", "alcance": 460, "radio": 180, "dmg": 2.25, "retardo": 0.5, "ralentiza": 4, "objetivo": "punto", "firma": true, "desc": "Toda el agua del campo cae de golpe."},
+  "firma_methode": {"nombre": "Anillos de atadura", "coste": 0, "cd": 0, "tipo": "area", "alcance": 440, "radio": 185, "dmg": 1.35, "retardo": 0.4, "aturde": 2.0, "objetivo": "punto", "firma": true, "desc": "Anillos que cierran el paso a todos."},
+  "firma_genau": {"nombre": "Alas negras", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 0.95, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Cuchillas negras que llueven sobre el rival."},
+  "firma_richter": {"nombre": "Bargland", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 2.7, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "La tierra se levanta y aplasta."},
+  "firma_laufen": {"nombre": "Jilwer", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 2.88, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Tan veloz que solo se ve el golpe."},
+  "firma_ehre": {"nombre": "Doragate", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 0.84, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Piedras del suelo lanzadas como balas."},
+  "firma_lernen": {"nombre": "Gólem", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 2.7, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Un gólem que aplasta la línea rival."},
+  "firma_sense": {"nombre": "Melena viva", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 1.05, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Su pelo ataca por todos lados."},
+  "firma_edel": {"nombre": "Hipnosis", "coste": 0, "cd": 0, "tipo": "area", "alcance": 440, "radio": 185, "dmg": 1.2, "retardo": 0.4, "aturde": 2.0, "objetivo": "punto", "firma": true, "desc": "Una mirada y dejan de luchar."},
+  "firma_lugner": {"nombre": "Sangre afilada", "coste": 0, "cd": 0, "tipo": "beam", "alcance": 600, "ancho": 26, "dmg": 2.97, "drena": 0.4, "objetivo": "punto", "firma": true, "desc": "Su sangre corta y le devuelve la vida."},
+  "firma_linie": {"nombre": "Hacha recordada", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.24, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Imita el golpe del guerrero más fuerte que vio."},
+  "firma_draht": {"nombre": "Hilos cortantes", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 2.4, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Hilos que no se ven hasta que cortan."},
+  "firma_qual": {"nombre": "Zoltraak mortal", "coste": 0, "cd": 0, "tipo": "beam", "alcance": 760, "ancho": 16, "dmg": 3.9, "perfora": 0.6, "objetivo": "punto", "firma": true, "desc": "La magia que mataba personas."},
+  "firma_macht": {"nombre": "Diagoldze", "coste": 0, "cd": 0, "tipo": "area", "alcance": 440, "radio": 185, "dmg": 1.72, "retardo": 0.4, "aturde": 2.0, "objetivo": "punto", "firma": true, "desc": "Todo lo que toca se vuelve oro."},
+  "firma_revolte": {"nombre": "Cuatro espadas", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.6, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Cuatro tajos a la vez."},
+  "firma_demonio_espada": {"nombre": "Corte en silencio", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.24, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Un solo corte y todo acaba."},
+  "firma_zorida": {"nombre": "Tajo en la niebla", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.24, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Sale de la niebla y vuelve a ella."},
+  "firma_stoltz": {"nombre": "Lluvia de tajos", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.24, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "No deja de cortar hasta el final."},
+  "firma_yun": {"nombre": "Golpe a traición", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 2.88, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Te gira la espalda para atacarte mejor."},
+  "firma_scharf": {"nombre": "Pétalos de acero", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 0.84, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Flores que cortan como cuchillas."},
+  "firma_hermon": {"nombre": "Niebla maldita", "coste": 0, "cd": 0, "tipo": "area", "alcance": 460, "radio": 180, "dmg": 1.76, "retardo": 0.6, "debilita": 6, "objetivo": "punto", "firma": true, "desc": "Quien la respira pierde las fuerzas."},
+  "firma_schlacht": {"nombre": "Mil años de visión", "coste": 0, "cd": 0, "tipo": "area", "alcance": 440, "radio": 185, "dmg": 1.72, "retardo": 0.4, "aturde": 2.0, "objetivo": "punto", "firma": true, "desc": "Ya ha visto cómo termina esto."},
+  "firma_grausam": {"nombre": "Paraíso ilusorio", "coste": 0, "cd": 0, "tipo": "area", "alcance": 440, "radio": 185, "dmg": 1.5, "retardo": 0.4, "aturde": 2.0, "objetivo": "punto", "firma": true, "desc": "Un sueño del que cuesta despertar."},
+  "firma_solitar": {"nombre": "Muro de espadas", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 1.05, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Un cielo entero de espadas."},
+  "firma_einsam": {"nombre": "Recuerdo querido", "coste": 0, "cd": 0, "tipo": "area", "alcance": 460, "radio": 180, "dmg": 1.98, "retardo": 0.6, "debilita": 6, "objetivo": "punto", "firma": true, "desc": "Te muestra a quien más echas de menos."},
+  "firma_rivale": {"nombre": "Arsenal de guerra", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.24, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Cambia de arma en cada golpe."},
+  "firma_tot": {"nombre": "Maldición lenta", "coste": 0, "cd": 0, "tipo": "area", "alcance": 460, "radio": 180, "dmg": 1.98, "retardo": 0.6, "debilita": 6, "objetivo": "punto", "firma": true, "desc": "No hay prisa: la maldición ya está dentro."},
+  "firma_granat": {"nombre": "Gran mandoble", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.24, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Parte el suelo de un golpe."},
+  "firma_milliarde": {"nombre": "Última copa", "coste": 0, "cd": 0, "tipo": "heal", "alcance": 420, "radio": 420, "heal": 2.25, "objetivo": "yo", "firma": true, "desc": "Invita a todo el equipo y lo cura."},
+  "firma_neu": {"nombre": "Gravedad", "coste": 0, "cd": 0, "tipo": "area", "alcance": 460, "radio": 180, "dmg": 2.0, "retardo": 0.5, "ralentiza": 4, "objetivo": "punto", "firma": true, "desc": "El rival pesa diez veces más."},
+  "firma_kanone": {"nombre": "Cañón mágico", "coste": 0, "cd": 0, "tipo": "beam", "alcance": 1000, "ancho": 36, "dmg": 3.04, "objetivo": "punto", "firma": true, "desc": "Todo su maná en un disparo."},
+  "firma_falsch": {"nombre": "Sombra falsa", "coste": 0, "cd": 0, "tipo": "area", "alcance": 460, "radio": 180, "dmg": 1.76, "retardo": 0.6, "debilita": 6, "objetivo": "punto", "firma": true, "desc": "La sombra del rival se vuelve contra él."},
+  "firma_lange": {"nombre": "Lluvia de estrellas", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 0.84, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Las estrellas caen donde señala."},
+  "firma_bell": {"nombre": "Argonaut", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 4.14, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Carga su poder y lo suelta en un golpe."},
+  "firma_ais": {"nombre": "Lil Ráfaga", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 4.14, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "El viento la lleva hasta el rival."},
+  "firma_hestia": {"nombre": "Fuego de Vesta", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 3.0, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "El fuego sagrado cubre el campo."},
+  "firma_ryu": {"nombre": "Luminous Wind", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 1.05, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Decenas de luces verdes caen sobre el rival."},
+  "firma_grid": {"nombre": "Danza de Pagma", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 4.14, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "La danza de espadas del herrero legendario."},
+  "firma_jishuka": {"nombre": "Phoenix Arrow", "coste": 0, "cd": 0, "tipo": "beam", "alcance": 1000, "ancho": 36, "dmg": 3.8, "objetivo": "punto", "firma": true, "desc": "Una flecha que arde como un fénix."},
+  "firma_yura": {"nombre": "Dark Storm", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 3.0, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Una tormenta negra se traga al rival."},
+  "firma_satoko": {"nombre": "Luciérnagas", "coste": 0, "cd": 0, "tipo": "heal", "alcance": 420, "radio": 420, "heal": 2.5, "objetivo": "yo", "firma": true, "desc": "Sus luces cierran las heridas de todos."},
+  "firma_shinpei": {"nombre": "Mil cortes", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.6, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "No se ve la espada, solo los cortes."},
+  "firma_rein": {"nombre": "Daga encantada", "coste": 0, "cd": 0, "tipo": "beam", "alcance": 760, "ancho": 16, "dmg": 4.48, "perfora": 0.6, "objetivo": "punto", "firma": true, "desc": "Una daga con todos los trucos encima."},
+  "firma_lily": {"nombre": "Estocada en llamas", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.6, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Su espada arde y atraviesa."},
+  "firma_margaret": {"nombre": "Tiempo detenido", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.6, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Para el tiempo y corta con calma."},
+  "firma_mirabelle": {"nombre": "Danza de sombras", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.2, "drena": 0.4, "objetivo": "punto", "firma": true, "desc": "Desaparece y corta desde todas partes."},
+  "firma_laufen_ano_nuevo": {"nombre": "Traca de Año Nuevo", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 4.14, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Petardos, carrera y golpe de abanico."},
+  "firma_sein_ano_nuevo": {"nombre": "Brindis sagrado", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 3.45, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Brinda, se anima y ya no hay quien lo pare."},
+  "firma_hisako": {"nombre": "Esprint final", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 4.14, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Nadie corre como ella."},
+  "firma_arisu": {"nombre": "Matraz explosivo", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 3.0, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Mejor no preguntar qué lleva."},
+  "firma_satomi": {"nombre": "Lluvia de tizas", "coste": 0, "cd": 0, "tipo": "bolt", "alcance": 580, "dmg": 1.05, "vel": 780, "num": 10, "abanico": 0.8, "objetivo": "punto", "firma": true, "desc": "Puntería de profesora con sueño."},
+  "firma_komaro": {"nombre": "Bollo gigante", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 2.7, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Un bollo del tamaño de una casa."},
+  "firma_tan": {"nombre": "Megáfono", "coste": 0, "cd": 0, "tipo": "area", "alcance": 300, "radio": 170, "dmg": 1.98, "retardo": 0.3, "aturde": 1.5, "objetivo": "punto", "firma": true, "desc": "Un grito que deja tieso a cualquiera."},
+  "firma_ume": {"nombre": "Tinta viva", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 2.7, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Lo que escribe se hace realidad."},
+  "firma_kousuke": {"nombre": "Tercera mano", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 4.14, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Su bufanda pega más que él."},
+  "firma_ludivine": {"nombre": "Tornado de luz", "coste": 0, "cd": 0, "tipo": "area", "alcance": 480, "radio": 175, "dmg": 3.0, "retardo": 0.6, "objetivo": "punto", "firma": true, "desc": "Un tornado que lo arrastra todo."},
+  "firma_yukine": {"nombre": "Ojo de la mente", "coste": 0, "cd": 0, "tipo": "dash", "alcance": 440, "dmg": 3.6, "aturde": 1.0, "objetivo": "punto", "firma": true, "desc": "Corta lo que aún no ha pasado."},
+  "firma_nanami": {"nombre": "Flecha de luz", "coste": 0, "cd": 0, "tipo": "beam", "alcance": 1000, "ancho": 36, "dmg": 3.8, "objetivo": "punto", "firma": true, "desc": "Un disparo desde donde no la ves."}
 }

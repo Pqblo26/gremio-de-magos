@@ -1,9 +1,9 @@
 # Ilustraciones de personajes
 
-Aquí van las ilustraciones principales (pixel art a escala normal, no chibi). Se ven al abrir carruajes, en los banners, en la ficha y en la colección.
+Las ilustraciones principales (pixel art de cuerpo entero, no chibi). Se ven en todos los menús; los chibis de `assets/sprites` quedan para la aldea y los combates.
 
-1. Guarda el PNG con el id del personaje, por ejemplo `frieren.png` (o `frieren_invierno.png` para una variante).
-2. Añade una línea en `src/data/ilustraciones.json`: `"frieren": "assets/ilustraciones/frieren.png"`.
+1. Guarda el PNG con el id de la carta, por ejemplo `frieren.png` o `frieren_navidad.png`: 256 × 256 px, fondo transparente, los pies a pocos píxeles del borde de abajo.
+2. Añade su ruta en `src/data/ilustraciones.json`.
+3. Añade dónde tiene la cabeza en `src/data/caras.json`: `[x del centro, y de los ojos, tamaño de la cabeza]`. De ahí salen las caras y los bustos.
 
-Si una variante no tiene ilustración propia, usa la de su personaje base. Si no hay ninguna, el juego enseña el sprite de combate.
-Tamaño previsto: unos 128 × 128 px de medio cuerpo (pendiente de probar), fondo transparente. El juego la amplía con filtro de píxel nítido.
+Si una variante no tiene ilustración propia, usa la de su personaje base. Si no hay ninguna, el juego enseña el chibi.

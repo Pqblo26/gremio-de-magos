@@ -1,5 +1,39 @@
 # Registro de desarrollo
 
+## 24 de diciembre de 2026 · Ilustraciones en todos los menús
+
+Claude · rama `claude/repaso-visual` · Pablo da por buenas las 83 ilustraciones.
+
+- **Las 83 dentro del juego**, incluidas collabs y las variantes de Navidad y Año Nuevo. Las de San Valentín usan la de su personaje.
+- **Regla de Pablo**: en los menús, ilustraciones; los chibis solo en la aldea y en los combates (y en el mapa por el que se camina en el Viaje).
+- Piezas en `src/interfaz/capa.js`: `viva` (grande), `cuerpo` (de pie en una escena), `busto` (cabeza y pecho, para filas y estanterías) y `retrato` (solo la cara). `retratoChibi` queda para los combates. El encuadre sale de `src/data/caras.json`.
+
+Equilibrio: no cambia nada.
+
+## 23 de diciembre de 2026 · Menús nuevos: la escena es el menú
+
+Claude · rama `claude/repaso-visual` · Encargo de Pablo: menús innovadores, fieles a la obra y fáciles de entender.
+
+- **Todas las pantallas rehechas** sin cuadros encima del fondo: portada, fundación, aldea, las secciones del gremio, entradas a los modos, Torre, Semanal, Duelo, Viaje, Examen, ficha, resultado y fin de temporada. Reglas en `docs/ESTILO.md`; piezas en `src/interfaz/careo.js` y `src/interfaz/magia.js`.
+- **Combates**: cartas de acción y rótulos con el mismo estilo de noche.
+- **Leyendas más lentas**: cuando solo quedan leyendas por llegar, cada carruaje deja un rastro y 150 de oro, y el sexto trae una.
+
+Equilibrio (`pruebas/historia.js`, liga simulada): al acabar la temporada 3 se tienen unas 2,1 leyendas en lugar de 6, y entre 4,3 y 4,8 en la 4. El puesto medio en la liga apenas cambia: temporada 4, Normal 5,78, Experto 3,70 y Experto+ 1,43 (41 títulos de 60). Los combates no cambian.
+
+Pruebas: 106 de Node, compilación y `pruebas/partidas.js` sin errores. Capturas a 1280×720, 1600×760 y 1920×910. Sin probar en móvil ni medido en un PC real.
+
+## 23 de diciembre de 2026 · Segunda pasada gráfica
+
+Claude · rama `claude/repaso-visual` · Encargo de Pablo: centrarse en lo visual.
+
+- **Combate por turnos**: los mandos pasan a HTML (`src/interfaz/turnos.js`). Cartas de acción con icono, coste y a quién hace más daño; orden de turno con caras; quién hace qué y a quién. El campo ocupa toda la ventana, los personajes son mayores y al lanzar un hechizo se oscurece quien no participa. Sin crónica de texto.
+- **Combate del Examen**: la cámara se acerca a la pelea y se abre cuando el grupo se separa. Personajes, barras y números mayores.
+- **Torre, Reto semanal y Duelo**: grupos y rivales dibujados en su escenario, plantas de la torre a la vista.
+- **Copa** con el cuadro entero, **Líderes** con podio, **Buscar viajeros** con carteles y **Posada** con el carruaje.
+- **Impactos** (`src/core/impactos.js`): cada golpe se ve según lo que es: tajo, fuego, hielo, viento, rayo, agua, tierra o magia. Se elige por el nombre del hechizo.
+- **Temporada** con escena en cada objetivo y vitrina de trofeos.
+- Sin cambios en reglas, premios ni dificultad.
+
 ## 22 de diciembre de 2026 · Interfaz nueva «Cielo»
 
 Claude · rama `claude/project-thread-0wwzbx` · Maqueta aprobada por Pablo y pasada al juego.
@@ -376,3 +410,22 @@ El simulador reparte los premios de los modos como una cantidad fija por tempora
 A petición de Pablo, atributos, hechizos, premios y menú de combate dejan la letra pixel y pasan a «Grimorio Lisa»: la misma letra de fantasía sin pixelar. Las cifras se retocan en `scripts/fuente-lisa.py` porque el 1 original parecía una I. Títulos, nombres y botones siguen en pixel. De paso, el aviso «¡Ventaja de escuela!» ya no se sale del panel de combate.
 
 Después, también a petición de Pablo, los atributos y sus cifras pasan a la versión sin negrita; el papel (Media, Vanguardia, Retaguardia), los hechizos y los premios la conservan.
+
+## 23-12 · Lista de Pablo: combates, Examen y menús dibujados
+
+- **Combates por turnos**: el Auto juega entero hasta que se vuelve a pulsar, velocidad ×5, órdenes por personaje (Sede > Órdenes automáticas) y combates más cortos. Los hechizos normales enseñan un solo golpe; la animación entera queda para la Ulti (se puede acortar en Sonido).
+- **Animaciones y Ulti para todos**, collabs y variantes incluidas. Las variantes de San Valentín aún no tienen animación. En Laid-Off se elige cara rara o normal.
+- **Examen**: el duelo de hechizos pasa de seis técnicas a tres con un solo triángulo (Ataque gana a Análisis, Análisis a Barrera y Barrera a Ataque). IA nueva: frente, formación, objetivo común y planes. HUD en HTML (`campal.js`). Los hechizos para copiar ya no pueden ser uno que todo el grupo sepa.
+- **Menús**: `src/interfaz/estampa.js` tiene las piezas para enseñar en vez de escribir: `estampa` (paisaje con gente), `tablero` (dos formaciones cara a cara), `efectos8` y `pago` (icono y cifra). Las usan el Examen, el Viaje, Estrategia, Agenda, Vínculos, Mis equipos, Encargos y Obras.
+- **Escudos** nuevos en la liga y taller para el propio. Monedas y gemas nuevas. Los banners ya no dicen cuál es el siguiente. Atajos entre secciones desde Equipo, Edificios y Banners.
+- **Partida de pruebas** con `?pruebas` en la dirección: todo desbloqueado y guardado aparte (`src/core/pruebas.js`).
+
+Equilibrio: los combates del Examen bajan de unos 170 s a 65-110 s y de 43 a 8-12 bajas. La escolta de Serie baja de nivel 2 a 1. Victorias de la IA en 50 combates con la ventaja de cada inicial y sin fichajes ni hechizos copiados (final con grupos variados en 2-2-1 y cuatro entrenamientos):
+
+| Inicial | 1.ª | 2.ª | 3.ª | Semifinal | Final |
+|---|---:|---:|---:|---:|---:|
+| Frieren | 50 | 45 | 34 | 20 | 25 |
+| Fern | 50 | 49 | 42 | 27 | 20 |
+| Stark | 50 | 39 | 21 | 13 | 19 |
+
+No se ha probado en móvil ni medido en un PC real.

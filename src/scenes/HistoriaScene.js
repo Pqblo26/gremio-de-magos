@@ -1,3 +1,4 @@
+import { PRUEBAS, llenar } from '../core/pruebas.js';
 import { disponible } from '../core/descubrimiento.js';
 // Modo Historia, parte 1: tu gremio, la plantilla, el carruaje de viajeros, la despensa,
 // el entrenamiento de cada jornada y la Liga de la Asociación (16 gremios, 30 jornadas).
@@ -61,6 +62,8 @@ function pool(rarezas, excluirBases = []) {
 }
 
 /** Rareza al azar para el carruaje. */
+/** Carruajes seguidos sin nadie nuevo antes de que aparezca una leyenda, y lo que deja cada uno. */
+const RASTRO = 6, ORO_RASTRO = 150;
 function rarezaCarruaje(aldea) {
   const p = probCarruaje(aldea);
   const r = Math.random();
@@ -111,6 +114,7 @@ export class HistoriaScene extends Phaser.Scene {
     data = recogerPendiente('copa', recogerPendiente('historia', data));
     // «Nuevo gremio» no borra la partida anterior hasta que se funda el nuevo.
     this.e = data?.nuevo ? null : cargar();
+    if (PRUEBAS && !this.e) { this.nombre = 'Gremio de pruebas'; this.tab = 'plaza'; this.escenario = this.add.container(0, 0); this.capa = this.add.container(0, 0); this.fundar('frieren_inicio'); }
     if (this.e) asegurarAldea(this.e);
     entrada(this);
     this.escenario = this.add.container(0, 0);
@@ -165,6 +169,7 @@ export class HistoriaScene extends Phaser.Scene {
     (this.animSede || []).forEach((t) => t.remove());
     this.animSede = [];
     this.capa.removeAll(true);
+    if (PRUEBAS && llenar(this.e) && this.e) { altas(this.e); this.alinearAuto(); guardar(this.e); }
     if (this.e && !this.e.finTemporada) {
       if (this.tab === 'modo' ? !this.modo : !disponible(this.e, this.tab)) this.tab = 'plaza';
       this.actualizarCarruajes();
@@ -331,7 +336,12 @@ export class HistoriaScene extends Phaser.Scene {
   }
 
   abrirCarruaje() {
-    if (!this.recibirCarruaje()) return;
+    const listos = this.e.carruajes.listos;
+    if (!this.recibirCarruaje()) {
+      if (this.e.carruajes.listos === listos) return;
+      this.aviso = `El carruaje llega sin nadie nuevo y deja ${ORO_RASTRO} de oro. Rastro de una leyenda: ${this.e.carruajes.rastro} de ${RASTRO}.`;
+      guardar(this.e); sfx('moneda'); return this.mostrar();
+    }
     guardar(this.e); sfx('construir');
     this.animCarruaje = true; this.mostrar();
   }
@@ -496,9 +506,15 @@ export class HistoriaScene extends Phaser.Scene {
       let id = op[0] || barajar(pool(['bronce', 'plata'], bases))[0];
       if (!id && !e.oferta.length) {
         const opciones = barajar(disponibles);
-        id = opciones.find(p => DATA.personajes[p].rareza !== 'leyenda') || opciones[0];
+        id = opciones.find(p => DATA.personajes[p].rareza !== 'leyenda');
       }
       if (id) { e.oferta.push(id); bases.push(DATA.personajes[id].base); }
+    }
+    if (!e.oferta.length) {
+      // Solo quedan leyendas: hay que seguirles el rastro varios carruajes hasta que una se deja ver.
+      e.carruajes.rastro = (e.carruajes.rastro || 0) + 1;
+      if (e.carruajes.rastro < RASTRO) { e.oferta = null; e.oro += ORO_RASTRO; return; }
+      e.carruajes.rastro = 0; e.oferta = [barajar(disponibles)[0]];
     }
     return true;
   }

@@ -50,7 +50,7 @@ export async function probarPartidas() {
   const prestados = await ir('Title','Semanal');
   comprobar(prestados.equipo.length===5 && prestados.d.oferta.length===9,'Préstamos sin Historia');
   const ascenso = await ir('Semanal','Torre');
-  pulsar(ascenso,'Subir con Guardia del alba');
+  tocar('subir:0');
   const vidas = ascenso.partida.actual.intentos;
   pulsar(ascenso,'Subir planta');
   await esperar(()=>escena('TurnBattle'),'Torre sin Historia');
@@ -155,7 +155,7 @@ export async function probarPartidas() {
   pulsar(h,'Sede');
   pulsar(h,'Estrategia');
   pulsar(h,'Órdenes automáticas');
-  pulsar(h,'Asedio');
+  pulsar(h,'Solo ataca');
   pulsar(h,'Prudente');
   pulsar(h,'Volver al plan');
   pulsar(h,'Bastión');
@@ -167,7 +167,7 @@ export async function probarPartidas() {
   const combate = escena('TurnBattle');
   comprobar(combate.cfg.blason.simbolo === 'luna','El combate no muestra el escudo del gremio');
   comprobar(combate.b.bonus.L.sello === 1.2, 'Sello de Bastión');
-  comprobar(combate.b.bonus.L.ordenes.vanguardia === 'sello' && combate.b.bonus.L.ordenes.estilo === 'prudente','Órdenes del entrenador');
+  comprobar(Object.values(combate.b.bonus.L.auto || {}).some((o) => o.papel === 'ataca') && combate.b.bonus.L.ordenes.estilo === 'prudente','Órdenes del entrenador');
   combate.tw = combate.esperar = async () => {};
   await esperar(() => escena('Result'), 'resultado simulado');
   delete combate.tw; delete combate.esperar;
@@ -437,12 +437,12 @@ export async function probarPartidas() {
   if (previa) window.__DATA.animaciones[prueba] = previa;
   else delete window.__DATA.animaciones[prueba];
   local.tw = local.esperar = async () => {};
-  const pasar = () => pulsar({capa:local.children},'Elegir órdenes');
+  const pasar = () => document.querySelector('.relevo10:not([hidden]) [data-c="pasar"]').click();
   pasar();
   comprobar(local.actual.equipo === 'L','Debe comenzar el lado izquierdo');
   local.turnoAuto();
   comprobar(local.modo === 'relevo' && local.acciones.size === 0 && local.ordenesUno.size === 5 &&
-    local.filas.every(f => !f.accion.text && f.u.equipo === 'R'),'Órdenes del adversario visibles');
+    local.lado === 'R' && [...document.querySelectorAll('.turnos .hace10')].every(x => !x.innerHTML),'Órdenes del adversario visibles');
   pasar();
   comprobar(local.actual.equipo === 'R','Turno derecho');
   local.tecla('1');

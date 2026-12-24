@@ -339,7 +339,7 @@
       "plegaria",
       "bendicion"
     ],
-    "firma": null,
+    "firma": "firma_sein",
     "aspecto": {
       "plantilla": "humano",
       "H": "#4a3a2a",
@@ -444,7 +444,7 @@
       "zoltraak",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_wirbel",
     "aspecto": {
       "plantilla": "humano",
       "H": "#3a3a3a",
@@ -549,7 +549,7 @@
       "lanza_hielo",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_kanne",
     "aspecto": {
       "plantilla": "humano",
       "H": "#4a8ac8",
@@ -584,7 +584,7 @@
       "curacion",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_methode",
     "aspecto": {
       "plantilla": "humano",
       "H": "#c8a8d8",
@@ -619,7 +619,7 @@
       "rafaga",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_genau",
     "aspecto": {
       "plantilla": "humano",
       "H": "#2a2a2a",
@@ -654,7 +654,7 @@
       "piedra_hechizo",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_richter",
     "aspecto": {
       "plantilla": "humano",
       "H": "#8a6a4a",
@@ -689,7 +689,7 @@
       "tajo",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_laufen",
     "aspecto": {
       "plantilla": "humano",
       "H": "#e8c060",
@@ -724,7 +724,7 @@
       "zoltraak_rapido",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_ehre",
     "aspecto": {
       "plantilla": "humano",
       "H": "#6a4a8a",
@@ -759,7 +759,7 @@
       "atadura",
       "zoltraak"
     ],
-    "firma": null,
+    "firma": "firma_lernen",
     "aspecto": {
       "plantilla": "humano",
       "H": "#e0e0e0",
@@ -794,7 +794,7 @@
       "atadura",
       "curacion"
     ],
-    "firma": null,
+    "firma": "firma_sense",
     "aspecto": {
       "plantilla": "humano",
       "H": "#d8d0c0",
@@ -829,7 +829,7 @@
       "espejismo",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_edel",
     "aspecto": {
       "plantilla": "humano",
       "H": "#f0c8d8",
@@ -1004,7 +1004,7 @@
       "drenaje",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_lugner",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#3a3a4a",
@@ -1039,7 +1039,7 @@
       "tajo",
       "paso_veloz"
     ],
-    "firma": null,
+    "firma": "firma_linie",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e8b8c8",
@@ -1074,7 +1074,7 @@
       "chispa",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_draht",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#8a8a9a",
@@ -1109,7 +1109,7 @@
       "debilitar",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_qual",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#5a3a2a",
@@ -1144,7 +1144,7 @@
       "drenaje",
       "muro_defensivo"
     ],
-    "firma": null,
+    "firma": "firma_macht",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#d8d8d8",
@@ -1214,7 +1214,7 @@
       "golpe_relampago",
       "provocar"
     ],
-    "firma": null,
+    "firma": "firma_revolte",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#d8c8a0",
@@ -1249,7 +1249,7 @@
       "paso_veloz",
       "golpe_relampago"
     ],
-    "firma": null,
+    "firma": "firma_demonio_espada",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#f0e0b0",
@@ -1284,7 +1284,7 @@
       "golpe_relampago",
       "provocar"
     ],
-    "firma": null,
+    "firma": "firma_zorida",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#8ae0c0",
@@ -1319,7 +1319,7 @@
       "golpe_escudo",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_stoltz",
     "aspecto": {
       "plantilla": "humano",
       "H": "#a84a2a",
@@ -1354,7 +1354,7 @@
       "tajo",
       "drenaje"
     ],
-    "firma": null,
+    "firma": "firma_yun",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e8a0c0",
@@ -1389,7 +1389,7 @@
       "torbellino",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_scharf",
     "aspecto": {
       "plantilla": "humano",
       "H": "#1e1e24",
@@ -1424,7 +1424,7 @@
       "atadura",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_hermon",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e0d0a0",
@@ -1459,7 +1459,7 @@
       "lectura_mente",
       "zoltraak_original"
     ],
-    "firma": null,
+    "firma": "firma_schlacht",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e8e8f0",
@@ -1494,7 +1494,7 @@
       "lectura_mente",
       "debilitar"
     ],
-    "firma": null,
+    "firma": "firma_grausam",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#1e1e24",
@@ -1529,7 +1529,7 @@
       "lluvia_zoltraak",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_solitar",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#4ac0c0",
@@ -1564,7 +1564,7 @@
       "doble_ilusorio",
       "drenaje"
     ],
-    "firma": null,
+    "firma": "firma_einsam",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e0e0e8",
@@ -1599,7 +1599,7 @@
       "golpe_relampago",
       "provocar"
     ],
-    "firma": null,
+    "firma": "firma_rivale",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#f0e0a0",
@@ -1634,7 +1634,7 @@
       "drenaje",
       "hilos"
     ],
-    "firma": null,
+    "firma": "firma_tot",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e8e8f0",
@@ -1669,7 +1669,7 @@
       "golpe_escudo",
       "provocar"
     ],
-    "firma": null,
+    "firma": "firma_granat",
     "aspecto": {
       "plantilla": "humano",
       "H": "#8a5a2a",
@@ -1704,7 +1704,7 @@
       "muro_defensivo",
       "atadura"
     ],
-    "firma": null,
+    "firma": "firma_milliarde",
     "aspecto": {
       "plantilla": "elfo",
       "H": "#f0e0a0",
@@ -1739,7 +1739,7 @@
       "chispa",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_neu",
     "aspecto": {
       "plantilla": "humano",
       "H": "#c8c8d0",
@@ -1774,7 +1774,7 @@
       "rayo_cadena",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_kanone",
     "aspecto": {
       "plantilla": "humano",
       "H": "#2a2a3a",
@@ -1809,7 +1809,7 @@
       "atadura",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_falsch",
     "aspecto": {
       "plantilla": "humano",
       "H": "#2a2a24",
@@ -1844,7 +1844,7 @@
       "bendicion",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_lange",
     "aspecto": {
       "plantilla": "humano",
       "H": "#a88a8a",
@@ -1880,7 +1880,7 @@
       "tajo",
       "chispa"
     ],
-    "firma": null,
+    "firma": "firma_bell",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -1916,7 +1916,7 @@
       "torbellino",
       "paso_veloz"
     ],
-    "firma": null,
+    "firma": "firma_ais",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -1952,7 +1952,7 @@
       "curacion",
       "plegaria"
     ],
-    "firma": null,
+    "firma": "firma_hestia",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -1988,7 +1988,7 @@
       "tajo",
       "rayo_cadena"
     ],
-    "firma": null,
+    "firma": "firma_ryu",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2024,7 +2024,7 @@
       "golpe_escudo",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_grid",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2060,7 +2060,7 @@
       "zoltraak_rapido",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_jishuka",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2096,7 +2096,7 @@
       "chispa",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_yura",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2132,7 +2132,7 @@
       "bendicion",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_satoko",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2168,7 +2168,7 @@
       "tajo",
       "golpe_relampago"
     ],
-    "firma": null,
+    "firma": "firma_shinpei",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2204,7 +2204,7 @@
       "grito_guerra",
       "bendicion"
     ],
-    "firma": null,
+    "firma": "firma_rein",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2240,7 +2240,7 @@
       "paso_veloz",
       "provocar"
     ],
-    "firma": null,
+    "firma": "firma_lily",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2276,7 +2276,7 @@
       "golpe_relampago",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_margaret",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2312,7 +2312,7 @@
       "drenaje",
       "tajo"
     ],
-    "firma": null,
+    "firma": "firma_mirabelle",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2627,7 +2627,7 @@
       "tajo",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_laufen_ano_nuevo",
     "aspecto": {
       "plantilla": "humano",
       "H": "#e8c060",
@@ -2662,7 +2662,7 @@
       "plegaria",
       "bendicion"
     ],
-    "firma": null,
+    "firma": "firma_sein_ano_nuevo",
     "aspecto": {
       "plantilla": "humano",
       "H": "#4a3a2a",
@@ -2802,7 +2802,7 @@
       "lanza_hielo",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_kanne",
     "aspecto": {
       "plantilla": "humano",
       "H": "#4a8ac8",
@@ -2837,7 +2837,7 @@
       "tajo",
       "paso_veloz"
     ],
-    "firma": null,
+    "firma": "firma_linie",
     "aspecto": {
       "plantilla": "demonio",
       "H": "#e8b8c8",
@@ -2873,7 +2873,7 @@
       "zoltraak_rapido",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_hisako",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2909,7 +2909,7 @@
       "zoltraak_rapido",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_arisu",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2945,7 +2945,7 @@
       "bendicion",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_satomi",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -2981,7 +2981,7 @@
       "golpe_relampago",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_komaro",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -3017,7 +3017,7 @@
       "golpe_relampago",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_tan",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -3053,7 +3053,7 @@
       "bendicion",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_ume",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -3089,7 +3089,7 @@
       "golpe_relampago",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_kousuke",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -3125,7 +3125,7 @@
       "zoltraak_rapido",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_ludivine",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -3161,7 +3161,7 @@
       "golpe_relampago",
       "grito_guerra"
     ],
-    "firma": null,
+    "firma": "firma_yukine",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",
@@ -3197,7 +3197,7 @@
       "bendicion",
       "defensa"
     ],
-    "firma": null,
+    "firma": "firma_nanami",
     "aspecto": {
       "plantilla": "humano",
       "H": "#5a4632",

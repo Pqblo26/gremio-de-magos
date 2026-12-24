@@ -34,6 +34,8 @@ if (isMainThread) {
 } else {
   // Se sustituye únicamente la base gráfica. La escena ejecuta fundación, jornada y cierre reales.
   globalThis.window = {devicePixelRatio:1,addEventListener(){}};
+  globalThis.addEventListener ??= () => {};
+  globalThis.document ??= {addEventListener(){},createElement:()=>({style:{},append(){}}),querySelector:()=>null,baseURI:'http://x/'};
   Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>null,setItem:()=>{}}});
   const vite = await createServer({configFile:false,optimizeDeps:{noDiscovery:true,include:[]},ssr:{noExternal:['phaser']},server:{ws:false,middlewareMode:true,hmr:false,watch:null},
     plugins:[{name:'sin-lienzo',enforce:'pre',resolveId(id){if(id==='phaser') return '\0sin-lienzo';},

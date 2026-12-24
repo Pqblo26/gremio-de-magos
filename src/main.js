@@ -1,3 +1,4 @@
+import { pestanaPruebas } from './core/pruebas.js'; // el primero: cambia dónde se guarda
 import Phaser from 'phaser';
 import { DATA } from './core/data.js';
 import { conectarPantalla, medidas } from './core/pantalla.js';
@@ -31,6 +32,7 @@ const game = new Phaser.Game({
 });
 
 conectarPantalla(game);
+pestanaPruebas(game);
 
 // Acceso para pruebas automáticas y depuración desde la consola.
 window.__gremio = game;

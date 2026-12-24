@@ -1,6 +1,8 @@
 // Cristales de maná: la moneda de los banners. Se ganan jugando en cualquier modo y se guardan
 // aparte de cada partida, así que el Viaje y el Examen también llenan la bolsa del gremio.
 
+import { PRUEBAS } from './pruebas.js';
+
 const CLAVE = 'gremio_cristales';
 
 export const CRISTALES = {
@@ -17,6 +19,7 @@ export const CRISTALES = {
 };
 
 export function cristales() {
+  if (PRUEBAS) return 99999;
   try { return Math.max(0, parseInt(localStorage.getItem(CLAVE), 10) || 0); } catch { return 0; }
 }
 
@@ -32,6 +35,7 @@ export function ganarCristales(n) {
 
 /** Gasta si hay bastantes; devuelve true si se pudo. */
 export function gastarCristales(n) {
+  if (PRUEBAS) return true;
   const c = cristales();
   if (c < n) return false;
   poner(c - n);

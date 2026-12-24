@@ -1,26 +1,90 @@
 {
   "_nota": "Modo Examen de magos: draft de equipo y cinco pruebas seguidas. 'rarezas' es el pool del rival; 'nivel' sube sus stats un 8 % por nivel.",
   "guia": [
-    { "titulo": "Primer examen", "apartados": [
-      { "icono": "alineacion", "titulo": "Forma un equipo de cinco", "texto": "Con la formación 2-2-1 necesitas dos vanguardias, dos medias y una retaguardia. Cuenta a tu inicial. Si una oferta no encaja, puedes buscar una alternativa del mismo rol una sola vez." },
-      { "icono": "liga", "titulo": "Supera las cinco pruebas", "texto": "La primera derrota gasta tu vida extra y la segunda acaba el examen. Un empate permite repetir. Puedes aprobar sin aceptar retos ni contestar preguntas." },
-      { "icono": "farolillo", "titulo": "Practica sin gastar", "texto": "En Ensayo libre puedes jugar contra el rival actual o ver a la IA. Para repetir todo un examen usa el código del acta en Simulacro. Los dos tipos de práctica conservan tus cristales y tu récord." }
-    ] },
-    { "titulo": "Combate", "apartados": [
-      { "icono": "espadas", "titulo": "Da órdenes con el combate en pausa", "texto": "Pulsa Espacio para parar el tiempo. Selecciona un aliado con un clic o cambia con Tab. Arrastra para trazar una ruta, pulsa un enemigo para presionarlo o el sello rival para atacarlo. Pulsa Espacio para continuar." },
-      { "icono": "rayo", "titulo": "Elige la técnica y apunta", "texto": "Usa 1, 2 o 3 para tus técnicas, R para la firma y H para ocultar el maná. Algunas técnicas se lanzan al instante y otras al pulsar un objetivo. Esc cancela el apuntado." },
-      { "icono": "murallas", "titulo": "Protege tu sello", "texto": "Ganas al romper el sello contrario o dejar a los cinco rivales fuera de combate a la vez. A los tres minutos se compara el porcentaje de vida de los sellos. Si la diferencia es menor de 15 puntos, deciden las bajas. El sello apenas recibe daño con todos los defensores en pie: túmbalos primero. Quien va a por el sello se detiene si le golpean." }
-    ] },
-    { "titulo": "Recompensas", "apartados": [
-      { "icono": "entreno", "titulo": "Elige una recompensa por victoria", "texto": "Entrenar sube un nivel a tus cinco titulares en cuanto lo pulsas. Si quieres explorar las otras opciones, mira antes Fichar y Copiar. Las ofertas no cambian al volver." },
-      { "icono": "grimorio", "titulo": "Amplía tu repertorio", "texto": "Copiar enseña una técnica rival a un miembro del grupo. La sustituida queda en su grimorio. Antes de combatir puedes intercambiarlas sin coste. Cada miembro tiene su propia reserva." },
-      { "icono": "habitantes", "titulo": "Saca partido al banquillo", "texto": "Los fichajes empiezan como suplentes. En la mesa táctica, pulsa uno para activar su apoyo. Si también has copiado, puedes añadir una práctica conjunta. Guarda ambas decisiones con Aplicar plan." }
-    ] },
-    { "titulo": "Distinciones", "apartados": [
-      { "icono": "encargos", "titulo": "Retos y lecciones", "texto": "En cada prueba previa a la final puedes añadir una dificultad. Ganar con ella concede un crédito. Usa cada crédito para especializar a un miembro. Elige Sin reto para volver a la dificultad habitual." },
-      { "icono": "biblioteca", "titulo": "Prueba oral", "texto": "Antes de cada victoria oficial puedes responder una pregunta de tácticas o escuelas. Los reintentos no renuevan la pregunta. Cuatro aciertos y el aprobado abren un duelo secreto." },
-      { "icono": "liga", "titulo": "Después del aprobado", "texto": "Elige un único duelo de honor. No habrá apoyos, prácticas conjuntas ni pergaminos. Conservas tus técnicas y lecciones. Si pierdes, mantienes el aprobado. Los diplomas se guardan en este navegador." }
-    ] }
+    {
+      "titulo": "Primer examen",
+      "icono": "liga",
+      "apartados": [
+        {
+          "icono": "alineacion",
+          "titulo": "Forma un grupo de cinco",
+          "texto": "Elige con quién empiezas y ficha a cuatro aspirantes. Que cada uno juegue en su rol."
+        },
+        {
+          "icono": "corazon",
+          "titulo": "Tienes una vida extra",
+          "texto": "Son cinco pruebas. La primera derrota gasta la vida y la segunda acaba el examen."
+        },
+        {
+          "icono": "entreno",
+          "titulo": "Ensaya gratis",
+          "texto": "En Ensayo te mides al rival de verdad sin perder nada."
+        }
+      ]
+    },
+    {
+      "titulo": "Combate",
+      "icono": "espadas",
+      "apartados": [
+        {
+          "icono": "murallas",
+          "titulo": "Da un plan",
+          "texto": "Avanzar, aguantar o ir al sello. O déjales a su aire: saben pelear en formación."
+        },
+        {
+          "icono": "espadas",
+          "titulo": "Todos a por uno",
+          "texto": "Pulsa a un rival y tu grupo entero irá a por él."
+        },
+        {
+          "icono": "cristal",
+          "titulo": "Rompe el sello",
+          "texto": "Se abre cuando hay dos rivales fuera. Si se acaba el tiempo, gana quien conserve mejor el suyo."
+        }
+      ]
+    },
+    {
+      "titulo": "Recompensas",
+      "icono": "oro",
+      "apartados": [
+        {
+          "icono": "entreno",
+          "titulo": "Entrenar",
+          "texto": "Tus cinco titulares suben un nivel."
+        },
+        {
+          "icono": "grimorio",
+          "titulo": "Copiar",
+          "texto": "Le quitas un hechizo al rival y se lo enseñas a uno de los tuyos."
+        },
+        {
+          "icono": "habitantes",
+          "titulo": "Fichar",
+          "texto": "Alguien nuevo para el banquillo, que también puede dar apoyo desde la mesa táctica."
+        }
+      ]
+    },
+    {
+      "titulo": "Extras",
+      "icono": "corona",
+      "apartados": [
+        {
+          "icono": "calavera",
+          "titulo": "Retos",
+          "texto": "Haz la prueba más difícil. Si ganas, podrás enseñar una lección."
+        },
+        {
+          "icono": "biblioteca",
+          "titulo": "Prueba oral",
+          "texto": "Una pregunta por prueba. Con cuatro aciertos aparece un rival secreto."
+        },
+        {
+          "icono": "liga",
+          "titulo": "Duelo de honor",
+          "texto": "Al aprobar, un último combate opcional. Si pierdes, el aprobado sigue siendo tuyo."
+        }
+      ]
+    }
   ],
   "iniciales": {
     "frieren_inicio": { "nota": "Oculta su maná · −3 poder, −2 defensa, −15 maná", "extra": { "poder": -3, "defensa": -2, "mana": -15 } },
@@ -32,7 +96,7 @@
     { "nombre": "Segunda prueba", "desc": "La mazmorra del examen. Copias de magos esperan en la sala del fondo.", "rarezas": ["bronce", "plata"], "nivel": 0 },
     { "nombre": "Tercera prueba", "desc": "Combate entre los grupos que han llegado hasta aquí.", "rarezas": ["plata"], "nivel": 1 },
     { "nombre": "Semifinal", "desc": "Los examinadores de primera clase quieren ver de qué eres capaz.", "rarezas": ["plata", "oro"], "nivel": 1 },
-    { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 2 }
+    { "nombre": "Prueba final", "desc": "La entrevista con Serie. Ella y su escolta deciden quién es mago de primera.", "fijo": { "nombre": "La escolta de Serie", "titulares": ["richter", "wirbel", "serie", "genau", "sense"], "formacion": "1-3-1" }, "nivel": 1 }
   ],
   "retos": [
     [
@@ -77,9 +141,9 @@
     { "id": "versatil", "nombre": "Formación completa", "texto": "Aprueba tras fichar, copiar y entrenar en el mismo examen.", "icono": "alineacion" }
   ],
   "oral": [
-    { "tipo": "duelo", "nombre": "El primer choque", "enunciado": "En un duelo, tu oponente elige {rival}. ¿Qué técnica gana siempre contra esa elección?", "explicacion": "{solucion} vence a {rival} en su triángulo. El poder del rival no cambia esa relación." },
+    { "tipo": "duelo", "nombre": "El primer choque", "enunciado": "En un duelo, tu oponente elige {rival}. ¿Qué técnica gana siempre contra esa elección?", "explicacion": "{solucion} siempre gana a {rival}, por fuerte que sea el rival." },
     { "tipo": "ataque", "nombre": "Leer la defensa", "enunciado": "La escuela del objetivo es {rival}. ¿Qué escuela tiene ventaja al atacarle?", "explicacion": "{solucion} tiene ventaja contra {rival}. Su daño se multiplica por 1,45 antes de aplicar la defensa." },
-    { "tipo": "duelo", "nombre": "Combate cercano", "enunciado": "En el segundo triángulo del duelo, el rival usa {rival}. ¿Con qué técnica puedes derrotarlo sin depender del azar?", "explicacion": "{solucion} vence a {rival}. Repetir la elección del rival produciría un empate." },
+    { "tipo": "duelo", "nombre": "Combate cercano", "enunciado": "Un guerrero se te echa encima y prepara {rival}. ¿Con qué técnica le ganas el duelo?", "explicacion": "{solucion} gana a {rival}. Si hacéis lo mismo, empatáis." },
     { "tipo": "defensa", "nombre": "Proteger el sello", "enunciado": "Te ataca un mago de la escuela {rival}. ¿Qué escuela recibiría menos daño por afinidad?", "explicacion": "{rival} inflige un 25 % menos de daño contra {solucion} por la afinidad de escuelas." },
     { "tipo": "cadena", "nombre": "El último contrahechizo", "enunciado": "Tu rival sabe que has usado {pista} y responde con la técnica que la vence. ¿Qué debes elegir ahora para ganar el duelo?", "explicacion": "El rival eligió {rival} para vencer a {pista}. La respuesta ganadora es {solucion}." }
   ],

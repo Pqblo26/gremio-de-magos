@@ -2,6 +2,7 @@ import { DATA } from './data.js';
 import { leccion } from './trayectorias.js';
 import { bonoSello, bonoCoste } from './aldea.js';
 import { modsDe, bonoLazos } from './progreso.js';
+import { leerAuto } from './auto.js';
 import { multEscuela } from '../battle/rules.js';
 
 export const planActual = e => DATA.planes.find(p => p.id === e.plan) || DATA.planes[0];
@@ -9,7 +10,9 @@ export const planActual = e => DATA.planes.find(p => p.id === e.plan) || DATA.pl
 // Los cambios duran un solo encuentro. No se toca el progreso de las cartas.
 export function prepararPartido(e, local) {
   const plan = planActual(e), lazos = bonoLazos(e);
+  const auto = leerAuto();
   const bonus = {
+    ...(Object.keys(auto).length ? { auto } : {}),
     ...(e.ordenes ? { ordenes:{...e.ordenes} } : {}),
     sello: bonoSello(e.aldea,local) * (plan.sello || 1),
     coste: bonoCoste(e.aldea) * (plan.coste || 1),

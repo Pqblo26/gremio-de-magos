@@ -19,42 +19,37 @@ export function reduccion(defensa) {
 }
 
 // ===== Duelos de hechizos =====
-// Dos triángulos, como los choques de PokeSoccer.
+// Un solo triángulo: el ataque pilla a quien se para a analizar, la barrera para el ataque y el análisis
+// encuentra por dónde romper la barrera. simbolo y color son los de su medalla (interfaz/campal.js).
 export const TECNICAS = [
-  { id: 'zoltraak', nombre: 'Zoltraak', tri: 'A', gana: 'analisis', pierde: 'barrera' },
-  { id: 'barrera', nombre: 'Barrera', tri: 'A', gana: 'zoltraak', pierde: 'analisis' },
-  { id: 'analisis', nombre: 'Análisis', tri: 'A', gana: 'barrera', pierde: 'zoltraak' },
-  { id: 'liberar', nombre: 'Liberar maná', tri: 'B', gana: 'ilusion', pierde: 'cuerpo' },
-  { id: 'ilusion', nombre: 'Ilusión', tri: 'B', gana: 'cuerpo', pierde: 'liberar' },
-  { id: 'cuerpo', nombre: 'Cuerpo a cuerpo', tri: 'B', gana: 'liberar', pierde: 'ilusion' },
+  { id: 'zoltraak', nombre: 'Ataque', gana: 'analisis', pierde: 'barrera', simbolo: 'rayo', color: '#d8433f' },
+  { id: 'barrera', nombre: 'Barrera', gana: 'zoltraak', pierde: 'analisis', simbolo: 'muro', color: '#3f7fd8' },
+  { id: 'analisis', nombre: 'Análisis', gana: 'barrera', pierde: 'zoltraak', simbolo: 'ojo', color: '#d99a1f' },
 ];
 export const TEC = Object.fromEntries(TECNICAS.map((t) => [t.id, t]));
 
-/**
- * Resuelve un duelo. Devuelve 'L', 'R' o 'empate'.
- * fuerzaL/fuerzaR ya incluyen el +22 % por compañero y Liberar maná.
- */
-export function resolverDuelo(tecL, tecR, fuerzaL, fuerzaR, rnd = Math.random) {
-  if (tecL === tecR) return 'empate';
-  if (TEC[tecL].gana === tecR) return 'L';
-  if (TEC[tecR].gana === tecL) return 'R';
-  // Técnicas de triángulos distintos: gana el más fuerte, con algo de azar.
-  const l = fuerzaL * (0.85 + rnd() * 0.3);
-  const r = fuerzaR * (0.85 + rnd() * 0.3);
-  return l >= r ? 'L' : 'R';
+/** Resuelve un duelo. Devuelve 'L', 'R' o 'empate'. */
+export function resolverDuelo(tecL, tecR) {
+  return tecL === tecR ? 'empate' : TEC[tecL].gana === tecR ? 'L' : 'R';
 }
 
-/** Elección de la IA en un duelo: algo de azar y algo de lectura del rival. */
-export function eleccionIA(lider, ultimaDelRival, rnd = Math.random) {
-  if (lider.oculto && lider.cargas >= 2 && rnd() < 0.6) return 'liberar';
-  if (ultimaDelRival && rnd() < 0.35) {
-    // Intenta contrarrestar lo que el rival eligió la última vez.
-    const contra = TECNICAS.find((t) => t.gana === ultimaDelRival);
-    if (contra) return contra.id;
-  }
-  const fisico = lider.carta.escuela === 'fisica';
-  const pool = fisico
-    ? ['cuerpo', 'cuerpo', 'barrera', 'liberar', 'ilusion', 'zoltraak', 'analisis']
-    : ['zoltraak', 'zoltraak', 'barrera', 'analisis', 'liberar', 'ilusion', 'cuerpo'];
-  return pool[Math.floor(rnd() * pool.length)];
+/**
+ * Lo que suele hacer un mago en un duelo: { tecnica: tanto por uno }. Depende de su papel, con algo de azar
+ * para que no siempre sea lo mismo. El jugador ve los del rival y decide con eso.
+ */
+export function habitos(lider, rnd = Math.random) {
+  const fav = lider.rol === 'retaguardia' ? 'barrera' : lider.rol === 'vanguardia' || lider.carta.escuela === 'fisica' ? 'zoltraak' : 'analisis';
+  const orden = TECNICAS.map((t) => t.id).sort((a, b) => (b === fav) * 0.7 + rnd() - ((a === fav) * 0.7 + rnd()));
+  return { [orden[0]]: 0.55, [orden[1]]: 0.3, [orden[2]]: 0.15 };
+}
+/** Técnica al azar según esos hábitos. */
+export function eleccionDe(h, rnd = Math.random) {
+  let r = rnd();
+  for (const [id, p] of Object.entries(h)) if ((r -= p) < 0) return id;
+  return Object.keys(h)[0];
+}
+/** Una IA que lee al rival: casi siempre responde a lo que más suele hacer. */
+export function eleccionIA(rival, rnd = Math.random) {
+  const probable = Object.keys(rival)[0];
+  return rnd() < 0.6 ? TEC[probable].pierde : TECNICAS[Math.floor(rnd() * TECNICAS.length)].id;
 }

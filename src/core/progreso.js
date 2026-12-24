@@ -2,6 +2,7 @@
 // el Viaje, experiencia; el Examen, pergaminos de hechizo; la Torre, reliquias; el Reto semanal, cristales.
 // Lógica pura sobre la partida de Historia (e), salvo premiar(), que la abre y la guarda.
 import { DATA } from './data.js';
+import { PRUEBAS } from './pruebas.js';
 import { tecnicas, reserva, sustituir } from './recompensasExamen.js';
 
 const P = DATA.progreso;
@@ -16,7 +17,7 @@ export function bolsa(e) {
 }
 
 // ===== Niveles =====
-export const tope = (e) => Math.min(P.topeMaximo, P.topeInicial + e.temporada);
+export const tope = (e) => PRUEBAS ? P.topeMaximo : Math.min(P.topeMaximo, P.topeInicial + e.temporada);
 export const nivelDe = (e, id) => e.mods[id]?.nivel || 0;
 export const costeNivel = (n) => P.paso * (n + 1);
 /** Experiencia invertida en llegar al nivel n. */

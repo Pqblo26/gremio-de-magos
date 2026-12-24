@@ -57,7 +57,7 @@ export function cubrir(img, base = null) {
  */
 export function fondo(scene, nombre, { velo = 0, colorVelo = 0x2a2042, ...op } = {}) {
   const T = scene.textures, dibujo = (k) => (T.exists(k) ? T.get(k).getSourceImage() : null);
-  escenario().poner(nombre, dibujo(`fondo_${nombre}`) || dibujo(reserva(scene)), dibujo(`mascara_${nombre}`), { clima: CLIMAS[nombre] || 'polvo', ...op });
+  escenario().poner(nombre, dibujo(nombre.startsWith('campo_') ? nombre : `fondo_${nombre}`) || dibujo(reserva(scene)), dibujo(`mascara_${nombre}`), { clima: CLIMAS[nombre] || 'polvo', ...op });
   const c = scene.add.container(0, 0);
   if (velo) c.add(scene.add.rectangle(640, 360, 4000, 3120, colorVelo, velo));
   return c;

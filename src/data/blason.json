@@ -7,7 +7,15 @@
     "#384257",
     "#23728d",
     "#b75326",
-    "#20182a"
+    "#20182a",
+    "#3a2f63",
+    "#4f9ad8",
+    "#58a84a",
+    "#e0a52c",
+    "#d8608c",
+    "#f2e8d0",
+    "#8a93a8",
+    "#7a4a2e"
   ],
   "simbolos": [
     {
@@ -69,6 +77,31 @@
       "id": "torre",
       "nombre": "Torre",
       "requisito": "Superar la planta 5"
+    },
+    {
+      "id": "buho",
+      "nombre": "Búho",
+      "requisito": "Ganar 25 duelos de liga"
+    },
+    {
+      "id": "lirio",
+      "nombre": "Lirio",
+      "requisito": "Completar 15 encargos"
+    },
+    {
+      "id": "halcon",
+      "nombre": "Halcón",
+      "requisito": "Reunir 30 magos"
+    },
+    {
+      "id": "baston",
+      "nombre": "Bastón",
+      "requisito": "Superar la planta 15"
+    },
+    {
+      "id": "sol",
+      "nombre": "Sol",
+      "requisito": "Ganar la liga 3 veces"
     }
   ]
 }
