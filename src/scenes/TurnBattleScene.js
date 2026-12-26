@@ -503,6 +503,7 @@ export class TurnBattleScene extends Phaser.Scene {
 
   async animarEvento(e) {
     const u = e.u, v = this.vista.get(u);
+    this.calmar(v);
     if (this.turnoDe && this.turnoDe !== u) this.hechos.add(this.turnoDe);
     this.turnoDe = u;
     this.hud.pintar();
@@ -648,6 +649,9 @@ export class TurnBattleScene extends Phaser.Scene {
     this.time.delayedCall(160 / this.vel, () => { if (v.caido) v.img.setTint(0x777788); else v.img.clearTint(); });
   }
 
+  /** Corta el temblor de un golpe anterior para que nadie se quede fuera de su sitio. */
+  calmar(v) { if (v?.sacude?.isPlaying?.()) { v.sacude.stop(); v.img.setX(v.x); } }
+
   async golpes(e, color, entre = 0) {
     for (const gp of e.golpes) {
       await this.golpe(gp, color);
@@ -674,14 +678,16 @@ export class TurnBattleScene extends Phaser.Scene {
       impacto(this, v.x, v.y - alto * 0.5, { clase: this.clase, color, fuerte: fuerte || gp.n >= 40, dir: o.equipo === 'R' ? 1 : -1, vel: this.vel });
       v.img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
       this.time.delayedCall(90 / this.vel, () => { v.img.clearTint(); v.img.setTintMode(Phaser.TintModes.MULTIPLY); if (v.caido) v.img.setTint(0x777788); });
-      const x0 = v.img.x;
-      this.tweens.add({ targets: v.img, x: x0 + 7, yoyo: true, repeat: 2, duration: 40 / this.vel, onComplete: () => v.img.setX(x0) });
+      this.calmar(v);
+      v.sacude = this.tweens.add({ targets: v.img, x: v.x + 7, yoyo: true, repeat: 2, duration: 40 / this.vel, onComplete: () => v.img.setX(v.x) });
       if (gp.n >= 40 || gp.sello) this.cameras.main.shake(120 / this.vel, 0.004);
       this.flotar(v.x, v.y - alto, `${gp.n}`, fuerte ? '#ffd35c' : flojo ? '#c9cfe6' : '#ffffff', fuerte || gp.n >= 40 ? 50 : 38, true);
       if (!o.sello) { const lado = o.equipo === 'L' ? -1 : 1; this.tweens.add({ targets: v.img, angle: 6 * lado, yoyo: true, duration: 110 / this.vel, onComplete: () => { if (!v.caido) v.img.setAngle(0); } }); }
       if (fuerte) this.flotar(v.x, v.y - alto - 44, '¡Eficaz!', '#ffd35c', 19);
       if (flojo) this.flotar(v.x, v.y - alto - 40, 'Poco eficaz', '#c9cfe6', 17);
       if (gp.absorbido) this.flotar(v.x + 40, v.y - alto + 20, `-${gp.absorbido} escudo`, HEX.hielo, 13);
+      if (gp.descubre) { v.img.setAlpha(1); this.flotar(v.x, v.y - alto - 60, 'Descubierto', '#c9b6ff', 15); }
+      if (gp.drenado) { const w = this.vistaDe(gp.autor); this.vis.set(gp.autor, Math.min(gp.autor.vidaMax, this.vis.get(gp.autor) + gp.drenado)); this.flotar(w.x, w.y - w.alto, `+${gp.drenado}`, '#8df07c', 30, true); }
       if (gp.aturde) this.flotar(v.x, v.y - alto - 50, 'Aturdido', '#f6e27a', 15);
     }
     this.refrescarUnidades();

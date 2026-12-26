@@ -48,7 +48,8 @@ export class ViajeScene extends Phaser.Scene {
         guardar(this.e);
       }
     }
-    if (!this.e && data?.inicial) this.empezar(data.inicial); else this.mostrar();
+    // Con el viaje anterior ya terminado, elegir protagonista en la aldea empieza otro (la crónica se ve al acabar).
+    if (data?.inicial && !data.resultado && (!this.e || this.e.fase === 'fin')) this.empezar(data.inicial); else this.mostrar();
   }
 
   empezar(id) { this.e = viajeNuevo(id); this.e.ofertas = ofertasPorRol(this.e, ['bronce', 'plata']); guardar(this.e); this.mostrar(); }
