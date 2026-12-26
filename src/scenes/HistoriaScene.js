@@ -415,7 +415,7 @@ export class HistoriaScene extends Phaser.Scene {
     }, g);
     e.enJuego = true;
     this.cerrarJornada(r.ganador, r.stats);
-    const motivo = { sello: 'sello roto', ko: 'equipo eliminado', tiempo: 'límite de rondas' };
+    const motivo = { sello: 'sello roto', ko: 'equipo eliminado', tiempo: 'límite de rondas', rendicion: 'rendición' };
     this.aviso += ' ' + r.rondas + (r.rondas === 1 ? ' ronda' : ' rondas') + ' · ' + motivo[r.motivo] + '.';
     this.mostrar();
   }

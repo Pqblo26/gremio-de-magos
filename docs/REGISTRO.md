@@ -1,5 +1,18 @@
 # Registro de desarrollo
 
+## 26 de diciembre de 2026 · Revisión completa del juego
+
+Claude · rama `claude/revision-completa` · Encargo de Pablo: revisar todo el juego jugándolo y arreglar lo que falle.
+
+- **Fallos de juego**: la ficha de un personaje quedaba por debajo de los demás; en «Fichar» del Examen los aspirantes salían amontonados y sus botones no se podían pulsar; al cambiar de modo podían quedar datos de la partida anterior; quien estaba aturdido seguía defendiendo; en el Examen, los golpes cuerpo a cuerpo gastaban maná aunque el rival estuviera lejos.
+- **Nuevo**: botón «Rendirse» (con confirmación) en los dos combates.
+- **Lectura**: textos que se cortaban o se perdían sobre el fondo en Sonido, Runas, Formaciones, Órdenes, Mis equipos, Edificios, Posada, premios de banner y fin de temporada. Einsam y Revolte, más pequeños en combate. Pantalla completa (16:9) repasada en menús, Viaje, Examen y combates.
+- **Partida de pruebas**: «Ganar» y «Perder este combate» sirven también en el Examen.
+
+Equilibrio: no se han tocado cifras. Cambian dos reglas: el aturdido no defiende y un golpe cuerpo a cuerpo sin nadie a su alcance devuelve el maná.
+
+Pruebas: 106 de Node y compilación. Partidas al azar (unas 6.300 pulsaciones) sin errores ni bloqueos; después de ellas solo se han hecho retoques visuales y recorridos cortos. Liga, Copa entera, cambio de temporada, Viaje, Examen entero, Torre, Semanal, Aula y duelo local vistos en capturas. Sin comprobar: el sonido de oído, un PC real y el móvil.
+
 ## 24 de diciembre de 2026 · Ilustraciones en todos los menús
 
 Claude · rama `claude/repaso-visual` · Pablo da por buenas las 83 ilustraciones.
