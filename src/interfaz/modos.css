@@ -176,3 +176,7 @@
 .ofrendas13 p{position:relative;z-index:1;text-shadow:0 0 .4rem #171133,0 0 .3rem #171133,0 .15rem 0 #171133}.ofrendas13 p::before{content:"";position:absolute;inset:-1.4rem -3rem;background:radial-gradient(closest-side,rgba(var(--noche),.78),transparent);z-index:-1}
 .accesos13 b,#capa .accesos13 small{position:relative;z-index:1}.accesos13:not(.derecha13) button>span{position:relative}.accesos13:not(.derecha13) button>span::before{content:"";position:absolute;inset:-.4rem -1.6rem -.4rem -2.4rem;background:linear-gradient(90deg,rgba(var(--noche),.78) 60%,transparent)}
 #campal .plan9 button.si b,#campal .plan9 button.si kbd{color:#12240c;text-shadow:none}
+#ui.finT>.podio0{bottom:15.5rem}#ui.finT>.campeon0{top:7rem;zoom:.8}#ui.finT>.cinco0{bottom:.4rem;zoom:.85}.podio0 .p3>div{background:linear-gradient(180deg,#e8a878aa,#e8a87811)!important}
+.llega12::before{content:"";position:absolute;inset:-4rem -5rem;background:radial-gradient(closest-side,rgba(var(--noche),.8) 45%,transparent);z-index:-1}
+.tira>small:empty{display:none}#capa .vpruebas8{width:76rem}#capa .vpruebas8 .btn{white-space:nowrap;font-size:1.9rem;justify-content:center}
+.podio0>div{height:auto!important}#capa .filtro12 button:not(.btn){opacity:.95;text-shadow:0 0 .4rem #171133,0 0 .4rem #171133,0 0 .8rem #171133}
