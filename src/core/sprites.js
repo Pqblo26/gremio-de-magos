@@ -1,7 +1,7 @@
 // Decide qué textura usa cada personaje: tu PNG si existe, o el placeholder.
 import { pixelar } from './pantalla.js';
 import { DATA } from './data.js';
-import { conectarMovimiento } from './movimiento.js';
+import { conectarMovimiento, fichaMovimiento } from './movimiento.js';
 import { crearPlaceholder, crearSello } from './placeholders.js';
 
 /** Llamar en preload(): carga los PNG listados en src/data/sprites.json. */
@@ -92,7 +92,8 @@ export function voltearBusto(img) {
 }
 
 export function figuraCombate(scene,x,y,id,escala) {
-  const img = escalar(scene.add.sprite(x,y,texturaDe(scene,id)),escala);
+  // Los demonios enormes ocupan el doble de alto: algo más pequeños para que no tapen a los demás
+  const img = escalar(scene.add.sprite(x,y,texturaDe(scene,id)),escala * (fichaMovimiento(id)?.gigante ? .72 : 1));
   conectarMovimiento(img,id);
   return img;
 }

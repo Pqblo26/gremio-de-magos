@@ -43,7 +43,7 @@ export function mostrarEquipos(scene, guardar, { quieta = false } = {}) {
 
 const FILTROS = [['todos', 'Todos'], ['completo', 'Reunidos'], ['activo', 'Activos'], ['faltan', 'Por reunir']];
 export function mostrarVinculos(scene, guardar, { quieta = false } = {}) {
-  const e = scene.e, grupos = DATA.vinculos.map((v, i) => ({ v, i, ...estadoVinculo(e, v) })), chips = [`${grupos.filter((g) => g.completo).length} de ${grupos.length} reunidos`, `${grupos.filter((g) => g.activo).length} activos`];
+  const e = scene.e, grupos = DATA.vinculos.map((v, i) => ({ v, i, ...estadoVinculo(e, v) })), chips = [`${grupos.filter((g) => g.completo).length} de ${grupos.length} reunidos`, ((n) => `${n} ${n === 1 ? 'activo' : 'activos'}`)(grupos.filter((g) => g.activo).length)];
   const ficha = verFicha(scene), re = () => mostrarVinculos(scene, guardar, { quieta: true });
   if (!quieta) fondo(scene, 'biblioteca');
   if (scene.pareja) {

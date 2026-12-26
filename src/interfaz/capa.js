@@ -85,6 +85,13 @@ export function bocadillo(id, frase, apagar) {
 // ===== Piezas =====
 export const t = (s) => sinLig(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const ICO = 'plaza posada entreno iglesia murallas biblioteca sede alineacion liga carruaje coleccion temporada encargos despensa espadas rayo ruinas farolillo calavera oro cristal banners estofado crepes te pan grimorio habitantes baston corazon pocion corona'.split(' ');
+/** Un botón que pide confirmación: el primer clic avisa y el segundo, antes de tres segundos, lo hace. */
+export function asegurar(q, hacer) {
+  if (q.dataset.seguro) { hacer(); return; }
+  const antes = q.textContent;
+  q.dataset.seguro = 1; q.textContent = '¿Seguro?';
+  setTimeout(() => { delete q.dataset.seguro; if (q.isConnected) q.textContent = antes; }, 3000);
+}
 export const ico = (n, s = 3.6) => { const i = Math.max(0, ICO.indexOf(n)); return `<span class="px ico" style="width:${s}rem;height:${s}rem;background-image:url(assets/iconos.png);background-size:800% 400%;background-position:${i % 8 / 7 * 100}% ${(i >> 3) / 3 * 100}%"></span>`; };
 
 /** Dirección del muñeco de una carta; si no tiene PNG, el dibujo provisional. */

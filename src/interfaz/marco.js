@@ -10,10 +10,10 @@ import { rueda, colaSuave } from './magia.js';
 /** Secciones del gremio y sus pestañas. Lo usan este marco y el menú de las pantallas de Phaser. */
 export const GRUPOS = [
   ['Sede', { sede: 'Resumen', agenda: 'Agenda', blason: 'Escudo', estrategia: 'Estrategia', ordenes: 'Órdenes automáticas' }],
-  ['Equipo', { alineacion: 'Alineación', progreso: 'Mejorar', equipos: 'Mis equipos', vinculos: 'Vínculos', despensa: 'Despensa', escuela: 'Trayectorias' }],
+  ['Equipo', { alineacion: 'Alineación', progreso: 'Mejorar', equipos: 'Mis equipos', vinculos: 'Vínculos', despensa: 'Mercado', escuela: 'Trayectorias' }],
   ['Liga', { liga: 'Clasificación', calendario: 'Calendario', copa: 'Copa', lideres: 'Líderes', temporada: 'Temporada' }],
   ['Edificios', { aldea: 'Edificios', obras: 'Obras públicas', encargos: 'Encargos' }],
-  ['Viajeros', { carruaje: 'Carruaje', busqueda: 'Buscar viajeros', banners: 'Banners' }],
+  ['Viajeros', { carruaje: 'Posada', busqueda: 'Buscar viajeros', banners: 'Banners' }],
   ['Colección', { coleccion: 'Colección' }],
 ];
 export const avisosMenu = (e) => [

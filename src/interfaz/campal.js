@@ -1,6 +1,6 @@
 // Lo que se ve encima de la batalla campal del Examen: marcador, tu grupo, hechizos, planes y duelos.
 // El campo lo dibuja Phaser (scenes/BattleScene.js); aquí solo se lee el modelo Battle y se mandan órdenes.
-import { ico, icoHechizo, retratoChibi, t } from './capa.js';
+import { asegurar, ico, icoHechizo, retratoChibi, t } from './capa.js';
 import { DATA } from '../core/data.js';
 import { ROL } from '../core/tarjeta.js';
 import { TECNICAS, TEC } from '../battle/rules.js';
@@ -30,7 +30,7 @@ export function montarCampal(scene, m) {
   raiz.innerHTML = `<div class="caja9">
     <div class="alto9">${lado('L')}<div class="centro9"><b class="reloj9 t"></b><span class="t"><u></u><small>bajas</small><u></u></span></div>${lado('R')}</div>
     <div class="aviso9 t"></div><div class="cinta10 t"></div>
-    <div class="util9"><button data-c="pausa" title="Pausa (Espacio)">Pausa</button><button data-c="velocidad" title="Velocidad">×1</button>${m.simular ? '' : '<button data-c="auto" title="Si está puesto, lanzan solos sus hechizos">Hechizos solos: sí</button>'}<button data-c="ayuda">Ayuda</button><button data-c="sonido">Sonido</button></div>
+    <div class="util9"><button data-c="pausa" title="Pausa (Espacio)">Pausa</button><button data-c="velocidad" title="Velocidad">×1</button>${m.simular ? '' : '<button data-c="auto" title="Si está puesto, lanzan solos sus hechizos">Hechizos solos: sí</button>'}<button data-c="ayuda">Ayuda</button><button data-c="sonido">Sonido</button>${m.simular ? '' : '<button data-c="rendirse">Rendirse</button>'}</div>
     <div class="bajo9"><div class="tropa9"></div>${m.simular ? '<div class="nota9 t">Simulación en curso</div>' : `<div class="hech9"></div><div class="plan9">${PLANES.map((p, i) => `<button data-c="plan:${i}" data-t="${p.ayuda}">${ico(p.icono, 3.2)}<b class="t">${p.nombre}</b><kbd>${p.tecla}</kbd></button>`).join('')}</div>`}</div>
     <p class="ayuda9"></p><div class="duelo9" hidden></div></div>`;
   document.body.append(raiz);
@@ -43,7 +43,7 @@ export function montarCampal(scene, m) {
     if (!q || q.disabled) return;
     const [a, x] = q.dataset.c.split(':');
     sfx('ok');
-    if (a === 'plan') m.plan(PLANES[x].id); else if (a === 'unidad') m.elegir(b.unidades.find((u) => u.uid === +x)); else if (a === 'hechizo') m.hechizo(+x); else if (a === 'duelo') b.elegirDuelo(x); else m[a]?.();
+    if (a === 'rendirse') asegurar(q, () => b.fin || b.terminar('R', 'rendicion')); else if (a === 'plan') m.plan(PLANES[x].id); else if (a === 'unidad') m.elegir(b.unidades.find((u) => u.uid === +x)); else if (a === 'hechizo') m.hechizo(+x); else if (a === 'duelo') b.elegirDuelo(x); else m[a]?.();
     q.blur();
   });
   raiz.addEventListener('pointerover', (ev) => { const q = ev.target.closest('[data-t]'); ayuda.textContent = q?.dataset.t || ''; ayuda.classList.toggle('si', !!q); });

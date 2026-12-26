@@ -14,7 +14,7 @@ export function tablaCombate(scene, nombres, stats) {
   return `${lado('L')}${lado('R')}<p class="sub">En naranja, el valor más alto. El daño y la curación cuentan solo la vida que de verdad se pierde o se recupera.</p>`;
 }
 
-const MOTIVO = { sello: 'Sello roto', ko: 'Todo el grupo fuera de combate', tiempo: 'Fin del tiempo' };
+const MOTIVO = { sello: 'Sello roto', ko: 'Todo el grupo fuera de combate', tiempo: 'Fin del tiempo', rendicion: 'Rendición' };
 
 /** botones: [texto, acción, clase]. nota: línea extra (el Reto semanal cuenta ahí su premio). */
 export function mostrarResultado(scene, d, botones, nota = '') {

@@ -40,6 +40,6 @@ export function mostrarEdificios(scene, guardar, { quieta = false } = {}) {
   alCambiarVista(dibujo, (v) => {
     const s = Math.max(v.h / VALLE.h, v.w * 1.14 / VALLE.w), x = v.x0 - v.w * .14, y = v.y1 - VALLE.h * s;
     dibujo.setPosition(x, y).setScale(s);
-    ui.querySelectorAll('[data-s]').forEach((r) => { const [sx, sy] = SOLAR[r.dataset.s]; r.style.left = `min(${(x + sx * s - v.x0) / v.w * 100}%, 100% - 44rem)`; r.style.top = `${(y + (sy - 58) * s - v.y0) / v.h * 100}%`; });
+    ui.querySelectorAll('[data-s]').forEach((r) => { const [sx, sy] = SOLAR[r.dataset.s]; r.style.left = `min(${(x + sx * s - v.x0) / v.w * 100}%, 100% - 44rem)`; r.style.top = `max(17rem, ${(y + (sy - 58) * s - v.y0) / v.h * 100}%)`; });
   });
 }

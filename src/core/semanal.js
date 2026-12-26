@@ -125,5 +125,5 @@ export function registrarSemanal(d) {
   const X = DATA.progreso.exp.semanal, exp = (ficha.ganado && !previa.ganado ? X.victoria : 0) + (ficha.reto && !previa.reto ? X.reto : 0);
   const gremio = exp ? premiar({ exp }) : [];
   return 'Desafío semanal   ·   ' + (premio ? ['+' + premio + ' cristales',...gremio].join('   ·   ') : 'Intento ' + ficha.intentos) +
-    (ficha.rondas ? '   ·   Récord ' + ficha.rondas + ' rondas' : '');
+    (ficha.rondas ? '   ·   Récord ' + ficha.rondas + (ficha.rondas === 1 ? ' ronda' : ' rondas') : '');
 }

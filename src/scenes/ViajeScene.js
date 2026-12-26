@@ -81,7 +81,7 @@ export class ViajeScene extends Phaser.Scene {
   // ===== Compañeros gratis: al empezar y al quedarse sin gente =====
   pantallaDraft() {
     const e = this.e;
-    mostrarOfertas(this, `Compañeros, ${e.draft + 1} de 4`, 'Cada vez te ofrecen una vanguardia, una media y una retaguardia. Los elfos y los enanos aguantan más años de camino.', (id) => {
+    mostrarOfertas(this, `Compañeros, ${e.draft + 1} de 4`, 'Elfos y enanos aguantan más años de camino.', (id) => {
       if (!e.ofertas.includes(id)) return;
       e.grupo.push(nuevoMiembro(id));
       if (e.titulares.length < 5) e.titulares.push(id);

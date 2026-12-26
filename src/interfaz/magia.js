@@ -57,7 +57,7 @@ export const constela = (f) => { const P = DATA.formaciones[f].map((p) => [10 + 
 /** Rueda del gremio: media rueda mágica en el borde izquierdo con un lugar en cada diente. */
 export function rueda(e, tab, grupos, avisos = {}) {
   const L = [['Aldea', { plaza: 1 }, 'posada'], ...grupos.filter(([, p]) => disponible(e, Object.keys(p)[0])).map(([n, p]) => [n, p, Object.keys(p)[0]])], N = L.length;
-  return `<nav class="abs rueda12"><i class="aro12"></i>${L.map(([n, p, i], j) => { const a = (j - (N - 1) / 2) * 9.7 * Math.PI / 180; return `<button data-a="ir:${Object.keys(p)[0]}" class="${tab in p ? 'si' : ''}" style="left:${(-32 + Math.cos(a) * 39.4).toFixed(2)}rem;top:${(Math.sin(a) * 39.4).toFixed(2)}rem">${ico(i, 4.4)}<b class="t">${n}</b>${avisos[n] ? `<em title="${t(avisos[n])}">!</em>` : ''}</button>`; }).join('')}</nav>`;
+  return `<nav class="abs rueda12"><i class="aro12"></i>${L.map(([n, p, i], j) => { const a = (j - (N - 1) / 2) * 9.7 * Math.PI / 180; return `<button data-a="ir:${Object.keys(p)[0]}" class="${tab in p ? 'si' : ''}" style="left:${Math.max(3.3, -32 + Math.cos(a) * 39.4).toFixed(2)}rem;top:${(Math.sin(a) * 39.4).toFixed(2)}rem">${ico(i, 4.4)}<b class="t">${n}</b>${avisos[n] ? `<em title="${t(avisos[n])}">!</em>` : ''}</button>`; }).join('')}</nav>`;
 }
 
 /** Vuelve a pintar y quien haya cambiado de sitio va andando hasta el nuevo (los que llevan data-p). */

@@ -1,6 +1,6 @@
 // Lo que se ve encima del combate por turnos: marcador, orden de turno, tu grupo, las cartas de acción y quién
 // hace qué. El campo y las animaciones son de Phaser (scenes/TurnBattleScene.js); aquí solo se lee el modelo.
-import { ico, icoHechizo, retratoChibi, t, letra } from './capa.js';
+import { asegurar, ico, icoHechizo, retratoChibi, t, letra } from './capa.js';
 import { DATA } from '../core/data.js';
 import { ROL } from '../core/tarjeta.js';
 import { MAX_RONDAS } from '../battle/TurnBattle.js';
@@ -22,7 +22,7 @@ export function montarTurnos(scene, m) {
   raiz.innerHTML = `<div class="alto9">${lado('L')}<div class="ronda10 t"><small>Ronda</small><b></b></div>${lado('R')}</div>
     <div class="orden10"></div><div class="aviso10 t"></div><div class="cinta10 t"></div>
     <div class="pie10"><div class="tropa9"></div><div class="mano10"></div><div class="jugada10"></div>
-      <div class="util10"><div><button data-c="ordenes" title="Qué hace cada uno en Auto">Órdenes</button><button data-c="ayuda">Ayuda</button><button data-c="sonido">Sonido</button></div><button data-c="auto" class="t auto10">Auto</button><button data-c="velocidad" class="t vel10"></button></div></div>
+      <div class="util10"><div><button data-c="ordenes" title="Qué hace cada uno en Auto">Órdenes</button><button data-c="ayuda">Ayuda</button><button data-c="sonido">Sonido</button><button data-c="rendirse">Rendirse</button></div><button data-c="auto" class="t auto10">Auto</button><button data-c="velocidad" class="t vel10"></button></div></div>
     <div class="ficha10"></div><div class="relevo10" hidden></div>`;
   document.body.append(raiz);
   const $ = (s) => raiz.querySelector(s), $$ = (s) => [...raiz.querySelectorAll(s)];
@@ -32,13 +32,14 @@ export function montarTurnos(scene, m) {
     const q = ev.target.closest('[data-c]');
     if (!q || q.disabled) return;
     const [a, x] = q.dataset.c.split(':');
+    if (a === 'rendirse') { asegurar(q, () => { q.disabled = true; m.rendirse(); }); return; }
     q.blur(); m[a]?.(x === undefined ? undefined : +x);
   });
   mano.addEventListener('pointerover', (ev) => { const q = ev.target.closest('[data-c^=carta]'); if (q) m.mirar(+q.dataset.c.split(':')[1]); });
   let grupo = null, cartas = [];
   function montarTropa(l) {
     grupo = l; cartas = b.unidades.filter((u) => u.equipo === l);
-    tropa.innerHTML = cartas.map((u) => `<button data-c="unidad:${u.uid}">${cara(u, 8.4)}<i class="vida9"></i><i class="mana9"></i><b class="t" style="font-size:${Math.min(1.5, +letra(u.id, 1.5, 9))}rem">${t(u.carta.nombre)}</b><span class="hace10"></span></button>`).join('');
+    tropa.innerHTML = cartas.map((u) => `<button data-c="unidad:${u.uid}">${cara(u, 8.4)}<i class="vida9"></i><i class="mana9"></i><b class="t" style="font-size:${Math.max(1.15, Math.min(1.5, +letra(u.id, 1.5, 9)))}rem">${t(u.carta.nombre)}</b><span class="hace10"></span></button>`).join('');
   }
   let huella = '';
   function pintar() {

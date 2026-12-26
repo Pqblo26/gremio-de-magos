@@ -54,7 +54,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.auto = !data.simular && !(data.modo === 'duelo' && data.local) && localStorage.getItem('gremio_auto_si') === '1';
     this.vivo = true;
     this.events.once('shutdown', () => { this.vivo = false; this.hud?.quitar(); });
-    this.modo = 'inicio';
+    this.modo = 'inicio'; this.rendido = null;
     this.dueloLocal = data.modo === 'duelo' && data.local;
     this.lado = 'L'; this.ordenesUno = null;
     this.acciones = new Map();
@@ -199,14 +199,14 @@ export class TurnBattleScene extends Phaser.Scene {
     this.hechos = new Set();
     const mios = () => this.b.unidades.filter((u) => u.equipo === 'L').map((u) => u.id);
     this.hud = montarTurnos(this, {
-      auto: () => this.alternarAuto(), ayuda: () => abrirReglas('turnos'), sonido: () => abrirSonido(),
+      auto: () => this.alternarAuto(), ayuda: () => abrirReglas('turnos'), sonido: () => abrirSonido(), rendirse: () => this.rendirse(),
       ordenes: () => abrirAuto(mios(), { mods: this.cfg.mods || {}, ordenes: this.b.bonus.L.ordenes || {} }, () => this.leerOrdenes()),
       velocidad: () => { this.vel = { 1: 2, 2: 3, 3: 5 }[this.vel] || 1; if (!this.cfg.simular) localStorage.setItem('gremio_vel_turnos', String(this.vel)); this.hud.pintar(); },
       carta: (i) => { this.cursor = i; this.confirmar(); }, mirar: (i) => { if (this.modo === 'menu' && this.items?.[i]) { this.cursor = i; this.pintarMano(); } },
       unidad: (uid) => { const u = this.b.unidades.find((x) => x.uid === uid); if (this.modo === 'objetivo') this.clicUnidad(u); else this.volverA(u); },
     });
     if (this.cfg.simular || this.dueloLocal) this.hud.apagar('ordenes');
-    if (this.cfg.simular) this.hud.apagar('auto');
+    if (this.cfg.simular) { this.hud.apagar('auto'); this.hud.apagar('rendirse'); }
     this.refrescarHUD();
   }
 
@@ -291,8 +291,21 @@ export class TurnBattleScene extends Phaser.Scene {
     this.resolver();
   }
 
+  /** Rendirse cuenta como derrota. En el duelo local se rinde quien está dando las órdenes. */
+  rendirse() {
+    if (this.modo === 'fin' || this.rendido) return;
+    this.rendido = this.dueloLocal ? this.lado : 'L';
+    if (['menu', 'objetivo'].includes(this.modo)) this.cerrarRendicion();
+  }
+
+  cerrarRendicion() {
+    this.b.fin = { ganador: this.rendido === 'L' ? 'R' : 'L', motivo: 'rendicion' };
+    this.terminar();
+  }
+
   empezarRonda() {
-    if (!this.vivo) return;
+    if (!this.vivo || this.modo === 'fin') return;
+    if (this.rendido) { this.cerrarRendicion(); return; }
     this.rondaActual = this.b.ronda;
     this.acciones = new Map(); this.hechos.clear(); this.turnoDe = null;
     for (const u of this.b.unidades) this.vis.set(u, u.vida);
@@ -485,6 +498,7 @@ export class TurnBattleScene extends Phaser.Scene {
     if (ultisEnteras() && !this.cfg.simular) for (const e of eventos) if (e.firma && !this.ultis?.has(e.u.id)) bajarEscena(e.u.id);
     for (const e of eventos) {
       if (!this.vivo) return;
+      if (this.rendido) break;
       await this.animarEvento(e);
     }
     if (!this.vivo) return;
@@ -496,6 +510,7 @@ export class TurnBattleScene extends Phaser.Scene {
     this.refrescarUnidades();
     this.refrescarGrupo();
     this.refrescarHUD();
+    if (this.rendido) { this.cerrarRendicion(); return; }
     if (this.b.fin) { await this.terminar(); return; }
     await this.esperar(250);
     this.empezarRonda();
@@ -888,7 +903,7 @@ export class TurnBattleScene extends Phaser.Scene {
     const titulo = f.ganador === 'empate' ? 'Empate' : this.dueloLocal ? 'Gana ' + this.b.equipos[f.ganador].nombre : f.ganador === 'L' ? '¡Victoria!' : 'Derrota';
     musica(null);
     sfx(f.ganador === 'R' ? 'derrota' : 'victoria');
-    await this.cartel(`${titulo}\n${f.motivo === 'sello' ? 'Sello roto' : f.motivo === 'ko' ? 'Todos fuera de combate' : 'Fin de las rondas'}`, 1300, f.ganador === 'R' && !this.dueloLocal ? 'pierde10' : 'gana10');
+    await this.cartel(`${titulo}\n${f.motivo === 'sello' ? 'Sello roto' : f.motivo === 'ko' ? 'Todos fuera de combate' : f.motivo === 'rendicion' ? 'Rendición' : 'Fin de las rondas'}`, 1300, f.ganador === 'R' && !this.dueloLocal ? 'pierde10' : 'gana10');
     const b = this.b;
     this.scene.start('Result', {
       fin: f, stats: b.stats, nombres: { L: b.equipos.L.nombre, R: b.equipos.R.nombre }, cfg: this.cfg,
