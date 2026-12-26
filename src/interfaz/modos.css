@@ -187,3 +187,4 @@
 .cola12 .si:not(:hover) u{font-size:var(--u,1.7rem);max-width:none;overflow:visible}
 .util10{flex:none}.jugada10{min-width:0}
 @media (max-aspect-ratio:19/10){.jugada10{gap:.8rem}.jugada10>span:not(.px){min-width:0;padding:.6rem 1.4rem .9rem;overflow:hidden}.jugada10 b{font-size:2.1rem;white-space:normal}.jugada10>.px:first-child{zoom:.8}}
+@media (max-aspect-ratio:19/10){#capa .caras13 .nomb12{font-size:2.7rem!important}#ui>.elige13.corta13 .sitio12{scale:.86;transform-origin:50% 100%}#ui>.elige13.estrecha13{gap:0}#capa .estrecha13 .dice12 .btn{font-size:1.65rem;padding-left:1.2rem;padding-right:1.2rem}}
