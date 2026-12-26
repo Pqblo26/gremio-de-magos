@@ -180,3 +180,7 @@
 .llega12::before{content:"";position:absolute;inset:-4rem -5rem;background:radial-gradient(closest-side,rgba(var(--noche),.8) 45%,transparent);z-index:-1}
 .tira>small:empty{display:none}#capa .vpruebas8{width:76rem}#capa .vpruebas8 .btn{white-space:nowrap;font-size:1.9rem;justify-content:center}
 .podio0>div{height:auto!important}#capa .filtro12 button:not(.btn){opacity:.95;text-shadow:0 0 .4rem #171133,0 0 .4rem #171133,0 0 .8rem #171133}
+.par11 .cae{opacity:.6}
+@media (max-aspect-ratio:19/10){#ui>.tab12{gap:1.6rem}#capa .tab12 button{font-size:1.95rem}#capa .tab12 .si{font-size:4rem}#ui>.bolsa12{gap:1rem}.chips .mio13 .nomb12{font-size:3rem}.chips{gap:1rem}#capa .vinculo12 b{white-space:normal}}
+#capa .aqui8 .sello8{color:#fff}
+@media (max-aspect-ratio:19/10){#capa .chips .mio13 .nomb12{font-size:2.9rem}#capa .postal8 .panel>b{white-space:normal}}

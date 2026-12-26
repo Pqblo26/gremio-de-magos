@@ -32,7 +32,7 @@ export function mostrarCopa(scene, guardar, { quieta = false } = {}) {
   const jugar = (simular) => { const cfg = jugarCopa(e, simular); if (!cfg) return; guardar(e); scene.scene.start('TurnBattle', cfg); };
   pintarSeccion(scene, 'Copa', [`Premios cobrados: ${c.oro} de oro`], `<div class="panel llave11">${llave(scene, c)}</div>
     ${viva0 ? `<div class="derecha0"><div class="rival0">${viva(r.titulares[0], 40, 'left:50%;translate:-50% 0;top:0')}</div><div class="panel prox0"><small>Rival en ${r.formacion}</small><b class="t">${t(r.nombre)}</b>${equipo(scene, r)}<p>${!abierto ? `Se juega desde la jornada ${fase.jornada}.` : listo ? `Ganar da ${fase.premio} de oro.` : 'Elige cinco titulares en Equipo.'}</p><button class="btn ver" data-a="jugar" ${listo ? '' : 'disabled'}>Jugar Copa</button><button class="btn chico" data-a="simular" ${listo ? '' : 'disabled'}>Simular Copa</button></div></div>`
-    : `<div class="derecha0"><div class="panel prox0"><b class="t">${res.campeon ? 'Campeón de Copa' : 'Ronda terminada'}</b><p>${res.campeon ? t(res.campeon) : 'La copa ha terminado.'}</p></div></div>`}`, {
+    : `<div class="derecha0"><div class="rival0">${res.campeon ? viva(c.cuadro[0] ? e.gremios[c.cuadro[0] - 1].titulares[0] : e.titulares.includes(e.inicial) ? e.inicial : e.titulares[0] || e.inicial, 40, 'left:50%;translate:-50% 0;top:0') : ''}</div><div class="panel prox0"><b class="t">${res.campeon ? 'Campeón de Copa' : 'Ronda terminada'}</b><p>${res.campeon ? t(res.campeon) : 'La copa ha terminado.'}</p></div></div>`}`, {
     quieta, clase: 'copa',
     acciones: { jugar: () => jugar(false), simular: () => jugar(true), ficha: (q) => abrirFicha(scene, q, { mods: r?.mods?.[q] }) },
   });
