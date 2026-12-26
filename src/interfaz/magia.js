@@ -1,7 +1,7 @@
 // El lenguaje de los menús: la escena es el menú y la magia es la interfaz. Aquí viven las piezas comunes:
 // círculos mágicos en píxeles, gente de pie sobre ellos, el pentágono de atributos, las runas de los
 // hechizos, la rueda para moverse por el gremio y los paseos cuando alguien cambia de sitio.
-import { ico, t, nombre, icoHechizo, busto, cuerpo } from './capa.js';
+import { ico, t, nombre, letra, icoHechizo, busto, cuerpo } from './capa.js';
 import { DATA } from '../core/data.js';
 import { disponible } from '../core/descubrimiento.js';
 
@@ -37,7 +37,7 @@ export const auraDe = (id) => { const c = DATA.personajes[id]; return AURA[c.ori
 export const persona = (id, { x = 50, y = 90, s = 18, a = '', cl = '', c = auraDe(id), sub = '', n = 6, extra = '', gira = false } = {}) => `<button class="gente12 ${cl}" ${a ? `data-a="${a}"` : 'tabindex="-1"'} data-ficha="${id}" data-p="${id}" aria-label="${t(nombre(id))}" style="left:${x}%;top:${y}%;--h:${s}rem;--c:${c};z-index:${Math.round(y)}">${circulo(s * 1.02, { n, c, suelo: true })}<i class="px cuerpo12 ${gira ? 'gira12' : ''}" style="${cuerpo(id, s * 1.2)};--d:${-(id.length * 7 % 17) / 10}s"></i><span class="rot12">${sub}</span>${extra}</button>`;
 
 /** La fila de gente que espera delante de la escena. med(id) = cifra; accion:id al pulsar. */
-export const fila = (ids, accion, med, { si = '', nota = () => '', vacio = 'Aún no hay nadie aquí.' } = {}) => `<div class="cinta0 cola12">${ids.map((id) => `<button data-a="${accion}:${id}" data-ficha="${id}" data-p="${id}" class="${si === id || si?.includes?.(id) && Array.isArray(si) ? 'si' : ''}" style="--c:${auraDe(id)}" aria-label="${t(nombre(id))}"><i class="px cuerpo12" style="${busto(id, 11)}"></i><b>${med(id)}</b><u>${t(nombre(id))}</u>${nota(id)}</button>`).join('') || `<p class="nadie12">${vacio}</p>`}</div>`;
+export const fila = (ids, accion, med, { si = '', nota = () => '', vacio = 'Aún no hay nadie aquí.' } = {}) => `<div class="cinta0 cola12">${ids.map((id) => `<button data-a="${accion}:${id}" data-ficha="${id}" data-p="${id}" class="${si === id || si?.includes?.(id) && Array.isArray(si) ? 'si' : ''}" style="--c:${auraDe(id)}" aria-label="${t(nombre(id))}"><i class="px cuerpo12" style="${busto(id, 11)}"></i><b>${med(id)}</b><u style="--u:${letra(id, 1.7, 12)}rem">${t(nombre(id))}</u>${nota(id)}</button>`).join('') || `<p class="nadie12">${vacio}</p>`}</div>`;
 
 const EJES = [['vida', 'corazon', 'Vida', 220], ['poder', 'baston', 'Poder', 60], ['velocidad', 'rayo', 'Velocidad', 110], ['control', 'grimorio', 'Control', 60], ['defensa', 'murallas', 'Defensa', 60]];
 export const valores = (id, m = {}) => EJES.map(([k, i, n, max]) => { const v = Math.round((DATA.personajes[id].stats[k] + (m.extra?.[k] || 0)) * (1 + .08 * (m.nivel || 0))); return { k, i, n, v, p: Math.min(1, .16 + .84 * v / max) }; });

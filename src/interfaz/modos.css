@@ -184,3 +184,6 @@
 @media (max-aspect-ratio:19/10){#ui>.tab12{gap:1.6rem}#capa .tab12 button{font-size:1.95rem}#capa .tab12 .si{font-size:4rem}#ui>.bolsa12{gap:1rem}.chips .mio13 .nomb12{font-size:3rem}.chips{gap:1rem}#capa .vinculo12 b{white-space:normal}}
 #capa .aqui8 .sello8{color:#fff}
 @media (max-aspect-ratio:19/10){#capa .chips .mio13 .nomb12{font-size:2.9rem}#capa .postal8 .panel>b{white-space:normal}}
+.cola12 .si:not(:hover) u{font-size:var(--u,1.7rem);max-width:none;overflow:visible}
+.util10{flex:none}.jugada10{min-width:0}
+@media (max-aspect-ratio:19/10){.jugada10{gap:.8rem}.jugada10>span:not(.px){min-width:0;padding:.6rem 1.4rem .9rem;overflow:hidden}.jugada10 b{font-size:2.1rem;white-space:normal}.jugada10>.px:first-child{zoom:.8}}
