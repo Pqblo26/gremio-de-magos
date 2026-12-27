@@ -146,7 +146,7 @@ export class TurnBattle {
       return { u, v };
     }).sort((a, b) => b.v - a.v).map((x) => x.u);
 
-    for (const u of this.unidades) u.defendiendo = acciones.get(u.uid)?.tipo === 'defender';
+    for (const u of this.unidades) u.defendiendo = acciones.get(u.uid)?.tipo === 'defender' && !u.aturdido; // quien pierde el turno no se protege
 
     for (const u of orden) {
       if (this.fin) break;
@@ -317,10 +317,13 @@ export class TurnBattle {
     autor.registro.dano += Math.min(n,obj.vida);
     obj.registro.recibido += Math.min(n,obj.vida);
     obj.vida -= n;
-    if (obj.oculto && n > 0) { obj.oculto = false; obj.cargas = 0; }
     const g = { u: obj, n, esc, absorbido };
-    if (extra.drena) autor.registro.cura += Math.min(autor.vidaMax - autor.vida,Math.round(n * extra.drena));
-    if (extra.drena) autor.vida = Math.min(autor.vidaMax, autor.vida + Math.round(n * extra.drena));
+    if (obj.oculto && n > 0) { obj.oculto = false; obj.cargas = 0; g.descubre = true; }
+    if (extra.drena) {
+      const v = Math.min(autor.vidaMax - autor.vida, Math.round(n * extra.drena));
+      autor.registro.cura += v; autor.vida += v;
+      if (v > 0) { g.drenado = v; g.autor = autor; }
+    }
     if (extra.ralentiza) obj.lento = 2;
     if (extra.debilita) obj.debil = 2;
     if (extra.aturde && (extra.aturde >= 1.5 || this.rnd() < 0.5)) { obj.aturdido = 1; g.aturde = true; }

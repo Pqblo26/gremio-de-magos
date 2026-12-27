@@ -23,7 +23,7 @@ export function mostrarEquipo(scene, guardar, { quieta = false } = {}) {
   const res = e.plantel.filter((q) => !e.titulares.includes(q) && !ausente(e, q)).filter((q) => !S.rol || (S.rol === 'especial' ? !esDeLaObra(DATA.personajes[q]) : DATA.personajes[q].rol === S.rol)).sort((a, b) => med(b) - med(a));
   const media = Math.round(e.titulares.reduce((a, q) => a + med(q), 0) / Math.max(1, e.titulares.length));
   // El campo en perspectiva: x según la línea, y según el hueco
-  const xs = fo.map((p) => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs), XY = (p) => [11 + (p.x - x0) / (x1 - x0) * 74 + (p.y - .5) * -22, 34 + p.y * 62];
+  const xs = fo.map((p) => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs), XY = (p) => [14 + (p.x - x0) / (x1 - x0) * 68 + (p.y - .5) * -36, 34 + p.y * 62];
   const sitio = (q, i) => { const p = fo[i], [x, y] = XY(p), c = LUZ[p.rol], mal = q && DATA.personajes[q].rol !== p.rol; return q
     ? persona(q, { x, y, s: 15 + p.y * 8, a: `hueco:${i}`, cl: i === h ? 'si' : '', c, sub: `<b>${med(q)}</b>${t(nombre(q))}${mal ? '<em class="mal12" title="Fuera de su puesto">−10 %</em>' : ''}` })
     : `<button class="gente12 libre12 ${i === h ? 'si' : ''}" data-a="hueco:${i}" style="left:${x}%;top:${y}%;--h:17rem;--c:${c}"><b class="t luz12">+</b></button>`; };

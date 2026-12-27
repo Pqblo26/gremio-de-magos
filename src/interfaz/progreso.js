@@ -35,7 +35,7 @@ export function mostrarProgreso(scene, guardar, { quieta = false } = {}) {
     tit = `Cambiar ${t(HAB(activos[S.hueco]).nombre)}`; sub = 'Elige cuál ocupa su sitio.';
     hz = otros.map((h) => runa(h, `poner:${h}`)).join('') + `<button class="btn chico" data-a="hueco:${S.hueco}">Cancelar</button>`;
   } else {
-    tit = 'Hechizos';
+    tit = 'Hechizos'; if (otros.length) sub = `Sabe ${otros.length === 1 ? 'otro' : `otros ${otros.length}`}. Pulsa el que quieras cambiar.`;
     hz = activos.map((h, i) => runa(h, `hueco:${i}`, { quieto: !otros.length }).replace('<button', otros.length ? '<button title="Cambiar"' : '<button disabled')).join('') + (firma ? runa(firma, 'nada', { firma: true, quieto: true }) : '');
   }
   const rel = reliquiasDe(e), lleva = e.mods[id]?.reliquia, puesta = rel.find((r) => r.id === lleva);

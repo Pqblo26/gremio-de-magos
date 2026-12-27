@@ -39,15 +39,16 @@ export async function pestanaPruebas(game) {
   const escena = (k) => game.scene.getScenes(true).find((s) => s.scene.key === k);
   b.addEventListener('click', () => {
     if (abierto?.v.isConnected) return abierto.cerrar();
-    const h = escena('Historia'), e = h?.e, c = escena('TurnBattle') || escena('Battle');
+    const h = escena('Historia'), e = h?.e, c = escena('TurnBattle') || escena('Battle'), batalla = c?.b || c?.battle;
+    const acabar = (ganador) => { batalla.fin = { ganador, motivo: 'ko' }; if (['menu', 'objetivo'].includes(c.modo)) c.terminar(); };
     const a = [
       e && ['aldea', 'Aldea al máximo', () => { for (const x of EDIFICIOS) e.aldea.edificios[x.id] = NIVEL_MAX; for (let i = 0; i < FASES.length; i++) comprobarFase(e.aldea); }],
       e && ['niveles', 'Todos a nivel 10', () => { for (const id of e.plantel) e.mods[id] = { ...e.mods[id], nivel: DATA.progreso.topeMaximo }; }],
       e && ['cero', 'Todos a nivel 0', () => { for (const id of e.plantel) if (e.mods[id]) e.mods[id].nivel = 0; }],
       e && !e.finTemporada && ['jornadas', 'Jugar 5 jornadas', () => { for (let i = 0; i < 5 && !e.finTemporada; i++) h.rapido(); }],
       e && !e.finTemporada && ['temporada', 'Ir al final de la temporada', () => { for (let i = 0; i < 40 && !e.finTemporada; i++) h.rapido(); }],
-      c?.b && !c.b.fin && ['gana', 'Ganar este combate', () => { c.b.fin = { ganador: 'L', motivo: 'ko' }; }],
-      c?.b && !c.b.fin && ['pierde', 'Perder este combate', () => { c.b.fin = { ganador: 'R', motivo: 'ko' }; }],
+      batalla && !batalla.fin && ['gana', 'Ganar este combate', () => acabar('L')],
+      batalla && !batalla.fin && ['pierde', 'Perder este combate', () => acabar('R')],
     ].filter(Boolean);
     const guardar = () => { if (e) { localStorage.setItem('gremio_historia', JSON.stringify(e)); h.mostrar(); } };
     abierto = ventana(`<div class="panel vpruebas8"><b class="t">Partida de pruebas</b><p>Está aparte de la tuya de siempre: aquí puedes romper lo que quieras. Oro, cristales y experiencia no se gastan.</p>

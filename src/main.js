@@ -15,6 +15,13 @@ import { SemanalScene } from './scenes/SemanalScene.js';
 import { TorreScene } from './scenes/TorreScene.js';
 import { AulaScene } from './scenes/AulaScene.js';
 
+// Phaser conserva los datos con los que se abrió una escena la vez anterior: sin esto, al volver a «Continuar»
+// después de fundar un gremio salía otra vez «Nuevo gremio», y tras un amistoso se abría siempre el calendario.
+for (const f of ['start', 'restart']) {
+  const P = Phaser.Scenes.ScenePlugin.prototype, antes = P[f];
+  P[f] = f === 'start' ? function (clave, datos) { return antes.call(this, clave, datos ?? {}); } : function (datos) { return antes.call(this, datos ?? {}); };
+}
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',

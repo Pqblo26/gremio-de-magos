@@ -347,7 +347,7 @@ export class Battle {
         break;
       }
       case 'strike': {
-        let obj = destino?.unidad && destino.unidad.equipo !== u.equipo && !destino.unidad.ko ? destino.unidad : null;
+        let obj = destino?.unidad && destino.unidad.equipo !== u.equipo && !destino.unidad.ko && dist(destino.unidad, u) <= h.alcance + 30 ? destino.unidad : null;
         if (!obj) obj = this.enemigos(u.equipo).filter((e) => dist(e, u) <= h.alcance + 30).sort((a, b) => dist(a, d) - dist(b, d))[0];
         if (obj) {
           this.danar(u, obj, h.dmg * m);
@@ -356,7 +356,12 @@ export class Battle {
         } else {
           const s = this.selloRival(u.equipo);
           if (dist(s, u) < h.alcance + 40) this.danarSello(u, s, alSello);
-          else { u.mana += this.coste(u, h); this.texto(u.x, u.y - 30, 'Sin objetivo', '#aaa'); }
+          else {
+            // No llega a nadie: se devuelve lo gastado
+            if (h.firma) this.resonancia[u.equipo] = RESONANCIA_MAX;
+            else { u.mana += this.coste(u, h); const i = u.carta.habilidades.findIndex((k) => DATA.habilidades[k] === h); if (i >= 0) u.cds[i] = 0.5; }
+            this.texto(u.x, u.y - 30, 'Está muy lejos', '#ffd166');
+          }
         }
         break;
       }
